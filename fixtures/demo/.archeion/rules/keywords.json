@@ -1,0 +1,14 @@
+[
+  {
+    "id": "durability",
+    "label": "Durability",
+    "definition": "What survives a restart.",
+    "aliases": ["on disk"]
+  },
+  {
+    "id": "errors",
+    "label": "Errors",
+    "definition": "How failures are reported.",
+    "aliases": ["error code"]
+  }
+]

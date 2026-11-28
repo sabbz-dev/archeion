@@ -1,0 +1,141 @@
+import { execFileSync } from 'node:child_process';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { run } from './cli.ts';
+import { findHome, findMarkers } from './config.ts';
+import { listenFrom } from './serve.ts';
+
+const FIXTURE = join(import.meta.dirname, '../fixtures/demo');
+
+/** A copy of the demo repo in a temp folder, as its own git repo. */
+function demo(): string {
+  const root = mkdtempSync(join(tmpdir(), 'archeion-cli-'));
+  cpSync(FIXTURE, root, { recursive: true });
+  execFileSync('git', ['init', '-q'], { cwd: root });
+  return root;
+}
+
+describe('finding the Archeion folder', () => {
+  it('prefers .archeion/, then the one archeion.json in the repo, and --root over both', () => {
+    const root = demo();
+    expect(findHome(root)).toBe(join(root, '.archeion'));
+    const other = join(root, 'docs/decisions');
+    mkdirSync(other, { recursive: true });
+    writeFileSync(join(other, 'archeion.json'), '{}');
+    expect(findHome(root)).toBe(join(root, '.archeion'));
+    expect(findHome(root, other)).toBe(other);
+  });
+
+  it('names both folders when there are two and no .archeion/', () => {
+    const root = mkdtempSync(join(tmpdir(), 'archeion-two-'));
+    for (const d of ['a', 'b']) {
+      mkdirSync(join(root, d));
+      writeFileSync(join(root, d, 'archeion.json'), '{}');
+    }
+    expect(findMarkers(root)).toHaveLength(2);
+    expect(() => findHome(root)).toThrow(/more than one archeion\.json in this repo \(a, b\)/);
+  });
+
+  it('tells the user to run init when there is none', () => {
+    const root = mkdtempSync(join(tmpdir(), 'archeion-none-'));
+    expect(() => findHome(root)).toThrow(/run \/archeion init/);
+  });
+
+  it('skips node_modules', () => {
+    const root = mkdtempSync(join(tmpdir(), 'archeion-nm-'));
+    mkdirSync(join(root, 'node_modules/x'), { recursive: true });
+    writeFileSync(join(root, 'node_modules/x/archeion.json'), '{}');
+    expect(findMarkers(root)).toEqual([]);
+  });
+});
+
+function quiet(): void {
+  vi.spyOn(console, 'log').mockImplementation(() => {});
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
+  vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
+}
+
+describe('the command line', () => {
+  const cwd = process.cwd();
+  afterEach(() => {
+    process.chdir(cwd);
+    vi.restoreAllMocks();
+  });
+
+  it('rejects an unknown flag on every command with exit code 2', async () => {
+    quiet();
+    process.chdir(demo());
+    const codes = await Promise.all(
+      ['serve', 'build', 'check', 'ship'].map((cmd) => run([cmd, '--bogus'])),
+    );
+    expect(codes).toEqual([2, 2, 2, 2]);
+    expect(await run(['ship', '1.1.0', '--dryrun'])).toBe(2);
+    expect(await run(['nope'])).toBe(2);
+  });
+
+  it('builds the README and the site, then passes check', async () => {
+    quiet();
+    const root = demo();
+    process.chdir(root);
+    expect(await run(['build'])).toBe(0);
+    expect(existsSync(join(root, '.archeion/web/index.html'))).toBe(true);
+    const data: unknown = JSON.parse(readFileSync(join(root, '.archeion/web/rules.json'), 'utf8'));
+    expect(data).toMatchObject({ config: { title: 'Demo rules' } });
+    expect(await run(['check'])).toBe(0);
+  });
+
+  it('writes the site where --out says, with --base in its data', async () => {
+    quiet();
+    const root = demo();
+    process.chdir(root);
+    expect(await run(['build', '--out', 'public/decisions', '--base', '/decisions/'])).toBe(0);
+    const data: unknown = JSON.parse(
+      readFileSync(join(root, 'public/decisions/rules.json'), 'utf8'),
+    );
+    expect(data).toMatchObject({ base: '/decisions/' });
+  });
+
+  it('ship --dry reports and writes nothing; ship writes and keeps keywords', async () => {
+    quiet();
+    const root = demo();
+    process.chdir(root);
+    const file = join(root, '.archeion/rules/storage.json');
+    const before = readFileSync(file, 'utf8');
+    expect(await run(['ship', '1.1.0', '--dry', '--date', '2026-03-01'])).toBe(0);
+    expect(readFileSync(file, 'utf8')).toBe(before);
+    expect(await run(['ship', '1.1.0', '--date', '2026-03-01'])).toBe(0);
+    const rules: unknown = JSON.parse(readFileSync(file, 'utf8'));
+    if (!Array.isArray(rules)) throw new Error('not an array');
+    const r: unknown = rules.find(
+      (x) => typeof x === 'object' && x !== null && Reflect.get(x, 'id') === 'store.flush-batch',
+    );
+    expect(r).toMatchObject({ status: 'active', since: '1.1.0', keywords: ['durability'] });
+    expect(await run(['check'])).toBe(0);
+  });
+
+  it('rejects a bad version or date', async () => {
+    quiet();
+    process.chdir(demo());
+    expect(await run(['ship', 'one'])).toBe(2);
+    expect(await run(['ship', '1.1.0', '--date', 'March'])).toBe(2);
+  });
+});
+
+describe('serve', () => {
+  it('moves to the next port when the first is taken', async () => {
+    const holder = createServer();
+    await new Promise<void>((r) => holder.listen(0, '127.0.0.1', () => r()));
+    const addr = holder.address();
+    if (addr === null || typeof addr === 'string') throw new Error('no port');
+    const first = addr.port;
+    const next = createServer();
+    const got = await listenFrom(next, first, 5, '127.0.0.1');
+    expect(got).toBeGreaterThan(first);
+    await new Promise<void>((r) => next.close(() => r()));
+    await new Promise<void>((r) => holder.close(() => r()));
+  });
+});

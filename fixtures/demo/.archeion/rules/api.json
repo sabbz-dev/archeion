@@ -1,0 +1,44 @@
+[
+  {
+    "id": "api.versioned-paths",
+    "statement": "Every endpoint lives under `/v1/`.",
+    "status": "active",
+    "since": "1.0.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-01-20",
+        "ref": "adr/0002#1-versioned-paths",
+        "why": "Clients can pin a version."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-01-30",
+        "ref": "v1.0.0",
+        "why": "First released in 1.0.0."
+      }
+    ]
+  },
+  {
+    "id": "api.error-codes",
+    "statement": "Every error body has a `code` field, such as `not_found`.",
+    "status": "active",
+    "since": "1.0.0",
+    "errors": ["not_found"],
+    "keywords": ["errors"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-01-20",
+        "ref": "adr/0002#2-errors-carry-a-code",
+        "why": "Clients branch on codes, not messages."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-01-30",
+        "ref": "v1.0.0",
+        "why": "First released in 1.0.0."
+      }
+    ]
+  }
+]

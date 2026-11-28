@@ -1,0 +1,45 @@
+{
+  "name": "@sabbz/archeion",
+  "version": "0.0.0",
+  "description": "Decision records turned into a registry of facts with history, and interactive views of it.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sabbz-dev/archeion.git"
+  },
+  "homepage": "https://github.com/sabbz-dev/archeion#readme",
+  "bin": {
+    "archeion": "bin/archeion.js"
+  },
+  "files": [
+    "bin/",
+    "dist/"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "packageManager": "pnpm@12.16.1",
+  "scripts": {
+    "build": "node scripts/build-package.ts",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "lint": "oxlint --type-aware",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "literals": "node scripts/literals.ts",
+    "smoke": "node src/smoke.ts",
+    "changeset": "changeset",
+    "prepack": "pnpm build"
+  },
+  "devDependencies": {
+    "@changesets/cli": "3.0.3",
+    "@types/node": "26.6.6",
+    "oxfmt": "0.79.0",
+    "oxlint": "1.94.0",
+    "oxlint-tsgolint": "7.0.2007",
+    "playwright": "1.65.1",
+    "typescript": "7.0.2",
+    "vitest": "5.0.5"
+  }
+}

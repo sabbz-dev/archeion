@@ -1,0 +1,6 @@
+{
+  "title": "Demo rules",
+  "adrDir": "docs/adr",
+  "rulesLinesFrom": "0001",
+  "github": { "owner": "example", "repo": "demo" }
+}

@@ -1,0 +1,134 @@
+// The `archeion` command (ADR 0002): serve, build, check and ship. Every
+// command rejects flags it doesn't know, so a typo never runs as something else.
+import { parseArgs } from 'node:util';
+import { runBuild } from './build.ts';
+import { runCheck } from './check.ts';
+import { openWorkspace } from './config.ts';
+import { isVersion } from './registry.ts';
+import { serve } from './serve.ts';
+import { runShip } from './ship.ts';
+
+const USAGE = `usage: archeion <command> [options]
+
+commands:
+  serve                 the site on localhost (port 2724, or the next free one), rebuilt on change
+  build                 the rules README and the site (web/ in the Archeion folder)
+  check                 validates the registry; for CI
+  ship <version>        marks the rules planned for <version> as shipped
+
+options:
+  --root <dir>          the Archeion folder (found from archeion.json otherwise)
+  serve:  --port <n>    the first port to try
+  build:  --out <dir>   where the site goes   --base <path>  the path it's served under
+          --specimen    also write the design system's specimen page
+  ship:   --date <YYYY-MM-DD>   --dry  list what would change, write nothing
+`;
+
+type Spec = Record<string, { type: 'string' | 'boolean' }>;
+const COMMON: Spec = { root: { type: 'string' }, help: { type: 'boolean' } };
+const COMMANDS: Record<string, Spec> = {
+  serve: { port: { type: 'string' } },
+  build: { out: { type: 'string' }, base: { type: 'string' }, specimen: { type: 'boolean' } },
+  check: {},
+  ship: { date: { type: 'string' }, dry: { type: 'boolean' } },
+};
+
+class UsageError extends Error {}
+
+export async function main(argv: string[]): Promise<number> {
+  const [command, ...rest] = argv;
+  if (!command || command === '--help' || command === '-h' || command === 'help') {
+    process.stdout.write(USAGE);
+    return command ? 0 : 1;
+  }
+  const spec = COMMANDS[command];
+  if (!spec) throw new UsageError(`unknown command "${command}"`);
+  let parsed;
+  try {
+    parsed = parseArgs({
+      args: rest,
+      options: { ...COMMON, ...spec },
+      strict: true,
+      allowPositionals: command === 'ship',
+    });
+  } catch (e) {
+    throw new UsageError(e instanceof Error ? e.message : String(e));
+  }
+  const v = parsed.values as Record<string, string | boolean | undefined>;
+  if (v['help']) {
+    process.stdout.write(USAGE);
+    return 0;
+  }
+  const ws = openWorkspace(process.cwd(), typeof v['root'] === 'string' ? v['root'] : undefined);
+
+  if (command === 'check') {
+    const t0 = performance.now();
+    const problems = runCheck(ws);
+    const ci = process.env['GITHUB_ACTIONS'] === 'true';
+    for (const p of problems)
+      console.log(ci ? `::error file=${p.file}::${p.message}` : `error   ${p.file}: ${p.message}`);
+    const ms = Math.round(performance.now() - t0);
+    console.log(
+      problems.length === 0
+        ? `archeion check passed in ${ms} ms`
+        : `archeion check: ${problems.length} problem(s), in ${ms} ms`,
+    );
+    return problems.length === 0 ? 0 : 1;
+  }
+
+  if (command === 'build') {
+    const opts: { out?: string; base?: string; specimen?: boolean } = {};
+    if (typeof v['out'] === 'string') opts.out = v['out'];
+    if (typeof v['base'] === 'string') opts.base = v['base'];
+    if (v['specimen'] === true) opts.specimen = true;
+    for (const f of runBuild(ws, opts)) console.log(`archeion build wrote ${f}`);
+    return 0;
+  }
+
+  if (command === 'ship') {
+    if (parsed.positionals.length !== 1) throw new UsageError('ship takes one version');
+    const version = parsed.positionals[0]!;
+    if (!isVersion(version)) throw new UsageError(`"${version}" isn't a version`);
+    const date = v['date'];
+    if (date !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(String(date)))
+      throw new UsageError('--date takes YYYY-MM-DD');
+    const res = runShip(ws, {
+      version,
+      ...(typeof date === 'string' ? { date } : {}),
+      dry: v['dry'] === true,
+    });
+    const n = [...res.shipped.values()].reduce((a, ids) => a + ids.length, 0);
+    const verb = v['dry'] === true ? 'would make' : 'made';
+    console.log(`archeion ship ${version}: ${verb} ${n} rule(s) active, dated ${res.date}`);
+    for (const [file, ids] of res.shipped) console.log(`  ${file}: ${ids.join(', ')}`);
+    return 0;
+  }
+
+  // serve
+  const portArg = v['port'];
+  let port: number | undefined;
+  if (portArg !== undefined) {
+    port = Number(portArg);
+    if (!Number.isInteger(port) || port < 1 || port > 65535)
+      throw new UsageError('--port takes a port number');
+  }
+  const served = await serve(ws, port === undefined ? {} : { port });
+  console.log(`archeion serve: ${served.url} (Ctrl+C to stop)`);
+  await new Promise<void>((resolve) => process.once('SIGINT', () => resolve()));
+  await served.close();
+  return 0;
+}
+
+/** Runs the command line and returns the exit code: 0 ok, 1 failed, 2 bad usage. */
+export async function run(argv: string[]): Promise<number> {
+  try {
+    return await main(argv);
+  } catch (e) {
+    const usage = e instanceof UsageError;
+    console.error(`archeion: ${e instanceof Error ? e.message : String(e)}`);
+    if (usage) process.stderr.write(`\n${USAGE}`);
+    return usage ? 2 : 1;
+  }
+}
+
+if (import.meta.main) process.exitCode = await run(process.argv.slice(2));
