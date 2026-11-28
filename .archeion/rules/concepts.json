@@ -1,0 +1,37 @@
+[
+  {
+    "id": "layout",
+    "prefix": "layout",
+    "name": "Layout",
+    "description": "Where Archeion keeps its files in a repo, and how it finds them.",
+    "order": 1
+  },
+  {
+    "id": "commands",
+    "prefix": "cmd",
+    "name": "Commands",
+    "description": "The /archeion skill and the archeion CLI: what each command does.",
+    "order": 2
+  },
+  {
+    "id": "format",
+    "prefix": "fmt",
+    "name": "Format",
+    "description": "The registry format: rules, events, refs, concepts and keywords.",
+    "order": 3
+  },
+  {
+    "id": "views",
+    "prefix": "view",
+    "name": "Views",
+    "description": "The tabs of the page and the links between rules.",
+    "order": 4
+  },
+  {
+    "id": "design",
+    "prefix": "ds",
+    "name": "Design system",
+    "description": "Tokens, components, layout, type and charts behind the page.",
+    "order": 5
+  }
+]

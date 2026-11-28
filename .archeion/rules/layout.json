@@ -1,0 +1,37 @@
+[
+  {
+    "id": "layout.one-folder",
+    "statement": "Everything Archeion writes lives in one folder, `.archeion/` by default or one the user chooses: `archeion.json`, `rules/` and `state.json` are committed, and `web/` is gitignored.",
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-28",
+        "ref": "adr/0002#one-folder",
+        "why": "One predictable place in the user's repo."
+      }
+    ]
+  },
+  {
+    "id": "layout.marker",
+    "statement": "`archeion.json` marks the Archeion folder. Commands look in `.archeion/` first, then search the repo skipping `node_modules`; `--root` always wins, and two markers is an error that names both.",
+    "status": "decided",
+    "code": ["src/config.ts"],
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-28",
+        "ref": "adr/0002#one-folder",
+        "why": "A folder moved anywhere is found again, with no pointer file outside it."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-28",
+        "ref": "#4",
+        "why": "Built in the @sabbz/archeion package."
+      }
+    ]
+  }
+]

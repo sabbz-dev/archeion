@@ -1,0 +1,455 @@
+[
+  {
+    "id": "fmt.one-fact",
+    "statement": "A rule holds one fact: one default or one behaviour, as it holds today. An ADR section with several facts becomes several rules, linked through `related`.",
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-27",
+        "ref": "adr/0003#1-one-fact-per-rule",
+        "why": "A card that holds a paragraph brings back the problem of digging a default out of an ADR."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-27",
+        "ref": "isoloop/isoloop#483",
+        "why": "In force from the PR that built the rules registry."
+      }
+    ]
+  },
+  {
+    "id": "fmt.fields",
+    "statement": "A rule has an `id`, a `statement`, a `status` and `events`. It may also have `experimental`, `repo`, `values`, `knob`, `errors`, `code`, `since`, `target`, `related`, `supersededBy`, `aliases` and `keywords`.",
+    "status": "decided",
+    "code": ["src/check.ts"],
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-27",
+        "ref": "adr/0003#2-a-rules-fields",
+        "why": "Each field answers one question a reader asks about a fact: its value, how to change it, where it's built, since when."
+      },
+      {
+        "type": "amended",
+        "date": "2026-11-27",
+        "ref": "adr/0003#2-a-rules-fields",
+        "why": "Rules about the repo need a flag, since they never ship in a version.",
+        "prev": "A rule has an `id`, a `statement`, a `status` and `events`. It may also have `experimental`, `values`, `knob`, `errors`, `code`, `since`, `target`, `related`, `supersededBy` and `aliases`."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-27",
+        "ref": "isoloop/isoloop#483",
+        "why": "In force from the PR that built the rules registry."
+      },
+      {
+        "type": "amended",
+        "date": "2026-11-28",
+        "ref": "adr/0003#2-a-rules-fields",
+        "why": "Rules can name keywords from the vocabulary.",
+        "prev": "A rule has an `id`, a `statement`, a `status` and `events`. It may also have `experimental`, `repo`, `values`, `knob`, `errors`, `code`, `since`, `target`, `related`, `supersededBy` and `aliases`."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-28",
+        "ref": "isoloop/isoloop#510",
+        "why": "The `keywords` field is checked from this PR on."
+      }
+    ]
+  },
+  {
+    "id": "fmt.statement",
+    "statement": "A statement is one or two sentences in the present tense that say what holds, with no why.",
+    "status": "decided",
+    "target": "0.1.0",
+    "related": ["fmt.current-why"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-27",
+        "ref": "adr/0003#3-the-statement",
+        "why": "A card should read as a fact; the why changes over time and lives in the events."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-27",
+        "ref": "isoloop/isoloop#483",
+        "why": "In force from the PR that built the rules registry."
+      },
+      {
+        "type": "clarified",
+        "date": "2026-11-28",
+        "ref": "adr/0003#3-the-statement",
+        "why": "Moved from isoloop into Archeion, worded for any repo.",
+        "prev": "A statement is one or two sentences in the present tense that say what holds, with no why. It follows `docs/writing.md`."
+      }
+    ]
+  },
+  {
+    "id": "fmt.current-why",
+    "statement": "A rule's current why is the `why` of its newest `decided`, `amended` or `clarified` event. There's no separate field for it.",
+    "status": "decided",
+    "target": "0.1.0",
+    "related": ["fmt.statement"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-27",
+        "ref": "adr/0003#3-the-statement",
+        "why": "A separate field would drift from the history it summarises."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-27",
+        "ref": "isoloop/isoloop#483",
+        "why": "In force from the PR that built the rules registry."
+      }
+    ]
+  },
+  {
+    "id": "fmt.ids",
+    "statement": "A rule id is `<prefix>.<slug>` in kebab-case and never changes. A renamed or moved rule gets a new id and keeps the old one in `aliases`.",
+    "status": "decided",
+    "target": "0.1.0",
+    "related": ["fmt.never-deleted"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-27",
+        "ref": "adr/0003#4-ids",
+        "why": "ADRs cite ids, and aliases keep those links working."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-27",
+        "ref": "isoloop/isoloop#483",
+        "why": "In force from the PR that built the rules registry."
+      }
+    ]
+  },
+  {
+    "id": "fmt.never-deleted",
+    "statement": "A rule that stops holding changes status. It's never deleted.",
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-27",
+        "ref": "adr/0003#4-ids",
+        "why": "The history of a fact that no longer holds is still the answer to why it changed."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-27",
+        "ref": "isoloop/isoloop#483",
+        "why": "In force from the PR that built the rules registry."
+      }
+    ]
+  },
+  {
+    "id": "fmt.statuses",
+    "statement": "A rule's status is one of six: `active`, `decided`, `proposed`, `withdrawn`, `rejected` or `superseded`. Merged but unreleased work is a `built` event, not a status, except that a repo rule is `active` from its `built` event.",
+    "status": "decided",
+    "values": ["6 statuses"],
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-27",
+        "ref": "adr/0003#5-six-statuses",
+        "why": "Status answers whether the rule holds today; events say what happened."
+      },
+      {
+        "type": "amended",
+        "date": "2026-11-27",
+        "ref": "adr/0003#5-six-statuses",
+        "why": "A repo rule is in force once its PR merges.",
+        "prev": "A rule's status is one of six: `active`, `decided`, `proposed`, `withdrawn`, `rejected` or `superseded`. Merged but unreleased work is a `built` event, not a status."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-27",
+        "ref": "isoloop/isoloop#483",
+        "why": "In force from the PR that built the rules registry."
+      }
+    ]
+  },
+  {
+    "id": "fmt.rejected",
+    "statement": "An alternative becomes a `rejected` rule only when it answers a real \"why don't you just…?\" question, and its `why` names that question.",
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-27",
+        "ref": "adr/0003#5-six-statuses",
+        "why": "A board full of rejections would bury the rules that hold."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-27",
+        "ref": "isoloop/isoloop#483",
+        "why": "In force from the PR that built the rules registry."
+      }
+    ]
+  },
+  {
+    "id": "fmt.events",
+    "statement": "An event has a `type`, a `date`, a `ref` and a one-line `why`. The type is one of twelve: `proposed`, `decided`, `clarified`, `amended`, `built`, `shipped`, `corrected`, `reopened`, `removed`, `rejected`, `withdrawn` and `superseded`.",
+    "status": "decided",
+    "values": ["12 event types"],
+    "target": "0.1.0",
+    "related": ["fmt.prev", "fmt.refs"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-27",
+        "ref": "adr/0003#6-events",
+        "why": "These are the steps a decision went through while the ADRs were grilled."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-27",
+        "ref": "isoloop/isoloop#483",
+        "why": "In force from the PR that built the rules registry."
+      }
+    ]
+  },
+  {
+    "id": "fmt.prev",
+    "statement": "A `clarified` or `amended` event carries `prev`, the wording or behaviour before it.",
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-27",
+        "ref": "adr/0003#6-events",
+        "why": "The rule as it was can then be read without opening the ADR."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-27",
+        "ref": "isoloop/isoloop#483",
+        "why": "In force from the PR that built the rules registry."
+      }
+    ]
+  },
+  {
+    "id": "fmt.refs",
+    "statement": "An event's `ref` is something a reader can open: `adr/NNNN#anchor` for an ADR heading (the anchor is required), `#N`, `repo#N` or `owner/repo#N` for a PR or issue, and `vX.Y.Z` for a release tag.",
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-27",
+        "ref": "adr/0003#7-refs",
+        "why": "A reader has to be able to check every event."
+      },
+      {
+        "type": "amended",
+        "date": "2026-11-27",
+        "ref": "adr/0003#7-refs",
+        "why": "A ref opens at the decision it means.",
+        "prev": "An event's `ref` is something a reader can open on GitHub: an ADR section, a PR, an issue or a release tag. Grilling notes and agent memory are never a source."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-27",
+        "ref": "isoloop/isoloop#483",
+        "why": "In force from the PR that built the rules registry."
+      },
+      {
+        "type": "clarified",
+        "date": "2026-11-28",
+        "ref": "adr/0003#7-refs",
+        "why": "Moved from isoloop into Archeion, worded for any repo.",
+        "prev": "An event's `ref` is something a reader can open on GitHub: `adr/NNNN#anchor` for an ADR heading (the anchor is required), `#N` or `repo#N` for a PR or an issue, or `vX.Y.Z` for a release tag. Each event type takes only the ref kinds in decision 6's table, and grilling notes and agent memory are never a source."
+      }
+    ]
+  },
+  {
+    "id": "fmt.concepts",
+    "statement": "Concepts are a fixed list in `rules/concepts.json`, each with an id, a prefix, a name, a description and an order. Each rule belongs to exactly one.",
+    "status": "decided",
+    "values": ["17 concepts"],
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-27",
+        "ref": "adr/0003#8-concepts-and-files",
+        "why": "One concept per rule keeps the board from showing a rule twice; cross-links go through `related`."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-27",
+        "ref": "isoloop/isoloop#483",
+        "why": "In force from the PR that built the rules registry."
+      },
+      {
+        "type": "clarified",
+        "date": "2026-11-28",
+        "ref": "adr/0003#8-concepts-and-files",
+        "why": "Moved from isoloop into Archeion, worded for any repo.",
+        "prev": "Concepts are a fixed list in `docs/rules/concepts.json`, each with an id, a prefix, a name, a description and an order. Each rule belongs to exactly one concept."
+      }
+    ]
+  },
+  {
+    "id": "fmt.json",
+    "statement": "The registry is JSON, one file per concept in `rules/`, validated by `archeion check` with no library.",
+    "status": "decided",
+    "code": ["src/check.ts"],
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-27",
+        "ref": "adr/0003#8-concepts-and-files",
+        "why": "One file per concept keeps a PR's diff inside the concept it touches, and the repo owns its checks."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-27",
+        "ref": "isoloop/isoloop#483",
+        "why": "In force from the PR that built the rules registry."
+      },
+      {
+        "type": "clarified",
+        "date": "2026-11-28",
+        "ref": "adr/0003#8-concepts-and-files",
+        "why": "Moved from isoloop into Archeion, worded for any repo.",
+        "prev": "The registry is JSON, one file per concept in `docs/rules/`, validated by `scripts/rules/check.ts` with no library. `schema.json` gives editors hints only."
+      }
+    ]
+  },
+  {
+    "id": "fmt.source-of-truth",
+    "statement": "The registry is the source of truth for what holds today. ADRs keep the story of why.",
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-27",
+        "ref": "adr/0003#8-concepts-and-files",
+        "why": "A fact often has several ADRs behind it and fields no ADR has, so it can't live inside one ADR."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-27",
+        "ref": "isoloop/isoloop#483",
+        "why": "In force from the PR that built the rules registry."
+      }
+    ]
+  },
+  {
+    "id": "fmt.repo-rules",
+    "statement": "A rule with `repo: true` is about how the repo works rather than what it ships. It's `active` from its `built` event and has no `since`, `target` or `shipped` event.",
+    "status": "decided",
+    "code": ["src/check.ts", "src/ship.ts"],
+    "target": "0.1.0",
+    "related": ["fmt.statuses"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-27",
+        "ref": "adr/0003#9-rules-about-the-repo",
+        "why": "Repo tooling and process never ship in an npm version, but they are in force once merged."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-27",
+        "ref": "isoloop/isoloop#483",
+        "why": "In force from the PR that built the rules registry."
+      },
+      {
+        "type": "clarified",
+        "date": "2026-11-28",
+        "ref": "adr/0003#9-rules-about-the-repo",
+        "why": "Moved from isoloop into Archeion, worded for any repo.",
+        "prev": "A rule with `repo: true` is about how this repo works, not the published packages. It's `active` from its `built` event, has no `since`, `target` or `shipped` event, and `rules:ship` skips it."
+      }
+    ]
+  },
+  {
+    "id": "fmt.rules-lines-sections",
+    "statement": "Under an ADR's `## Decision`, a decision is a numbered `###` heading when there are any, otherwise a top-level numbered item, otherwise each `###` section. A heading that says \"amended\" is an amendment, and a `Rules:` line inside a code fence doesn't count.",
+    "status": "decided",
+    "code": ["src/registry.ts"],
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-27",
+        "ref": "adr/0003#10-rules-lines",
+        "why": "The `Rules:` line check has to know which parts of an ADR need a line."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-27",
+        "ref": "isoloop/isoloop#483",
+        "why": "In force from the PR that built the rules registry."
+      }
+    ]
+  },
+  {
+    "id": "fmt.keywords",
+    "statement": "Keywords are a fixed vocabulary in `rules/keywords.json`, each with an id, a label, a one-line definition and aliases. A rule names its keywords in `keywords`, and `archeion check` fails on an unknown one.",
+    "status": "decided",
+    "values": ["42 keywords to start"],
+    "code": ["src/check.ts"],
+    "target": "0.1.0",
+    "related": ["fmt.fields"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-28",
+        "ref": "adr/0003#11-keywords-and-symbols",
+        "why": "Free tags drift; a vocabulary with definitions doubles as a glossary."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-28",
+        "ref": "isoloop/isoloop#510",
+        "why": "In force from the PR that built Archeion's design system, the page shell and the build-time model."
+      },
+      {
+        "type": "clarified",
+        "date": "2026-11-28",
+        "ref": "adr/0003#11-keywords-and-symbols",
+        "why": "Moved from isoloop into Archeion, worded for any repo.",
+        "prev": "Keywords are a fixed vocabulary in `docs/rules/keywords.json`, each with an id, a label, a one-line definition and aliases. A rule names its keywords in an optional `keywords` field, and `rules:check` fails on an unknown one."
+      }
+    ]
+  },
+  {
+    "id": "fmt.symbols",
+    "statement": "Symbols are derived from backticked names in statements, knobs and errors, feed search and the shared-symbol links, and are never written by hand.",
+    "status": "decided",
+    "code": ["src/model.ts"],
+    "target": "0.1.0",
+    "related": ["view.links"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-28",
+        "ref": "adr/0003#11-keywords-and-symbols",
+        "why": "With hundreds of names, symbols work as search, not as filters."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-28",
+        "ref": "isoloop/isoloop#510",
+        "why": "In force from the PR that built Archeion's design system, the page shell and the build-time model."
+      }
+    ]
+  }
+]

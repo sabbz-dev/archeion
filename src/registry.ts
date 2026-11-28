@@ -149,24 +149,26 @@ export interface Problem {
 export type RefKind = 'adr' | 'issue' | 'tag';
 export type Ref =
   | { kind: 'adr'; number: string; anchor: string }
-  | { kind: 'issue'; repo?: string; number: number }
+  | { kind: 'issue'; owner?: string; repo?: string; number: number }
   | { kind: 'tag'; tag: string };
 
 /**
  * The three ref forms:
  * - `adr/0007#1-supervise-the-bus-like-an-isolate` (an ADR and a heading in it; the
  *   anchor is required, amended 2026-11-27);
- * - `#390` or `web#285` (a PR or an issue; GitHub serves both under one number);
+ * - `#390`, `web#285` or `isoloop/isoloop#483` (a PR or an issue, in this repo,
+ *   another repo of the same owner, or any repo; GitHub serves both under one number);
  * - `v0.1.0` (a release tag).
  */
 export function parseRef(ref: string): Ref | undefined {
   let m = /^adr\/(\d{4})#([a-z0-9_-]+)$/.exec(ref);
   if (m) return { kind: 'adr', number: m[1]!, anchor: m[2]! };
-  m = /^(?:([a-z][a-z0-9-]*))?#(\d+)$/.exec(ref);
-  if (m)
-    return m[1]
-      ? { kind: 'issue', repo: m[1], number: Number(m[2]) }
-      : { kind: 'issue', number: Number(m[2]) };
+  m = /^(?:(?:([A-Za-z0-9][\w.-]*)\/)?([A-Za-z0-9][\w.-]*))?#(\d+)$/.exec(ref);
+  if (m) {
+    const number = Number(m[3]);
+    if (m[1]) return { kind: 'issue', owner: m[1], repo: m[2]!, number };
+    return m[2] ? { kind: 'issue', repo: m[2], number } : { kind: 'issue', number };
+  }
   m = /^v(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/.exec(ref);
   if (m) return { kind: 'tag', tag: ref };
   return undefined;
@@ -185,6 +187,8 @@ export function refUrl(ref: Ref, adrs: Map<string, Adr>, relativeAdr: boolean): 
     else return undefined;
     return ref.anchor ? `${base}#${ref.anchor}` : base;
   }
+  if (ref.kind === 'issue' && ref.owner)
+    return `https://github.com/${ref.owner}/${ref.repo}/issues/${ref.number}`;
   if (!gh) return undefined;
   if (ref.kind === 'issue') return `${gh}/${ref.repo ?? repo}/issues/${ref.number}`;
   return `${gh}/${repo}/releases/tag/${ref.tag}`;
@@ -196,7 +200,8 @@ export function refLabel(ref: Ref, adrs: Map<string, Adr>): string {
     const heading = ref.anchor ? adrs.get(ref.number)?.anchors.get(ref.anchor) : undefined;
     return heading ? `ADR ${ref.number} · ${heading}` : `ADR ${ref.number}`;
   }
-  if (ref.kind === 'issue') return `${ref.repo ?? ''}#${ref.number}`;
+  if (ref.kind === 'issue')
+    return `${ref.owner ? `${ref.owner}/` : ''}${ref.repo ?? ''}#${ref.number}`;
   return ref.tag;
 }
 

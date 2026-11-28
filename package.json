@@ -30,7 +30,8 @@
     "literals": "node scripts/literals.ts",
     "smoke": "node src/smoke.ts",
     "changeset": "changeset",
-    "prepack": "pnpm build"
+    "prepack": "pnpm build",
+    "check": "node src/cli.ts check"
   },
   "devDependencies": {
     "@changesets/cli": "3.0.3",

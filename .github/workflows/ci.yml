@@ -34,6 +34,8 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm literals
+      # Archeion's own registry (.archeion/), checked by the command itself.
+      - run: pnpm check
       - run: pnpm build
       # The built bin runs on its own.
       - run: node bin/archeion.js --help
