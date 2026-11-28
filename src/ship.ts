@@ -1,16 +1,16 @@
-// `pnpm rules:ship <version> [--date YYYY-MM-DD]` (ADR 0026, decision 13), run
-// in the version PR: every rule whose `target` is that version becomes active,
-// with `since` set, a `shipped` event and no `target`. The event's date is the
-// `v<version>` tag's when the tag exists (the backfill runs it for 0.1.0 and
-// 0.1.1), `--date` when given, and today otherwise. Then the README is rebuilt
-// and the changed files formatted.
+// `archeion ship <version> [--date YYYY-MM-DD] [--dry]` (ADR 0002, decision
+// 10), run when a version is released: every rule whose `target` is that
+// version becomes active, with `since` set, a `shipped` event and no `target`.
+// The event's date is the `v<version>` tag's when the tag exists, `--date` when
+// given, and today otherwise. Then the README is rebuilt. `--dry` lists what
+// would change and writes nothing.
 import { execFileSync } from 'node:child_process';
-import { existsSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { renderReadme } from './build.ts';
+import type { Workspace } from './config.ts';
 import {
-  isVersion,
-  README,
+  readmePath,
   readAdrs,
   readRegistry,
   type Registry,
@@ -41,6 +41,7 @@ function shippedRule(r: Rule, version: string, date: string): Rule {
   if (r.knob) out.knob = r.knob;
   if (r.errors) out.errors = r.errors;
   if (r.code) out.code = r.code;
+  if (r.keywords) out.keywords = r.keywords;
   out.since = version;
   if (r.related) out.related = r.related;
   if (r.supersededBy) out.supersededBy = r.supersededBy;
@@ -67,33 +68,34 @@ function tagDate(root: string, tag: string): string | undefined {
   }
 }
 
-function main(): void {
-  const root = resolve(import.meta.dirname, '../..');
-  const args = process.argv.slice(2);
-  const version = args.find((a) => !a.startsWith('--'));
-  const dateAt = args.indexOf('--date');
-  const given = dateAt >= 0 ? args[dateAt + 1] : undefined;
-  if (!version || !isVersion(version)) {
-    console.error('usage: pnpm rules:ship <version> [--date YYYY-MM-DD]');
-    process.exitCode = 1;
-    return;
-  }
-  const date = given ?? tagDate(root, `v${version}`) ?? new Date().toISOString().slice(0, 10);
+export interface ShipResult {
+  date: string;
+  /** Ids shipped, by registry file. */
+  shipped: Map<string, string[]>;
+  /** The files written; empty on a dry run. */
+  written: string[];
+}
+
+/** `archeion ship`: ships `version` in the registry, or only reports with `dry`. */
+export function runShip(
+  ws: Workspace,
+  opts: { version: string; date?: string; dry?: boolean },
+): ShipResult {
+  const root = ws.repoRoot;
+  const date =
+    opts.date ?? tagDate(root, `v${opts.version}`) ?? new Date().toISOString().slice(0, 10);
   const reg = readRegistry(root);
-  const shipped = ship(reg, version, date);
+  const shipped = ship(reg, opts.version, date);
   const written: string[] = [];
+  if (opts.dry) return { date, shipped, written };
   for (const f of reg.files) {
     if (!shipped.has(f.path)) continue;
     writeFileSync(join(root, f.path), `${JSON.stringify(f.data, null, 2)}\n`);
     written.push(f.path);
   }
-  writeFileSync(join(root, README), renderReadme(reg, readAdrs(root)));
-  const oxfmt = join(root, 'node_modules/.bin/oxfmt');
-  if (written.length > 0 && existsSync(oxfmt))
-    execFileSync(oxfmt, written, { cwd: root, stdio: 'inherit' });
-  const n = [...shipped.values()].reduce((a, ids) => a + ids.length, 0);
-  console.log(`rules:ship ${version}: ${n} rule(s) now active, dated ${date}`);
-  for (const [file, ids] of shipped) console.log(`  ${file}: ${ids.join(', ')}`);
+  if (written.length > 0) {
+    writeFileSync(join(root, readmePath()), renderReadme(reg, readAdrs(root)));
+    written.push(readmePath());
+  }
+  return { date, shipped, written };
 }
-
-if (import.meta.main) main();

@@ -1,0 +1,61 @@
+[
+  {
+    "id": "store.append-only",
+    "statement": "Events are appended to a log on disk and never rewritten.",
+    "status": "active",
+    "since": "1.0.0",
+    "related": ["store.flush-batch"],
+    "keywords": ["durability"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-01-10",
+        "ref": "adr/0001#1-an-append-only-log",
+        "why": "The service lost events on restart."
+      },
+      { "type": "built", "date": "2026-01-15", "ref": "#12", "why": "The log writer." },
+      {
+        "type": "shipped",
+        "date": "2026-01-30",
+        "ref": "v1.0.0",
+        "why": "First released in 1.0.0."
+      }
+    ]
+  },
+  {
+    "id": "store.flush-batch",
+    "statement": "Appends are flushed in batches, every 20 ms or 500 events.",
+    "status": "decided",
+    "values": ["20 ms", "500 events"],
+    "target": "1.1.0",
+    "keywords": ["durability"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-01-10",
+        "ref": "adr/0001#2-flush-every-50-ms",
+        "why": "Batching keeps disk writes cheap."
+      },
+      {
+        "type": "amended",
+        "date": "2026-02-01",
+        "ref": "adr/0001#amended-2026-02-01-flush-every-20-ms",
+        "why": "50 ms added visible lag.",
+        "prev": "Appends are flushed in batches, every 50 ms or 500 events."
+      }
+    ]
+  },
+  {
+    "id": "store.no-database",
+    "statement": "Events aren't stored in a database.",
+    "status": "rejected",
+    "events": [
+      {
+        "type": "rejected",
+        "date": "2026-01-10",
+        "ref": "adr/0001#alternatives-considered",
+        "why": "Why not a database? Another service to run, for a log we only append to."
+      }
+    ]
+  }
+]

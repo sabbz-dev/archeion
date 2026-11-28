@@ -1,0 +1,10 @@
+[
+  {
+    "id": "storage",
+    "prefix": "store",
+    "name": "Storage",
+    "description": "How events are kept on disk.",
+    "order": 1
+  },
+  { "id": "api", "prefix": "api", "name": "API", "description": "The public HTTP API.", "order": 2 }
+]

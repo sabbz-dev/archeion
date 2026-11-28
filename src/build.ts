@@ -1,12 +1,11 @@
-// `pnpm rules:build` writes docs/rules/README.md (ADR 0026, decision 14).
-// `pnpm rules:board` writes the rules page (decision 15, amended 2026-11-28):
-// one self-contained HTML file, to a gitignored path, then opens it. The page is
-// board/shell.html with board/shell.css and shell.js, then every view's CSS and
-// JS from board/views/ (by file name), the registry and the derived model inlined.
-import { spawn } from 'node:child_process';
+// `archeion build` (ADR 0002, decision 8) writes the rules folder's README.md
+// and the site: `web/index.html`, one self-contained page, plus `web/rules.json`
+// with the raw data. The page is board/shell.html with board/shell.css and
+// shell.js, then every view's CSS and JS from board/views/ (by file name), the
+// registry and the derived model inlined.
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
-import { CONFIG, REPO_ROOT } from './config.ts';
+import { isAbsolute, join, relative, resolve } from 'node:path';
+import { cfg, type Workspace } from './config.ts';
 import { buildModel, buildSources } from './model.ts';
 import {
   type Adr,
@@ -15,18 +14,19 @@ import {
   inForce,
   keywordsOf,
   parseRef,
-  README,
+  readmePath,
   readAdrs,
   readRegistry,
   refLabel,
   refUrl,
   type Registry,
   type Rule,
+  rulesDir,
   rulesOf,
 } from './registry.ts';
 
-/** Where `rules:board` writes the page; gitignored. */
-export const BOARD_OUT: string = CONFIG.boardOut;
+/** The site's folder in the Archeion folder; gitignored. */
+export const WEB_DIR = 'web';
 /** The page's sources, next to this file. */
 export const BOARD_DIR: string = join(import.meta.dirname, 'board');
 /** The placeholder the data replaces; oxfmt may put a space before `null`. */
@@ -56,7 +56,7 @@ function versionCell(r: Rule, adrs: Map<string, Adr>): string {
 /** The README: one section per concept, a table, then each rule's history. */
 export function renderReadme(reg: Registry, adrs: Map<string, Adr>): string {
   const all = rulesOf(reg);
-  const out: string[] = ['# Rules', '', CONFIG.readmeIntro, ''];
+  const out: string[] = [`# ${cfg().title}`, '', cfg().readmeIntro, ''];
   const concepts = conceptsOf(reg);
   for (const c of concepts) {
     const rules = all.filter((x) => x.concept === c.id).map((x) => x.rule);
@@ -118,8 +118,8 @@ export function boardData(reg: Registry, adrs: Map<string, Adr>): unknown {
   const keywords = keywordsOf(reg);
   const rules = all.map(({ rule }) => rule);
   const model = buildModel(rules, keywords, {
-    cap: CONFIG.links.cap,
-    symbolsIgnore: CONFIG.symbolsIgnore,
+    cap: cfg().links.cap,
+    symbolsIgnore: cfg().symbolsIgnore,
   });
   // readAdrs reads the ADR files in name order, so the list is in number order.
   const adrList = [...adrs.values()].map((a) => ({
@@ -127,7 +127,7 @@ export function boardData(reg: Registry, adrs: Map<string, Adr>): unknown {
     hasRules: a.rulesIds.length > 0,
   }));
   return {
-    config: { title: CONFIG.title, rulesDir: CONFIG.rulesDir, adrDir: CONFIG.adrDir },
+    config: { title: cfg().title, rulesDir: rulesDir(), adrDir: cfg().adrDir },
     concepts: conceptsOf(reg),
     rules: all.map(({ concept, rule }) => Object.assign({}, rule, { concept })),
     refs,
@@ -162,14 +162,22 @@ export const DS_JS = ['html.js', 'components.js', 'chart.js', 'events.js'];
  * or the specimen in their place.
  */
 export function readBoardSources(
-  opts: { dir?: string; theme?: string; specimen?: boolean } = {},
+  opts: { dir?: string; theme?: string; home?: string; specimen?: boolean } = {},
 ): BoardSources {
   const dir = opts.dir ?? BOARD_DIR;
-  const theme = opts.theme ?? CONFIG.theme;
+  const theme = opts.theme ?? 'neutral';
   const ds = join(dir, 'ds');
-  const themeCss = join(ds, 'themes', `${theme}.css`);
-  if (!existsSync(themeCss)) throw new Error(`no theme "${theme}" in ${join(ds, 'themes')}`);
-  const themeJson = join(ds, 'themes', `${theme}.json`);
+  // A built-in name, or a `.css` file relative to the Archeion folder (its
+  // `.json` next to it may name a webfont).
+  const own = theme.endsWith('.css');
+  const themeCss = own
+    ? isAbsolute(theme)
+      ? theme
+      : resolve(opts.home ?? '.', theme)
+    : join(ds, 'themes', `${theme}.css`);
+  if (!existsSync(themeCss))
+    throw new Error(own ? `no theme file ${theme}` : `no built-in theme "${theme}"`);
+  const themeJson = own ? themeCss.replace(/\.css$/, '.json') : join(ds, 'themes', `${theme}.json`);
   const meta: unknown = existsSync(themeJson) ? JSON.parse(read(themeJson)) : {};
   const fontHref =
     typeof meta === 'object' && meta !== null && typeof Reflect.get(meta, 'fontHref') === 'string'
@@ -202,11 +210,7 @@ const escHtml = (s: string) =>
 const FONT_MARK = '<!--FONT-->';
 
 /** The page with the title, font, styles, data and scripts inlined; `</` escaped so no value can close a script. */
-export function renderBoard(
-  src: BoardSources,
-  data: unknown,
-  title: string = CONFIG.title,
-): string {
+export function renderBoard(src: BoardSources, data: unknown, title: string = cfg().title): string {
   const js = src.js.join('\n') + '\nRules.start();\n';
   if (!DATA_MARK.test(js)) throw new Error('board/shell.js: no /*RULES_DATA*/ null placeholder');
   for (const mark of [TITLE_MARK, STYLES_MARK, SCRIPTS_MARK])
@@ -223,44 +227,53 @@ export function renderBoard(
     .replace(SCRIPTS_MARK, () => script);
 }
 
-/** Where `rules:board --specimen` writes the specimen page, next to the board. */
-export const SPECIMEN_OUT: string = join(dirname(CONFIG.boardOut), 'specimen.html');
-
-function open(path: string): void {
-  const cmd =
-    process.platform === 'darwin' ? 'open' : process.platform === 'win32' ? 'explorer' : 'xdg-open';
-  try {
-    const child = spawn(cmd, [path], { stdio: 'ignore', detached: true });
-    child.on('error', () => {});
-    child.unref();
-  } catch {
-    // No opener: the printed path is enough.
-  }
+export interface BuildOptions {
+  /** Where the site goes; `web/` in the Archeion folder by default. */
+  out?: string;
+  /** The path the site is served under, such as `/decisions/`. */
+  base?: string;
+  /** Also write the design system's specimen page. */
+  specimen?: boolean;
 }
 
-function main(): void {
-  const root = REPO_ROOT;
-  const reg = readRegistry(root);
-  const adrs = readAdrs(root);
-  if (process.argv.includes('--board')) {
-    const specimen = process.argv.includes('--specimen');
-    const out = join(root, specimen ? SPECIMEN_OUT : BOARD_OUT);
-    mkdirSync(dirname(out), { recursive: true });
-    writeFileSync(
-      out,
-      renderBoard(
-        readBoardSources({ specimen }),
-        boardData(reg, adrs),
-        specimen ? `${CONFIG.title} · specimen` : CONFIG.title,
-      ),
-    );
-    console.log(`rules:board wrote ${relative(process.cwd(), out) || out}`);
-    console.log(out);
-    if (!process.argv.includes('--no-open')) open(out);
-    return;
-  }
-  writeFileSync(join(root, README), renderReadme(reg, adrs));
-  console.log(`rules:build wrote ${README}`);
+/** The page for the current workspace, ready to serve or write. */
+export function renderSite(
+  ws: Workspace,
+  opts: { specimen?: boolean; base?: string } = {},
+): {
+  html: string;
+  data: unknown;
+} {
+  const reg = readRegistry(ws.repoRoot);
+  const adrs = readAdrs(ws.repoRoot);
+  const data = boardData(reg, adrs);
+  if (opts.base && typeof data === 'object' && data !== null) Reflect.set(data, 'base', opts.base);
+  const src = readBoardSources({
+    theme: cfg().theme,
+    home: ws.home,
+    specimen: opts.specimen ?? false,
+  });
+  const title = opts.specimen ? `${cfg().title} · specimen` : cfg().title;
+  return { html: renderBoard(src, data, title), data };
 }
 
-if (import.meta.main) main();
+/** `archeion build`: the README, then the site. Returns the files written. */
+export function runBuild(ws: Workspace, opts: BuildOptions = {}): string[] {
+  const written: string[] = [];
+  const reg = readRegistry(ws.repoRoot);
+  const adrs = readAdrs(ws.repoRoot);
+  const readme = join(ws.repoRoot, readmePath());
+  writeFileSync(readme, renderReadme(reg, adrs));
+  written.push(readme);
+  const out = opts.out ? resolve(opts.out) : join(ws.home, WEB_DIR);
+  mkdirSync(out, { recursive: true });
+  const site = renderSite(ws, opts.base === undefined ? {} : { base: opts.base });
+  writeFileSync(join(out, 'index.html'), site.html);
+  writeFileSync(join(out, 'rules.json'), `${JSON.stringify(site.data, null, 2)}\n`);
+  written.push(join(out, 'index.html'), join(out, 'rules.json'));
+  if (opts.specimen) {
+    writeFileSync(join(out, 'specimen.html'), renderSite(ws, { specimen: true }).html);
+    written.push(join(out, 'specimen.html'));
+  }
+  return written.map((p) => relative(process.cwd(), p) || p);
+}

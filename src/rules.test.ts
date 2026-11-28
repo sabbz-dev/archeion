@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { boardData, readBoardSources, renderBoard, renderReadme } from './build.ts';
-import { parseConfig, REPO_ROOT } from './config.ts';
+import { cpSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { parseConfig, useWorkspace } from './config.ts';
 import {
   buildModel,
   buildSources,
@@ -20,7 +23,6 @@ import {
   symbolsOf,
 } from './model.ts';
 import { checkRules, type CheckInput } from './check.ts';
-import { decide, idsIn } from './pr.ts';
 import {
   type Adr,
   compareVersions,
@@ -586,7 +588,7 @@ describe('rules:check', () => {
   it('fails a version PR that leaves a rule waiting on its version', () => {
     expect(messages(input(registry(), { version: '0.2.0' }))).toContainEqual(
       expect.stringContaining(
-        'sup.short-runs: target 0.2.0 is reached (packages are at 0.2.0): run pnpm rules:ship 0.2.0',
+        'sup.short-runs: target 0.2.0 is reached (packages are at 0.2.0): run archeion ship 0.2.0',
       ),
     );
     expect(messages(input(registry(), { version: '0.2.0-next.9' }))).toEqual([]);
@@ -594,7 +596,7 @@ describe('rules:check', () => {
 
   it('fails when the README is out of date', () => {
     expect(messages(input(registry(), { readme: '# Rules\n' }))).toEqual([
-      'docs/rules/README.md: out of date: run pnpm rules:build',
+      'docs/rules/README.md: out of date: run archeion build',
     ]);
     expect(messages(input(registry(), { readme: undefined }))).toHaveLength(1);
   });
@@ -609,7 +611,7 @@ describe('rules:build', () => {
     delete rule['target'];
     const md = renderReadme(registry(r), adrs());
     expect(md).toContain(
-      '| active, repo | in force since [#430](https://github.com/isoloop/isoloop/issues/430) |',
+      '| active, repo | in force since [#430](https://github.com/acme/repo/issues/430) |',
     );
   });
 
@@ -626,8 +628,8 @@ describe('rules:build', () => {
     expect(md).toContain(
       '- 2026-11-20 · clarified · [ADR 0007 · Amended: the restart limit is a default (2026-11-20)](../adr/0007-bus-worker-supervision.md#amended-the-restart-limit-is-a-default-2026-11-20) · A default, not a fixed limit. Before: Read as a fixed 3 in 60 s.',
     );
-    expect(md).toContain('[#430](https://github.com/isoloop/isoloop/issues/430)');
-    expect(md).toContain('[v0.1.0](https://github.com/isoloop/isoloop/releases/tag/v0.1.0)');
+    expect(md).toContain('[#430](https://github.com/acme/repo/issues/430)');
+    expect(md).toContain('[v0.1.0](https://github.com/acme/repo/releases/tag/v0.1.0)');
   });
 
   it('inlines the data into the board, escaping `</`', () => {
@@ -650,7 +652,7 @@ describe('rules:build', () => {
       refs: {
         'adr/0007#1-supervise-the-bus-like-an-isolate': {
           label: 'ADR 0007 · 1. Supervise the bus like an isolate',
-          url: 'https://github.com/isoloop/isoloop/blob/main/docs/adr/0007-bus-worker-supervision.md#1-supervise-the-bus-like-an-isolate',
+          url: 'https://github.com/acme/repo/blob/main/docs/adr/0007-bus-worker-supervision.md#1-supervise-the-bus-like-an-isolate',
         },
       },
     });
@@ -724,136 +726,6 @@ describe('rules:ship', () => {
     const reg = registry();
     expect(ship(reg, '0.3.0', '2026-12-10').size).toBe(0);
     expect(rulesIn(reg.files[0]!.data)[1]!.status).toBe('decided');
-  });
-});
-
-const sup = (ids: string[]) => JSON.stringify(ids.map((id) => ({ id })));
-const WITH_LINES = `# ADR\n\nRules: \`sup.restart-limit\`\n`;
-
-function runPr(opts: {
-  labels?: string[];
-  changed: string[];
-  files: Record<string, { base?: string; head?: string }>;
-}) {
-  const files = opts.files;
-  const ruleFiles = Object.keys(files).filter(
-    (p) => p.startsWith('docs/rules/') && p.endsWith('.json'),
-  );
-  return decide({
-    labels: opts.labels ?? [],
-    changed: opts.changed,
-    baseRuleFiles: ruleFiles.filter((p) => files[p]!.base !== undefined),
-    headRuleFiles: ruleFiles.filter((p) => files[p]!.head !== undefined),
-    read: (p) => ({ base: files[p]?.base, head: files[p]?.head }),
-  });
-}
-
-describe('the Rules workflow', () => {
-  const rulesFile = { base: sup(['sup.restart-limit']), head: sup(['sup.restart-limit']) };
-
-  it('fails an ADR change with Rules: lines and no rules change', () => {
-    const d = runPr({
-      changed: ['docs/adr/0007-bus.md'],
-      files: {
-        'docs/adr/0007-bus.md': { base: WITH_LINES, head: `${WITH_LINES}more\n` },
-        'docs/rules/supervision.json': rulesFile,
-      },
-    });
-    expect(d.ok).toBe(false);
-    expect(!d.ok && d.errors[0]).toContain("docs/adr/0007-bus.md changed, but docs/rules/ didn't");
-  });
-
-  it('passes it with a rules change, or the no-rules label', () => {
-    const files = {
-      'docs/adr/0007-bus.md': { base: WITH_LINES, head: `${WITH_LINES}more\n` },
-      'docs/rules/supervision.json': rulesFile,
-    };
-    expect(
-      runPr({ changed: ['docs/adr/0007-bus.md', 'docs/rules/supervision.json'], files }).ok,
-    ).toBe(true);
-    expect(runPr({ changed: ['docs/adr/0007-bus.md'], files, labels: ['no-rules'] }).ok).toBe(true);
-  });
-
-  it('skips ADRs with no Rules: lines until the backfill reaches them, and the index', () => {
-    const d = runPr({
-      changed: ['docs/adr/0001-one.md', 'docs/adr/README.md'],
-      files: {
-        'docs/adr/0001-one.md': { base: '# ADR\n', head: '# ADR\nmore\n' },
-        'docs/rules/supervision.json': rulesFile,
-      },
-    });
-    expect(d.ok).toBe(true);
-  });
-
-  it('holds an ADR from 0026 on to the pairing and to its Rules: lines, from the start', () => {
-    const md = '## Decision\n\n1. **One.**\n\n2. **Two.**\n\n   Rules: `sup.a`\n';
-    const noLines = runPr({
-      changed: ['docs/adr/0031-new.md'],
-      files: { 'docs/adr/0031-new.md': { head: '## Decision\n\nText.\n' } },
-    });
-    expect(noLines.ok).toBe(false);
-    expect(!noLines.ok && noLines.errors[0]).toContain("docs/rules/ didn't");
-    const missing = runPr({
-      changed: ['docs/adr/0031-new.md', 'docs/rules/supervision.json'],
-      files: {
-        'docs/adr/0031-new.md': { head: md },
-        'docs/rules/supervision.json': { base: '[]', head: JSON.stringify([{ id: 'sup.a' }]) },
-      },
-    });
-    expect(missing).toEqual({
-      ok: false,
-      errors: ['docs/adr/0031-new.md: decision 1 has no Rules: line.'],
-    });
-  });
-
-  it('counts a new ADR with Rules: lines', () => {
-    const d = runPr({
-      changed: ['docs/adr/0030-new.md'],
-      files: { 'docs/adr/0030-new.md': { head: WITH_LINES } },
-    });
-    expect(d.ok).toBe(false);
-  });
-
-  it('fails when an id disappears, even with the label; a kept alias is fine', () => {
-    const gone = runPr({
-      labels: ['no-rules'],
-      changed: ['docs/rules/supervision.json'],
-      files: {
-        'docs/rules/supervision.json': { base: sup(['sup.a', 'sup.b']), head: sup(['sup.a']) },
-      },
-    });
-    expect(gone.ok).toBe(false);
-    expect(!gone.ok && gone.errors[0]).toContain('Rule ids removed: sup.b');
-    const renamed = runPr({
-      changed: ['docs/rules/supervision.json'],
-      files: {
-        'docs/rules/supervision.json': {
-          base: sup(['sup.a', 'sup.b']),
-          head: JSON.stringify([{ id: 'sup.a' }, { id: 'sup.c', aliases: ['sup.b'] }]),
-        },
-      },
-    });
-    expect(renamed.ok).toBe(true);
-    const moved = runPr({
-      changed: ['docs/rules/supervision.json', 'docs/rules/durability.json'],
-      files: {
-        'docs/rules/supervision.json': { base: sup(['sup.a']), head: sup([]) },
-        'docs/rules/durability.json': {
-          base: '[]',
-          head: JSON.stringify([{ id: 'dur.a', aliases: ['sup.a'] }]),
-        },
-      },
-    });
-    expect(moved.ok).toBe(true);
-  });
-
-  it('reads ids and aliases, and nothing from broken JSON', () => {
-    expect(idsIn(JSON.stringify([{ id: 'a.b', aliases: ['a.c'] }, 3, null]))).toEqual([
-      'a.b',
-      'a.c',
-    ]);
-    expect(idsIn('{')).toEqual([]);
-    expect(idsIn(undefined)).toEqual([]);
   });
 });
 
@@ -1162,8 +1034,11 @@ describe('as of (amended 2026-11-28)', () => {
     ]);
   });
 
-  it('keeps every rule in the registry consistent with its own history', () => {
-    const reg = readRegistry(REPO_ROOT);
+  it('keeps every rule in the demo registry consistent with its own history', () => {
+    const root = mkdtempSync(join(tmpdir(), 'archeion-demo-'));
+    cpSync(join(import.meta.dirname, '../fixtures/demo'), root, { recursive: true });
+    useWorkspace({ repoRoot: root, home: join(root, '.archeion'), config: parseConfig({}) });
+    const reg = readRegistry(root);
     for (const { rule: r } of rulesOf(reg)) {
       const h = historyOf(r);
       expect(h.length, r.id).toBeGreaterThan(0);
@@ -1232,7 +1107,7 @@ describe('the config', () => {
     expect(c.title).toBe('X rules');
     expect(c.github).toEqual({ owner: 'o', repo: '' });
     expect(c.links.cap).toBe(20);
-    expect(c.rulesDir).toBe('docs/rules');
+    expect(c.adrDir).toBe('docs/adr');
   });
 
   it('refuses unknown fields and wrong types', () => {

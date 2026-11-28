@@ -114,7 +114,7 @@ const EVENT_FAMILIES = ['decision', 'change', 'delivery', 'ending', 'correction'
 
 describe('contrast, every theme in light and dark', () => {
   it('has the themes', () => {
-    expect(themeNames).toEqual(expect.arrayContaining(['neutral', 'isoloop']));
+    expect(themeNames).toEqual(expect.arrayContaining(['neutral']));
   });
   for (const name of themeNames) {
     const css = readFileSync(join(THEMES_DIR, `${name}.css`), 'utf8');

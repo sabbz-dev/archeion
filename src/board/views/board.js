@@ -52,7 +52,7 @@ Rules.view({
     if (rules.length === 0)
       return AR.EmptyState({
         size: 'l',
-        text: `No rules yet. Add them to the JSON files in ${ctx.config.rulesDir}, then run pnpm rules:board again.`,
+        text: `No rules yet. Add them to the JSON files in ${ctx.config.rulesDir}, or run /archeion init.`,
       });
     return AR.Grid({
       gap: '6',

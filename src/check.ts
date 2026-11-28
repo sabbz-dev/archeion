@@ -1,30 +1,31 @@
-// `pnpm rules:check` (ADR 0026, decision 10): fails when the rules registry
-// could quietly be wrong, or when the page's sources write a literal that
-// belongs in a token (amended 2026-11-28). It runs in ci.yml next to docs:check, and reads only
-// files in the repo.
+// `archeion check` (ADR 0002, decision 9): fails when the registry could
+// quietly be wrong: a malformed rule, a ref to an ADR heading that doesn't
+// exist, a `Rules:` line naming an unknown rule, a target already reached, or a
+// README out of date. It reads only files in the repo, and is meant for CI.
 //
-// Until the backfill is done (decision 11), the ADR side is checked only for
-// the ADRs that have `Rules:` lines; an ADR ref from a rule is always checked.
+// ADRs below `rulesLinesFrom` are checked on their `Rules:` lines only once they
+// have some; an ADR ref from a rule is always checked.
 import { existsSync, readFileSync } from 'node:fs';
-import { join, relative, resolve } from 'node:path';
-import { literalProblems, readSources } from './literals.ts';
+import { join } from 'node:path';
 import { renderReadme } from './build.ts';
+import type { Workspace } from './config.ts';
 import {
   type Adr,
+  adrDir,
   compareVersions,
-  CONCEPTS_FILE,
+  conceptsFile,
   EVENT_TYPES,
   isVersion,
-  KEYWORDS_FILE,
+  keywordsFile,
   packagesVersion,
   parseRef,
   type Problem,
-  README,
+  readmePath,
   readAdrs,
   readRegistry,
   REF_KINDS,
-  RULES_DIR,
-  RULES_LINES_FROM,
+  rulesDir,
+  rulesLinesFrom,
   type Registry,
   STATUSES,
 } from './registry.ts';
@@ -34,7 +35,7 @@ export interface CheckInput {
   adrs: Map<string, Adr>;
   /** Whether a repo-relative path exists. */
   exists: (path: string) => boolean;
-  /** docs/rules/README.md as on disk, `undefined` when it's missing. */
+  /** The rules folder's README.md as on disk, `undefined` when it's missing. */
   readme: string | undefined;
   /** The packages' shared version, for decision 13's guard; `undefined` skips it. */
   version: string | undefined;
@@ -81,57 +82,57 @@ export function checkRules(input: CheckInput): Problem[] {
   // Concepts.
   const prefixOf = new Map<string, string>();
   const conceptOfPrefix = new Map<string, string>();
-  if (!Array.isArray(reg.concepts)) at(CONCEPTS_FILE, 'must be an array of concepts');
+  if (!Array.isArray(reg.concepts)) at(conceptsFile(), 'must be an array of concepts');
   else
     reg.concepts.forEach((c: unknown, i) => {
       const where = `concept ${i + 1}`;
       if (!isObj(c)) {
-        at(CONCEPTS_FILE, `${where}: must be an object`);
+        at(conceptsFile(), `${where}: must be an object`);
         return;
       }
       for (const k of Object.keys(c))
-        if (!CONCEPT_FIELDS.has(k)) at(CONCEPTS_FILE, `${where}: unknown field "${k}"`);
+        if (!CONCEPT_FIELDS.has(k)) at(conceptsFile(), `${where}: unknown field "${k}"`);
       for (const k of ['id', 'prefix', 'name', 'description'])
-        if (!isStr(c[k])) at(CONCEPTS_FILE, `${where}: "${k}" must be a non-empty string`);
-      if (typeof c['order'] !== 'number') at(CONCEPTS_FILE, `${where}: "order" must be a number`);
+        if (!isStr(c[k])) at(conceptsFile(), `${where}: "${k}" must be a non-empty string`);
+      if (typeof c['order'] !== 'number') at(conceptsFile(), `${where}: "order" must be a number`);
       if (!isStr(c['id']) || !isStr(c['prefix'])) return;
       if (!/^[a-z][a-z0-9]*$/.test(c['prefix']))
         at(
-          CONCEPTS_FILE,
+          conceptsFile(),
           `${c['id']}: prefix "${c['prefix']}" must be lower-case letters and digits`,
         );
-      if (prefixOf.has(c['id'])) at(CONCEPTS_FILE, `concept id "${c['id']}" is used twice`);
+      if (prefixOf.has(c['id'])) at(conceptsFile(), `concept id "${c['id']}" is used twice`);
       if (conceptOfPrefix.has(c['prefix']))
-        at(CONCEPTS_FILE, `prefix "${c['prefix']}" is used twice`);
+        at(conceptsFile(), `prefix "${c['prefix']}" is used twice`);
       prefixOf.set(c['id'], c['prefix']);
       conceptOfPrefix.set(c['prefix'], c['id']);
     });
   for (const id of prefixOf.keys())
     if (!reg.files.some((f) => f.concept === id))
-      at(CONCEPTS_FILE, `concept "${id}" has no file ${RULES_DIR}/${id}.json`);
+      at(conceptsFile(), `concept "${id}" has no file ${rulesDir()}/${id}.json`);
 
   // The keyword vocabulary (amended 2026-11-28), optional.
   const keywordIds = new Set<string>();
   if (reg.keywords !== undefined) {
     if (isObj(reg.keywords) && 'parseError' in reg.keywords)
-      at(KEYWORDS_FILE, `not valid JSON: ${String(reg.keywords['parseError'])}`);
-    else if (!Array.isArray(reg.keywords)) at(KEYWORDS_FILE, 'must be an array of keywords');
+      at(keywordsFile(), `not valid JSON: ${String(reg.keywords['parseError'])}`);
+    else if (!Array.isArray(reg.keywords)) at(keywordsFile(), 'must be an array of keywords');
     else
       reg.keywords.forEach((k: unknown, i) => {
         const where = `keyword ${i + 1}`;
         if (!isObj(k)) {
-          at(KEYWORDS_FILE, `${where}: must be an object`);
+          at(keywordsFile(), `${where}: must be an object`);
           return;
         }
         for (const f of Object.keys(k))
-          if (!KEYWORD_FIELDS.has(f)) at(KEYWORDS_FILE, `${where}: unknown field "${f}"`);
+          if (!KEYWORD_FIELDS.has(f)) at(keywordsFile(), `${where}: unknown field "${f}"`);
         for (const f of ['id', 'label', 'definition'])
-          if (!isStr(k[f])) at(KEYWORDS_FILE, `${where}: "${f}" must be a non-empty string`);
+          if (!isStr(k[f])) at(keywordsFile(), `${where}: "${f}" must be a non-empty string`);
         if (!isStrArr(k['aliases']))
-          at(KEYWORDS_FILE, `${where}: "aliases" must be an array of strings`);
+          at(keywordsFile(), `${where}: "aliases" must be an array of strings`);
         if (isStr(k['id'])) {
-          if (!KEYWORD_ID.test(k['id'])) at(KEYWORDS_FILE, `${where}: id must be kebab-case`);
-          if (keywordIds.has(k['id'])) at(KEYWORDS_FILE, `keyword id "${k['id']}" is used twice`);
+          if (!KEYWORD_ID.test(k['id'])) at(keywordsFile(), `${where}: id must be kebab-case`);
+          if (keywordIds.has(k['id'])) at(keywordsFile(), `keyword id "${k['id']}" is used twice`);
           keywordIds.add(k['id']);
         }
       });
@@ -141,7 +142,7 @@ export function checkRules(input: CheckInput): Problem[] {
   const owner = new Map<string, string>(); // id or alias → file
   const rules: { file: string; r: Record<string, unknown> }[] = [];
   for (const f of reg.files) {
-    if (!prefixOf.has(f.concept)) at(f.path, `no concept "${f.concept}" in ${CONCEPTS_FILE}`);
+    if (!prefixOf.has(f.concept)) at(f.path, `no concept "${f.concept}" in ${conceptsFile()}`);
     if (isObj(f.data) && 'parseError' in f.data) {
       at(f.path, `not valid JSON: ${String(f.data['parseError'])}`);
       continue;
@@ -163,11 +164,11 @@ export function checkRules(input: CheckInput): Problem[] {
         const m = ID.exec(r['id']);
         if (!m) at(f.path, `${name}: id must be <prefix>.<kebab-case-slug>`);
         else if (!conceptOfPrefix.has(m[1]!))
-          at(f.path, `${name}: prefix "${m[1]}" isn't in ${CONCEPTS_FILE}`);
+          at(f.path, `${name}: prefix "${m[1]}" isn't in ${conceptsFile()}`);
         else if (prefixOf.get(f.concept) !== m[1])
           at(
             f.path,
-            `${name}: prefix "${m[1]}" belongs in ${RULES_DIR}/${conceptOfPrefix.get(m[1]!)}.json`,
+            `${name}: prefix "${m[1]}" belongs in ${rulesDir()}/${conceptOfPrefix.get(m[1]!)}.json`,
           );
       }
       if (!isStr(r['statement'])) at(f.path, `${name}: "statement" must be a non-empty string`);
@@ -210,7 +211,7 @@ export function checkRules(input: CheckInput): Problem[] {
       at(file, `${name}: supersededBy "${r['supersededBy']}" doesn't exist`);
     if (isStrArr(r['keywords']))
       for (const k of r['keywords'])
-        if (!keywordIds.has(k)) at(file, `${name}: keyword "${k}" isn't in ${KEYWORDS_FILE}`);
+        if (!keywordIds.has(k)) at(file, `${name}: keyword "${k}" isn't in ${keywordsFile()}`);
     if (isStrArr(r['code']))
       for (const p of r['code'])
         if (!exists(p)) at(file, `${name}: code path "${p}" doesn't exist`);
@@ -257,7 +258,7 @@ export function checkRules(input: CheckInput): Problem[] {
         );
       if (ref.kind === 'adr') {
         const adr = adrs.get(ref.number);
-        if (!adr) at(file, `${where}: ref "${e['ref']}": no ADR ${ref.number} in docs/adr`);
+        if (!adr) at(file, `${where}: ref "${e['ref']}": no ADR ${ref.number} in ${adrDir()}`);
         else if (!adr.anchors.has(ref.anchor))
           at(file, `${where}: ref "${e['ref']}": no heading #${ref.anchor} in ${adr.file}`);
       }
@@ -298,57 +299,38 @@ export function checkRules(input: CheckInput): Problem[] {
     )
       at(
         file,
-        `${name}: target ${r['target']} is reached (packages are at ${input.version}): run pnpm rules:ship ${r['target']}`,
+        `${name}: target ${r['target']} is reached (packages are at ${input.version}): run archeion ship ${r['target']}`,
       );
   }
 
   // ADRs from 0026 on: every decision and amendment has a `Rules:` line.
   for (const adr of adrs.values())
-    if (adr.number >= RULES_LINES_FROM)
-      for (const u of adr.unruled) at(`docs/adr/${adr.file}`, `${u} has no Rules: line`);
+    if (adr.number >= rulesLinesFrom())
+      for (const u of adr.unruled) at(`${adrDir()}/${adr.file}`, `${u} has no Rules: line`);
 
   // ADRs with `Rules:` lines.
   for (const adr of adrs.values())
     for (const id of adr.rulesIds)
       if (!known(id))
-        at(`docs/adr/${adr.file}`, `Rules: line names "${id}", which isn't in docs/rules`);
+        at(`${adrDir()}/${adr.file}`, `Rules: line names "${id}", which isn't in ${rulesDir()}`);
 
   // The generated README, only once the registry itself is sound.
   if (problems.length === 0) {
     const want = renderReadme(reg, adrs);
-    if (input.readme !== want) at(README, `out of date: run pnpm rules:build`);
+    if (input.readme !== want) at(readmePath(), `out of date: run archeion build`);
   }
   return problems;
 }
 
-function main(): void {
-  const root = resolve(import.meta.dirname, '../..');
-  const t0 = performance.now();
-  const readmePath = join(root, README);
-  const problems = checkRules({
+/** `archeion check`: the registry, its ADR refs and the README; returns the problems. */
+export function runCheck(ws: Workspace): Problem[] {
+  const root = ws.repoRoot;
+  const readmeAbs = join(root, readmePath());
+  return checkRules({
     reg: readRegistry(root),
     adrs: readAdrs(root),
     exists: (p) => existsSync(join(root, p)),
-    readme: existsSync(readmePath) ? readFileSync(readmePath, 'utf8') : undefined,
+    readme: existsSync(readmeAbs) ? readFileSync(readmeAbs, 'utf8') : undefined,
     version: packagesVersion(root),
   });
-  // The literal ban on the page's sources (amended 2026-11-28).
-  const board = join(import.meta.dirname, 'board');
-  problems.push(
-    ...literalProblems(readSources(board), (p) =>
-      relative(root, join(board, p)).split('\\').join('/'),
-    ),
-  );
-  const ci = process.env['GITHUB_ACTIONS'] === 'true';
-  for (const p of problems)
-    console.log(ci ? `::error file=${p.file}::${p.message}` : `error   ${p.file}: ${p.message}`);
-  const ms = Math.round(performance.now() - t0);
-  console.log(
-    problems.length === 0
-      ? `rules:check passed in ${ms} ms`
-      : `rules:check: ${problems.length} problem(s), in ${ms} ms`,
-  );
-  if (problems.length > 0) process.exitCode = 1;
 }
-
-if (import.meta.main) main();
