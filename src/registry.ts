@@ -285,7 +285,8 @@ export function readRulesLines(md: string): string[] {
  *   (`### 1. …`, ADR 0007's style) when there are any; otherwise a top-level
  *   numbered item (`12. …` at column 0, ADR 0026's style), up to the next such
  *   item or heading; otherwise each `###` section.
- * - An amendment is any heading whose text says "amended", up to the next
+ * - An amendment is any heading whose text says "amended" or "clarified"
+ *   (ADR 0003, clarified headings count from 2026-11-28), up to the next
  *   heading of the same or a higher level.
  */
 export function unruledSections(md: string): string[] {
@@ -315,8 +316,9 @@ export function unruledSections(md: string): string[] {
         inDecision = true;
         decisionLevel = 2;
       }
-      if (/amended/i.test(text)) {
-        const u = { name: `amendment "${text}"`, level, isHeading: true, ruled: false };
+      if (/amended|clarified/i.test(text)) {
+        const kind = /amended/i.test(text) ? 'amendment' : 'clarification';
+        const u = { name: `${kind} "${text}"`, level, isHeading: true, ruled: false };
         units.push(u);
         open.push(u);
       } else if (inDecision && level === 3) {

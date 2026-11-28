@@ -381,7 +381,7 @@
   },
   {
     "id": "fmt.rules-lines-sections",
-    "statement": "Under an ADR's `## Decision`, a decision is a numbered `###` heading when there are any, otherwise a top-level numbered item, otherwise each `###` section. A heading that says \"amended\" is an amendment, and a `Rules:` line inside a code fence doesn't count.",
+    "statement": "Under an ADR's `## Decision`, a decision is a numbered `###` heading when there are any, otherwise a top-level numbered item, otherwise each `###` section. A heading that says \"amended\" or \"clarified\" is an amendment, and a `Rules:` line inside a code fence doesn't count.",
     "status": "decided",
     "code": ["src/registry.ts"],
     "target": "0.1.0",
@@ -397,6 +397,13 @@
         "date": "2026-11-27",
         "ref": "isoloop/isoloop#483",
         "why": "In force from the PR that built the rules registry."
+      },
+      {
+        "type": "amended",
+        "date": "2026-11-28",
+        "ref": "adr/0003#10-rules-lines",
+        "why": "A clarification gives its rules a `clarified` event, so the ADR names them like an amendment does.",
+        "prev": "Under an ADR's `## Decision`, a decision is a numbered `###` heading when there are any, otherwise a top-level numbered item, otherwise each `###` section. A heading that says \"amended\" is an amendment, and a `Rules:` line inside a code fence doesn't count."
       }
     ]
   },

@@ -238,7 +238,7 @@ The registry format: rules, events, refs, concepts and keywords. Prefix `fmt`.
 | `fmt.json` | The registry is JSON, one file per concept in `rules/`, validated by `archeion check` with no library. |  | decided | target `0.1.0` |
 | `fmt.source-of-truth` | The registry is the source of truth for what holds today. ADRs keep the story of why. |  | decided | target `0.1.0` |
 | `fmt.repo-rules` | A rule with `repo: true` is about how the repo works rather than what it ships. It's `active` from its `built` event and has no `since`, `target` or `shipped` event. |  | decided | target `0.1.0` |
-| `fmt.rules-lines-sections` | Under an ADR's `## Decision`, a decision is a numbered `###` heading when there are any, otherwise a top-level numbered item, otherwise each `###` section. A heading that says "amended" is an amendment, and a `Rules:` line inside a code fence doesn't count. |  | decided | target `0.1.0` |
+| `fmt.rules-lines-sections` | Under an ADR's `## Decision`, a decision is a numbered `###` heading when there are any, otherwise a top-level numbered item, otherwise each `###` section. A heading that says "amended" or "clarified" is an amendment, and a `Rules:` line inside a code fence doesn't count. |  | decided | target `0.1.0` |
 | `fmt.keywords` | Keywords are a fixed vocabulary in `rules/keywords.json`, each with an id, a label, a one-line definition and aliases. A rule names its keywords in `keywords`, and `archeion check` fails on an unknown one. | `42 keywords to start` | decided | target `0.1.0` |
 | `fmt.symbols` | Symbols are derived from backticked names in statements, knobs and errors, feed search and the shared-symbol links, and are never written by hand. |  | decided | target `0.1.0` |
 
@@ -398,12 +398,13 @@ History:
 ### `fmt.rules-lines-sections`
 
 - **Code:** `src/registry.ts`
-- **Why:** The `Rules:` line check has to know which parts of an ADR need a line.
+- **Why:** A clarification gives its rules a `clarified` event, so the ADR names them like an amendment does.
 
 History:
 
 - 2026-11-27 · decided · [ADR 0003 · 10. Rules: lines](../../docs/adr/0003-the-registry-format.md#10-rules-lines) · The `Rules:` line check has to know which parts of an ADR need a line.
 - 2026-11-27 · built · [isoloop/isoloop#483](https://github.com/isoloop/isoloop/issues/483) · In force from the PR that built the rules registry.
+- 2026-11-28 · amended · [ADR 0003 · 10. Rules: lines](../../docs/adr/0003-the-registry-format.md#10-rules-lines) · A clarification gives its rules a `clarified` event, so the ADR names them like an amendment does. Before: Under an ADR's `## Decision`, a decision is a numbered `###` heading when there are any, otherwise a top-level numbered item, otherwise each `###` section. A heading that says "amended" is an amendment, and a `Rules:` line inside a code fence doesn't count.
 
 ### `fmt.keywords`
 

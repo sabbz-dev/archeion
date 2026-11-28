@@ -1,6 +1,6 @@
 # ADR 0005: Views
 
-- **Status:** Proposed
+- **Status:** Accepted 2026-11-28 (#6)
 - **Date:** 2026-11-28
 - **From:** isoloop's [ADR 0026](https://github.com/isoloop/isoloop/blob/main/docs/adr/0026-rules-registry.md) (decision 15, amended 2026-11-28), chosen from eight prototypes built on isoloop's real registry.
 

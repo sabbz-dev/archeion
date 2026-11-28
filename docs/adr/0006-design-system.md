@@ -1,6 +1,6 @@
 # ADR 0006: Design system
 
-- **Status:** Proposed
+- **Status:** Accepted 2026-11-28 (#6)
 - **Date:** 2026-11-28
 - **From:** isoloop's [ADR 0026](https://github.com/isoloop/isoloop/blob/main/docs/adr/0026-rules-registry.md) (amended 2026-11-28: design system), grilled before any view was built.
 
