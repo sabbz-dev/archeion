@@ -278,6 +278,25 @@ describe('registry helpers', () => {
     expect(unruledSections(md)).toEqual(['decision 2']);
   });
 
+  it('counts a clarified heading like an amended one', () => {
+    const md = [
+      '## Decision',
+      '### 1. Supervise',
+      'Rules: `sup.a`',
+      '### Clarified 2026-11-20: the limit is a default',
+      'Text.',
+      '### Clarified: wording (2026-11-21)',
+      'Rules: `sup.b`',
+      '## Clarifications, not under Decision',
+      '### Clarified elsewhere',
+      'Text.',
+    ].join('\n');
+    expect(unruledSections(md)).toEqual([
+      'clarification "Clarified 2026-11-20: the limit is a default"',
+      'clarification "Clarified elsewhere"',
+    ]);
+  });
+
   it('counts each ### section when there are no numbered decisions', () => {
     expect(
       unruledSections('## Decision\n### Ownership\nRules: `a.b`\n### Topics\nText.\n'),

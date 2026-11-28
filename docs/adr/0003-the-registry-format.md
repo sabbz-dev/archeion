@@ -1,6 +1,6 @@
 # ADR 0003: The registry format
 
-- **Status:** Proposed
+- **Status:** Accepted 2026-11-28 (#6)
 - **Date:** 2026-11-28
 - **From:** isoloop's [ADR 0026](https://github.com/isoloop/isoloop/blob/main/docs/adr/0026-rules-registry.md) (decisions 1–9 and its amendments of 2026-11-27 and 2026-11-28), where the format was grilled and accepted. Their history continues here; isoloop keeps only how it uses Archeion.
 
@@ -72,9 +72,9 @@ Rules: `fmt.repo-rules`
 
 ### 10. `Rules:` lines
 
-When a repo uses them, each decision and amendment in an ADR ends with a `Rules:` line naming the rules it adds or changes. Under `## Decision`, a decision is a numbered `###` heading when there are any, otherwise a top-level numbered item, otherwise each `###` section; a heading that says "amended" is an amendment; a `Rules:` line inside a code fence doesn't count.
+When a repo uses them, each decision and amendment in an ADR ends with a `Rules:` line naming the rules it adds or changes. Under `## Decision`, a decision is a numbered `###` heading when there are any, otherwise a top-level numbered item, otherwise each `###` section; a heading that says "amended" or "clarified" is an amendment and needs its own line; a `Rules:` line inside a code fence doesn't count.
 
-**Proposed here, open for review:** headings that say "clarified" count as amendments too, so a clarification names the rules it rewords. A clarification gives its rules a `clarified` event, so the ADR should name them the same way an amendment does. Until this is accepted, the check counts only "amended" headings.
+Clarified headings count because a clarification gives its rules a `clarified` event, so the ADR names them the same way an amendment does (accepted 2026-11-28, #6).
 
 Rules: `fmt.rules-lines-sections`
 
