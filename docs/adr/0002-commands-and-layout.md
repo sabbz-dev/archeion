@@ -12,7 +12,12 @@ Archeion has two kinds of work. Reading ADRs and deciding what the rules are nee
 ### Two parts
 
 1. **A skill** provides the `/archeion` slash command and does the judgement work: `init` and `update`.
+
+   Rules: `cmd.skill`
+
 2. **A CLI,** `@sabbz/archeion` on npm with the `archeion` command, does the exact work: `serve`, `build`, `check` and `ship`. `/archeion run` and `/archeion build` call it, and it runs on its own in CI or a build pipeline.
+
+   Rules: `cmd.cli`
 
 ### One folder
 
@@ -26,7 +31,11 @@ Archeion has two kinds of work. Reading ADRs and deciding what the rules are nee
      web/            the built site                                     (gitignored)
    ```
 
+   Rules: `layout.one-folder`
+
 4. **`archeion.json` marks the folder.** Commands look for `.archeion/archeion.json` first, then search the repo for an `archeion.json`, skipping `node_modules`. `--root <dir>` always wins. Two `archeion.json` files in one repo is an error that names both.
+
+   Rules: `layout.marker`
 
 ### The slash commands
 
@@ -40,16 +49,29 @@ Archeion has two kinds of work. Reading ADRs and deciding what the rules are nee
 
    If `archeion.json` already exists, `init` stops and points to `update`. `init --force` starts over.
 
+   Rules: `cmd.init`, `cmd.init-prs`, `cmd.init-asks`
+
 6. **`/archeion update`** reads the ADR changes since the commit in `state.json` (`git log <commit>..HEAD -- <ADR folder>`), falling back to that commit's date if it no longer exists after a rebase or squash. It adds new rules and `amended`, `clarified`, `superseded` and other events, opens a PR, and moves `state.json` forward.
+
+   Rules: `cmd.update`
 
 7. **`/archeion run`** calls `archeion serve`: a local server on `localhost` only, on port **2724** ("ARCH" on a phone keypad), or the next free port above it. It prints the URL and rebuilds the page when a file in `rules/` changes. It uses Node's own `http` module, with no dependencies.
 
+   Rules: `cmd.serve`
+
 8. **`/archeion build`** calls `archeion build`. It writes `web/` by default, or `--out <dir>`, with `--base <path>` for hosting under a sub-path. The output is one self-contained `index.html` plus `rules.json` with the raw data, so it can be dropped into any host or site.
+
+   Rules: `cmd.build`
 
 ### CLI only
 
 9. **`archeion check`** validates the registry, and the pairing when `Rules:` lines are in use. It's meant for CI.
+
+   Rules: `cmd.check`
+
 10. **`archeion ship <version>`** marks rules that were planned for a release as shipped. It's for repos that version releases.
+
+   Rules: `cmd.ship`
 
 ## Consequences
 

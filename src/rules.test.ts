@@ -28,6 +28,8 @@ import {
   compareVersions,
   parseAdr,
   parseRef,
+  refLabel,
+  refUrl,
   readAnchors,
   readRegistry,
   readRulesLines,
@@ -294,6 +296,16 @@ describe('registry helpers', () => {
     expect(parseRef('adr/0007#x-y')).toEqual({ kind: 'adr', number: '0007', anchor: 'x-y' });
     expect(parseRef('#390')).toEqual({ kind: 'issue', number: 390 });
     expect(parseRef('web#285')).toEqual({ kind: 'issue', repo: 'web', number: 285 });
+    expect(parseRef('isoloop/isoloop#483')).toEqual({
+      kind: 'issue',
+      owner: 'isoloop',
+      repo: 'isoloop',
+      number: 483,
+    });
+    expect(parseRef('a/b/c#1')).toBeUndefined();
+    const moved = parseRef('isoloop/isoloop#483')!;
+    expect(refUrl(moved, new Map(), false)).toBe('https://github.com/isoloop/isoloop/issues/483');
+    expect(refLabel(moved, new Map())).toBe('isoloop/isoloop#483');
     expect(parseRef('v0.1.0-next.12')).toEqual({ kind: 'tag', tag: 'v0.1.0-next.12' });
     expect(parseRef('ADR 0007')).toBeUndefined();
     expect(parseRef('adr/0007')).toBeUndefined();

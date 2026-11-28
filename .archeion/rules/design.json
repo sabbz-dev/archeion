@@ -1,0 +1,276 @@
+[
+  {
+    "id": "ds.tokens",
+    "statement": "Design tokens come in three layers: primitives, semantic tokens and component tokens. Components read only semantic and component tokens, and a theme changes only the semantic layer.",
+    "status": "decided",
+    "values": ["3 layers"],
+    "code": ["src/board/ds/tokens.css"],
+    "target": "0.1.0",
+    "related": ["ds.literal-ban"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-28",
+        "ref": "adr/0006#1-three-layers-of-tokens",
+        "why": "One place per kind of decision: raw values, what a value is for, and what one component uses."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-28",
+        "ref": "isoloop/isoloop#510",
+        "why": "In force from the PR that built Archeion's design system, the page shell and the build-time model."
+      },
+      {
+        "type": "clarified",
+        "date": "2026-11-28",
+        "ref": "adr/0006#1-three-layers-of-tokens",
+        "why": "Moved from isoloop into Archeion, worded for any repo.",
+        "prev": "Design tokens come in three layers: primitives, semantic tokens and component tokens. Components read only semantic and component tokens, and themes change only the semantic layer."
+      }
+    ]
+  },
+  {
+    "id": "ds.chart-slots",
+    "statement": "Charts have 8 categorical colour slots, and a chart with more than 8 categories groups the rest.",
+    "status": "decided",
+    "values": ["8 slots"],
+    "code": ["src/board/ds/chart.js"],
+    "target": "0.1.0",
+    "related": ["ds.chart-toolkit"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-28",
+        "ref": "adr/0006#2-eight-chart-slots",
+        "why": "More than 8 colours can't be told apart reliably."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-28",
+        "ref": "isoloop/isoloop#510",
+        "why": "In force from the PR that built Archeion's design system, the page shell and the build-time model."
+      }
+    ]
+  },
+  {
+    "id": "ds.literal-ban",
+    "statement": "CI fails on a colour, a font size, a font family or a spacing value written in a component or a view, outside the token files and the themes.",
+    "status": "decided",
+    "code": ["src/literals.ts"],
+    "target": "0.1.0",
+    "related": ["ds.tokens", "ds.tests"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-28",
+        "ref": "adr/0006#3-no-literals-outside-the-tokens",
+        "why": "Literals in components are how a design system drifts."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-28",
+        "ref": "isoloop/isoloop#510",
+        "why": "In force from the PR that built Archeion's design system, the page shell and the build-time model."
+      },
+      {
+        "type": "clarified",
+        "date": "2026-11-28",
+        "ref": "adr/0006#3-no-literals-outside-the-tokens",
+        "why": "Moved from isoloop into Archeion, worded for any repo.",
+        "prev": "`rules:check` fails on a colour, a font size, a font family or a spacing value written in a component or a view, outside the files on one allowlist."
+      }
+    ]
+  },
+  {
+    "id": "ds.components",
+    "statement": "Components are plain functions that return HTML through an `html` tagged template, which escapes every value; `raw()` marks HTML that's already safe. There's no framework.",
+    "status": "decided",
+    "code": ["src/board/ds/html.js", "src/board/ds/components.js"],
+    "target": "0.1.0",
+    "related": ["ds.layout"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-28",
+        "ref": "adr/0006#4-components",
+        "why": "Escaping by default closes the injection holes string building leaves, with no dependency."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-28",
+        "ref": "isoloop/isoloop#510",
+        "why": "In force from the PR that built Archeion's design system, the page shell and the build-time model."
+      }
+    ]
+  },
+  {
+    "id": "ds.layout",
+    "statement": "Layout uses four primitives, Stack, Cluster, Grid and Split, spaced with `gap`; a component never sets its own outer margin.",
+    "status": "decided",
+    "values": ["4 primitives"],
+    "code": ["src/board/ds/layout.css", "src/board/ds/components.js"],
+    "target": "0.1.0",
+    "related": ["ds.components"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-28",
+        "ref": "adr/0006#5-layout",
+        "why": "Spacing belongs to the parent, so components fit anywhere without margin fights."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-28",
+        "ref": "isoloop/isoloop#510",
+        "why": "In force from the PR that built Archeion's design system, the page shell and the build-time model."
+      }
+    ]
+  },
+  {
+    "id": "ds.type-scale",
+    "statement": "Type has a 5-step scale (xs, s, m, l, xl) with tabular numbers where digits line up; data views stay at the m step or below. The default font is the system stack, and a theme may swap in a webfont.",
+    "status": "decided",
+    "values": ["5 steps"],
+    "code": ["src/board/ds/tokens.css"],
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-28",
+        "ref": "adr/0006#6-type",
+        "why": "Dense data reads better small and aligned, and a system font needs no download."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-28",
+        "ref": "isoloop/isoloop#510",
+        "why": "In force from the PR that built Archeion's design system, the page shell and the build-time model."
+      }
+    ]
+  },
+  {
+    "id": "ds.chart-toolkit",
+    "statement": "Charts share one toolkit: scales, axes, a legend, a tooltip and SVG helpers.",
+    "status": "decided",
+    "code": ["src/board/ds/chart.js"],
+    "target": "0.1.0",
+    "related": ["ds.chart-slots"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-28",
+        "ref": "adr/0006#7-charts",
+        "why": "Each view drawing its own axes would look and behave differently."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-28",
+        "ref": "isoloop/isoloop#510",
+        "why": "In force from the PR that built Archeion's design system, the page shell and the build-time model."
+      }
+    ]
+  },
+  {
+    "id": "ds.css-layers",
+    "statement": "CSS uses `@layer` (reset, tokens, base, layout, components, views), each class is prefixed with its owner, a component or a view, and there are no utility classes.",
+    "status": "decided",
+    "code": ["src/board/ds/tokens.css"],
+    "target": "0.1.0",
+    "related": ["ds.prefix"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-28",
+        "ref": "adr/0006#8-css",
+        "why": "Layers settle precedence without specificity fights, and owner prefixes show where a style comes from."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-28",
+        "ref": "isoloop/isoloop#510",
+        "why": "In force from the PR that built Archeion's design system, the page shell and the build-time model."
+      }
+    ]
+  },
+  {
+    "id": "ds.prefix",
+    "statement": "Tokens use the prefix `--ar-` and classes `.ar-`, from Archeion's name.",
+    "status": "decided",
+    "values": ["--ar-", "ar-"],
+    "code": ["src/board/ds/tokens.css"],
+    "target": "0.1.0",
+    "related": ["ds.css-layers"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-28",
+        "ref": "adr/0006#8-css",
+        "why": "Owner-prefixed names show at a glance which styles are the product's."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-28",
+        "ref": "isoloop/isoloop#510",
+        "why": "In force from the PR that built Archeion's design system, the page shell and the build-time model."
+      },
+      {
+        "type": "clarified",
+        "date": "2026-11-28",
+        "ref": "adr/0006#8-css",
+        "why": "Moved from isoloop into Archeion, worded for any repo.",
+        "prev": "Tokens use the prefix `--ar-` and classes `.ar-`, from Archeion's name, used the same way everywhere so a rename stays one mechanical pass."
+      }
+    ]
+  },
+  {
+    "id": "ds.specimen",
+    "statement": "`archeion build --specimen` writes a page with every token, type step, layout primitive, component and chart part.",
+    "status": "decided",
+    "code": ["src/board/specimen.js"],
+    "target": "0.1.0",
+    "related": ["ds.tests"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-28",
+        "ref": "adr/0006#9-specimen-and-tests",
+        "why": "One page to review the design system without opening every view."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-28",
+        "ref": "isoloop/isoloop#510",
+        "why": "In force from the PR that built Archeion's design system, the page shell and the build-time model."
+      },
+      {
+        "type": "clarified",
+        "date": "2026-11-28",
+        "ref": "adr/0006#9-specimen-and-tests",
+        "why": "Moved from isoloop into Archeion, worded for any repo.",
+        "prev": "`rules:board --specimen` writes a page with every token, type step, layout primitive, component and chart part."
+      }
+    ]
+  },
+  {
+    "id": "ds.tests",
+    "statement": "The design system is tested for WCAG AA contrast in both themes, for the literal ban, with unit tests per component, and with a headless smoke test of every view and the specimen at 2 widths in both themes; there are no pixel snapshots.",
+    "status": "decided",
+    "code": ["src/ds.test.ts", "src/smoke.ts"],
+    "target": "0.1.0",
+    "related": ["ds.literal-ban", "ds.specimen"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-28",
+        "ref": "adr/0006#9-specimen-and-tests",
+        "why": "These catch what breaks in practice (unreadable colours, drift, broken markup, overflow, errors) without snapshots that fail on every intended change."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-28",
+        "ref": "isoloop/isoloop#510",
+        "why": "In force from the PR that built Archeion's design system, the page shell and the build-time model."
+      }
+    ]
+  }
+]

@@ -1,0 +1,377 @@
+[
+  {
+    "id": "cmd.skill",
+    "statement": "A skill provides the `/archeion` slash command and does the judgement work: `init` and `update`.",
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-28",
+        "ref": "adr/0002#two-parts",
+        "why": "Reading ADRs and deciding what the rules are needs an agent."
+      }
+    ]
+  },
+  {
+    "id": "cmd.cli",
+    "statement": "The `archeion` command, from `@sabbz/archeion`, does the exact work: `serve`, `build`, `check` and `ship`. `/archeion run` and `/archeion build` call it.",
+    "status": "decided",
+    "code": ["src/cli.ts", "bin/archeion.js"],
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-28",
+        "ref": "adr/0002#two-parts",
+        "why": "Serving, building and checking must give the same result with or without an agent."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-28",
+        "ref": "#4",
+        "why": "Built in the @sabbz/archeion package."
+      }
+    ]
+  },
+  {
+    "id": "cmd.init",
+    "statement": "`/archeion init` runs once: it finds the ADRs, proposes concepts, extracts the rules and records the current commit in `state.json`. With `archeion.json` already there it stops and points to `update`; `--force` starts over.",
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-28",
+        "ref": "adr/0002#the-slash-commands",
+        "why": "Setup is a one-time job; running it twice by mistake must be safe."
+      }
+    ]
+  },
+  {
+    "id": "cmd.init-prs",
+    "statement": "`/archeion init` shows the rule counts, then asks whether to open one PR for everything or one PR per concept.",
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-28",
+        "ref": "adr/0002#the-slash-commands",
+        "why": "A PR per rule would flood the review queue; the counts make the choice obvious."
+      }
+    ]
+  },
+  {
+    "id": "cmd.init-asks",
+    "statement": "`/archeion init` asks before adding `Rules:` lines to the user's ADRs, and offers a CI workflow that runs `archeion check`.",
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-28",
+        "ref": "adr/0002#the-slash-commands",
+        "why": "Editing someone's ADRs uninvited would put people off."
+      }
+    ]
+  },
+  {
+    "id": "cmd.update",
+    "statement": "`/archeion update` reads the ADR changes since the commit in `state.json`, falling back to its date if that commit is gone, adds new rules and events in a PR, and moves `state.json` forward.",
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-28",
+        "ref": "adr/0002#the-slash-commands",
+        "why": "A commit is exact; a date can miss or repeat same-day changes."
+      }
+    ]
+  },
+  {
+    "id": "cmd.serve",
+    "statement": "`archeion serve` serves the page on localhost only, on port 2724 or the next free port above it, and rebuilds it when the Archeion folder or an ADR changes.",
+    "status": "decided",
+    "values": ["port 2724", "next free port"],
+    "code": ["src/serve.ts"],
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-28",
+        "ref": "adr/0002#the-slash-commands",
+        "why": "A fixed port keeps the URL the same; localhost keeps it off the network."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-28",
+        "ref": "#4",
+        "why": "Built in the @sabbz/archeion package."
+      }
+    ]
+  },
+  {
+    "id": "cmd.build",
+    "statement": "`archeion build` writes `web/` in the Archeion folder, or `--out <dir>`, with `--base <path>` for a sub-path: one self-contained `index.html` and `rules.json`.",
+    "status": "decided",
+    "code": ["src/build.ts"],
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-28",
+        "ref": "adr/0002#the-slash-commands",
+        "why": "A self-contained page drops into any host or site."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-28",
+        "ref": "#4",
+        "why": "Built in the @sabbz/archeion package."
+      }
+    ]
+  },
+  {
+    "id": "cmd.ship",
+    "statement": "`archeion ship <version>` makes every rule whose `target` is that version `active`, with `since`, a `shipped` event dated by the tag, and no `target`.",
+    "status": "decided",
+    "code": ["src/ship.ts"],
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-28",
+        "ref": "adr/0002#cli-only",
+        "why": "Shipped events are generated, never typed by hand."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-28",
+        "ref": "#4",
+        "why": "Built in the @sabbz/archeion package."
+      }
+    ]
+  },
+  {
+    "id": "cmd.strict-flags",
+    "statement": "Every `archeion` command rejects a flag it doesn't know, with exit code 2.",
+    "status": "decided",
+    "code": ["src/cli.ts"],
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-28",
+        "ref": "adr/0004#6-strict-flags",
+        "why": "An ignored `--dry` once marked 30 rules as shipped by mistake."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-28",
+        "ref": "#4",
+        "why": "Built in the @sabbz/archeion package."
+      }
+    ]
+  },
+  {
+    "id": "cmd.ship-dry",
+    "statement": "`archeion ship --dry` lists the rules it would ship and writes nothing.",
+    "status": "decided",
+    "code": ["src/ship.ts"],
+    "target": "0.1.0",
+    "related": ["cmd.ship"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-28",
+        "ref": "adr/0004#6-strict-flags",
+        "why": "A release step should be safe to preview."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-28",
+        "ref": "#4",
+        "why": "Built in the @sabbz/archeion package."
+      }
+    ]
+  },
+  {
+    "id": "cmd.check",
+    "statement": "`archeion check` fails on a malformed registry, an unknown or repeated id, a broken ADR ref, a status that doesn't match its fields and events, a `Rules:` line naming an unknown rule, a missing `prev`, a `code` path that doesn't exist, an unknown keyword, and a README out of date.",
+    "status": "decided",
+    "knob": "`pnpm rules:check`",
+    "code": ["src/check.ts"],
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-27",
+        "ref": "adr/0004#1-archeion-check",
+        "why": "Each of these is a way the registry could quietly be wrong."
+      },
+      {
+        "type": "amended",
+        "date": "2026-11-27",
+        "ref": "adr/0004#1-archeion-check",
+        "why": "Repo rules have their own fields and events to check.",
+        "prev": "`pnpm rules:check` runs in CI. It fails on a malformed registry, an unknown or repeated id, a broken ADR ref, a status that doesn't match its fields and events, a missing `code` path or an out-of-date README."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-27",
+        "ref": "isoloop/isoloop#483",
+        "why": "In force from the PR that built the rules registry."
+      },
+      {
+        "type": "clarified",
+        "date": "2026-11-28",
+        "ref": "adr/0004#1-archeion-check",
+        "why": "Moved from isoloop into Archeion, worded for any repo.",
+        "prev": "`pnpm rules:check` runs in CI. It fails on a malformed registry, an unknown or repeated id, a broken ADR ref, a status that doesn't match its fields and events, a repo rule with a version or a shipped event, a missing `code` path or an out-of-date README."
+      }
+    ]
+  },
+  {
+    "id": "cmd.ship-due",
+    "statement": "`archeion check` fails when a `decided` or `proposed` rule's `target` is at or below the version the repo's packages are at. Previews never trigger it.",
+    "status": "decided",
+    "code": ["src/check.ts"],
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-27",
+        "ref": "adr/0004#2-a-target-already-reached",
+        "why": "The version PR that sets a version is where its rules ship."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-27",
+        "ref": "isoloop/isoloop#483",
+        "why": "In force from the PR that built the rules registry."
+      },
+      {
+        "type": "clarified",
+        "date": "2026-11-28",
+        "ref": "adr/0004#2-a-target-already-reached",
+        "why": "Moved from isoloop into Archeion, worded for any repo.",
+        "prev": "`rules:check` fails when a `decided` or `proposed` rule's `target` is at or below the packages' version. Previews such as `0.2.0-next.3` never trigger it."
+      }
+    ]
+  },
+  {
+    "id": "cmd.readme",
+    "statement": "`archeion build` writes `rules/README.md`, which is committed: per concept, a table of rules, then each rule's history.",
+    "status": "decided",
+    "knob": "`pnpm rules:build`",
+    "code": ["src/build.ts"],
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-27",
+        "ref": "adr/0004#3-the-readme",
+        "why": "Agents and GitHub readers get every fact and every why in one file, with no tooling."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-27",
+        "ref": "isoloop/isoloop#483",
+        "why": "In force from the PR that built the rules registry."
+      },
+      {
+        "type": "clarified",
+        "date": "2026-11-28",
+        "ref": "adr/0004#3-the-readme",
+        "why": "Moved from isoloop into Archeion, worded for any repo.",
+        "prev": "`pnpm rules:build` writes `docs/rules/README.md`, which is committed: per concept, a table of rules, then each rule's history."
+      }
+    ]
+  },
+  {
+    "id": "cmd.page",
+    "statement": "`archeion build` writes one self-contained page with the registry inlined to `web/index.html` in the Archeion folder, which is gitignored; `archeion serve` serves the same page.",
+    "status": "decided",
+    "knob": "`pnpm rules:board`",
+    "code": ["src/build.ts", "src/board/"],
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-27",
+        "ref": "adr/0004#4-the-page",
+        "why": "The board is the view for reading across concepts and over time."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-27",
+        "ref": "isoloop/isoloop#483",
+        "why": "In force from the PR that built the rules registry."
+      },
+      {
+        "type": "amended",
+        "date": "2026-11-28",
+        "ref": "adr/0004#4-the-page",
+        "why": "The page is now a shell with view modules on Archeion's design system.",
+        "prev": "`pnpm rules:board` writes one self-contained page with the registry inlined to `.rules-board/index.html`, which is gitignored, and opens it. It has the Board, a rule drawer and the Agenda by day or by version."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-28",
+        "ref": "isoloop/isoloop#510",
+        "why": "The shell and the design system are in force from this PR."
+      },
+      {
+        "type": "amended",
+        "date": "2026-11-28",
+        "ref": "adr/0004#4-the-page",
+        "why": "The Keywords tab, the keyword and symbol filters and the drawer's keywords are built.",
+        "prev": "`pnpm rules:board` writes one self-contained page with the registry inlined to `.rules-board/index.html`, which is gitignored, and opens it. The page is a shell with one tab per view, built from Archeion's design system; it has the Board, a rule drawer and the Agenda by day or by version."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-28",
+        "ref": "isoloop/isoloop#514",
+        "why": "The keyword filters and the drawer's keywords are in force from this PR."
+      },
+      {
+        "type": "clarified",
+        "date": "2026-11-28",
+        "ref": "adr/0004#4-the-page",
+        "why": "Moved from isoloop into Archeion, worded for any repo.",
+        "prev": "`pnpm rules:board` writes one self-contained page with the registry inlined to `.rules-board/index.html`, which is gitignored, and opens it. The page is a shell with one tab per view, built from Archeion's design system; it has the Board, a rule drawer, the Agenda by day or by version, the Hive, the Keywords tab and the Timeline. Keyword chips and a symbol picker filter every tab, and the drawer lists a rule's keywords, its symbols and the rules in other concepts that share its keywords."
+      }
+    ]
+  },
+  {
+    "id": "cmd.config",
+    "statement": "`archeion.json` holds what's particular to a repo: the title, the ADR folder, the ADR number from which `Rules:` lines are required, the GitHub owner and repo for links, the theme and the link cap.",
+    "status": "decided",
+    "code": ["src/config.ts"],
+    "target": "0.1.0",
+    "related": ["view.modules"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-28",
+        "ref": "adr/0004#5-the-config",
+        "why": "The scripts hold nothing about Isoloop, so the tooling can move to another repo unchanged."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-28",
+        "ref": "isoloop/isoloop#510",
+        "why": "In force from the PR that built Archeion's design system, the page shell and the build-time model."
+      },
+      {
+        "type": "clarified",
+        "date": "2026-11-28",
+        "ref": "adr/0004#5-the-config",
+        "why": "Moved from isoloop into Archeion, worded for any repo.",
+        "prev": "One config file holds what's particular to a repo: the title, the rules and ADR folders, the ADR number from which `Rules:` lines are required, the GitHub owner and repo for links, and where the page is written."
+      }
+    ]
+  }
+]
