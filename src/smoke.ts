@@ -1,15 +1,15 @@
-// `pnpm rules:smoke` (ADR 0026, amended 2026-11-28): builds the rules page and
-// the specimen, then opens every tab in headless Chromium at 2 widths in both
-// themes. It fails on a console error, a page error, a sideways scroll or an
-// empty view, and opens one rule's drawer on each run. No pixel snapshots.
-// It runs in ci.yml's browser job, where Chromium is installed.
+// `pnpm smoke`: builds the page and the specimen for a repo (the demo fixture
+// by default, or the repo given as the first argument), then opens every tab
+// in headless Chromium at 2 widths in both themes. It fails on a console
+// error, a page error, a sideways scroll or an empty view, and opens one
+// rule's drawer on each run. No pixel snapshots.
 /* oxlint-disable no-await-in-loop -- one page at a time, so each run sees a fresh browser page and failures read in order */
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { boardData, readBoardSources, renderBoard } from './build.ts';
-import { REPO_ROOT } from './config.ts';
+import { loadConfig, useWorkspace } from './config.ts';
 import { readAdrs, readRegistry } from './registry.ts';
 
 export const WIDTHS = [1280, 400] as const;
@@ -17,7 +17,10 @@ export const THEMES = ['light', 'dark'] as const;
 
 async function main(): Promise<void> {
   const dir = mkdtempSync(join(tmpdir(), 'rules-smoke-'));
-  const data = boardData(readRegistry(REPO_ROOT), readAdrs(REPO_ROOT));
+  const repoRoot = process.argv[2] ?? join(import.meta.dirname, '../fixtures/demo');
+  const home = join(repoRoot, '.archeion');
+  useWorkspace({ repoRoot, home, config: loadConfig(home) });
+  const data = boardData(readRegistry(repoRoot), readAdrs(repoRoot));
   const pages = [
     { name: 'board', path: join(dir, 'index.html'), specimen: false },
     { name: 'specimen', path: join(dir, 'specimen.html'), specimen: true },
@@ -77,7 +80,7 @@ async function main(): Promise<void> {
   for (const f of failures) console.log(`error   ${f}`);
   console.log(
     failures.length === 0
-      ? `rules:smoke passed: ${runs} view runs`
+      ? `smoke passed: ${runs} view runs`
       : `rules:smoke: ${failures.length} problem(s)`,
   );
   if (failures.length > 0) process.exitCode = 1;

@@ -10,7 +10,32 @@ It comes in three parts:
 
 ## Status
 
-Not released. Archeion is being built inside [isoloop](https://github.com/isoloop/isoloop) (`scripts/rules/`, [ADR 0026](https://github.com/isoloop/isoloop/blob/main/docs/adr/0026-rules-registry.md)), where it runs on that project's real registry. It moves here, with its history, once it's finished. See [ADR 0001](docs/adr/0001-what-this-repo-is.md).
+Not released yet. The code moved here from [isoloop](https://github.com/isoloop/isoloop), where it was built on that project's real registry (527 rules), with its history. The first preview will be `@sabbz/archeion@0.1.0-next.0`.
+
+## The command
+
+```sh
+npx @sabbz/archeion <command>
+```
+
+| Command | What it does |
+| --- | --- |
+| `serve` | The site on localhost, on port 2724 or the next free one, rebuilt when a rule or an ADR changes. |
+| `build` | The rules `README.md` and the site: `web/index.html` (self-contained) and `web/rules.json`. `--out <dir>` and `--base <path>` for hosting it elsewhere. |
+| `check` | Validates the registry: fields, ids, events, ADR refs and `Rules:` lines, and that the README is current. For CI. |
+| `ship <version>` | Marks the rules planned for `<version>` as shipped. `--dry` lists them without writing. |
+
+Every command takes `--root <dir>` and rejects flags it doesn't know.
+
+Everything lives in one folder, `.archeion/` by default ([ADR 0002](docs/adr/0002-commands-and-layout.md)):
+
+```
+.archeion/
+  archeion.json   config; it also marks the folder
+  rules/          the registry and its generated README.md
+  state.json      the last processed commit
+  web/            the built site (gitignored)
+```
 
 ## Licence
 

@@ -1,6 +1,6 @@
 // The literal ban (ADR 0026, amended 2026-11-28): outside the token files, the
 // page's sources may not write a colour, a font size, a font family or a
-// spacing value; they use tokens. rules:check runs it on scripts/rules/board/.
+// spacing value; they use tokens. scripts/literals.ts runs it on src/board/.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import type { Problem } from './registry.ts';

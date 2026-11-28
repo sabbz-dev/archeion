@@ -2,14 +2,17 @@
 // disk. check.ts, build.ts, ship.ts and pr.ts share this module; none of it
 // needs a dependency.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { CONFIG } from './config.ts';
+import { join, posix } from 'node:path';
+import { cfg, homeRel } from './config.ts';
 
-export const RULES_DIR: string = CONFIG.rulesDir;
-export const ADR_DIR: string = CONFIG.adrDir;
-export const README = `${RULES_DIR}/README.md`;
-export const CONCEPTS_FILE = `${RULES_DIR}/concepts.json`;
-export const KEYWORDS_FILE = `${RULES_DIR}/keywords.json`;
+// Paths relative to the repo root, read from the current workspace.
+/** The registry folder: `rules/` in the Archeion folder. */
+export const rulesDir = (): string => (homeRel() === '.' ? 'rules' : `${homeRel()}/rules`);
+/** The ADR folder, from the config. */
+export const adrDir = (): string => cfg().adrDir;
+export const readmePath = (): string => `${rulesDir()}/README.md`;
+export const conceptsFile = (): string => `${rulesDir()}/concepts.json`;
+export const keywordsFile = (): string => `${rulesDir()}/keywords.json`;
 /** Files in the rules folder that hold no rules. */
 export const NOT_RULE_FILES: Set<string> = new Set([
   'concepts.json',
@@ -134,7 +137,7 @@ export interface Adr {
 }
 
 /** From this ADR on, every decision and amendment has a `Rules:` line from the start (decision 11). */
-export const RULES_LINES_FROM: string = CONFIG.rulesLinesFrom;
+export const rulesLinesFrom = (): string => cfg().rulesLinesFrom;
 
 export interface Problem {
   file: string;
@@ -169,21 +172,22 @@ export function parseRef(ref: string): Ref | undefined {
   return undefined;
 }
 
-const GITHUB = `https://github.com/${CONFIG.github.owner}`;
-const REPO = CONFIG.github.repo;
-
-/** Where a ref points, for the board (absolute) or the README (`relativeAdr` from docs/rules). */
+/** Where a ref points, for the board (absolute) or the README (`relativeAdr`: from the rules folder). */
 export function refUrl(ref: Ref, adrs: Map<string, Adr>, relativeAdr: boolean): string | undefined {
+  const { owner, repo } = cfg().github;
+  const gh = owner && repo ? `https://github.com/${owner}` : undefined;
   if (ref.kind === 'adr') {
     const adr = adrs.get(ref.number);
     if (!adr) return undefined;
-    const base = relativeAdr
-      ? `../adr/${adr.file}`
-      : `${GITHUB}/${REPO}/blob/main/${ADR_DIR}/${adr.file}`;
+    let base: string;
+    if (relativeAdr) base = `${posix.relative(rulesDir(), adrDir())}/${adr.file}`;
+    else if (gh) base = `${gh}/${repo}/blob/main/${adrDir()}/${adr.file}`;
+    else return undefined;
     return ref.anchor ? `${base}#${ref.anchor}` : base;
   }
-  if (ref.kind === 'issue') return `${GITHUB}/${ref.repo ?? REPO}/issues/${ref.number}`;
-  return `${GITHUB}/${REPO}/releases/tag/${ref.tag}`;
+  if (!gh) return undefined;
+  if (ref.kind === 'issue') return `${gh}/${ref.repo ?? repo}/issues/${ref.number}`;
+  return `${gh}/${repo}/releases/tag/${ref.tag}`;
 }
 
 /** A short label: `ADR 0007 · 1. Supervise the bus like an isolate`, `#390`, `v0.1.0`. */
@@ -350,7 +354,7 @@ export function parseAdr(file: string, md: string): Adr | undefined {
 
 export function readAdrs(root: string): Map<string, Adr> {
   const out = new Map<string, Adr>();
-  const dir = join(root, ADR_DIR);
+  const dir = join(root, adrDir());
   if (!existsSync(dir)) return out;
   const files = readdirSync(dir);
   files.sort();
@@ -364,14 +368,14 @@ export function readAdrs(root: string): Map<string, Adr> {
 // --- The registry on disk -----------------------------------------------------
 
 export function readRegistry(root: string): Registry {
-  const dir = join(root, RULES_DIR);
-  const concepts: unknown = JSON.parse(readFileSync(join(root, CONCEPTS_FILE), 'utf8'));
+  const dir = join(root, rulesDir());
+  const concepts: unknown = JSON.parse(readFileSync(join(root, conceptsFile()), 'utf8'));
   const files: RuleFile[] = [];
   const names = readdirSync(dir);
   names.sort();
   for (const name of names) {
     if (!name.endsWith('.json') || NOT_RULE_FILES.has(name)) continue;
-    const path = `${RULES_DIR}/${name}`;
+    const path = `${rulesDir()}/${name}`;
     let data: unknown;
     try {
       data = JSON.parse(readFileSync(join(root, path), 'utf8'));
@@ -380,7 +384,7 @@ export function readRegistry(root: string): Registry {
     }
     files.push({ path, concept: name.slice(0, -'.json'.length), data });
   }
-  const kwPath = join(root, KEYWORDS_FILE);
+  const kwPath = join(root, keywordsFile());
   if (!existsSync(kwPath)) return { concepts, files };
   let keywords: unknown;
   try {
@@ -438,8 +442,8 @@ export function compareVersions(a: string, b: string): number {
 /** The fixed group's version, from the public packages' manifests (undefined when they differ). */
 export function packagesVersion(root: string): string | undefined {
   const versions = new Set<string>();
-  if (!CONFIG.packagesDir) return undefined;
-  const dir = join(root, CONFIG.packagesDir);
+  if (!cfg().packagesDir) return undefined;
+  const dir = join(root, cfg().packagesDir);
   if (!existsSync(dir)) return undefined;
   for (const d of readdirSync(dir, { withFileTypes: true })) {
     if (!d.isDirectory()) continue;
