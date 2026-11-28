@@ -1,6 +1,6 @@
 # ADR 0002: Commands and layout
 
-- **Status:** Proposed
+- **Status:** Accepted 2026-11-28 (#1)
 - **Date:** 2026-11-28
 
 ## Context
