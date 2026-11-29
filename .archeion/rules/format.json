@@ -242,7 +242,7 @@
   },
   {
     "id": "fmt.refs",
-    "statement": "An event's `ref` is something a reader can open: `adr/NNNN#anchor` for an ADR heading (the anchor is required), `#N`, `repo#N` or `owner/repo#N` for a PR or issue, and `vX.Y.Z` for a release tag.",
+    "statement": "An event's `ref` is something a reader can open: `adr/NNNN#anchor` for an ADR heading, `<kind>/<name>#anchor` for a heading in a source document (the anchor is required for both), `#N`, `repo#N` or `owner/repo#N` for a PR or issue, and `vX.Y.Z` for a release tag.",
     "status": "decided",
     "target": "0.1.0",
     "events": [
@@ -271,6 +271,88 @@
         "ref": "adr/0003#7-refs",
         "why": "Moved from isoloop into Archeion, worded for any repo.",
         "prev": "An event's `ref` is something a reader can open on GitHub: `adr/NNNN#anchor` for an ADR heading (the anchor is required), `#N` or `repo#N` for a PR or an issue, or `vX.Y.Z` for a release tag. Each event type takes only the ref kinds in decision 6's table, and grilling notes and agent memory are never a source."
+      },
+      {
+        "type": "amended",
+        "date": "2026-11-29",
+        "ref": "adr/0003#amended-2026-11-29-proposals-without-a-target-and-refs-to-rfcs-and-plans",
+        "why": "Facts decided in an RFC or a plan can cite where they were decided.",
+        "prev": "An event's `ref` is something a reader can open: `adr/NNNN#anchor` for an ADR heading (the anchor is required), `#N`, `repo#N` or `owner/repo#N` for a PR or issue, and `vX.Y.Z` for a release tag."
+      }
+    ]
+  },
+  {
+    "id": "fmt.target",
+    "statement": "A `decided` rule has a `target`, the version it's planned for. A `proposed` rule may have one, and gains one in the change that decides it.",
+    "status": "decided",
+    "target": "0.1.0",
+    "related": ["fmt.statuses", "cmd.ship-due"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0003#amended-2026-11-29-proposals-without-a-target-and-refs-to-rfcs-and-plans",
+        "why": "A proposal often has no version yet, and a made-up one records a date nobody chose."
+      }
+    ]
+  },
+  {
+    "id": "fmt.sources",
+    "statement": "`archeion.json` may name folders of other decision documents under `sources`, each with a kind, such as `rfc` or `plan`. A source ref names a file by its leading number when it has one, otherwise by its file name without `.md`.",
+    "status": "decided",
+    "target": "0.1.0",
+    "related": ["fmt.refs", "cmd.config"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0003#amended-2026-11-29-proposals-without-a-target-and-refs-to-rfcs-and-plans",
+        "why": "Folder names are the repo's own words, and moving a folder is one line of config."
+      }
+    ]
+  },
+  {
+    "id": "fmt.source-ref-events",
+    "statement": "A source ref is accepted by every event type that accepts an ADR ref.",
+    "status": "decided",
+    "target": "0.1.0",
+    "related": ["fmt.refs"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0003#amended-2026-11-29-proposals-without-a-target-and-refs-to-rfcs-and-plans",
+        "why": "Some facts are decided only in a plan, so `decided` has to accept one; narrowing later is easier than widening."
+      }
+    ]
+  },
+  {
+    "id": "fmt.sources-no-rules-lines",
+    "statement": "Source documents take no `Rules:` lines and are not paired with rule changes; only ADRs are.",
+    "status": "decided",
+    "target": "0.1.0",
+    "related": ["fmt.rules-lines-sections", "fmt.sources"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0003#amended-2026-11-29-proposals-without-a-target-and-refs-to-rfcs-and-plans",
+        "why": "Plans record intent and change often; pairing them would label nearly every plan edit."
+      }
+    ]
+  },
+  {
+    "id": "fmt.source-links",
+    "statement": "On the page and in the README, a source ref links to its heading on GitHub through `github.owner` and `github.repo`, as an ADR ref does, labelled with its kind.",
+    "status": "decided",
+    "target": "0.1.0",
+    "related": ["fmt.refs", "fmt.sources"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0003#amended-2026-11-29-proposals-without-a-target-and-refs-to-rfcs-and-plans",
+        "why": "A reader opens a source ref the same way as an ADR ref."
       }
     ]
   },
