@@ -1,8 +1,11 @@
 /* The Hive tab (owner: hive). Sizes, colours and opacities come from tokens;
    the SVG is drawn at its box's size, so strokes and text are real pixels. */
 @layer views {
+  /* Never the scroll anchor: when the info box grows, the browser keeps the
+     plot still instead of the panel, so the dot under the pointer stays put. */
   .ar-hive-side {
     min-width: 0;
+    overflow-anchor: none;
   }
   .ar-hive-info {
     font-size: var(--ar-text-s);
