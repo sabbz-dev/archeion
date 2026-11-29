@@ -6,7 +6,15 @@
     overflow: auto;
     padding: 0 var(--ar-space-4) var(--ar-space-4) 0;
   }
+  /* The grid fills its column: the label column has a set width and the days
+     share the rest equally, each at least --ar-timeline-day wide. Below that the
+     grid is wider than the column and scrolls sideways, with the labels pinned.
+     --ar-tl-days is the number of days shown, set on the table. */
   .ar-timeline-grid {
+    --ar-tl-label: var(--ar-timeline-label-max);
+    width: 100%;
+    min-width: calc(var(--ar-tl-label) + var(--ar-tl-days) * var(--ar-timeline-day));
+    table-layout: fixed;
     border-collapse: separate;
     border-spacing: 0;
     font-size: var(--ar-text-s);
@@ -41,18 +49,21 @@
   .ar-timeline-grid thead th:first-child {
     left: 0;
     z-index: 3;
+    width: var(--ar-tl-label);
   }
   .ar-timeline-grid tbody th {
     position: sticky;
     left: 0;
     z-index: 1;
-    max-width: var(--ar-timeline-label-max);
     padding: 0 var(--ar-space-3) 0 var(--ar-space-4);
-    overflow: hidden;
     text-align: left;
+    color: var(--ar-fg);
+  }
+  .ar-timeline-label {
+    display: block;
+    overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    color: var(--ar-fg);
   }
   .ar-timeline-n {
     margin-left: var(--ar-space-2);
@@ -76,12 +87,19 @@
       var(--ar-sunk) var(--ar-timeline-hatch) var(--ar-timeline-hatch-gap)
     );
   }
+  /* A cell is two layers: the cell button fills it (its empty area and "+n"
+     list the cell's events), and each event's mark is a button above it that
+     opens its rule. */
+  .ar-timeline-slot {
+    position: relative;
+    height: 100%;
+  }
   .ar-timeline-cell {
+    position: absolute;
+    inset: 0;
     display: flex;
-    flex-wrap: wrap;
-    align-content: center;
+    align-items: center;
     justify-content: center;
-    gap: var(--ar-hairline);
     width: 100%;
     height: 100%;
     padding: var(--ar-hairline);
@@ -102,7 +120,57 @@
     background: var(--ar-selected);
     box-shadow: inset 0 0 0 var(--ar-rule) var(--ar-accent);
   }
+  /* Marks wrap onto a second row when the cell is narrow; the rows share the
+     cell's height. */
+  .ar-timeline-marks {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: stretch;
+    align-items: stretch;
+    justify-content: center;
+    column-gap: var(--ar-hairline);
+    padding: var(--ar-hairline);
+    pointer-events: none;
+  }
+  /* A mark's hit area grows to fill its share of the cell, up to
+     --ar-timeline-hit wide, and never below the symbol's own size; the symbol
+     inside keeps its size. */
+  .ar-timeline-mark {
+    display: inline-flex;
+    flex: 1 1 var(--ar-marker);
+    align-items: center;
+    justify-content: center;
+    min-width: var(--ar-marker);
+    max-width: var(--ar-timeline-hit);
+    padding: 0;
+    border: 0;
+    border-radius: var(--ar-radius-s);
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+  .ar-timeline-mark .ar-symbol-icon {
+    flex: none;
+  }
+  .ar-timeline-mark:hover,
+  .ar-timeline-mark[data-lit] {
+    background: var(--ar-hover);
+    box-shadow: inset 0 0 0 var(--ar-hairline) var(--ar-accent);
+  }
+  .ar-timeline-mark[aria-current='true'] {
+    background: var(--ar-selected);
+    box-shadow: inset 0 0 0 var(--ar-rule) var(--ar-accent);
+  }
+  .ar-timeline-mark:focus-visible {
+    outline: var(--ar-rule) solid var(--ar-focus);
+    outline-offset: calc(var(--ar-rule) * -1);
+  }
   .ar-timeline-more {
+    flex: none;
+    align-self: center;
     font-family: var(--ar-font-mono);
     font-size: var(--ar-text-xs);
     color: var(--ar-muted);
@@ -222,8 +290,10 @@
   }
 
   @media (max-width: 760px) {
+    .ar-timeline-grid {
+      --ar-tl-label: var(--ar-timeline-label-max-narrow);
+    }
     .ar-timeline-grid tbody th {
-      max-width: var(--ar-timeline-label-max-narrow);
       padding-left: var(--ar-space-2);
     }
     .ar-timeline-event {
