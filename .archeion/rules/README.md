@@ -10,7 +10,7 @@ Where Archeion keeps its files in a repo, and how it finds them. Prefix `layout`
 | --- | --- | --- | --- | --- |
 | `layout.one-folder` | Everything Archeion writes lives in one folder, `.archeion/` by default or one the user chooses: `archeion.json`, `rules/` and `state.json` are committed, and `web/` is gitignored. |  | decided | target `0.1.0` |
 | `layout.state` | `state.json` holds the last processed commit and its commit date, `{ "commit", "date" }`; a file with only `commit` still works while that commit exists. |  | decided | target `0.1.0` |
-| `layout.marker` | `archeion.json` marks the Archeion folder. Commands look in `.archeion/` first, then search the repo skipping `node_modules`; `--root` always wins, and two markers is an error that names both. |  | decided | target `0.1.0` |
+| `layout.marker` | `archeion.json` marks the Archeion folder. Commands look in `.archeion/` first, then search the repo skipping `node_modules`; `--root` always wins and also decides the repo, whose root is the git top level of the `--root` folder; two markers is an error that names both. |  | decided | target `0.1.0` |
 
 ### `layout.one-folder`
 
@@ -35,12 +35,13 @@ History:
 ### `layout.marker`
 
 - **Code:** `src/config.ts`
-- **Why:** A folder moved anywhere is found again, with no pointer file outside it.
+- **Why:** Run with `--root` at another repo, the commands read the ADRs of the checkout they ran from.
 
 History:
 
 - 2026-11-28 · decided · [ADR 0002 · One folder](../../docs/adr/0002-commands-and-layout.md#one-folder) · A folder moved anywhere is found again, with no pointer file outside it.
 - 2026-11-28 · built · [#4](https://github.com/sabbz-dev/archeion/issues/4) · Built in the @sabbz/archeion package.
+- 2026-11-29 · clarified · [ADR 0002 · Clarified 2026-11-29: the root folder decides the repo](../../docs/adr/0002-commands-and-layout.md#clarified-2026-11-29-the-root-folder-decides-the-repo) · Run with `--root` at another repo, the commands read the ADRs of the checkout they ran from. Before: `archeion.json` marks the Archeion folder. Commands look in `.archeion/` first, then search the repo skipping `node_modules`; `--root` always wins, and two markers is an error that names both.
 
 ## Commands
 
@@ -863,17 +864,17 @@ The tabs of the page and the links between rules. Prefix `view`.
 | `view.status-shapes` | Status shows by shape as well as colour: a solid dot for active, a ring for decided, a dashed ring for proposed, a struck mark for rejected or withdrawn, and a square for superseded. |  | decided | target `0.1.0` |
 | `view.agenda` | The Agenda lists events newest first, grouped by day or by the first release dated on or after them, 200 to a page, and stops at the As of date when it's in the past. |  | decided | target `0.1.0` |
 | `view.map` | The Map draws every rule as a point and each concept as a region placed near the concepts it links to most, with its most connected rules at its centre, laid out once from every rule so filters never move a point; it pans, zooms, goes to a region by name, and arrow keys move to the nearest rule. |  | decided | target `0.1.0` |
-| `view.link-defaults` | The Hive starts with `related`, same-ADR-section and shared-symbol links on and shared-`code` links off; the Map starts with `related` and same-ADR-section links on; the reader turns each kind on and off. |  | decided | target `0.1.0` |
+| `view.link-defaults` | The Hive starts with `related`, same-ADR-section and shared-symbol links on and shared-`code` links off, remembered under a new key; the Map starts with `related` and same-ADR-section links on; the reader turns each kind on and off. |  | decided | target `0.1.0` |
 | `view.as-of-steps` | The As of slider steps over the days that have events; `[` and `]` step it, and "Back to today" shows whenever it isn't today. |  | decided | target `0.1.0` |
 | `view.keys` | Keys: `1` to `6` choose a tab, `/` searches, `j` and `k` step through rules, `f` opens or minimises the drawer, `t` switches a chart to its table, Escape closes the panel and `?` lists every key. |  | decided | target `0.1.0` |
 | `view.chart-tables` | Every chart, Hive, Map and Timeline, has a keyboard path and a table that shows the same data. |  | decided | target `0.1.0` |
 | `view.breakpoints` | Below 1180 pixels the rule panel covers the page, and below 760 pixels the drawer opens over the page behind a scrim. |  | decided | target `0.1.0` |
 | `view.scale` | The page stays responsive at 2,000 rules, and its colours meet WCAG AA in every theme and mode Archeion ships. |  | decided | target `0.1.0` |
-| `view.theme-dialog` | The page has a read-only theme dialog that shows the theme in use, where each brand token comes from, and the contrast results in each mode. |  | decided | target `0.1.0` |
+| `view.theme-dialog` | The page has a read-only theme dialog, opened from the top bar, that lists each brand token with its value and source, the dark colours as derived or set, the names of token overrides, and the contrast results in each mode. |  | decided | target `0.1.0` |
 | `view.six-tabs` | The page has six tabs, routed by the URL's hash: Board, Agenda, Hive, Map, Timeline and Sources, and one tab fills the main column at a time. | `6 tabs` | decided | target `0.1.0` |
-| `view.sources-tab` | The Sources tab holds the views of the whole registry: the keyword map, which ADRs feed which concepts, and the treemap of `code` paths. |  | decided | target `0.1.0` |
-| `view.health-filter` | Health is a section of the filter drawer that lists each kind of health warning with its count; choosing one filters every tab to the rules it names. |  | decided | target `0.1.0` |
-| `view.as-of-changes` | With As of in the past, the As of control shows how many rules changed since that day and opens a list, grouped by kind, of the rules added, removed or changed in status or wording. |  | decided | target `0.1.0` |
+| `view.sources-tab` | The Sources tab holds the views of the whole registry, switched in its heading: Keywords, the keyword map; ADRs, a Sankey of the rules each ADR gives each concept; and Code, a treemap of the cited paths; each with a table in place of the old keyword Glossary and "Most cited" table. |  | decided | target `0.1.0` |
+| `view.health-filter` | Health is a section of the filter drawer that lists each health check with its count; a check that names rules filters every tab to them, one check at a time, and a check that names ADR files or concepts opens a list. |  | decided | target `0.1.0` |
+| `view.as-of-changes` | With As of in the past, the As of control shows how many rules changed since that day and opens, also with `c`, a list grouped as Added since, Ended since, Status changed and Wording changed, which ignores the status filter. |  | decided | target `0.1.0` |
 | `view.search` | Search matches the statement, id, knob, `code`, errors, aliases, symbols, event refs and whys, and keyword labels, and every word must match. |  | decided | target `0.1.0` |
 | `view.changed-since` | "Changed since" marks a rule whose status or statement differs from today. |  | decided | target `0.1.0` |
 | `view.timeline-cells` | A Timeline cell shows at most 3 rows of marks and a 4th row "+n" for the rest; each mark opens its own rule, and a selected rule's marks stay at full strength while the others fade. |  | decided | target `0.1.0` |
@@ -1263,7 +1264,7 @@ Tokens, components, layout, type and charts behind the page. Prefix `ds`.
 | `ds.theme-sections` | `theme.json` has four sections: `brand` (light brand tokens), `dark` (optional dark brand tokens), `modes` (the modes it supports) and `tokens` (any semantic or component token by name); `archeion check` fails on an unknown key or an invalid value. |  | decided | target `0.1.0` |
 | `ds.brand-tokens` | A theme sets 15 brand tokens: background, surface, text, muted text, border, accent, accent text, success, warning, danger, sans font, mono font, base font size, radius and density; every other token is derived from them. |  | decided | target `0.1.0` |
 | `ds.modes` | Light is required; without `dark` the page derives dark from the light tokens, and a theme whose `modes` names one mode shows only that mode, with the theme switch hidden. |  | decided | target `0.1.0` |
-| `ds.default-theme` | The default theme embeds Geist and Geist Mono, uses a blue accent, a 14-pixel base size, a 6-pixel radius and roomy density, which spaces the page 1.3 times as wide as compact. |  | decided | target `0.1.0` |
+| `ds.default-theme` | The default theme embeds Geist and Geist Mono as variable fonts, each only while the theme keeps it, and uses a blue accent, a 14-pixel base size, a 6-pixel radius and roomy density, which spaces the page 1.3 times as wide as compact. |  | decided | target `0.1.0` |
 | `ds.host-look` | The page fits a host site as a standalone file, themed to match and served under the host's path with `build --base`; mounting it inside a host page is left to a later decision. |  | decided | target `0.1.0` |
 | `ds.theme-derived` | `archeion build` derives every token from the brand tokens and writes plain values into the page, so the browser computes no colours. |  | decided | target `0.1.0` |
 | `ds.theme-valid` | A theme's colours are hex, its base size is 10 to 24 pixels and its radius 0 to 24, its `tokens` keys name tokens that exist, and no value contains `;`, `{`, `}`, `<` or `>`. |  | decided | target `0.1.0` |

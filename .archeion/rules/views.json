@@ -522,7 +522,7 @@
   },
   {
     "id": "view.link-defaults",
-    "statement": "The Hive starts with `related`, same-ADR-section and shared-symbol links on and shared-`code` links off; the Map starts with `related` and same-ADR-section links on; the reader turns each kind on and off.",
+    "statement": "The Hive starts with `related`, same-ADR-section and shared-symbol links on and shared-`code` links off, remembered under a new key; the Map starts with `related` and same-ADR-section links on; the reader turns each kind on and off.",
     "status": "decided",
     "target": "0.1.0",
     "events": [
@@ -620,7 +620,7 @@
   },
   {
     "id": "view.theme-dialog",
-    "statement": "The page has a read-only theme dialog that shows the theme in use, where each brand token comes from, and the contrast results in each mode.",
+    "statement": "The page has a read-only theme dialog, opened from the top bar, that lists each brand token with its value and source, the dark colours as derived or set, the names of token overrides, and the contrast results in each mode.",
     "status": "decided",
     "target": "0.1.0",
     "events": [
@@ -657,7 +657,7 @@
   },
   {
     "id": "view.sources-tab",
-    "statement": "The Sources tab holds the views of the whole registry: the keyword map, which ADRs feed which concepts, and the treemap of `code` paths.",
+    "statement": "The Sources tab holds the views of the whole registry, switched in its heading: Keywords, the keyword map; ADRs, a Sankey of the rules each ADR gives each concept; and Code, a treemap of the cited paths; each with a table in place of the old keyword Glossary and \"Most cited\" table.",
     "related": ["view.six-tabs", "view.panel-sources"],
     "status": "decided",
     "target": "0.1.0",
@@ -672,7 +672,7 @@
   },
   {
     "id": "view.health-filter",
-    "statement": "Health is a section of the filter drawer that lists each kind of health warning with its count; choosing one filters every tab to the rules it names.",
+    "statement": "Health is a section of the filter drawer that lists each health check with its count; a check that names rules filters every tab to them, one check at a time, and a check that names ADR files or concepts opens a list.",
     "related": ["view.drawer"],
     "status": "decided",
     "target": "0.1.0",
@@ -687,7 +687,7 @@
   },
   {
     "id": "view.as-of-changes",
-    "statement": "With As of in the past, the As of control shows how many rules changed since that day and opens a list, grouped by kind, of the rules added, removed or changed in status or wording.",
+    "statement": "With As of in the past, the As of control shows how many rules changed since that day and opens, also with `c`, a list grouped as Added since, Ended since, Status changed and Wording changed, which ignores the status filter.",
     "related": ["view.as-of", "view.changed-since"],
     "status": "decided",
     "target": "0.1.0",

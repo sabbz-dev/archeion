@@ -43,7 +43,7 @@
   },
   {
     "id": "layout.marker",
-    "statement": "`archeion.json` marks the Archeion folder. Commands look in `.archeion/` first, then search the repo skipping `node_modules`; `--root` always wins, and two markers is an error that names both.",
+    "statement": "`archeion.json` marks the Archeion folder. Commands look in `.archeion/` first, then search the repo skipping `node_modules`; `--root` always wins and also decides the repo, whose root is the git top level of the `--root` folder; two markers is an error that names both.",
     "status": "decided",
     "code": ["src/config.ts"],
     "target": "0.1.0",
@@ -59,6 +59,13 @@
         "date": "2026-11-28",
         "ref": "#4",
         "why": "Built in the @sabbz/archeion package."
+      },
+      {
+        "type": "clarified",
+        "date": "2026-11-29",
+        "ref": "adr/0002#clarified-2026-11-29-the-root-folder-decides-the-repo",
+        "why": "Run with `--root` at another repo, the commands read the ADRs of the checkout they ran from.",
+        "prev": "`archeion.json` marks the Archeion folder. Commands look in `.archeion/` first, then search the repo skipping `node_modules`; `--root` always wins, and two markers is an error that names both."
       }
     ]
   }

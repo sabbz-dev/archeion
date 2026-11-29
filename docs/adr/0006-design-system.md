@@ -102,7 +102,7 @@ Rules: `ds.tokens`, `ds.chart-slots`, `ds.type-scale`, `ds.theme-file`, `ds.them
 
 Proposed 2026-11-29, waiting for review. The default font was grilled after the redesign was built (question 30); the rest was settled while building it (#30).
 
-**The default font.** The default theme embeds Geist and Geist Mono in the page, two weights each, so it looks the same on every machine and works offline. A theme that names other fonts leaves them out, and its fonts come from the host site or fall back to the system's.
+**The default font.** The default theme embeds Geist and Geist Mono in the page, so it looks the same on every machine and works offline. As built (#39), each is one variable font file covering every weight, which adds about 200 KB to the page, not the 60 KB the grill estimated: the variable files were smaller than separate files for the weights the page uses. Each family is embedded only while the theme's `fontSans` or `fontMono` is still the default, so a theme that names its own font leaves that file out, and its fonts come from the host site or fall back to the system's. The fonts load with `font-display: swap`, so text shows at once in a fallback font. The files are kept in the repo with their OFL licence, and nothing fetches them at build or run time.
 
 **Derived at build time.** `archeion build` derives a theme's every token from its brand tokens and writes plain values into the page; the browser computes no colours. Derived sizes follow fixed steps: spacing is 0, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8 and 12 times 4 pixels times the density (1 for compact, 1.3 for roomy); type is 0.79, 0.86, 1, 1.2 and 1.6 times the base size; radii are 0.67, 1 and 1.4 times the radius.
 

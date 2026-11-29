@@ -116,17 +116,30 @@ The page has six tabs: Board, Agenda, Hive, Map, Timeline and Sources, and `1` t
 
 Health is a section at the bottom of the filter drawer. It lists each kind of health warning with its count, such as rules without keywords, and choosing one filters every tab to the rules it names. It counts as one active filter.
 
+As built (#38):
+
+- The Sources tab has three views, Keywords, ADRs and Code, switched in the column's heading; Keywords opens first, and the choice is remembered when the browser allows. Keywords is the keyword map; ADRs is a Sankey of the rules each ADR gives each concept; Code is a treemap of the cited paths, grouped by folder.
+- **The old keyword Glossary is gone,** and so is the treemap's "Most cited" table: each view's table, the keyword table and the table of every code path, takes their place. This drops a view the old page had, against decision 1's promise that nothing is lost, so it's marked for the maintainer's review.
+- The keyword map lays out every keyword whatever the keyword filter says, and follows every other filter, the search and As of. Picking a keyword shows its definition, its ties as chips, its rules and a button that filters every tab by it.
+- All three charts share one keyboard path: the arrow keys move to the nearest mark in that direction, counting distance off the arrow's line double, and Enter picks it as a click would. Switching view, or between a chart and its table, starts at the top of the column.
+- Below 760 pixels the keyword map labels only the picked keyword, its ties and the cursor, and the Sankey shows ADR numbers without counts.
+- A Health check that names rules is a filter that holds one check at a time, counted over the rules the statuses, concepts and keyword leave; a check with none is disabled. A check that names ADR files or concepts opens a list instead, and a listed concept toggles the concept filter.
+
 Rules: `view.six-tabs`, `view.sources-tab`, `view.health-filter`
 
 ### Amended 2026-11-29: link kinds, As of's changes and the theme dialog
 
 Proposed 2026-11-29, waiting for review. Grilled with the sixth tab. This changes decisions 10, 12 and 15.
 
-**Hive's link kinds.** The Hive starts with `related`, same-ADR-section and shared-symbol links on, and shared-`code` links off. The Map keeps decision 10's defaults. In isoloop's registry every `related` link stays inside one concept, so with decision 10's defaults the Hive drew 39 links.
+**Hive's link kinds.** The Hive starts with `related`, same-ADR-section and shared-symbol links on, and shared-`code` links off. The Map keeps decision 10's defaults. In isoloop's registry every `related` link stays inside one concept, so with decision 10's defaults the Hive drew 39 links; with shared symbols it draws 157. The choice is remembered under a new key, so a reader's old choice doesn't hide the new default.
 
-**What changed.** With As of in the past, the As of control shows how many rules changed since that day. Choosing the count opens a list in the main column of the rules added, removed, and changed in status or wording between that day and today, grouped by kind; each rule opens in the panel. It replaces the old page's Compare view, which the first build removed.
+**What changed.** With As of in the past, the As of control shows how many rules changed since that day. Choosing the count, or pressing `c`, opens a list in the main column of the rules added, removed, and changed in status or wording between that day and today, grouped by kind; each rule opens in the panel. It replaces the old page's Compare view, which the first build removed. As built (#39):
 
-**The theme dialog** shows the theme in use, where each brand token comes from (the shipped default or `.archeion/theme.json`), and the contrast results in each mode. It's read-only: a static page can't save a file, so a theme is changed in the file.
+- The groups are Added since (the rule didn't exist then), Ended since (its status became withdrawn, rejected or superseded), Status changed and Wording changed, in that order of precedence; a rule appears once, and a status change that also reworded shows both, with the earlier status or wording.
+- The list ignores the status filter, which would hide every rule that ended, and follows the concepts, the keyword and the search; the count follows the same set.
+- `c` opens and closes the list while As of is in the past, and choosing a tab closes it. Escape closes, in order, a dialog, the search field, the panel, the drawer at phone width, then the list.
+
+**The theme dialog** shows the theme in use, where each brand token comes from (the shipped default or `.archeion/theme.json`), and the contrast results in each mode. It's read-only: a static page can't save a file, so a theme is changed in the file. As built (#39), it opens from a Theme button in the top bar, an icon below 760 pixels, and lists each brand token with its value and source, the dark colours as derived or set, the names of any token overrides without their values, and the 13 contrast pairs per mode as pass or below the ratio needed.
 
 Rules: `view.link-defaults`, `view.as-of-changes`, `view.theme-dialog`
 
@@ -141,6 +154,10 @@ Proposed 2026-11-29, waiting for review. Settled while building the shell (#30).
 - Each tab handles `t` and its own chart keys; the shell lists every key.
 - Board columns stay collapsed while the page is open, and are remembered when the browser allows.
 - Below 760 pixels the tab key hints are hidden and the title is shortened, so the top bar fits.
+- The selected tab is kept in view in the tab row, which scrolls sideways at narrow widths (#38).
+- A filter count of 0 isn't shown, on the rail or on the phone's Filters button (#39).
+- The panel's "Decided in" shows the ADR section's title, or its anchor when the build has no title for it, never the raw ref (#39).
+- The panel's "No keywords" note says the keyword filter and the keyword map can't find such rules (#38, #39).
 
 Rules: `view.search`, `view.changed-since`, `view.board`, `view.keys`
 
