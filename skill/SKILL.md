@@ -14,7 +14,7 @@ The layout, the commands and the format are fixed by Archeion's ADRs: [0002](../
 | Command | Use |
 | --- | --- |
 | `archeion build [--out <dir>] [--base <path>] [--specimen]` | Writes `rules/README.md` and the site (`web/index.html`, `web/rules.json`). Run it after every registry change. |
-| `archeion check` | Validates the registry. Run it before you show or commit anything; exit code 0 means it passed. |
+| `archeion check [--base <rev>] [--no-rules] [--rules-moved] [--record]` | Validates the registry, and pairs ADR changes with rule changes since the commit in `state.json` ([ADR 0007](../docs/adr/0007-pairing-adr-changes-with-rule-changes.md)). Run it before you show or commit anything; exit code 0 means it passed. `--record` writes `HEAD` to `state.json` after a pass. |
 | `archeion serve [--port <n>]` | The site on localhost, port 2724 or the next free one, rebuilt on change. |
 | `archeion ship <version> [--date YYYY-MM-DD] [--dry]` | Marks the rules targeting `<version>` as shipped. Try `--dry` first. |
 
@@ -39,13 +39,13 @@ Every command takes `--root <dir>` and rejects flags it doesn't know (exit code 
 5. **Run `archeion build`, then `archeion check`,** and fix every failure before showing anything.
 6. **Show the counts** (total and per concept), the mismatches you found, and anything you couldn't settle. Then ask: **one PR for everything, or one PR per concept?**
 7. **Ask before adding `Rules:` lines** to the user's ADRs (it edits their files). Offer the CI workflow that runs `archeion check`.
-8. Write `state.json` as `{ "commit": "<git rev-parse HEAD>" }`, then open the PRs. Each PR body lists every rule (id, status, statement) and the open points.
+8. Run `archeion check --record` to write the current commit and its date to `state.json`, then open the PRs. Each PR body lists every rule (id, status, statement) and the open points.
 
 ## update
 
 1. Read `git log <state.commit>..HEAD -- <adr folder>`; if that commit is gone, use its date and say so.
 2. For each changed ADR, decide per fact: a **new rule**, or an event on an existing one (`amended`, `clarified`, `superseded`, `withdrawn`, `removed`, `corrected`, `reopened`). Never delete a rule or change an id.
-3. Run `archeion build` and `archeion check`, open one PR, and move `state.json` to the new commit in the same PR.
+3. Run `archeion build` and commit the rule changes on the PR branch. Then run `archeion check --record`, which pairs the committed changes and moves `state.json` to that commit once everything passes; commit `state.json` and open one PR.
 
 ## Writing rules
 
