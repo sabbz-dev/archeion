@@ -278,6 +278,12 @@
         "ref": "adr/0003#amended-2026-11-29-proposals-without-a-target-and-refs-to-rfcs-and-plans",
         "why": "Facts decided in an RFC or a plan can cite where they were decided.",
         "prev": "An event's `ref` is something a reader can open: `adr/NNNN#anchor` for an ADR heading (the anchor is required), `#N`, `repo#N` or `owner/repo#N` for a PR or issue, and `vX.Y.Z` for a release tag."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#18",
+        "why": "Source refs parse and resolve from this PR."
       }
     ]
   },
@@ -293,6 +299,12 @@
         "date": "2026-11-29",
         "ref": "adr/0003#amended-2026-11-29-proposals-without-a-target-and-refs-to-rfcs-and-plans",
         "why": "A proposal often has no version yet, and a made-up one records a date nobody chose."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#18",
+        "why": "Proposals without a target pass the check from this PR."
       }
     ]
   },
@@ -308,6 +320,12 @@
         "date": "2026-11-29",
         "ref": "adr/0003#amended-2026-11-29-proposals-without-a-target-and-refs-to-rfcs-and-plans",
         "why": "Folder names are the repo's own words, and moving a folder is one line of config."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#18",
+        "why": "The check reads the config's sources folders from this PR."
       }
     ]
   },
@@ -323,6 +341,12 @@
         "date": "2026-11-29",
         "ref": "adr/0003#amended-2026-11-29-proposals-without-a-target-and-refs-to-rfcs-and-plans",
         "why": "Some facts are decided only in a plan, so `decided` has to accept one; narrowing later is easier than widening."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#18",
+        "why": "Source refs are accepted wherever ADR refs are from this PR."
       }
     ]
   },
@@ -338,6 +362,12 @@
         "date": "2026-11-29",
         "ref": "adr/0003#amended-2026-11-29-proposals-without-a-target-and-refs-to-rfcs-and-plans",
         "why": "Plans record intent and change often; pairing them would label nearly every plan edit."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#18",
+        "why": "Source documents are read for headings only, from this PR."
       }
     ]
   },
@@ -353,6 +383,12 @@
         "date": "2026-11-29",
         "ref": "adr/0003#amended-2026-11-29-proposals-without-a-target-and-refs-to-rfcs-and-plans",
         "why": "A reader opens a source ref the same way as an ADR ref."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#18",
+        "why": "The README and the page link source refs from this PR."
       }
     ]
   },
