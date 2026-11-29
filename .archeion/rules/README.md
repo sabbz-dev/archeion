@@ -47,9 +47,16 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 
 | Rule | Statement | Values | Status | Version |
 | --- | --- | --- | --- | --- |
-| `cmd.skill` | A skill provides the `/archeion` slash command and does the judgement work: `init` and `update`. |  | decided | target `0.1.0` |
-| `cmd.cli` | The `archeion` command, from `@sabbz/archeion`, does the exact work: `serve`, `build`, `check` and `ship`. `/archeion run` and `/archeion build` call it. |  | decided | target `0.1.0` |
-| `cmd.init` | `/archeion init` runs once: it finds the ADRs, proposes concepts, extracts the rules and records the current commit and its date in `state.json` with `archeion check --record`. With `archeion.json` already there it stops and points to `update`; `--force` starts over. |  | decided | target `0.1.0` |
+| `cmd.skill` | A skill provides the `/archeion` slash command and does the judgement work: `init` and `update`. It ships in the npm package, and `archeion skill` installs it into the repo. |  | decided | target `0.1.0` |
+| `cmd.skill-install` | `skill/` is in the package's `files`, and `archeion skill` writes the skill into the repo; running it again updates it. |  | decided | target `0.1.0` |
+| `cmd.skill-folders` | `archeion skill` always writes `.agents/skills/archeion/`, also writes `.claude/skills/archeion/` when the repo root has `.claude/` or `CLAUDE.md`, and writes nothing else; `--dir <path>` writes that one folder instead. It reports each folder it wrote and why. |  | decided | target `0.1.0` |
+| `cmd.skill-overwrite` | `archeion skill` writes nothing over an identical copy, replaces a copy still matching the fingerprint in its frontmatter, and refuses an edited copy, naming the file, unless given `--force`. |  | decided | target `0.1.0` |
+| `cmd.skill-committed` | The installed skill folders are committed, so a team shares one version; an upgrade is one PR: bump the version, run `archeion skill`, commit. |  | decided | target `0.1.0` |
+| `cmd.skill-version-notice` | `archeion check` prints a notice, without failing, when a skill copy in `.agents/skills/archeion/` or `.claude/skills/archeion/` names a different version from the CLI's. |  | decided | target `0.1.0` |
+| `cmd.skill-runs-cli` | The skill runs the repo's own `node_modules/.bin/archeion` when there is one, and otherwise `npx @sabbz/archeion@<version>` at its own exact version, adding nothing to the repo; without Node 22.12 or later it stops and says so. |  | decided | target `0.1.0` |
+| `cmd.skill-links` | The package build rewrites the skill's relative ADR links to GitHub at the release's tag, `https://github.com/sabbz-dev/archeion/blob/v<version>/docs/adr/…`. |  | decided | target `0.1.0` |
+| `cmd.cli` | The `archeion` command, from `@sabbz/archeion`, does the exact work: `serve`, `build`, `check`, `ship` and `skill`. `/archeion run` and `/archeion build` call it. |  | decided | target `0.1.0` |
+| `cmd.init` | `/archeion init` runs once: it finds the ADRs, proposes concepts, extracts the rules and records the current commit and its date in `state.json` with `archeion check --record`. With `archeion.json` already there it stops and points to `update`; `--force` starts over. In a repo with a `package.json`, it asks once whether to install `@sabbz/archeion` as a devDependency pinned to its exact version or to keep using `npx`. |  | decided | target `0.1.0` |
 | `cmd.init-prs` | `/archeion init` shows the rule counts, then asks whether to open one PR for everything or one PR per concept. |  | decided | target `0.1.0` |
 | `cmd.init-asks` | `/archeion init` asks before adding `Rules:` lines to the user's ADRs, and offers a CI workflow that runs `archeion check`. |  | decided | target `0.1.0` |
 | `cmd.update` | `/archeion update` reads the ADR changes since the commit in `state.json`, falling back to its date if that commit is gone, adds new rules and events, commits them on a PR branch, then moves `state.json` forward with `archeion check --record` in the same PR. |  | decided | target `0.1.0` |
@@ -80,30 +87,96 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 
 ### `cmd.skill`
 
-- **Why:** Reading ADRs and deciding what the rules are needs an agent.
+- **Why:** The package published only `bin/` and `dist/`, so a user had no way to get the skill.
 
 History:
 
 - 2026-11-28 · decided · [ADR 0002 · Two parts](../../docs/adr/0002-commands-and-layout.md#two-parts) · Reading ADRs and deciding what the rules are needs an agent.
+- 2026-11-29 · amended · [ADR 0002 · Amended 2026-11-29: distributing the skill](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-distributing-the-skill) · The package published only `bin/` and `dist/`, so a user had no way to get the skill. Before: A skill provides the `/archeion` slash command and does the judgement work: `init` and `update`.
+
+### `cmd.skill-install`
+
+- **Related:** `cmd.skill`
+- **Why:** The skill and the CLI come from one package, so their versions always match.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0002 · Amended 2026-11-29: distributing the skill](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-distributing-the-skill) · The skill and the CLI come from one package, so their versions always match.
+
+### `cmd.skill-folders`
+
+- **Related:** `cmd.skill`
+- **Why:** Codex, Gemini CLI, Copilot and Cursor read `.agents/skills/`; Claude Code reads only `.claude/skills/`.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0002 · Amended 2026-11-29: distributing the skill](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-distributing-the-skill) · Codex, Gemini CLI, Copilot and Cursor read `.agents/skills/`; Claude Code reads only `.claude/skills/`.
+
+### `cmd.skill-overwrite`
+
+- **Related:** `cmd.skill`
+- **Why:** Upgrades replace unedited copies; a team's own edits are never lost without warning.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0002 · Amended 2026-11-29: distributing the skill](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-distributing-the-skill) · Upgrades replace unedited copies; a team's own edits are never lost without warning.
+
+### `cmd.skill-committed`
+
+- **Related:** `cmd.skill`
+- **Why:** A per-user install lets each person run a different version of the skill.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0002 · Amended 2026-11-29: distributing the skill](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-distributing-the-skill) · A per-user install lets each person run a different version of the skill.
+
+### `cmd.skill-version-notice`
+
+- **Related:** `cmd.skill`
+- **Why:** An outdated skill isn't a registry error, so it mustn't block CI.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0002 · Amended 2026-11-29: distributing the skill](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-distributing-the-skill) · An outdated skill isn't a registry error, so it mustn't block CI.
+
+### `cmd.skill-runs-cli`
+
+- **Related:** `cmd.skill`
+- **Why:** The skill and the CLI must agree, and the CLI's work done by hand would differ from CI's.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0002 · Amended 2026-11-29: how the skill runs the CLI](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-how-the-skill-runs-the-cli) · The skill and the CLI must agree, and the CLI's work done by hand would differ from CI's.
+
+### `cmd.skill-links`
+
+- **Related:** `cmd.skill`
+- **Why:** Relative links break once the skill is copied into another repo, and the tag matches the installed version.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0002 · Amended 2026-11-29: the skill links to tagged ADRs](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-the-skill-links-to-tagged-adrs) · Relative links break once the skill is copied into another repo, and the tag matches the installed version.
 
 ### `cmd.cli`
 
 - **Code:** `src/cli.ts`, `bin/archeion.js`
-- **Why:** Serving, building and checking must give the same result with or without an agent.
+- **Why:** Installing the skill is exact work, so it is a CLI command.
 
 History:
 
 - 2026-11-28 · decided · [ADR 0002 · Two parts](../../docs/adr/0002-commands-and-layout.md#two-parts) · Serving, building and checking must give the same result with or without an agent.
 - 2026-11-28 · built · [#4](https://github.com/sabbz-dev/archeion/issues/4) · Built in the @sabbz/archeion package.
+- 2026-11-29 · amended · [ADR 0002 · Amended 2026-11-29: distributing the skill](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-distributing-the-skill) · Installing the skill is exact work, so it is a CLI command. Before: The `archeion` command, from `@sabbz/archeion`, does the exact work: `serve`, `build`, `check` and `ship`. `/archeion run` and `/archeion build` call it.
 
 ### `cmd.init`
 
-- **Why:** `check --record` is the one writer of `state.json`, and it stores the date the fallback needs.
+- **Why:** Installing is faster and works offline, but many repos with ADRs aren't Node projects, so it is offered, never required.
 
 History:
 
 - 2026-11-28 · decided · [ADR 0002 · The slash commands](../../docs/adr/0002-commands-and-layout.md#the-slash-commands) · Setup is a one-time job; running it twice by mistake must be safe.
 - 2026-11-29 · amended · [ADR 0002 · Amended 2026-11-29: the state file](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-the-state-file) · `check --record` is the one writer of `state.json`, and it stores the date the fallback needs. Before: `/archeion init` runs once: it finds the ADRs, proposes concepts, extracts the rules and records the current commit in `state.json`. With `archeion.json` already there it stops and points to `update`; `--force` starts over.
+- 2026-11-29 · amended · [ADR 0002 · Amended 2026-11-29: how the skill runs the CLI](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-how-the-skill-runs-the-cli) · Installing is faster and works offline, but many repos with ADRs aren't Node projects, so it is offered, never required. Before: `/archeion init` runs once: it finds the ADRs, proposes concepts, extracts the rules and records the current commit and its date in `state.json` with `archeion check --record`. With `archeion.json` already there it stops and points to `update`; `--force` starts over.
 
 ### `cmd.init-prs`
 

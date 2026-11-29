@@ -1,6 +1,6 @@
 # ADR 0002: Commands and layout
 
-- **Status:** Accepted 2026-11-28 (#1); amended 2026-11-29 (#19)
+- **Status:** Accepted 2026-11-28 (#1); amended 2026-11-29 (#19); amended 2026-11-29 (proposed)
 - **Date:** 2026-11-28
 
 ## Context
@@ -90,6 +90,67 @@ Accepted 2026-11-29 (#19).
 `archeion serve` rebuilds the page and reloads open tabs when anything changes in the Archeion folder (except `web/`), the ADR folder, a `sources` folder ([ADR 0003](0003-the-registry-format.md), amended 2026-11-29) or the folder the page's own sources are read from. The last one matters when working on Archeion itself; `pnpm dev` runs `serve` from source for that.
 
 Rules: `cmd.serve`
+
+### Amended 2026-11-29: distributing the skill
+
+Proposed 2026-11-29, waiting for review.
+
+Decisions 1 and 2 said what the skill does but not how a user gets it. The package published only `bin/` and `dist/`, so the skill stayed in this repo.
+
+The skill ships in the npm package: `skill/` is in the package's `files`. A fifth CLI command, `archeion skill`, installs it into the repo, and running it again updates it. The CLI's commands are now `serve`, `build`, `check`, `ship` and `skill`.
+
+Agents read project skills from different folders. As far as the vendors' docs and secondary guides show, Codex, Gemini CLI, GitHub Copilot and Cursor read `.agents/skills/`, the shared folder of the Agent Skills standard; Claude Code reads only `.claude/skills/`. So `archeion skill`:
+
+- always writes `.agents/skills/archeion/`;
+- also writes `.claude/skills/archeion/` when the repo root has a `.claude/` folder or a `CLAUDE.md`;
+- writes nothing else;
+- with `--dir <path>`, writes that one folder instead of all of the above;
+- reports each folder it wrote and why, for example "found `CLAUDE.md`".
+
+Folders are relative to the repo root. Each copy names the Archeion version it came from, and a fingerprint of its own content, in its frontmatter.
+
+An existing copy is handled by what it contains:
+
+- **the same as the one being installed:** nothing is written;
+- **unedited since Archeion wrote it** (its content still matches its fingerprint): it's replaced, which is how an upgrade works;
+- **edited:** `archeion skill` refuses, names the file, and replaces it only with `--force`.
+
+The skill folders are committed, so a team shares one version. An upgrade is one PR: bump `@sabbz/archeion` (or the pinned version in the `npx` call), run `archeion skill`, commit.
+
+`archeion check` prints a notice, and doesn't fail, when a copy in `.agents/skills/archeion/` or `.claude/skills/archeion/` names a different version from the CLI's. A copy installed with `--dir` elsewhere isn't checked, since `check` doesn't know the folder.
+
+Rules: `cmd.skill`, `cmd.cli`, `cmd.skill-install`, `cmd.skill-folders`, `cmd.skill-overwrite`, `cmd.skill-committed`, `cmd.skill-version-notice`
+
+### Amended 2026-11-29: how the skill runs the CLI
+
+Proposed 2026-11-29, waiting for review.
+
+The skill runs the repo's own install when there is one (`node_modules/.bin/archeion`). Otherwise it runs `npx @sabbz/archeion@<version>`, where the version is the skill's own exact version, never the latest, and nothing is added to the repo. Both ways are equally supported.
+
+In a repo with a `package.json`, `/archeion init` asks once whether to install `@sabbz/archeion` as a devDependency pinned to that exact version, or to keep using `npx`. A repo without a `package.json` isn't asked.
+
+The CLI needs Node 22.12 or later. Without it, the skill stops and says so: it doesn't do the CLI's work by hand, since the result would differ from CI's.
+
+Rules: `cmd.skill-runs-cli`, `cmd.init`
+
+### Amended 2026-11-29: the skill links to tagged ADRs
+
+Proposed 2026-11-29, waiting for review.
+
+The skill points the agent at Archeion's ADRs. In this repo, `skill/SKILL.md` links to them relatively (`../docs/adr/…`), so the source stays readable. When the package is built, `scripts/build-package.ts` rewrites those links to GitHub at the release's tag, `https://github.com/sabbz-dev/archeion/blob/v<version>/docs/adr/…`, so an installed copy opens the ADRs its version was built from.
+
+Rules: `cmd.skill-links`
+
+### Alternatives considered for distributing the skill
+
+- **A Claude Code plugin marketplace in this repo:** one command for Claude Code users, but only them, and the skill would come from `main` rather than the installed version. It can be added later without changing any of the above.
+- **Writing `.claude/skills/` only:** misses every other agent.
+- **Detecting agent folders and writing only where one is found:** a repo whose agent leaves no folder, such as Codex with only an `AGENTS.md`, would get nothing.
+- **Writing all six known folders:** four would be redundant, since those agents read `.agents/skills/`.
+- **Linking to ADRs shipped in `node_modules`, or copying the facts into the skill:** an agent reading `node_modules`, or two copies of the format that drift.
+- **Requiring an install:** many repos with ADRs aren't Node projects and have no `package.json`.
+- **A per-user install in `~/.claude/skills/` or `~/.agents/skills/`:** each person's skill could be on a different version.
+- **Refusing every copy that differs:** every upgrade would need `--force`, which would also overwrite edited copies without telling them apart.
 
 ## Consequences
 
