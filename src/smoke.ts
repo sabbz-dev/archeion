@@ -68,6 +68,7 @@ async function main(): Promise<void> {
             await agendaRuns(tab, fail);
             await timelineRuns(tab, fail);
             await hiveRuns(tab, fail);
+            await mapRuns(tab, fail);
           }
           for (const e of errors) failures.push(`${page.name} at ${width}px, ${theme}: ${e}`);
           await tab.close();
@@ -211,6 +212,27 @@ async function hiveRuns(tab: Page, fail: (f: string) => void): Promise<void> {
     fail("t didn't show the Hive's table");
   await tab.keyboard.press('t');
   if ((await plot.count()) !== 1) fail("t didn't bring the Hive's plot back");
+}
+
+/** The Map tab: points drawn, the keyboard path into the panel, and the table in its place. */
+async function mapRuns(tab: Page, fail: (f: string) => void): Promise<void> {
+  if ((await tab.locator('[data-view="map"]').count()) === 0) return;
+  await tab.click('[data-view="map"]');
+  const dots = await tab.locator('#ar-map .ar-map-dot').count();
+  if (dots === 0) return fail('the map has no points');
+  await tab.focus('#ar-map');
+  await tab.keyboard.press('ArrowRight');
+  if ((await tab.locator('#ar-map .ar-map-dot[data-kbd]').count()) !== 1)
+    fail("an arrow key didn't put the cursor on a point");
+  await tab.keyboard.press('Enter');
+  if (await tab.locator('#panel').isHidden()) fail("Enter didn't open the rule in the panel");
+  await tab.keyboard.press('Escape');
+  await tab.click('[data-map-zoom="fit"]');
+  await tab.keyboard.press('t');
+  if ((await tab.locator('.ar-map-table tr[data-id]').count()) !== dots)
+    fail("the table doesn't list every point on the map");
+  await tab.keyboard.press('t');
+  if ((await tab.locator('#ar-map').count()) !== 1) fail("t didn't bring the map back");
 }
 
 /** The widest window in which the drawer covers the page (shell.css and shell.js match it). */
