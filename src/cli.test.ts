@@ -1,5 +1,13 @@
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -60,6 +68,15 @@ function quiet(): void {
   vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
 }
 
+/** Rewrites every Markdown and JSON file under `dir` with CRLF line endings, as a Windows checkout does. */
+function toCrlf(dir: string): void {
+  for (const e of readdirSync(dir, { withFileTypes: true, recursive: true })) {
+    if (!e.isFile() || !/\.(md|json)$/.test(e.name)) continue;
+    const p = join(e.parentPath, e.name);
+    writeFileSync(p, readFileSync(p, 'utf8').replace(/\r?\n/g, '\r\n'));
+  }
+}
+
 describe('the command line', () => {
   const cwd = process.cwd();
   afterEach(() => {
@@ -86,6 +103,21 @@ describe('the command line', () => {
     expect(existsSync(join(root, '.archeion/web/index.html'))).toBe(true);
     const data: unknown = JSON.parse(readFileSync(join(root, '.archeion/web/rules.json'), 'utf8'));
     expect(data).toMatchObject({ config: { title: 'Demo rules' } });
+    expect(await run(['check'])).toBe(0);
+  });
+
+  it('reads a checkout with CRLF line endings the same as one with LF', async () => {
+    quiet();
+    const lf = demo();
+    process.chdir(lf);
+    expect(await run(['build'])).toBe(0);
+    const crlf = demo();
+    toCrlf(crlf);
+    process.chdir(crlf);
+    expect(await run(['build'])).toBe(0);
+    const site = '.archeion/web/rules.json';
+    expect(readFileSync(join(crlf, site), 'utf8')).toBe(readFileSync(join(lf, site), 'utf8'));
+    toCrlf(join(crlf, '.archeion'));
     expect(await run(['check'])).toBe(0);
   });
 

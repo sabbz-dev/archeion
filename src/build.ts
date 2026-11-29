@@ -3,9 +3,9 @@
 // with the raw data. The page is board/shell.html with board/shell.css and
 // shell.js, then every view's CSS and JS from board/views/ (by file name), the
 // registry and the derived model inlined.
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { isAbsolute, join, relative, resolve } from 'node:path';
-import { cfg, type Workspace } from './config.ts';
+import { cfg, readText, type Workspace } from './config.ts';
 import { buildModel, buildSources } from './model.ts';
 import {
   type Adr,
@@ -145,7 +145,7 @@ export interface BoardSources {
   fontHref?: string;
 }
 
-const read = (p: string) => readFileSync(p, 'utf8');
+const read = (p: string) => readText(p);
 const inDir = (dir: string, ext: string) => {
   const files = readdirSync(dir).filter((f) => f.endsWith(ext));
   files.sort();
