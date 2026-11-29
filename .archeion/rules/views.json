@@ -2,9 +2,8 @@
   {
     "id": "view.tabs",
     "statement": "The rules page has six tabs, routed by the URL's hash: Board, Agenda, Hive, Keywords, Timeline and Sources.",
-    "status": "decided",
+    "status": "superseded",
     "values": ["6 tabs"],
-    "target": "0.1.0",
     "related": ["cmd.page", "view.modules"],
     "events": [
       {
@@ -18,12 +17,19 @@
         "date": "2026-11-28",
         "ref": "isoloop/isoloop#515",
         "why": "All six tabs are on the page from this PR, which added the last one, Sources."
+      },
+      {
+        "type": "superseded",
+        "date": "2026-11-29",
+        "ref": "adr/0008#2-five-tabs-one-column-at-a-time",
+        "why": "Five tabs, one column at a time: Keywords became a drawer facet and Sources part of the rule panel."
       }
-    ]
+    ],
+    "supersededBy": "view.five-tabs"
   },
   {
     "id": "view.modules",
-    "statement": "Each tab is its own module next to a small shell that holds the tabs, the shared filters, the theme and the rule drawer, and the build inlines them all into one page.",
+    "statement": "Each tab is its own module next to a shell that holds the top bar, the filter drawer and the rule panel, and the build inlines them all into one page.",
     "status": "decided",
     "code": ["src/board/shell.js", "src/board/views/"],
     "target": "0.1.0",
@@ -47,12 +53,19 @@
         "ref": "adr/0005#1-six-tabs",
         "why": "Moved from isoloop into Archeion, worded for any repo.",
         "prev": "Each tab is its own module next to a small shell that holds the tabs, the shared filters, the theme and the rule drawer, and `rules:board` inlines them into one self-contained page."
+      },
+      {
+        "type": "amended",
+        "date": "2026-11-29",
+        "ref": "adr/0008#2-five-tabs-one-column-at-a-time",
+        "why": "The shell now holds a top bar, a drawer and a panel instead of tabs, filters and a drawer.",
+        "prev": "Each tab is its own module next to a small shell that holds the tabs, the shared filters, the theme and the rule drawer, and the build inlines them all into one page."
       }
     ]
   },
   {
     "id": "view.hive",
-    "statement": "The Hive tab draws one axis per concept and a dot per rule, ordered by first event date and coloured by status, with links as curves between axes.",
+    "statement": "The Hive tab draws one axis per concept and a dot per rule, ordered by first event date and coloured by status, with links that cross concepts as curves between axes.",
     "status": "decided",
     "code": ["src/board/views/hive.js", "src/board/views/hive.css"],
     "target": "0.1.0",
@@ -69,15 +82,21 @@
         "date": "2026-11-28",
         "ref": "isoloop/isoloop#511",
         "why": "The Hive tab is on the board, built on the design system and the model's links."
+      },
+      {
+        "type": "amended",
+        "date": "2026-11-29",
+        "ref": "adr/0008#8-hive",
+        "why": "Links inside one concept are left out, since they lie along one axis.",
+        "prev": "The Hive tab draws one axis per concept and a dot per rule, ordered by first event date and coloured by status, with links as curves between axes."
       }
     ]
   },
   {
     "id": "view.keywords",
     "statement": "The Keywords tab holds the keyword glossary, each keyword with its definition and its rules by concept, and the keyword map, which joins keywords that tag the same rules.",
-    "status": "decided",
+    "status": "superseded",
     "code": ["src/board/views/keywords.js", "src/model.ts"],
-    "target": "0.1.0",
     "related": ["fmt.keywords", "view.tabs"],
     "events": [
       {
@@ -91,12 +110,19 @@
         "date": "2026-11-28",
         "ref": "isoloop/isoloop#514",
         "why": "The Keywords tab is in force from this PR."
+      },
+      {
+        "type": "superseded",
+        "date": "2026-11-29",
+        "ref": "adr/0008#4-the-filter-drawer",
+        "why": "Keywords became a facet in the filter drawer; the keyword map isn't carried over."
       }
-    ]
+    ],
+    "supersededBy": "view.keywords-facet"
   },
   {
     "id": "view.timeline",
-    "statement": "The Timeline tab shows every event in one lane per concept, by date, with release tags as lines, and a Churn heatmap counts `amended`, `clarified` and `corrected` events per concept and day.",
+    "statement": "The Timeline tab is a table, one row per concept and one column per day with release days marked, in two modes: Events, each mark coloured by one of five event families, and Churn, a 5-step heat ramp of `amended`, `clarified` and `corrected` events.",
     "status": "decided",
     "code": ["src/board/views/timeline.js", "src/board/ds/events.js"],
     "target": "0.1.0",
@@ -113,15 +139,21 @@
         "date": "2026-11-28",
         "ref": "isoloop/isoloop#512",
         "why": "The Timeline tab, with Churn, built on the design system."
+      },
+      {
+        "type": "amended",
+        "date": "2026-11-29",
+        "ref": "adr/0008#11-timeline",
+        "why": "As a table, the Timeline is its own keyboard path: arrow keys between cells, Enter lists a cell's events.",
+        "prev": "The Timeline tab shows every event in one lane per concept, by date, with release tags as lines, and a Churn heatmap counts `amended`, `clarified` and `corrected` events per concept and day."
       }
     ]
   },
   {
     "id": "view.sources",
     "statement": "The Sources tab shows which ADRs feed which concepts, a treemap of the `code` paths rules cite, and a Health list of where the registry is weak.",
-    "status": "decided",
+    "status": "superseded",
     "code": ["src/board/views/sources.js", "src/model.ts", "src/board/ds/chart.js"],
-    "target": "0.1.0",
     "related": ["view.tabs"],
     "events": [
       {
@@ -135,12 +167,19 @@
         "date": "2026-11-28",
         "ref": "isoloop/isoloop#515",
         "why": "The Sources tab, with Code and Health, is in force from this PR."
+      },
+      {
+        "type": "superseded",
+        "date": "2026-11-29",
+        "ref": "adr/0008#5-the-rule-panel",
+        "why": "Sources became a section of the rule panel; the ADR-to-concept view, the code treemap and the registry-wide Health list aren't carried over."
       }
-    ]
+    ],
+    "supersededBy": "view.panel-sources"
   },
   {
     "id": "view.as-of",
-    "statement": "Board, Agenda and Hive have an \"as of\" option that rebuilds each rule as it stood on a chosen date or release, and a diff that lists what changed between two points.",
+    "statement": "As of sits in the top bar and every tab follows it: a slider rebuilds each rule as it stood on a chosen day, and a diff lists what changed between two points.",
     "status": "decided",
     "code": ["src/model.ts", "src/board/shell.js"],
     "target": "0.1.0",
@@ -157,6 +196,13 @@
         "date": "2026-11-28",
         "ref": "isoloop/isoloop#513",
         "why": "The \"as of\" option and the Changes panel are built on Board, Agenda and Hive."
+      },
+      {
+        "type": "amended",
+        "date": "2026-11-29",
+        "ref": "adr/0008#12-as-of",
+        "why": "A reader looking at a past day sees it on every tab, not only Board, Agenda and Hive.",
+        "prev": "Board, Agenda and Hive have an \"as of\" option that rebuilds each rule as it stood on a chosen date or release, and a diff that lists what changed between two points."
       }
     ]
   },
@@ -248,6 +294,286 @@
         "date": "2026-11-28",
         "ref": "isoloop/isoloop#510",
         "why": "In force from the PR that built Archeion's design system, the page shell and the build-time model."
+      }
+    ]
+  },
+  {
+    "id": "view.page-stays",
+    "statement": "The page stays one self-contained HTML file with the registry inlined, with no UI framework or chart library and colours and sizes only from tokens; the build-time model and `rules.json` don't change.",
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0008#1-what-stays",
+        "why": "The redesign changes the page, not what it's built from or how it ships."
+      }
+    ]
+  },
+  {
+    "id": "view.five-tabs",
+    "statement": "The page has five tabs, routed by the URL's hash: Board, Agenda, Hive, Map and Timeline, and one tab fills the main column at a time.",
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0008#2-five-tabs-one-column-at-a-time",
+        "why": "The first Workbench put too much on one screen to follow; one column at a time keeps each view readable."
+      }
+    ]
+  },
+  {
+    "id": "view.top-bar",
+    "statement": "The top bar has two rows: the title, search and the theme controls, then the tabs with As of at the right; search is always visible, and at phone width the filters open from a button there.",
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0008#3-the-top-bar",
+        "why": "Search and the time a reader is looking at belong on every tab."
+      }
+    ]
+  },
+  {
+    "id": "view.drawer",
+    "statement": "Filters sit in a drawer on the left that minimises to a rail showing how many filters are active: one per chosen concept, one for a keyword, and one when the status set isn't the default.",
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0008#4-the-filter-drawer",
+        "why": "Filters stay one click away without taking the main column's width."
+      }
+    ]
+  },
+  {
+    "id": "view.status-filter",
+    "statement": "The default status set is active, decided and proposed, and a hidden status is filtered out rather than shown dimmed.",
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0008#4-the-filter-drawer",
+        "why": "Dimmed rules still cost the reader attention; hidden ones don't."
+      }
+    ]
+  },
+  {
+    "id": "view.keywords-facet",
+    "statement": "Keywords are a facet in the filter drawer, with their definitions and a find box, listing only keywords that tag a visible rule; choosing one narrows every tab.",
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0008#4-the-filter-drawer",
+        "why": "A keyword is a way to narrow what any tab shows, not a view of its own."
+      }
+    ]
+  },
+  {
+    "id": "view.panel",
+    "statement": "Choosing a rule on any tab opens it in one panel on the right, beside the main column on a wide screen and over the page below 1180 pixels; Escape closes it, and every rule has a link of its own.",
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0008#5-the-rule-panel",
+        "why": "The selected rule follows the reader from tab to tab without losing their place."
+      }
+    ]
+  },
+  {
+    "id": "view.panel-sections",
+    "statement": "The rule panel shows, in order: History (each event with its why and source, and the wording before each amendment), Related, Connected (by link kind, at most 24 per kind), Keywords and Sources.",
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0008#5-the-rule-panel",
+        "why": "Everything known about one rule in one place, with its story first."
+      }
+    ]
+  },
+  {
+    "id": "view.panel-sources",
+    "statement": "The rule panel's Sources section lists the ADR sections the rule was decided in, its `code` paths, and the health checks that name it, or \"no warnings\".",
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0008#5-the-rule-panel",
+        "why": "Where a fact comes from and lives is read per rule, so it moves from its own tab into the panel."
+      }
+    ]
+  },
+  {
+    "id": "view.board",
+    "statement": "The Board shows concepts as collapsible columns and rules as cards, each card with its status, its values as code and a \"changed since\" mark.",
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0008#6-board",
+        "why": "The maintainer wanted the Board kept as it was, restyled."
+      }
+    ]
+  },
+  {
+    "id": "view.status-shapes",
+    "statement": "Status shows by shape as well as colour: a solid dot for active, a ring for decided, a dashed ring for proposed, a struck mark for rejected or withdrawn, and a square for superseded.",
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0008#6-board",
+        "why": "Colour alone fails readers who can't tell the colours apart, and fails in print."
+      }
+    ]
+  },
+  {
+    "id": "view.agenda",
+    "statement": "The Agenda lists events newest first, grouped by day or by release, in pages, and stops at the As of date when it's in the past.",
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0008#7-agenda",
+        "why": "The Agenda idea is kept: what happened, in order."
+      }
+    ]
+  },
+  {
+    "id": "view.map",
+    "statement": "The Map draws every rule as a point and each concept as a region placed near the concepts it links to most, with its most connected rules at its centre; it pans, zooms, goes to a region by name, and arrow keys move to the nearest rule.",
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0008#9-map",
+        "why": "The connections as a page of their own, taken from the Map prototype."
+      }
+    ]
+  },
+  {
+    "id": "view.link-defaults",
+    "statement": "Hive and Map start with `related` and same-ADR-section links on, and shared-symbol and shared-code links off; the reader turns each kind on and off.",
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0008#10-link-kinds-shown-by-default",
+        "why": "All four kinds at once draw up to 2,139 links on isoloop's registry, too many to read."
+      }
+    ]
+  },
+  {
+    "id": "view.as-of-steps",
+    "statement": "The As of slider steps over the days that have events; `[` and `]` step it, and \"Back to today\" shows whenever it isn't today.",
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0008#12-as-of",
+        "why": "Days without events change nothing, so stepping over them saves the reader's time."
+      }
+    ]
+  },
+  {
+    "id": "view.keys",
+    "statement": "Keys: `1` to `5` choose a tab, `/` searches, `j` and `k` step through rules, `f` opens or minimises the drawer, `t` switches a chart to its table, Escape closes the panel and `?` lists every key.",
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0008#13-keyboard-and-tables",
+        "why": "Built for the keyboard from the start."
+      }
+    ]
+  },
+  {
+    "id": "view.chart-tables",
+    "statement": "Every chart, Hive, Map and Timeline, has a keyboard path and a table that shows the same data.",
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0008#13-keyboard-and-tables",
+        "why": "A chart a screen reader or keyboard can't use hides the registry from some readers; this was planned for 0.4.0 and comes in now."
+      }
+    ]
+  },
+  {
+    "id": "view.breakpoints",
+    "statement": "Below 1180 pixels the rule panel covers the page, and below 760 pixels the drawer opens over the page behind a scrim.",
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0008#14-narrow-screens-and-size",
+        "why": "The widths where the prototype stopped fitting side by side."
+      }
+    ]
+  },
+  {
+    "id": "view.scale",
+    "statement": "The page stays responsive at 2,000 rules, and its colours meet WCAG AA in every theme and mode Archeion ships.",
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0008#14-narrow-screens-and-size",
+        "why": "Planned for 0.4.0 and brought into the redesign, since adding them later means reworking it."
+      }
+    ]
+  },
+  {
+    "id": "view.theme-dialog",
+    "statement": "The page has a theme dialog that shows the theme in use as `theme.json`, lets a reader try changes live with a table of contrast results, rejects unknown keys and saves nothing.",
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0008#15-the-theme-dialog",
+        "why": "Matching a host site is quicker with the page open and the effect visible."
       }
     ]
   }

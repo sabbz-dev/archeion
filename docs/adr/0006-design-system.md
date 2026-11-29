@@ -1,6 +1,6 @@
 # ADR 0006: Design system
 
-- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#19)
+- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#19); amended 2026-11-29 (proposed)
 - **Date:** 2026-11-28
 - **From:** isoloop's [ADR 0026](https://github.com/isoloop/isoloop/blob/main/docs/adr/0026-rules-registry.md) (amended 2026-11-28: design system), grilled before any view was built.
 
@@ -73,6 +73,38 @@ Decision 3 also covers the page's scripts, every `.js` file under `src/board/`, 
 The check is a scanner of our own: it skips comments, strings, template text and regex literals, and fails on any number other than 0, 1 and 2 in code. A number that isn't geometry, such as a tab order or a list cap, passes only with `// literal-ok: <reason>` at the end of its line, or inside a `literal-ok-start: <reason>` and `literal-ok-end` block for sample data. A marker without a reason, or on a line with no number, fails.
 
 Rules: `ds.literal-ban`, `ds.literal-ok`
+
+### Amended 2026-11-29: themes and brand tokens
+
+Proposed 2026-11-29, waiting for review. Grilled with the redesign of the page ([ADR 0008](0008-the-page.md)).
+
+The page must be able to look like the site it's shipped in, such as a repo's documentation, rather than like Archeion or isoloop. This changes decisions 1, 2 and 6.
+
+**The theme file.** A repo's theme is `.archeion/theme.json`, in the Archeion folder. It's JSON only, so it runs no code and `archeion check` validates it without a library. It's optional: without it the page uses the default theme shipped in the package, and a repo's file is merged over that default key by key, so a file that changes only the accent and the font is two lines. CSS theme files and the `theme` key in `archeion.json` are removed; isoloop's `isoloop.css` moves to a `theme.json`.
+
+**Its sections.** `brand` holds the brand tokens for light. `dark` holds brand tokens for dark mode, and may be left out. `modes` lists the modes a theme supports, such as `["light"]`. `tokens` sets any semantic or component token by name. `archeion check` fails on an unknown key or an invalid value.
+
+**Brand tokens.** A theme sets 15 brand tokens: background, surface, text, muted text, border, accent, accent text, success, warning, danger, the sans and mono font families, the base font size, the corner radius and the density. Every other token is derived from them: hover states, focus rings, tints, the heat ramp, faded marks and the shades of each status. A theme may still override any semantic or component token in `tokens`.
+
+**Modes.** Light is required. Without `dark`, the page derives dark from the light tokens. A theme whose `modes` names one mode shows only that mode, and the page hides the theme switch.
+
+**Chart slots.** The 8 chart slots default to 8 hues 45° apart around the accent, at a fixed lightness per mode (0.55 in light and 0.76 in dark, in OKLCH), so they work against whatever background a theme sets. A theme may override them as a set in `tokens`.
+
+**Contrast.** `archeion build` and `archeion check` warn, and never fail, when a theme's text, muted text, accent text, status colours or chart slots fall below WCAG AA against its background or surface, in each mode it supports.
+
+**The default theme.** The default theme is the Workbench look: Geist and Geist Mono with a system-font fallback, a blue accent, a 14-pixel base size, a 6-pixel radius and roomy density, which spaces the page 1.3 times as wide as compact. A theme chooses compact with the `density` token.
+
+**Fitting a host site.** The page is a standalone file, themed to match and served under the host's path with `build --base`; a site links to it or frames it. A script that mounts the page inside a host page, inheriting its fonts and CSS variables, is a 0.5.0 item that needs its own decision.
+
+Rules: `ds.tokens`, `ds.chart-slots`, `ds.type-scale`, `ds.theme-file`, `ds.theme-sections`, `ds.brand-tokens`, `ds.modes`, `ds.default-theme`, `ds.host-look`, `cmd.config`, `cmd.theme-contrast`
+
+### Alternatives considered for themes
+
+- **A CSS theme file,** as before: it can set anything, including what breaks the page, and nothing can check what it may set.
+- **A JS `const` theme:** `build` would run a file from the user's repo, and `check` couldn't validate it without running it.
+- **A `theme` key inside `archeion.json`:** a separate file can be copied between repos as it is.
+- **Requiring a full theme:** every repo would copy ours and fall behind when it improves.
+- **Asking for all 8 chart colours:** a docs site's palette rarely has 8 colours a reader can tell apart, so this is the step most likely to go wrong.
 
 ## Consequences
 
