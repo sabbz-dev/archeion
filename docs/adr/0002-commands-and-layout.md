@@ -1,6 +1,6 @@
 # ADR 0002: Commands and layout
 
-- **Status:** Accepted 2026-11-28 (#1); amended 2026-11-29 (#19); amended 2026-11-29 (#21)
+- **Status:** Accepted 2026-11-28 (#1); amended 2026-11-29 (#19); amended 2026-11-29 (#21); amended 2026-11-29 (proposed)
 - **Date:** 2026-11-28
 
 ## Context
@@ -140,6 +140,26 @@ Accepted 2026-11-29 (#21).
 The skill points the agent at Archeion's ADRs. In this repo, `skill/SKILL.md` links to them relatively (`../docs/adr/…`), so the source stays readable. When the package is built, `scripts/build-package.ts` rewrites those links to GitHub at the release's tag, `https://github.com/sabbz-dev/archeion/blob/v<version>/docs/adr/…`, so an installed copy opens the ADRs its version was built from.
 
 Rules: `cmd.skill-links`
+
+### Amended 2026-11-29: installing the skill, as built
+
+Proposed 2026-11-29, waiting for review.
+
+Building `archeion skill` (#22) changed one decision above and settled details the amendments didn't state.
+
+**The links are rewritten at install, not at package build.** Rewriting `skill/SKILL.md` in place during the build would change a committed source file, and a rewritten copy in `dist/` would still need the same step when the CLI runs from source. So the package ships `skill/SKILL.md` as written, with relative links and a `{{version}}` placeholder. `archeion skill` fills in the version and points the links at GitHub at that version's tag as it writes each copy. The package build only checks that every relative link opens a file in this repo, and fails if one doesn't. This replaces the second paragraph of "the skill links to tagged ADRs".
+
+The details:
+
+- **`--dir <path>` names a skills folder,** and the skill goes in `archeion/SKILL.md` under it: `--dir tools/skills` writes `tools/skills/archeion/SKILL.md`. A relative path is read from the repo root, and an absolute one is used as given.
+- **`archeion skill` takes no `--root`,** since it runs before there's an Archeion folder. The repo root is git's top level, or the current folder outside a git repo.
+- **The version and the fingerprint live in the frontmatter's `metadata` field,** the Agent Skills standard's place for a tool's own keys, as `archeion-version` and `archeion-fingerprint`.
+- **A copy Archeion never wrote is refused like an edited one,** with its own reason, and replaced only with `--force`.
+- **A refusal writes nothing at all,** not even the copies that could be written, so the folders never end up on different versions.
+- **Only `SKILL.md` is installed.** It's the only file in `skill/`; a second file there would need its own decision.
+- **The `check` notice also covers a copy in the default folders that names no version.**
+
+Rules: `cmd.skill-links`, `cmd.skill-folders`, `cmd.skill-overwrite`, `cmd.skill-version-notice`, `cmd.skill-root`, `cmd.skill-stamp`, `cmd.skill-refusal`, `cmd.skill-one-file`
 
 ### Alternatives considered for distributing the skill
 

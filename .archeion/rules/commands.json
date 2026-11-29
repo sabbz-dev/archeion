@@ -43,7 +43,7 @@
   },
   {
     "id": "cmd.skill-folders",
-    "statement": "`archeion skill` always writes `.agents/skills/archeion/`, also writes `.claude/skills/archeion/` when the repo root has `.claude/` or `CLAUDE.md`, and writes nothing else; `--dir <path>` writes that one folder instead. It reports each folder it wrote and why.",
+    "statement": "`archeion skill` always writes `.agents/skills/archeion/`, also writes `.claude/skills/archeion/` when the repo root has `.claude/` or `CLAUDE.md`, and writes nothing else; `--dir <path>` names one skills folder instead, read from the repo root unless absolute, and the skill goes in `archeion/` under it. It reports each folder it wrote and why.",
     "status": "decided",
     "target": "0.1.0",
     "related": ["cmd.skill"],
@@ -59,12 +59,19 @@
         "date": "2026-11-29",
         "ref": "#22",
         "why": "archeion skill writes .agents/skills/ always, .claude/skills/ when Claude Code is found, or the one --dir folder."
+      },
+      {
+        "type": "clarified",
+        "date": "2026-11-29",
+        "ref": "adr/0002#amended-2026-11-29-installing-the-skill-as-built",
+        "why": "#22 settled what `--dir` names and where a relative path starts.",
+        "prev": "`archeion skill` always writes `.agents/skills/archeion/`, also writes `.claude/skills/archeion/` when the repo root has `.claude/` or `CLAUDE.md`, and writes nothing else; `--dir <path>` writes that one folder instead. It reports each folder it wrote and why."
       }
     ]
   },
   {
     "id": "cmd.skill-overwrite",
-    "statement": "`archeion skill` writes nothing over an identical copy, replaces a copy still matching the fingerprint in its frontmatter, and refuses an edited copy, naming the file, unless given `--force`.",
+    "statement": "`archeion skill` writes nothing over an identical copy, replaces a copy still matching the fingerprint in its frontmatter, and refuses an edited copy, or one it never wrote, naming the file, unless given `--force`.",
     "status": "decided",
     "target": "0.1.0",
     "related": ["cmd.skill"],
@@ -80,6 +87,13 @@
         "date": "2026-11-29",
         "ref": "#22",
         "why": "Each copy carries its version and a fingerprint, so an unedited copy is replaced and an edited one refused unless --force."
+      },
+      {
+        "type": "clarified",
+        "date": "2026-11-29",
+        "ref": "adr/0002#amended-2026-11-29-installing-the-skill-as-built",
+        "why": "A copy with no fingerprint can't be told from an edited one, so it's treated the same way.",
+        "prev": "`archeion skill` writes nothing over an identical copy, replaces a copy still matching the fingerprint in its frontmatter, and refuses an edited copy, naming the file, unless given `--force`."
       }
     ]
   },
@@ -106,7 +120,7 @@
   },
   {
     "id": "cmd.skill-version-notice",
-    "statement": "`archeion check` prints a notice, without failing, when a skill copy in `.agents/skills/archeion/` or `.claude/skills/archeion/` names a different version from the CLI's.",
+    "statement": "`archeion check` prints a notice, without failing, when a skill copy in `.agents/skills/archeion/` or `.claude/skills/archeion/` names a different version from the CLI's, or none.",
     "status": "decided",
     "target": "0.1.0",
     "related": ["cmd.skill"],
@@ -122,6 +136,13 @@
         "date": "2026-11-29",
         "ref": "#22",
         "why": "archeion check notes a copy in the default folders that names another version."
+      },
+      {
+        "type": "clarified",
+        "date": "2026-11-29",
+        "ref": "adr/0002#amended-2026-11-29-installing-the-skill-as-built",
+        "why": "A copy naming no version is as likely to be out of date as one naming another.",
+        "prev": "`archeion check` prints a notice, without failing, when a skill copy in `.agents/skills/archeion/` or `.claude/skills/archeion/` names a different version from the CLI's."
       }
     ]
   },
@@ -148,7 +169,7 @@
   },
   {
     "id": "cmd.skill-links",
-    "statement": "The package build rewrites the skill's relative ADR links to GitHub at the release's tag, `https://github.com/sabbz-dev/archeion/blob/v<version>/docs/adr/…`.",
+    "statement": "`archeion skill` rewrites the skill's relative ADR links to GitHub at its version's tag, `https://github.com/sabbz-dev/archeion/blob/v<version>/docs/adr/…`, as it writes each copy; the package ships the links relative, and its build fails when one opens no file in the repo.",
     "status": "decided",
     "target": "0.1.0",
     "related": ["cmd.skill"],
@@ -164,6 +185,101 @@
         "date": "2026-11-29",
         "ref": "#22",
         "why": "archeion skill points the installed copy at the ADRs at its version tag."
+      },
+      {
+        "type": "amended",
+        "date": "2026-11-29",
+        "ref": "adr/0002#amended-2026-11-29-installing-the-skill-as-built",
+        "why": "Rewriting at package build would change a committed source file, and runs from source would still need the same step.",
+        "prev": "The package build rewrites the skill's relative ADR links to GitHub at the release's tag, `https://github.com/sabbz-dev/archeion/blob/v<version>/docs/adr/…`."
+      }
+    ]
+  },
+  {
+    "id": "cmd.skill-root",
+    "statement": "`archeion skill` takes no `--root`; the repo root is git's top level, or the current folder outside a git repo.",
+    "code": ["src/skill.ts"],
+    "related": ["cmd.skill"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0002#amended-2026-11-29-installing-the-skill-as-built",
+        "why": "It runs before there's an Archeion folder to find."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#22",
+        "why": "archeion skill rejects --root and finds the repo root from git."
+      }
+    ]
+  },
+  {
+    "id": "cmd.skill-stamp",
+    "statement": "An installed copy names its Archeion version and its fingerprint as `archeion-version` and `archeion-fingerprint` under the frontmatter's `metadata` field.",
+    "code": ["src/skill.ts"],
+    "related": ["cmd.skill"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0002#amended-2026-11-29-installing-the-skill-as-built",
+        "why": "`metadata` is the Agent Skills standard's place for a tool's own keys."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#22",
+        "why": "archeion skill stamps each copy under metadata."
+      }
+    ]
+  },
+  {
+    "id": "cmd.skill-refusal",
+    "statement": "When `archeion skill` refuses any copy, it writes none, so the folders never end up on different versions.",
+    "code": ["src/skill.ts"],
+    "related": ["cmd.skill"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0002#amended-2026-11-29-installing-the-skill-as-built",
+        "why": "Half an upgrade would leave two agents reading different skills."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#22",
+        "why": "A refusal leaves every folder as it was."
+      }
+    ]
+  },
+  {
+    "id": "cmd.skill-one-file",
+    "statement": "`archeion skill` installs only `SKILL.md`; another file in `skill/` would need its own decision.",
+    "code": ["src/skill.ts"],
+    "related": ["cmd.skill"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0002#amended-2026-11-29-installing-the-skill-as-built",
+        "why": "It's the only file the skill has."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#22",
+        "why": "archeion skill writes SKILL.md alone."
       }
     ]
   },
