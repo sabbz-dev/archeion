@@ -77,6 +77,27 @@
     --ar-concept-radius: var(--ar-radius-l);
     --ar-board-col: 17rem;
     --ar-agenda-max: 56rem;
+    /* The Map: lengths in px at zoom 1 (the dot pitch, a region's padding, the gap between
+       regions and the band above one for its name), the zoom below which the map starts on
+       its largest region instead of fitting everything, and how points and lines are drawn. */
+    --ar-map-pitch: 9px;
+    --ar-map-region-pad: 14px;
+    --ar-map-region-gap: 12px;
+    --ar-map-label-band: 16px;
+    --ar-map-label-gap: 5px;
+    --ar-map-fit-pad: var(--ar-space-7);
+    --ar-map-keep: var(--ar-space-9);
+    --ar-map-min-gap: 7px;
+    --ar-map-dot-min: 2.6px;
+    --ar-map-dot-max: 4.7px;
+    --ar-map-drag: 4px;
+    --ar-map-ring: 1.4px;
+    --ar-map-ring-on: 2.4px;
+    --ar-map-dash: 2px 1.5px;
+    --ar-map-halo: 3px;
+    --ar-map-edge-opacity: 0.4;
+    /* The zoom, set on the map by its script; labels divide by it to keep their size. */
+    --ar-map-k: 1;
     /* Status marks: shape and colour both carry a rule's status. */
     --ar-mark: 0.72em;
     --ar-mark-ring: var(--ar-rule);
