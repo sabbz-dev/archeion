@@ -9,6 +9,7 @@ Where Archeion keeps its files in a repo, and how it finds them. Prefix `layout`
 | Rule | Statement | Values | Status | Version |
 | --- | --- | --- | --- | --- |
 | `layout.one-folder` | Everything Archeion writes lives in one folder, `.archeion/` by default or one the user chooses: `archeion.json`, `rules/` and `state.json` are committed, and `web/` is gitignored. |  | decided | target `0.1.0` |
+| `layout.state` | `state.json` holds the last processed commit and its commit date, `{ "commit", "date" }`; a file with only `commit` still works while that commit exists. |  | decided | target `0.1.0` |
 | `layout.marker` | `archeion.json` marks the Archeion folder. Commands look in `.archeion/` first, then search the repo skipping `node_modules`; `--root` always wins, and two markers is an error that names both. |  | decided | target `0.1.0` |
 
 ### `layout.one-folder`
@@ -18,6 +19,17 @@ Where Archeion keeps its files in a repo, and how it finds them. Prefix `layout`
 History:
 
 - 2026-11-28 · decided · [ADR 0002 · One folder](../../docs/adr/0002-commands-and-layout.md#one-folder) · One predictable place in the user's repo.
+
+### `layout.state`
+
+- **Code:** `src/pairing.ts`
+- **Related:** `layout.one-folder`, `cmd.pair-date-fallback`
+- **Why:** Git can no longer tell the date of a commit a squash has removed, so the fallback needs it stored.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0002 · Amended 2026-11-29: the state file](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-the-state-file) · Git can no longer tell the date of a commit a squash has removed, so the fallback needs it stored.
+- 2026-11-29 · built · [#17](https://github.com/sabbz-dev/archeion/issues/17) · `check --record` writes the date from this PR.
 
 ### `layout.marker`
 
@@ -37,11 +49,11 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | --- | --- | --- | --- | --- |
 | `cmd.skill` | A skill provides the `/archeion` slash command and does the judgement work: `init` and `update`. |  | decided | target `0.1.0` |
 | `cmd.cli` | The `archeion` command, from `@sabbz/archeion`, does the exact work: `serve`, `build`, `check` and `ship`. `/archeion run` and `/archeion build` call it. |  | decided | target `0.1.0` |
-| `cmd.init` | `/archeion init` runs once: it finds the ADRs, proposes concepts, extracts the rules and records the current commit in `state.json`. With `archeion.json` already there it stops and points to `update`; `--force` starts over. |  | decided | target `0.1.0` |
+| `cmd.init` | `/archeion init` runs once: it finds the ADRs, proposes concepts, extracts the rules and records the current commit and its date in `state.json` with `archeion check --record`. With `archeion.json` already there it stops and points to `update`; `--force` starts over. |  | decided | target `0.1.0` |
 | `cmd.init-prs` | `/archeion init` shows the rule counts, then asks whether to open one PR for everything or one PR per concept. |  | decided | target `0.1.0` |
 | `cmd.init-asks` | `/archeion init` asks before adding `Rules:` lines to the user's ADRs, and offers a CI workflow that runs `archeion check`. |  | decided | target `0.1.0` |
-| `cmd.update` | `/archeion update` reads the ADR changes since the commit in `state.json`, falling back to its date if that commit is gone, adds new rules and events in a PR, and moves `state.json` forward. |  | decided | target `0.1.0` |
-| `cmd.serve` | `archeion serve` serves the page on localhost only, on port 2724 or the next free port above it, and rebuilds it when the Archeion folder or an ADR changes. | `port 2724`, `next free port` | decided | target `0.1.0` |
+| `cmd.update` | `/archeion update` reads the ADR changes since the commit in `state.json`, falling back to its date if that commit is gone, adds new rules and events, commits them on a PR branch, then moves `state.json` forward with `archeion check --record` in the same PR. |  | decided | target `0.1.0` |
+| `cmd.serve` | `archeion serve` serves the page on localhost only, on port 2724 or the next free port above it, and rebuilds it and reloads open tabs when the Archeion folder (except `web/`), the ADR folder, a `sources` folder or the page's own sources change. | `port 2724`, `next free port` | decided | target `0.1.0` |
 | `cmd.build` | `archeion build` writes `web/` in the Archeion folder, or `--out <dir>`, with `--base <path>` for a sub-path: one self-contained `index.html` and `rules.json`. |  | decided | target `0.1.0` |
 | `cmd.ship` | `archeion ship <version>` makes every rule whose `target` is that version `active`, with `since`, a `shipped` event dated by the tag, and no `target`. |  | decided | target `0.1.0` |
 | `cmd.strict-flags` | Every `archeion` command rejects a flag it doesn't know, with exit code 2. |  | decided | target `0.1.0` |
@@ -51,18 +63,20 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.readme` | `archeion build` writes `rules/README.md`, which is committed: per concept, a table of rules, then each rule's history. |  | decided | target `0.1.0` |
 | `cmd.page` | `archeion build` writes one self-contained page with the registry inlined to `web/index.html` in the Archeion folder, which is gitignored; `archeion serve` serves the same page. |  | decided | target `0.1.0` |
 | `cmd.config` | `archeion.json` holds what's particular to a repo: the title, the ADR folder, the ADR number from which `Rules:` lines are required, the other source folders refs can open, the GitHub owner and repo for links, the theme and the link cap. |  | decided | target `0.1.0` |
+| `cmd.sources-valid` | A `sources` kind must be kebab-case and not `adr`, with a folder path as its value, or every command stops with an error; `archeion check` fails on a missing source folder or on two files in one folder that resolve to one name. |  | decided | target `0.1.0` |
 | `cmd.pair` | `archeion check` also pairs ADR changes with registry changes since a base commit; there's no separate command. |  | decided | target `0.1.0` |
 | `cmd.pair-base` | The pairing's base is `state.commit` in `state.json`: the commit as of which the registry matches the ADRs. |  | decided | target `0.1.0` |
-| `cmd.pair-date-fallback` | When `state.commit` no longer exists, the pairing compares the changes since that commit's date and says so in its output. |  | decided | target `0.1.0` |
+| `cmd.pair-date-fallback` | When `state.commit` no longer exists, the pairing uses the last commit on `HEAD`'s first-parent history from `state.date` or earlier, and says so; with no date or no such commit, the check fails. |  | decided | target `0.1.0` |
 | `cmd.pair-base-flag` | `archeion check --base <rev>` pairs against the merge base of `<rev>` and `HEAD` instead of `state.commit`. |  | decided | target `0.1.0` |
+| `cmd.pair-full-history` | The pairing needs the base commit and the history back to it in the clone; on a shallow clone where it's missing, `archeion check` fails and says to fetch the full history (`fetch-depth: 0`) or pass `--base`. |  | decided | target `0.1.0` |
 | `cmd.pair-counted` | An ADR counts for pairing when its number is at or above `rulesLinesFrom`, or when it has `Rules:` lines before or after the change. |  | decided | target `0.1.0` |
 | `cmd.pair-rules-changed` | When a counted ADR changed since the base, `archeion check` fails unless something under `rules/` changed too. |  | decided | target `0.1.0` |
 | `cmd.pair-ids-kept` | `archeion check` fails when an id or alias in the registry at the base is no longer an id or alias at `HEAD`. |  | decided | target `0.1.0` |
 | `cmd.pair-no-rules` | `archeion check --no-rules` lets a counted ADR change without a registry change. |  | decided | target `0.1.0` |
 | `cmd.pair-rules-moved` | `archeion check --rules-moved` lets rule ids disappear. |  | decided | target `0.1.0` |
 | `cmd.pair-read-only` | `archeion check` writes nothing unless it's given `--record`. |  | decided | target `0.1.0` |
-| `cmd.pair-record` | `archeion check --record` writes the current `HEAD` to `state.commit` after every check passes. |  | decided | target `0.1.0` |
-| `cmd.pair-no-state` | When `state.json` has no commit, `archeion check` skips the pairing with a notice naming `--record`, and runs the rest. |  | decided | target `0.1.0` |
+| `cmd.pair-record` | `archeion check --record` writes the current `HEAD` and its commit date to `state.json` after every check passes. |  | decided | target `0.1.0` |
+| `cmd.pair-no-state` | When `state.json` has no commit, outside a git repository, or before the first commit, `archeion check` skips the pairing with a notice and runs the rest. |  | decided | target `0.1.0` |
 
 ### `cmd.skill`
 
@@ -84,11 +98,12 @@ History:
 
 ### `cmd.init`
 
-- **Why:** Setup is a one-time job; running it twice by mistake must be safe.
+- **Why:** `check --record` is the one writer of `state.json`, and it stores the date the fallback needs.
 
 History:
 
 - 2026-11-28 · decided · [ADR 0002 · The slash commands](../../docs/adr/0002-commands-and-layout.md#the-slash-commands) · Setup is a one-time job; running it twice by mistake must be safe.
+- 2026-11-29 · amended · [ADR 0002 · Amended 2026-11-29: the state file](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-the-state-file) · `check --record` is the one writer of `state.json`, and it stores the date the fallback needs. Before: `/archeion init` runs once: it finds the ADRs, proposes concepts, extracts the rules and records the current commit in `state.json`. With `archeion.json` already there it stops and points to `update`; `--force` starts over.
 
 ### `cmd.init-prs`
 
@@ -108,21 +123,24 @@ History:
 
 ### `cmd.update`
 
-- **Why:** A commit is exact; a date can miss or repeat same-day changes.
+- **Why:** The pairing only sees committed rule changes, and `check --record` is the one writer of `state.json`.
 
 History:
 
 - 2026-11-28 · decided · [ADR 0002 · The slash commands](../../docs/adr/0002-commands-and-layout.md#the-slash-commands) · A commit is exact; a date can miss or repeat same-day changes.
+- 2026-11-29 · amended · [ADR 0002 · Amended 2026-11-29: the state file](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-the-state-file) · The pairing only sees committed rule changes, and `check --record` is the one writer of `state.json`. Before: `/archeion update` reads the ADR changes since the commit in `state.json`, falling back to its date if that commit is gone, adds new rules and events in a PR, and moves `state.json` forward.
 
 ### `cmd.serve`
 
 - **Code:** `src/serve.ts`
-- **Why:** A fixed port keeps the URL the same; localhost keeps it off the network.
+- **Why:** Every file the page is built from can change while it is open, the page's own sources included when working on Archeion.
 
 History:
 
 - 2026-11-28 · decided · [ADR 0002 · The slash commands](../../docs/adr/0002-commands-and-layout.md#the-slash-commands) · A fixed port keeps the URL the same; localhost keeps it off the network.
 - 2026-11-28 · built · [#4](https://github.com/sabbz-dev/archeion/issues/4) · Built in the @sabbz/archeion package.
+- 2026-11-29 · amended · [ADR 0002 · Amended 2026-11-29: what serve watches](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-what-serve-watches) · Every file the page is built from can change while it is open, the page's own sources included when working on Archeion. Before: `archeion serve` serves the page on localhost only, on port 2724 or the next free port above it, and rebuilds it when the Archeion folder or an ADR changes.
+- 2026-11-29 · built · [#18](https://github.com/sabbz-dev/archeion/issues/18) · Watches the page's sources from #9 and the sources folders from this PR.
 
 ### `cmd.build`
 
@@ -233,6 +251,17 @@ History:
 - 2026-11-29 · amended · [ADR 0004 · Amended 2026-11-29: source documents](../../docs/adr/0004-checks-and-generated-files.md#amended-2026-11-29-source-documents) · Where a repo keeps its RFCs and plans is particular to it. Before: `archeion.json` holds what's particular to a repo: the title, the ADR folder, the ADR number from which `Rules:` lines are required, the GitHub owner and repo for links, the theme and the link cap.
 - 2026-11-29 · built · [#18](https://github.com/sabbz-dev/archeion/issues/18) · The config takes sources from this PR.
 
+### `cmd.sources-valid`
+
+- **Code:** `src/config.ts`, `src/registry.ts`
+- **Related:** `cmd.config`, `fmt.sources`
+- **Why:** A ref that can't tell two files apart, or a folder that isn't there, would quietly open nothing.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0004 · Clarified 2026-11-29: invalid sources](../../docs/adr/0004-checks-and-generated-files.md#clarified-2026-11-29-invalid-sources) · A ref that can't tell two files apart, or a folder that isn't there, would quietly open nothing.
+- 2026-11-29 · built · [#18](https://github.com/sabbz-dev/archeion/issues/18) · Config and source folders are checked from this PR.
+
 ### `cmd.pair`
 
 - **Related:** `cmd.check`, `cmd.update`
@@ -256,12 +285,13 @@ History:
 ### `cmd.pair-date-fallback`
 
 - **Related:** `cmd.check`, `cmd.pair`
-- **Why:** Squash merges and rebases remove branch commits; `update` already falls back the same way.
+- **Why:** Spells out which commit "since its date" means, and what happens when none fits. Built in #17.
 
 History:
 
 - 2026-11-29 · decided · [ADR 0007 · 2. The base commit](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#2-the-base-commit) · Squash merges and rebases remove branch commits; `update` already falls back the same way.
 - 2026-11-29 · built · [#17](https://github.com/sabbz-dev/archeion/issues/17) · Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts.
+- 2026-11-29 · clarified · [ADR 0007 · Clarified 2026-11-29: the date fallback](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#clarified-2026-11-29-the-date-fallback) · Spells out which commit "since its date" means, and what happens when none fits. Built in #17. Before: When `state.commit` no longer exists, the pairing compares the changes since that commit's date and says so in its output.
 
 ### `cmd.pair-base-flag`
 
@@ -272,6 +302,17 @@ History:
 
 - 2026-11-29 · decided · [ADR 0007 · 2. The base commit](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#2-the-base-commit) · A PR job knows its exact base and can skip the date fallback.
 - 2026-11-29 · built · [#17](https://github.com/sabbz-dev/archeion/issues/17) · Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts.
+
+### `cmd.pair-full-history`
+
+- **Code:** `src/pairing.ts`
+- **Related:** `cmd.pair`, `cmd.pair-base-flag`
+- **Why:** CI checkouts fetch one commit by default, and skipping the pairing there would pass unnoticed.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0007 · Amended 2026-11-29: the history the check needs](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#amended-2026-11-29-the-history-the-check-needs) · CI checkouts fetch one commit by default, and skipping the pairing there would pass unnoticed.
+- 2026-11-29 · built · [#17](https://github.com/sabbz-dev/archeion/issues/17) · The check names the fix from this PR, and this repo's CI fetches the full history.
 
 ### `cmd.pair-counted`
 
@@ -336,22 +377,24 @@ History:
 ### `cmd.pair-record`
 
 - **Related:** `cmd.check`, `cmd.pair`
-- **Why:** Moving the base past a passing change, exemptions included, keeps later checks from seeing it again.
+- **Why:** The date fallback needs the date stored, since a removed commit can't be read. Built in #17.
 
 History:
 
 - 2026-11-29 · decided · [ADR 0007 · 6. Read-only unless told to record](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#6-read-only-unless-told-to-record) · Moving the base past a passing change, exemptions included, keeps later checks from seeing it again.
 - 2026-11-29 · built · [#17](https://github.com/sabbz-dev/archeion/issues/17) · Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts.
+- 2026-11-29 · amended · [ADR 0007 · Amended 2026-11-29: the history the check needs](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#amended-2026-11-29-the-history-the-check-needs) · The date fallback needs the date stored, since a removed commit can't be read. Built in #17. Before: `archeion check --record` writes the current `HEAD` to `state.commit` after every check passes.
 
 ### `cmd.pair-no-state`
 
 - **Related:** `cmd.check`, `cmd.pair`
-- **Why:** A registry made without `/archeion init` has no base yet; failing would block it.
+- **Why:** Without a repository or a first commit there is nothing to pair against; the rest of the check still holds. Built in #17.
 
 History:
 
 - 2026-11-29 · decided · [ADR 0007 · 7. No base, no pairing](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#7-no-base-no-pairing) · A registry made without `/archeion init` has no base yet; failing would block it.
 - 2026-11-29 · built · [#17](https://github.com/sabbz-dev/archeion/issues/17) · Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts.
+- 2026-11-29 · amended · [ADR 0007 · Amended 2026-11-29: the history the check needs](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#amended-2026-11-29-the-history-the-check-needs) · Without a repository or a first commit there is nothing to pair against; the rest of the check still holds. Built in #17. Before: When `state.json` has no commit, `archeion check` skips the pairing with a notice naming `--record`, and runs the rest.
 
 ## Format
 
@@ -370,6 +413,7 @@ The registry format: rules, events, refs, concepts and keywords. Prefix `fmt`.
 | `fmt.events` | An event has a `type`, a `date`, a `ref` and a one-line `why`. The type is one of twelve: `proposed`, `decided`, `clarified`, `amended`, `built`, `shipped`, `corrected`, `reopened`, `removed`, `rejected`, `withdrawn` and `superseded`. | `12 event types` | decided | target `0.1.0` |
 | `fmt.prev` | A `clarified` or `amended` event carries `prev`, the wording or behaviour before it. |  | decided | target `0.1.0` |
 | `fmt.refs` | An event's `ref` is something a reader can open: `adr/NNNN#anchor` for an ADR heading, `<kind>/<name>#anchor` for a heading in a source document (the anchor is required for both), `#N`, `repo#N` or `owner/repo#N` for a PR or issue, and `vX.Y.Z` for a release tag. |  | decided | target `0.1.0` |
+| `fmt.ref-precedence` | A ref is read as an ADR ref, then a PR or issue, then a release tag, then a source ref, so `owner/repo#N` is always a PR and a source heading whose anchor is only digits can't be referenced. |  | decided | target `0.1.0` |
 | `fmt.target` | A `decided` rule has a `target`, the version it's planned for. A `proposed` rule may have one, and gains one in the change that decides it. |  | decided | target `0.1.0` |
 | `fmt.sources` | `archeion.json` may name folders of other decision documents under `sources`, each with a kind, such as `rfc` or `plan`. A source ref names a file by its leading number when it has one, otherwise by its file name without `.md`. |  | decided | target `0.1.0` |
 | `fmt.source-ref-events` | A source ref is accepted by every event type that accepts an ADR ref. |  | decided | target `0.1.0` |
@@ -377,6 +421,7 @@ The registry format: rules, events, refs, concepts and keywords. Prefix `fmt`.
 | `fmt.source-links` | On the page and in the README, a source ref links to its heading on GitHub through `github.owner` and `github.repo`, as an ADR ref does, labelled with its kind. |  | decided | target `0.1.0` |
 | `fmt.concepts` | Concepts are a fixed list in `rules/concepts.json`, each with an id, a prefix, a name, a description and an order. Each rule belongs to exactly one. | `17 concepts` | decided | target `0.1.0` |
 | `fmt.json` | The registry is JSON, one file per concept in `rules/`, validated by `archeion check` with no library. |  | decided | target `0.1.0` |
+| `fmt.line-endings` | Archeion reads every file it parses with CRLF or CR line endings as LF, so a Windows checkout gives the same registry, page and check result. |  | decided | target `0.1.0` |
 | `fmt.source-of-truth` | The registry is the source of truth for what holds today. ADRs keep the story of why. |  | decided | target `0.1.0` |
 | `fmt.repo-rules` | A rule with `repo: true` is about how the repo works rather than what it ships. It's `active` from its `built` event and has no `since`, `target` or `shipped` event. |  | decided | target `0.1.0` |
 | `fmt.rules-lines-sections` | Under an ADR's `## Decision`, a decision is a numbered `###` heading when there are any, otherwise a top-level numbered item, otherwise each `###` section. A heading that says "amended" or "clarified" is an amendment, and a `Rules:` line inside a code fence doesn't count. |  | decided | target `0.1.0` |
@@ -496,6 +541,17 @@ History:
 - 2026-11-29 · amended · [ADR 0003 · Amended 2026-11-29: proposals without a target, and refs to RFCs and plans](../../docs/adr/0003-the-registry-format.md#amended-2026-11-29-proposals-without-a-target-and-refs-to-rfcs-and-plans) · Facts decided in an RFC or a plan can cite where they were decided. Before: An event's `ref` is something a reader can open: `adr/NNNN#anchor` for an ADR heading (the anchor is required), `#N`, `repo#N` or `owner/repo#N` for a PR or issue, and `vX.Y.Z` for a release tag.
 - 2026-11-29 · built · [#18](https://github.com/sabbz-dev/archeion/issues/18) · Source refs parse and resolve from this PR.
 
+### `fmt.ref-precedence`
+
+- **Code:** `src/registry.ts`
+- **Related:** `fmt.refs`, `fmt.sources`
+- **Why:** Source refs and cross-repo PR refs share a shape; one order keeps every existing ref meaning what it meant.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0003 · Clarified 2026-11-29: line endings and ref precedence](../../docs/adr/0003-the-registry-format.md#clarified-2026-11-29-line-endings-and-ref-precedence) · Source refs and cross-repo PR refs share a shape; one order keeps every existing ref meaning what it meant.
+- 2026-11-29 · built · [#18](https://github.com/sabbz-dev/archeion/issues/18) · `parseRef` tries the kinds in this order from this PR.
+
 ### `fmt.target`
 
 - **Related:** `fmt.statuses`, `cmd.ship-due`
@@ -566,6 +622,17 @@ History:
 - 2026-11-27 · decided · [ADR 0003 · 8. Concepts and files](../../docs/adr/0003-the-registry-format.md#8-concepts-and-files) · One file per concept keeps a PR's diff inside the concept it touches, and the repo owns its checks.
 - 2026-11-27 · built · [isoloop/isoloop#483](https://github.com/isoloop/isoloop/issues/483) · In force from the PR that built the rules registry.
 - 2026-11-28 · clarified · [ADR 0003 · 8. Concepts and files](../../docs/adr/0003-the-registry-format.md#8-concepts-and-files) · Moved from isoloop into Archeion, worded for any repo. Before: The registry is JSON, one file per concept in `docs/rules/`, validated by `scripts/rules/check.ts` with no library. `schema.json` gives editors hints only.
+
+### `fmt.line-endings`
+
+- **Code:** `src/config.ts`
+- **Related:** `fmt.json`
+- **Why:** A checkout with `core.autocrlf=true` broke the ADR parser.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0003 · Clarified 2026-11-29: line endings and ref precedence](../../docs/adr/0003-the-registry-format.md#clarified-2026-11-29-line-endings-and-ref-precedence) · A checkout with `core.autocrlf=true` broke the ADR parser.
+- 2026-11-29 · built · [#11](https://github.com/sabbz-dev/archeion/issues/11) · Every read goes through `readText` from this PR.
 
 ### `fmt.source-of-truth`
 
@@ -768,7 +835,8 @@ Tokens, components, layout, type and charts behind the page. Prefix `ds`.
 | --- | --- | --- | --- | --- |
 | `ds.tokens` | Design tokens come in three layers: primitives, semantic tokens and component tokens. Components read only semantic and component tokens, and a theme changes only the semantic layer. | `3 layers` | decided | target `0.1.0` |
 | `ds.chart-slots` | Charts have 8 categorical colour slots, and a chart with more than 8 categories groups the rest. | `8 slots` | decided | target `0.1.0` |
-| `ds.literal-ban` | CI fails on a colour, a font size, a font family or a spacing value written in a component or a view, outside the token files and the themes. |  | decided | target `0.1.0` |
+| `ds.literal-ban` | CI fails on a colour, a font size, a font family or a spacing value written in a component or a view, and on any number other than 0, 1 or 2 in the page's scripts, outside the token files and the themes. |  | decided | target `0.1.0` |
+| `ds.literal-ok` | A number in the page's scripts that isn't geometry passes only with `// literal-ok: <reason>` on its line, or inside a `literal-ok-start: <reason>` and `literal-ok-end` block; a marker without a reason, or on a line with no number, fails. |  | decided | target `0.1.0` |
 | `ds.components` | Components are plain functions that return HTML through an `html` tagged template, which escapes every value; `raw()` marks HTML that's already safe. There's no framework. |  | decided | target `0.1.0` |
 | `ds.layout` | Layout uses four primitives, Stack, Cluster, Grid and Split, spaced with `gap`; a component never sets its own outer margin. | `4 primitives` | decided | target `0.1.0` |
 | `ds.type-scale` | Type has a 5-step scale (xs, s, m, l, xl) with tabular numbers where digits line up; data views stay at the m step or below. The default font is the system stack, and a theme may swap in a webfont. | `5 steps` | decided | target `0.1.0` |
@@ -805,13 +873,26 @@ History:
 
 - **Code:** `src/literals.ts`
 - **Related:** `ds.tokens`, `ds.tests`
-- **Why:** Moved from isoloop into Archeion, worded for any repo.
+- **Why:** Chart geometry in scripts is a size like any other, and plain numbers there drifted from the tokens.
 
 History:
 
 - 2026-11-28 · decided · [ADR 0006 · 3. No literals outside the tokens](../../docs/adr/0006-design-system.md#3-no-literals-outside-the-tokens) · Literals in components are how a design system drifts.
 - 2026-11-28 · built · [isoloop/isoloop#510](https://github.com/isoloop/isoloop/issues/510) · In force from the PR that built Archeion's design system, the page shell and the build-time model.
 - 2026-11-28 · clarified · [ADR 0006 · 3. No literals outside the tokens](../../docs/adr/0006-design-system.md#3-no-literals-outside-the-tokens) · Moved from isoloop into Archeion, worded for any repo. Before: `rules:check` fails on a colour, a font size, a font family or a spacing value written in a component or a view, outside the files on one allowlist.
+- 2026-11-29 · amended · [ADR 0006 · Amended 2026-11-29: numbers in scripts](../../docs/adr/0006-design-system.md#amended-2026-11-29-numbers-in-scripts) · Chart geometry in scripts is a size like any other, and plain numbers there drifted from the tokens. Before: CI fails on a colour, a font size, a font family or a spacing value written in a component or a view, outside the token files and the themes.
+- 2026-11-29 · built · [#12](https://github.com/sabbz-dev/archeion/issues/12) · The scanner covers every script under `src/board/` from this PR.
+
+### `ds.literal-ok`
+
+- **Code:** `src/literals.ts`
+- **Related:** `ds.literal-ban`
+- **Why:** Tab orders, list caps and sample data are numbers but not sizes; the reason makes a marker on geometry stand out in review.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0006 · Amended 2026-11-29: numbers in scripts](../../docs/adr/0006-design-system.md#amended-2026-11-29-numbers-in-scripts) · Tab orders, list caps and sample data are numbers but not sizes; the reason makes a marker on geometry stand out in review.
+- 2026-11-29 · built · [#12](https://github.com/sabbz-dev/archeion/issues/12) · Markers are read by the scanner from this PR.
 
 ### `ds.components`
 

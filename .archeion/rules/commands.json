@@ -36,7 +36,7 @@
   },
   {
     "id": "cmd.init",
-    "statement": "`/archeion init` runs once: it finds the ADRs, proposes concepts, extracts the rules and records the current commit in `state.json`. With `archeion.json` already there it stops and points to `update`; `--force` starts over.",
+    "statement": "`/archeion init` runs once: it finds the ADRs, proposes concepts, extracts the rules and records the current commit and its date in `state.json` with `archeion check --record`. With `archeion.json` already there it stops and points to `update`; `--force` starts over.",
     "status": "decided",
     "target": "0.1.0",
     "events": [
@@ -45,6 +45,13 @@
         "date": "2026-11-28",
         "ref": "adr/0002#the-slash-commands",
         "why": "Setup is a one-time job; running it twice by mistake must be safe."
+      },
+      {
+        "type": "amended",
+        "date": "2026-11-29",
+        "ref": "adr/0002#amended-2026-11-29-the-state-file",
+        "why": "`check --record` is the one writer of `state.json`, and it stores the date the fallback needs.",
+        "prev": "`/archeion init` runs once: it finds the ADRs, proposes concepts, extracts the rules and records the current commit in `state.json`. With `archeion.json` already there it stops and points to `update`; `--force` starts over."
       }
     ]
   },
@@ -78,7 +85,7 @@
   },
   {
     "id": "cmd.update",
-    "statement": "`/archeion update` reads the ADR changes since the commit in `state.json`, falling back to its date if that commit is gone, adds new rules and events in a PR, and moves `state.json` forward.",
+    "statement": "`/archeion update` reads the ADR changes since the commit in `state.json`, falling back to its date if that commit is gone, adds new rules and events, commits them on a PR branch, then moves `state.json` forward with `archeion check --record` in the same PR.",
     "status": "decided",
     "target": "0.1.0",
     "events": [
@@ -87,12 +94,19 @@
         "date": "2026-11-28",
         "ref": "adr/0002#the-slash-commands",
         "why": "A commit is exact; a date can miss or repeat same-day changes."
+      },
+      {
+        "type": "amended",
+        "date": "2026-11-29",
+        "ref": "adr/0002#amended-2026-11-29-the-state-file",
+        "why": "The pairing only sees committed rule changes, and `check --record` is the one writer of `state.json`.",
+        "prev": "`/archeion update` reads the ADR changes since the commit in `state.json`, falling back to its date if that commit is gone, adds new rules and events in a PR, and moves `state.json` forward."
       }
     ]
   },
   {
     "id": "cmd.serve",
-    "statement": "`archeion serve` serves the page on localhost only, on port 2724 or the next free port above it, and rebuilds it when the Archeion folder or an ADR changes.",
+    "statement": "`archeion serve` serves the page on localhost only, on port 2724 or the next free port above it, and rebuilds it and reloads open tabs when the Archeion folder (except `web/`), the ADR folder, a `sources` folder or the page's own sources change.",
     "status": "decided",
     "values": ["port 2724", "next free port"],
     "code": ["src/serve.ts"],
@@ -109,6 +123,19 @@
         "date": "2026-11-28",
         "ref": "#4",
         "why": "Built in the @sabbz/archeion package."
+      },
+      {
+        "type": "amended",
+        "date": "2026-11-29",
+        "ref": "adr/0002#amended-2026-11-29-what-serve-watches",
+        "why": "Every file the page is built from can change while it is open, the page's own sources included when working on Archeion.",
+        "prev": "`archeion serve` serves the page on localhost only, on port 2724 or the next free port above it, and rebuilds it when the Archeion folder or an ADR changes."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#18",
+        "why": "Watches the page's sources from #9 and the sources folders from this PR."
       }
     ]
   },
@@ -401,6 +428,28 @@
     ]
   },
   {
+    "id": "cmd.sources-valid",
+    "statement": "A `sources` kind must be kebab-case and not `adr`, with a folder path as its value, or every command stops with an error; `archeion check` fails on a missing source folder or on two files in one folder that resolve to one name.",
+    "code": ["src/config.ts", "src/registry.ts"],
+    "related": ["cmd.config", "fmt.sources"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0004#clarified-2026-11-29-invalid-sources",
+        "why": "A ref that can't tell two files apart, or a folder that isn't there, would quietly open nothing."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#18",
+        "why": "Config and source folders are checked from this PR."
+      }
+    ]
+  },
+  {
     "id": "cmd.pair",
     "statement": "`archeion check` also pairs ADR changes with registry changes since a base commit; there's no separate command.",
     "status": "decided",
@@ -444,7 +493,7 @@
   },
   {
     "id": "cmd.pair-date-fallback",
-    "statement": "When `state.commit` no longer exists, the pairing compares the changes since that commit's date and says so in its output.",
+    "statement": "When `state.commit` no longer exists, the pairing uses the last commit on `HEAD`'s first-parent history from `state.date` or earlier, and says so; with no date or no such commit, the check fails.",
     "status": "decided",
     "target": "0.1.0",
     "related": ["cmd.check", "cmd.pair"],
@@ -460,6 +509,13 @@
         "date": "2026-11-29",
         "ref": "#17",
         "why": "Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts."
+      },
+      {
+        "type": "clarified",
+        "date": "2026-11-29",
+        "ref": "adr/0007#clarified-2026-11-29-the-date-fallback",
+        "why": "Spells out which commit \"since its date\" means, and what happens when none fits. Built in #17.",
+        "prev": "When `state.commit` no longer exists, the pairing compares the changes since that commit's date and says so in its output."
       }
     ]
   },
@@ -481,6 +537,28 @@
         "date": "2026-11-29",
         "ref": "#17",
         "why": "Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts."
+      }
+    ]
+  },
+  {
+    "id": "cmd.pair-full-history",
+    "statement": "The pairing needs the base commit and the history back to it in the clone; on a shallow clone where it's missing, `archeion check` fails and says to fetch the full history (`fetch-depth: 0`) or pass `--base`.",
+    "code": ["src/pairing.ts"],
+    "related": ["cmd.pair", "cmd.pair-base-flag"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0007#amended-2026-11-29-the-history-the-check-needs",
+        "why": "CI checkouts fetch one commit by default, and skipping the pairing there would pass unnoticed."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#17",
+        "why": "The check names the fix from this PR, and this repo's CI fetches the full history."
       }
     ]
   },
@@ -612,7 +690,7 @@
   },
   {
     "id": "cmd.pair-record",
-    "statement": "`archeion check --record` writes the current `HEAD` to `state.commit` after every check passes.",
+    "statement": "`archeion check --record` writes the current `HEAD` and its commit date to `state.json` after every check passes.",
     "status": "decided",
     "target": "0.1.0",
     "related": ["cmd.check", "cmd.pair"],
@@ -628,12 +706,19 @@
         "date": "2026-11-29",
         "ref": "#17",
         "why": "Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts."
+      },
+      {
+        "type": "amended",
+        "date": "2026-11-29",
+        "ref": "adr/0007#amended-2026-11-29-the-history-the-check-needs",
+        "why": "The date fallback needs the date stored, since a removed commit can't be read. Built in #17.",
+        "prev": "`archeion check --record` writes the current `HEAD` to `state.commit` after every check passes."
       }
     ]
   },
   {
     "id": "cmd.pair-no-state",
-    "statement": "When `state.json` has no commit, `archeion check` skips the pairing with a notice naming `--record`, and runs the rest.",
+    "statement": "When `state.json` has no commit, outside a git repository, or before the first commit, `archeion check` skips the pairing with a notice and runs the rest.",
     "status": "decided",
     "target": "0.1.0",
     "related": ["cmd.check", "cmd.pair"],
@@ -649,6 +734,13 @@
         "date": "2026-11-29",
         "ref": "#17",
         "why": "Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts."
+      },
+      {
+        "type": "amended",
+        "date": "2026-11-29",
+        "ref": "adr/0007#amended-2026-11-29-the-history-the-check-needs",
+        "why": "Without a repository or a first commit there is nothing to pair against; the rest of the check still holds. Built in #17.",
+        "prev": "When `state.json` has no commit, `archeion check` skips the pairing with a notice naming `--record`, and runs the rest."
       }
     ]
   }

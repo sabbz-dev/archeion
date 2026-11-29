@@ -105,6 +105,15 @@ Alternatives considered:
 
 Rules: `fmt.target`, `fmt.sources`, `fmt.refs`, `fmt.source-ref-events`, `fmt.sources-no-rules-lines`, `fmt.source-links`
 
+### Clarified 2026-11-29: line endings and ref precedence
+
+Proposed 2026-11-29, waiting for review.
+
+- **Line endings:** Archeion reads every file it parses (ADRs, source documents, rules files, `concepts.json`, `keywords.json`, `archeion.json`, `state.json`) with CRLF or CR line endings as if they were LF. A Windows checkout with `core.autocrlf=true` gives the same registry, page and check result as an LF one.
+- **Ref precedence:** a ref is read as an ADR ref first, then as a PR or issue, then as a release tag, then as a source ref. So `owner/repo#483` is always a PR, even when `owner` is also a source kind, and a source heading whose anchor is only digits can't be referenced.
+
+Rules: `fmt.line-endings`, `fmt.ref-precedence`
+
 ## Consequences
 
 - A fact has one place, with its values, how to change it, where it's built and every decision that touched it.

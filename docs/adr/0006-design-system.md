@@ -1,6 +1,6 @@
 # ADR 0006: Design system
 
-- **Status:** Accepted 2026-11-28 (#6)
+- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (proposed)
 - **Date:** 2026-11-28
 - **From:** isoloop's [ADR 0026](https://github.com/isoloop/isoloop/blob/main/docs/adr/0026-rules-registry.md) (amended 2026-11-28: design system), grilled before any view was built.
 
@@ -63,6 +63,16 @@ Rules: `ds.css-layers`, `ds.prefix`
 `archeion build --specimen` writes a page with every token, type step, layout primitive, component and chart part. The design system is tested for WCAG AA contrast in both themes, for the literal ban, with unit tests per component, and with a headless smoke test of every view and the specimen at 2 widths in both themes. There are no pixel snapshots.
 
 Rules: `ds.specimen`, `ds.tests`
+
+### Amended 2026-11-29: numbers in scripts
+
+Proposed 2026-11-29, waiting for review.
+
+Decision 3 also covers the page's scripts, every `.js` file under `src/board/`, toolkit included. Chart geometry (offsets, gaps, minimum sizes) is a size like any other, so it lives in layer 3 tokens named for the part that uses them (`--ar-chart-*`, `--ar-timeline-*` and so on) and is read with `AR.chart.px`. That function throws on a page when the token is missing or isn't plain `px` or `rem`.
+
+The check is a scanner of our own: it skips comments, strings, template text and regex literals, and fails on any number other than 0, 1 and 2 in code. A number that isn't geometry, such as a tab order or a list cap, passes only with `// literal-ok: <reason>` at the end of its line, or inside a `literal-ok-start: <reason>` and `literal-ok-end` block for sample data. A marker without a reason, or on a line with no number, fails.
+
+Rules: `ds.literal-ban`, `ds.literal-ok`
 
 ## Consequences
 
