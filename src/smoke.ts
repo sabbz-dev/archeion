@@ -65,6 +65,7 @@ async function main(): Promise<void> {
             const fail = (f: string) => failures.push(`${page.name} at ${width}px, ${theme}: ${f}`);
             await shellRuns(tab, width, fail);
             await agendaRuns(tab, fail);
+            await timelineRuns(tab, fail);
           }
           for (const e of errors) failures.push(`${page.name} at ${width}px, ${theme}: ${e}`);
           await tab.close();
@@ -136,6 +137,41 @@ async function agendaRuns(tab: Page, fail: (f: string) => void): Promise<void> {
   if ((await tab.locator('.ar-agenda-row[aria-current="true"]').count()) === 0)
     fail("j didn't select a rule in the Agenda");
   await tab.keyboard.press('Escape');
+}
+
+/**
+ * The Timeline (ADR 0008, decision 11): the grid has cells, the arrow keys move
+ * between them, Enter lists a cell's events, picking one opens the rule panel,
+ * Churn shows the heat ramp and `t` swaps the grid for a table.
+ */
+async function timelineRuns(tab: Page, fail: (f: string) => void): Promise<void> {
+  await tab.click('[data-view="timeline"]');
+  const busy = tab.locator('.ar-timeline-cell:has(svg)').last();
+  if ((await busy.count()) === 0) return fail('the Timeline has no events');
+  await busy.focus();
+  const cellOf = () =>
+    tab.evaluate(() =>
+      document.activeElement instanceof HTMLElement ? document.activeElement.dataset['cell'] : '',
+    );
+  const before = await cellOf();
+  await tab.keyboard.press('ArrowLeft');
+  if ((await cellOf()) === before) fail("the Timeline's arrow keys didn't move");
+  await busy.focus();
+  await tab.keyboard.press('Enter');
+  const event = tab.locator('.ar-timeline-event').first();
+  if ((await event.count()) === 0) return fail("Enter didn't list the cell's events");
+  await event.click();
+  if (await tab.locator('#panel').isHidden()) fail("a Timeline event didn't open the rule panel");
+  await tab.keyboard.press('Escape');
+  await tab.click('[data-tl-mode="churn"]');
+  if ((await tab.locator('.ar-timeline-cell[data-heat]').count()) === 0)
+    fail('Churn shows no heat');
+  await tab.locator('.ar-timeline-cell').first().focus();
+  await tab.keyboard.press('t');
+  if ((await tab.locator('.ar-timeline-table table').count()) !== 1)
+    fail("t didn't show the Timeline as a table");
+  await tab.keyboard.press('t');
+  await tab.click('[data-tl-mode="events"]');
 }
 
 /** The widest window in which the drawer covers the page (shell.css and shell.js match it). */

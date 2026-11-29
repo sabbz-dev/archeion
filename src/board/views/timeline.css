@@ -1,0 +1,233 @@
+/* The Timeline: a table of concept lanes by day (ADR 0008, decision 11). Tokens only. */
+@layer views {
+  .ar-timeline-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 0 var(--ar-space-4) var(--ar-space-4) 0;
+  }
+  .ar-timeline-grid {
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: var(--ar-text-s);
+  }
+  .ar-timeline-grid th {
+    font-weight: var(--ar-weight-medium);
+    color: var(--ar-muted);
+    background: var(--ar-bg);
+  }
+  .ar-timeline-grid thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    min-width: var(--ar-timeline-day);
+    padding: var(--ar-space-2) 0 var(--ar-space-1);
+    font-family: var(--ar-font-mono);
+    font-size: var(--ar-text-xs);
+    text-align: center;
+    vertical-align: bottom;
+  }
+  .ar-timeline-month {
+    display: block;
+    color: var(--ar-faint);
+  }
+  .ar-timeline-grid thead th[data-release] {
+    color: var(--ar-ok);
+  }
+  .ar-timeline-grid thead th[data-release] .ar-timeline-month {
+    color: var(--ar-ok);
+    font-weight: var(--ar-weight-bold);
+  }
+  .ar-timeline-grid thead th:first-child {
+    left: 0;
+    z-index: 3;
+  }
+  .ar-timeline-grid tbody th {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    max-width: var(--ar-timeline-label-max);
+    padding: 0 var(--ar-space-3) 0 var(--ar-space-4);
+    overflow: hidden;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--ar-fg);
+  }
+  .ar-timeline-n {
+    margin-left: var(--ar-space-2);
+    font-family: var(--ar-font-mono);
+    font-weight: var(--ar-weight-regular);
+    color: var(--ar-muted);
+  }
+  .ar-timeline-grid td {
+    height: var(--ar-timeline-lane);
+    padding: 0;
+    border-left: var(--ar-hairline) solid var(--ar-line);
+    border-bottom: var(--ar-hairline) solid var(--ar-line);
+  }
+  .ar-timeline-grid td[data-release] {
+    border-left: var(--ar-rule) solid var(--ar-ok);
+  }
+  .ar-timeline-grid td[data-after] {
+    background: repeating-linear-gradient(
+      45deg,
+      transparent 0 var(--ar-timeline-hatch),
+      var(--ar-sunk) var(--ar-timeline-hatch) var(--ar-timeline-hatch-gap)
+    );
+  }
+  .ar-timeline-cell {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    justify-content: center;
+    gap: var(--ar-hairline);
+    width: 100%;
+    height: 100%;
+    padding: var(--ar-hairline);
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  .ar-timeline-cell:hover {
+    background: var(--ar-hover);
+  }
+  .ar-timeline-cell:focus-visible {
+    outline: var(--ar-rule) solid var(--ar-focus);
+    outline-offset: calc(var(--ar-rule) * -1);
+  }
+  .ar-timeline-cell[aria-pressed='true'] {
+    background: var(--ar-selected);
+    box-shadow: inset 0 0 0 var(--ar-rule) var(--ar-accent);
+  }
+  .ar-timeline-more {
+    font-family: var(--ar-font-mono);
+    font-size: var(--ar-text-xs);
+    color: var(--ar-muted);
+  }
+  .ar-timeline-grid[data-tl-view='churn'] .ar-timeline-cell {
+    font-family: var(--ar-font-mono);
+  }
+  .ar-timeline-cell[data-heat='1'],
+  .ar-timeline-heat[data-heat='1'] {
+    background: var(--ar-heat-1);
+  }
+  .ar-timeline-cell[data-heat='2'],
+  .ar-timeline-heat[data-heat='2'] {
+    background: var(--ar-heat-2);
+  }
+  .ar-timeline-cell[data-heat='3'],
+  .ar-timeline-heat[data-heat='3'] {
+    background: var(--ar-heat-3);
+  }
+  .ar-timeline-cell[data-heat='4'],
+  .ar-timeline-heat[data-heat='4'] {
+    background: var(--ar-heat-4);
+    color: var(--ar-heat-on-high);
+  }
+  .ar-timeline-cell[data-heat='5'],
+  .ar-timeline-heat[data-heat='5'] {
+    background: var(--ar-heat-5);
+    color: var(--ar-heat-on-high);
+  }
+  .ar-timeline-ramp {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ar-space-1);
+    font-size: var(--ar-text-xs);
+  }
+  .ar-timeline-heat {
+    display: inline-block;
+    width: var(--ar-marker);
+    height: var(--ar-marker);
+    border: var(--ar-hairline) solid var(--ar-line);
+    border-radius: var(--ar-radius-s);
+  }
+  .ar-timeline-legend {
+    font-size: var(--ar-text-xs);
+  }
+  .ar-timeline-legend .ar-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ar-space-1);
+  }
+
+  /* The selected cell's events, under the grid. */
+  .ar-timeline-info {
+    flex: none;
+    max-height: var(--ar-timeline-info-max);
+    overflow: auto;
+    border-top: var(--ar-hairline) solid var(--ar-border);
+    background: var(--ar-surface);
+  }
+  .ar-timeline-info-head {
+    position: sticky;
+    top: 0;
+    display: flex;
+    justify-content: space-between;
+    gap: var(--ar-space-4);
+    margin: 0;
+    padding: var(--ar-space-2) var(--ar-space-4);
+    border-bottom: var(--ar-hairline) solid var(--ar-line);
+    background: var(--ar-surface);
+    font-size: var(--ar-text-s);
+    font-weight: var(--ar-weight-bold);
+  }
+  .ar-timeline-events {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ar-timeline-event {
+    display: grid;
+    grid-template-columns: var(--ar-lane-label) 1fr;
+    gap: var(--ar-space-3);
+    width: 100%;
+    padding: var(--ar-space-2) var(--ar-space-4);
+    border: 0;
+    border-bottom: var(--ar-hairline) solid var(--ar-line);
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: var(--ar-text-s);
+    text-align: left;
+    cursor: pointer;
+  }
+  .ar-timeline-event:hover {
+    background: var(--ar-hover);
+  }
+  .ar-timeline-event[aria-current='true'] {
+    background: var(--ar-selected);
+  }
+  .ar-timeline-type {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ar-space-2);
+    color: var(--ar-muted);
+  }
+  .ar-timeline-rid {
+    font-family: var(--ar-font-mono);
+    color: var(--ar-fg);
+  }
+  .ar-timeline-none {
+    margin: 0;
+    padding: var(--ar-space-3) var(--ar-space-4);
+    color: var(--ar-muted);
+  }
+  .ar-timeline-table {
+    padding: var(--ar-space-6);
+    overflow: auto;
+  }
+
+  @media (max-width: 760px) {
+    .ar-timeline-grid tbody th {
+      max-width: var(--ar-timeline-label-max-narrow);
+      padding-left: var(--ar-space-2);
+    }
+    .ar-timeline-event {
+      grid-template-columns: 1fr;
+    }
+  }
+}
