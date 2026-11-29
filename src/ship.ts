@@ -1,9 +1,10 @@
 // `archeion ship <version> [--date YYYY-MM-DD] [--dry]` (ADR 0002, decision
 // 10), run when a version is released: every rule whose `target` is that
 // version becomes active, with `since` set, a `shipped` event and no `target`.
-// The event's date is the `v<version>` tag's when the tag exists, `--date` when
-// given, and today otherwise. Then the README is rebuilt. `--dry` lists what
-// would change and writes nothing.
+// The event's date is `--date` when given, the `v<version>` tag's when the tag
+// exists, and today otherwise, with a warning. The event goes in date order, so
+// a backdated `--date` keeps the events oldest first. Then the README is
+// rebuilt. `--dry` lists what would change and writes nothing.
 import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -49,11 +50,20 @@ function shippedRule(r: Rule, version: string, date: string): Rule {
   if (r.aliases) out.aliases = r.aliases;
   // Re-set so `events` comes last when written.
   delete (out as Partial<Rule>).events;
-  out.events = [
-    ...r.events,
-    { type: 'shipped', date, ref: `v${version}`, why: `First released in ${version}.` },
-  ];
+  out.events = inDateOrder(r.events, {
+    type: 'shipped',
+    date,
+    ref: `v${version}`,
+    why: `First released in ${version}.`,
+  });
   return out;
+}
+
+/** `events` with `e` inserted after every event dated on or before it, so the list stays oldest first. */
+export function inDateOrder(events: Rule['events'], e: Rule['events'][number]): Rule['events'] {
+  let at = events.length;
+  while (at > 0 && events[at - 1]!.date > e.date) at--;
+  return [...events.slice(0, at), e, ...events.slice(at)];
 }
 
 function tagDate(root: string, tag: string): string | undefined {
@@ -71,6 +81,8 @@ function tagDate(root: string, tag: string): string | undefined {
 
 export interface ShipResult {
   date: string;
+  /** Where the date came from: `--date`, the `v<version>` tag, or today because neither was there. */
+  dateFrom: 'flag' | 'tag' | 'today';
   /** Ids shipped, by registry file. */
   shipped: Map<string, string[]>;
   /** The files written; empty on a dry run. */
@@ -83,12 +95,14 @@ export function runShip(
   opts: { version: string; date?: string; dry?: boolean },
 ): ShipResult {
   const root = ws.repoRoot;
-  const date =
-    opts.date ?? tagDate(root, `v${opts.version}`) ?? new Date().toISOString().slice(0, 10);
+  const tagged = opts.date === undefined ? tagDate(root, `v${opts.version}`) : undefined;
+  const dateFrom: ShipResult['dateFrom'] =
+    opts.date !== undefined ? 'flag' : tagged !== undefined ? 'tag' : 'today';
+  const date = opts.date ?? tagged ?? new Date().toISOString().slice(0, 10);
   const reg = readRegistry(root);
   const shipped = ship(reg, opts.version, date);
   const written: string[] = [];
-  if (opts.dry) return { date, shipped, written };
+  if (opts.dry) return { date, dateFrom, shipped, written };
   for (const f of reg.files) {
     if (!shipped.has(f.path)) continue;
     writeFileSync(join(root, f.path), `${JSON.stringify(f.data, null, 2)}\n`);
@@ -98,5 +112,5 @@ export function runShip(
     writeFileSync(join(root, readmePath()), renderReadme(reg, readAdrs(root), readSources(root)));
     written.push(readmePath());
   }
-  return { date, shipped, written };
+  return { date, dateFrom, shipped, written };
 }
