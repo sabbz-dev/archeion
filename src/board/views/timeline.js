@@ -4,15 +4,17 @@
 // cell as a five-step heat ramp. The table is its own keyboard path: the arrow
 // keys move between cells and Enter lists a cell's events, where picking one
 // opens the rule panel. Each event's mark is its own button too: clicking it
-// opens that rule, and hovering it lights the rule's other marks. The grid fills
+// opens that rule. A cell shows at most three rows of marks, as many per row as
+// its width holds, and a fourth row "+n" for the rest. While a rule is selected,
+// or a mark is hovered or focused, every other rule's marks fade. The grid fills
 // its column, with a minimum width per day, and scrolls sideways below that.
 // `t` swaps the grid for a table of each concept's total and busiest day. Days
 // after As of are hatched. Tokens only.
 (() => {
   const { html, md, attrs } = AR;
   const CHURN = new Set(['amended', 'clarified', 'corrected']);
-  /** The most symbols a cell draws before it shows "+n". */
-  const CELL_CAP = 6; // literal-ok: a count of symbols, not a size
+  /** The rows of marks a cell shows before a row of "+n". */
+  const MARK_ROWS = 3; // literal-ok: a count of rows, not a size
   const HEAT_STEPS = 5; // literal-ok: the heat ramp's steps (tokens --ar-heat-1 to 5)
   /** Each event family's name in the legend; its types come from AR.events. */
   const FAMILY_NAME = {
@@ -31,6 +33,7 @@
   let cell = null; // 'concept|day' of the selected cell
   let focusCell = false; // put the focus back on the selected cell after a render
   let days = null;
+  let watch = null; // the ResizeObserver that refits the cells to their width
 
   const addDay = (d, n) => {
     const x = new Date(d + 'T00:00:00Z');
@@ -186,8 +189,7 @@
           const list = cells.get(key) || [];
           const first = !cell && li === 0 && di === last;
           const open = cell === key;
-          const shown = churn ? [] : list.slice(0, CELL_CAP);
-          const marks = shown.map((x) => {
+          const marks = (churn ? [] : list).map((x) => {
             const name = `${x.r.id} · ${x.e.type} · ${ctx.fmtLong(d)}`;
             return html`<button
               type="button"
@@ -203,9 +205,10 @@
               ${AR.EventIcon({ type: x.e.type })}
             </button>`;
           });
+          // fit() fills in "+n" and hides the marks past the third row.
           const more =
-            !churn && list.length > CELL_CAP
-              ? html`<span class="ar-timeline-more">+${list.length - CELL_CAP}</span>`
+            !churn && list.length > MARK_ROWS
+              ? html`<span class="ar-timeline-more" hidden></span>`
               : '';
           const heat =
             churn && list.length ? Math.max(1, Math.ceil((list.length / max) * HEAT_STEPS)) : null;
@@ -294,6 +297,36 @@
     </section>`;
   }
 
+  /**
+   * Fit each cell's marks to its width: at most MARK_ROWS rows, as many per row as
+   * the cell holds, and "+n" on a row of its own for the rest. The selected rule's
+   * marks move to the front of a cell where they would be hidden.
+   */
+  function fit(scroll, selected) {
+    const boxes = scroll.querySelectorAll('.ar-timeline-marks');
+    if (boxes.length === 0) return;
+    // The days share the width equally, so every cell has the same columns.
+    const cols = getComputedStyle(boxes[0]).gridTemplateColumns.split(' ').filter(Boolean).length;
+    const cap = MARK_ROWS * Math.max(1, cols);
+    for (const box of boxes) {
+      let marks = [...box.querySelectorAll('.ar-timeline-mark')];
+      const over = marks.length > cap;
+      if (over && selected) {
+        const mine = marks.filter((m) => m.dataset.id === selected);
+        if (mine.some((m) => marks.indexOf(m) >= cap)) {
+          for (const m of mine.reverse()) box.prepend(m);
+          marks = [...box.querySelectorAll('.ar-timeline-mark')];
+        }
+      }
+      marks.forEach((m, i) => (m.hidden = over && i >= cap));
+      const more = box.querySelector('.ar-timeline-more');
+      if (more) {
+        more.hidden = !over;
+        more.textContent = over ? `+${marks.length - cap}` : '';
+      }
+    }
+  }
+
   /** Move the focus to the cell (li, di) of the grid, if there is one. */
   function moveTo(li, di) {
     const next = document.querySelector(`.ar-timeline-cell[data-li="${li}"][data-di="${di}"]`);
@@ -363,10 +396,15 @@
         return html`<div class="ar-timeline-table">${tableOf(ctx, dayList, cells)}</div>`;
       return html`${gridOf(ctx, dayList, cells, max)}${cellInfo(ctx, cells)}`;
     },
-    mount() {
+    mount(ctx) {
       const scroll = document.getElementById('timeline-scroll');
       if (!scroll) return;
-      // Hovering or focusing a mark lights that rule's other marks across the grid.
+      watch?.disconnect();
+      watch = new ResizeObserver(() => fit(scroll, ctx.selected));
+      watch.observe(scroll);
+      fit(scroll, ctx.selected);
+      // Hovering or focusing a mark lights that rule's marks across the grid, and
+      // the CSS fades the rest while no rule is selected.
       const light = (e, on) => {
         const m = e.target instanceof Element ? e.target.closest('.ar-timeline-mark') : null;
         if (!m) return;
@@ -388,6 +426,10 @@
         }
       }
       focusCell = false;
+    },
+    onSelect(id) {
+      const scroll = document.getElementById('timeline-scroll');
+      if (scroll) fit(scroll, id);
     },
     onClick(e, ctx) {
       const m = e.target.closest('[data-tl-mode]');

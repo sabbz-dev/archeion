@@ -71,9 +71,12 @@
     font-weight: var(--ar-weight-regular);
     color: var(--ar-muted);
   }
+  /* A cell is at least a lane high and grows when its marks need a "+n" row. */
   .ar-timeline-grid td {
+    position: relative;
     height: var(--ar-timeline-lane);
     padding: 0;
+    vertical-align: middle;
     border-left: var(--ar-hairline) solid var(--ar-line);
     border-bottom: var(--ar-hairline) solid var(--ar-line);
   }
@@ -91,8 +94,7 @@
      list the cell's events), and each event's mark is a button above it that
      opens its rule. */
   .ar-timeline-slot {
-    position: relative;
-    height: 100%;
+    display: contents;
   }
   .ar-timeline-cell {
     position: absolute;
@@ -120,30 +122,23 @@
     background: var(--ar-selected);
     box-shadow: inset 0 0 0 var(--ar-rule) var(--ar-accent);
   }
-  /* Marks wrap onto a second row when the cell is narrow; the rows share the
-     cell's height. */
+  /* Marks sit in rows of --ar-timeline-mark squares, as many per row as the cell
+     holds; the script shows at most three rows and puts "+n" on a fourth. */
   .ar-timeline-marks {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-wrap: wrap;
-    align-content: stretch;
-    align-items: stretch;
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, var(--ar-timeline-mark));
+    grid-auto-rows: var(--ar-timeline-mark);
     justify-content: center;
-    column-gap: var(--ar-hairline);
     padding: var(--ar-hairline);
     pointer-events: none;
   }
-  /* A mark's hit area grows to fill its share of the cell, up to
-     --ar-timeline-hit wide, and never below the symbol's own size; the symbol
-     inside keeps its size. */
   .ar-timeline-mark {
     display: inline-flex;
-    flex: 1 1 var(--ar-marker);
     align-items: center;
     justify-content: center;
-    min-width: var(--ar-marker);
-    max-width: var(--ar-timeline-hit);
+    width: 100%;
+    height: 100%;
     padding: 0;
     border: 0;
     border-radius: var(--ar-radius-s);
@@ -155,24 +150,28 @@
   .ar-timeline-mark .ar-symbol-icon {
     flex: none;
   }
-  .ar-timeline-mark:hover,
-  .ar-timeline-mark[data-lit] {
-    background: var(--ar-hover);
-    box-shadow: inset 0 0 0 var(--ar-hairline) var(--ar-accent);
-  }
-  .ar-timeline-mark[aria-current='true'] {
-    background: var(--ar-selected);
-    box-shadow: inset 0 0 0 var(--ar-rule) var(--ar-accent);
+  /* A selected rule keeps its marks and every other mark fades; with nothing
+     selected, hovering or focusing a mark does the same for its rule. No ring:
+     the fade alone shows which marks belong to the rule. */
+  .ar-timeline-grid:has(.ar-timeline-mark[aria-current='true'])
+    .ar-timeline-mark:not([aria-current='true']),
+  .ar-timeline-grid:not(:has(.ar-timeline-mark[aria-current='true'])):has(
+      .ar-timeline-mark[data-lit]
+    )
+    .ar-timeline-mark:not([data-lit]) {
+    opacity: var(--ar-opacity-dim);
   }
   .ar-timeline-mark:focus-visible {
     outline: var(--ar-rule) solid var(--ar-focus);
-    outline-offset: calc(var(--ar-rule) * -1);
+    outline-offset: 0;
   }
+  /* "+n" is always a row of its own, under the marks. */
   .ar-timeline-more {
-    flex: none;
-    align-self: center;
+    grid-column: 1 / -1;
     font-family: var(--ar-font-mono);
     font-size: var(--ar-text-xs);
+    line-height: var(--ar-timeline-mark);
+    text-align: center;
     color: var(--ar-muted);
   }
   .ar-timeline-grid[data-tl-view='churn'] .ar-timeline-cell {
