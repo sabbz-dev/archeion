@@ -51,6 +51,18 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.readme` | `archeion build` writes `rules/README.md`, which is committed: per concept, a table of rules, then each rule's history. |  | decided | target `0.1.0` |
 | `cmd.page` | `archeion build` writes one self-contained page with the registry inlined to `web/index.html` in the Archeion folder, which is gitignored; `archeion serve` serves the same page. |  | decided | target `0.1.0` |
 | `cmd.config` | `archeion.json` holds what's particular to a repo: the title, the ADR folder, the ADR number from which `Rules:` lines are required, the GitHub owner and repo for links, the theme and the link cap. |  | decided | target `0.1.0` |
+| `cmd.pair` | `archeion check` also pairs ADR changes with registry changes since a base commit; there's no separate command. |  | decided | target `0.1.0` |
+| `cmd.pair-base` | The pairing's base is `state.commit` in `state.json`: the commit as of which the registry matches the ADRs. |  | decided | target `0.1.0` |
+| `cmd.pair-date-fallback` | When `state.commit` no longer exists, the pairing compares the changes since that commit's date and says so in its output. |  | decided | target `0.1.0` |
+| `cmd.pair-base-flag` | `archeion check --base <rev>` pairs against the merge base of `<rev>` and `HEAD` instead of `state.commit`. |  | decided | target `0.1.0` |
+| `cmd.pair-counted` | An ADR counts for pairing when its number is at or above `rulesLinesFrom`, or when it has `Rules:` lines before or after the change. |  | decided | target `0.1.0` |
+| `cmd.pair-rules-changed` | When a counted ADR changed since the base, `archeion check` fails unless something under `rules/` changed too. |  | decided | target `0.1.0` |
+| `cmd.pair-ids-kept` | `archeion check` fails when an id or alias in the registry at the base is no longer an id or alias at `HEAD`. |  | decided | target `0.1.0` |
+| `cmd.pair-no-rules` | `archeion check --no-rules` lets a counted ADR change without a registry change. |  | decided | target `0.1.0` |
+| `cmd.pair-rules-moved` | `archeion check --rules-moved` lets rule ids disappear. |  | decided | target `0.1.0` |
+| `cmd.pair-read-only` | `archeion check` writes nothing unless it's given `--record`. |  | decided | target `0.1.0` |
+| `cmd.pair-record` | `archeion check --record` writes the current `HEAD` to `state.commit` after every check passes. |  | decided | target `0.1.0` |
+| `cmd.pair-no-state` | When `state.json` has no commit, `archeion check` skips the pairing with a notice naming `--record`, and runs the rest. |  | decided | target `0.1.0` |
 
 ### `cmd.skill`
 
@@ -216,6 +228,114 @@ History:
 - 2026-11-28 · decided · [ADR 0004 · 5. The config](../../docs/adr/0004-checks-and-generated-files.md#5-the-config) · The scripts hold nothing about Isoloop, so the tooling can move to another repo unchanged.
 - 2026-11-28 · built · [isoloop/isoloop#510](https://github.com/isoloop/isoloop/issues/510) · In force from the PR that built Archeion's design system, the page shell and the build-time model.
 - 2026-11-28 · clarified · [ADR 0004 · 5. The config](../../docs/adr/0004-checks-and-generated-files.md#5-the-config) · Moved from isoloop into Archeion, worded for any repo. Before: One config file holds what's particular to a repo: the title, the rules and ADR folders, the ADR number from which `Rules:` lines are required, the GitHub owner and repo for links, and where the page is written.
+
+### `cmd.pair`
+
+- **Related:** `cmd.check`, `cmd.update`
+- **Why:** ADR 0002 already puts pairing in `check`, and one command is less to learn.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0007 · 1. A part of archeion check](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#1-a-part-of-archeion-check) · ADR 0002 already puts pairing in `check`, and one command is less to learn.
+
+### `cmd.pair-base`
+
+- **Related:** `cmd.check`, `cmd.pair`
+- **Why:** One stored commit makes the check work locally and in any CI, with no ref to configure.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0007 · 2. The base commit](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#2-the-base-commit) · One stored commit makes the check work locally and in any CI, with no ref to configure.
+
+### `cmd.pair-date-fallback`
+
+- **Related:** `cmd.check`, `cmd.pair`
+- **Why:** Squash merges and rebases remove branch commits; `update` already falls back the same way.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0007 · 2. The base commit](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#2-the-base-commit) · Squash merges and rebases remove branch commits; `update` already falls back the same way.
+
+### `cmd.pair-base-flag`
+
+- **Related:** `cmd.check`, `cmd.pair`
+- **Why:** A PR job knows its exact base and can skip the date fallback.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0007 · 2. The base commit](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#2-the-base-commit) · A PR job knows its exact base and can skip the date fallback.
+
+### `cmd.pair-counted`
+
+- **Related:** `cmd.check`, `cmd.pair`
+- **Why:** Older ADRs without `Rules:` lines predate the registry; the cutoff comes from config, not code.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0007 · 3. Which ADR changes count](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#3-which-adr-changes-count) · Older ADRs without `Rules:` lines predate the registry; the cutoff comes from config, not code.
+
+### `cmd.pair-rules-changed`
+
+- **Related:** `cmd.check`, `cmd.pair`
+- **Why:** An ADR edit that changes a fact and leaves the registry alone makes the registry wrong.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0007 · 3. Which ADR changes count](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#3-which-adr-changes-count) · An ADR edit that changes a fact and leaves the registry alone makes the registry wrong.
+
+### `cmd.pair-ids-kept`
+
+- **Related:** `cmd.check`, `cmd.pair`
+- **Why:** A rule that stops holding changes status; a lost id breaks every link to it.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0007 · 4. No rule id disappears](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#4-no-rule-id-disappears) · A rule that stops holding changes status; a lost id breaks every link to it.
+
+### `cmd.pair-no-rules`
+
+- **Related:** `cmd.check`, `cmd.pair`
+- **Why:** Some edits change no fact: a typo, a link. Flags work locally, where there are no PR labels.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0007 · 5. Two exemptions, as flags](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#5-two-exemptions-as-flags) · Some edits change no fact: a typo, a link. Flags work locally, where there are no PR labels.
+
+### `cmd.pair-rules-moved`
+
+- **Related:** `cmd.check`, `cmd.pair`
+- **Why:** Moving rules to another registry is the one case where ids leave.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0007 · 5. Two exemptions, as flags](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#5-two-exemptions-as-flags) · Moving rules to another registry is the one case where ids leave.
+
+### `cmd.pair-read-only`
+
+- **Related:** `cmd.check`, `cmd.pair`
+- **Why:** CI needs no write access unless the repo chooses to give it.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0007 · 6. Read-only unless told to record](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#6-read-only-unless-told-to-record) · CI needs no write access unless the repo chooses to give it.
+
+### `cmd.pair-record`
+
+- **Related:** `cmd.check`, `cmd.pair`
+- **Why:** Moving the base past a passing change, exemptions included, keeps later checks from seeing it again.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0007 · 6. Read-only unless told to record](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#6-read-only-unless-told-to-record) · Moving the base past a passing change, exemptions included, keeps later checks from seeing it again.
+
+### `cmd.pair-no-state`
+
+- **Related:** `cmd.check`, `cmd.pair`
+- **Why:** A registry made without `/archeion init` has no base yet; failing would block it.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0007 · 7. No base, no pairing](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#7-no-base-no-pairing) · A registry made without `/archeion init` has no base yet; failing would block it.
 
 ## Format
 

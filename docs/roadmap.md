@@ -11,7 +11,7 @@ Where Archeion goes from its first release to 1.0. Each release has one theme an
 | **0.3.0** | The format becomes a spec | The format's gaps are closed: Proposed rules without a target, refs to RFCs and plans, `Rules:` lines under clarified headings. The format has a version (`formatVersion` in `archeion.json`), a published JSON Schema and a written spec. `archeion migrate` upgrades a registry from one format version to the next. |
 | **0.4.0** | Views you can trust | The design system's literal ban covers chart geometry in the views, not only CSS. Every chart has a keyboard path and a table fallback. The page stays responsive at 2,000 rules. Theming is documented. |
 | **0.5.0** | Sharing | `build` output works on GitHub Pages and other static hosts, with a recipe for each. Search across rules. Docs and a live demo at `sabbz.dev/archeion`, built with Archeion. First public announcement. |
-| **0.6.0** | In the team's workflow | A published GitHub Action for `archeion check`. A PR comment that lists the rules an ADR change touches. The ADR-to-rules pairing check works in any repo. |
+| **0.6.0** | In the team's workflow | A published GitHub Action for `archeion check`. A PR comment that lists the rules an ADR change touches. |
 | **0.9.x** | Release candidates | The format and the CLI are frozen. Deprecated paths are removed. More trials on outside repos. |
 | **1.0.0** | Stable | Every promise below holds. |
 

@@ -1,0 +1,80 @@
+# ADR 0007: Pairing ADR changes with rule changes
+
+- **Status:** Proposed
+- **Date:** 2026-11-29
+- **From:** isoloop's Rules workflow (`scripts/rules-pairing/pr.ts`, isoloop ADR 0026 decision 11), which did this for one repo.
+
+## Context
+
+The registry is only worth reading if it moves with its ADRs. An ADR edit that changes a fact and leaves the registry alone makes the registry wrong, and no check of the registry on its own can see that. A rule id that disappears breaks every link to it, and it hides a rule that should have changed status.
+
+[ADR 0002](0002-commands-and-layout.md) decision 9 says `archeion check` validates the pairing when `Rules:` lines are in use, but not how. isoloop built it as its own script, with its ADR cutoff, its label names and its old registry path written into the code. This ADR decides how Archeion does it for any repo, from configuration.
+
+A pairing check needs a point to compare against. `state.json` already holds one: the commit `/archeion update` last processed (ADR 0002 decision 6). This repo squash-merges, so a commit recorded on a PR branch is often gone from `main` after the merge.
+
+## Decision
+
+### 1. A part of `archeion check`
+
+`archeion check` pairs ADR changes with registry changes since a base commit, on top of its other checks. There's no separate command.
+
+Rules: `cmd.pair`
+
+### 2. The base commit
+
+The base is `state.commit` in `state.json`. It has one meaning: the registry matches the ADRs as of this commit. `/archeion update` moves it forward, and so does a passing `archeion check --record`.
+
+When that commit no longer exists after a rebase or squash, the check compares the changes since that commit's date, as `update` does, and says so in its output. `--base <rev>` overrides the stored commit with the merge base of `<rev>` and `HEAD`, for a CI job that knows the exact base of a PR.
+
+Rules: `cmd.pair-base`, `cmd.pair-date-fallback`, `cmd.pair-base-flag`
+
+### 3. Which ADR changes count
+
+An ADR counts when its number is at or above `rulesLinesFrom` in `archeion.json`, or when it has `Rules:` lines before or after the change. When a counted ADR changed since the base, something under `rules/` must have changed too. The check is per change set, not per ADR: it doesn't ask which rules each ADR names.
+
+A repo with no `rulesLinesFrom` and no `Rules:` lines has no ADR pairing; only decision 4 applies.
+
+Rules: `cmd.pair-counted`, `cmd.pair-rules-changed`
+
+### 4. No rule id disappears
+
+Every id and alias in the registry at the base must still be an id or an alias at `HEAD`. A rule that stops holding changes status, and a renamed one keeps its old id in `aliases` ([ADR 0003](0003-the-registry-format.md) decision 4).
+
+Rules: `cmd.pair-ids-kept`
+
+### 5. Two exemptions, as flags
+
+- `--no-rules` lets a counted ADR change without a registry change, for an edit that changes no fact: a typo, a link.
+- `--rules-moved` lets ids disappear, for the one change that moves rules to another registry.
+
+Archeion reads no PR labels. A CI workflow that wants labels maps them to these flags. Once `--record` moves the base past the exempted change, later checks don't see it again.
+
+Rules: `cmd.pair-no-rules`, `cmd.pair-rules-moved`
+
+### 6. Read-only unless told to record
+
+`archeion check` writes nothing by default. `archeion check --record` writes the current `HEAD` to `state.commit` after every check passes. A repo that wants CI to record gives that workflow write access and commits `state.json` there. Otherwise the author runs `--record` before pushing and commits the updated `state.json` on the branch.
+
+Rules: `cmd.pair-read-only`, `cmd.pair-record`
+
+### 7. No base, no pairing
+
+When `state.json` is missing or has no commit, the pairing is skipped with a notice that names `archeion check --record`. The rest of the check runs and passes or fails as usual.
+
+Rules: `cmd.pair-no-state`
+
+## Consequences
+
+- Pairing works locally and in any CI, with no base ref to configure. A PR job can still pass `--base` for an exact range.
+- After a squash merge the base is usually found by date. The squashed commit falls inside the range, and its ADR and rule changes pair with each other, so it still passes.
+- The check is coarse: one rules change pairs with every counted ADR change in the range. An ADR edit can slip through next to an unrelated rule edit; review catches that until a per-ADR check exists.
+- isoloop's fallback to its old `docs/rules` folder isn't carried over: Archeion reads the registry only from its configured folder. isoloop drops `scripts/rules-pairing/` and its Rules workflow when it moves to a release with this check.
+
+## Alternatives considered
+
+- **A separate `archeion pair` command:** one more command to learn, and ADR 0002 already puts pairing in `check`.
+- **A base ref only, such as `origin/main`:** it needs CI to pass the right ref, and a local run before a push has none.
+- **CI writing the commit by default:** every repo would need push rights for CI and a commit on `main` after each merge.
+- **Archeion reading PR labels:** that ties it to one host's API, and a local run has no labels.
+- **A second `checked` field next to `state.commit`:** two "since" points that can disagree about where the registry is up to date.
+- **Pairing per ADR now:** each changed ADR would need changes to the rules its `Rules:` lines name. It catches more, but it misfires on an edit that adds a new rule id. It can follow once there's data on what the coarse check misses.
