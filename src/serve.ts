@@ -1,11 +1,12 @@
 // `archeion serve` (ADR 0002, decision 7): the site on localhost, on port 2724
 // ("ARCH" on a phone keypad) or the next free port above it. The page is
-// rebuilt when the registry, the config or an ADR changes, and open tabs reload.
+// rebuilt when the registry, the config, an ADR or the page's own sources
+// change, and open tabs reload.
 // Node's own `http` module, no dependencies.
 import { watch, type FSWatcher } from 'node:fs';
 import { createServer, type Server, type ServerResponse } from 'node:http';
 import { join } from 'node:path';
-import { renderSite } from './build.ts';
+import { BOARD_DIR, renderSite } from './build.ts';
 import { cfg, type Workspace } from './config.ts';
 
 export const DEFAULT_PORT = 2724;
@@ -54,18 +55,25 @@ export interface Served {
   close: () => Promise<void>;
 }
 
-/** Starts the server for `ws`; `port` overrides the default first port. */
-export async function serve(ws: Workspace, opts: { port?: number } = {}): Promise<Served> {
+/**
+ * Starts the server for `ws`; `port` overrides the default first port, and
+ * `board` the folder the page's sources are read from (board/ by default).
+ */
+export async function serve(
+  ws: Workspace,
+  opts: { port?: number; board?: string } = {},
+): Promise<Served> {
+  const board = opts.board ?? BOARD_DIR;
   let page = '';
   let data = '';
   let specimen = '';
   let error: string | undefined;
   const rebuild = () => {
     try {
-      const site = renderSite(ws);
+      const site = renderSite(ws, { board });
       page = site.html.replace('</body>', `${RELOAD}\n</body>`);
       data = `${JSON.stringify(site.data, null, 2)}\n`;
-      specimen = renderSite(ws, { specimen: true }).html;
+      specimen = renderSite(ws, { specimen: true, board }).html;
       error = undefined;
     } catch (e) {
       error = e instanceof Error ? e.message : String(e);
@@ -95,10 +103,11 @@ export async function serve(ws: Workspace, opts: { port?: number } = {}): Promis
     send(res, 404, 'text/plain; charset=utf-8', 'not found\n');
   });
 
-  // Rebuild on any change in the Archeion folder (except the built site) or the ADRs.
+  // Rebuild on any change in the Archeion folder (except the built site), the
+  // ADRs or the page's sources (edited when working on Archeion itself).
   let timer: NodeJS.Timeout | undefined;
-  const changed = (file: string | null) => {
-    if (file && /^web[\\/]/.test(file)) return;
+  const changed = (file: string | null, dir: string) => {
+    if (dir === ws.home && file && /^web[\\/]/.test(file)) return;
     clearTimeout(timer);
     timer = setTimeout(() => {
       rebuild();
@@ -106,9 +115,9 @@ export async function serve(ws: Workspace, opts: { port?: number } = {}): Promis
     }, 100);
   };
   const watchers: FSWatcher[] = [];
-  for (const dir of [ws.home, join(ws.repoRoot, cfg().adrDir)])
+  for (const dir of [ws.home, join(ws.repoRoot, cfg().adrDir), board])
     try {
-      watchers.push(watch(dir, { recursive: true }, (_e, f) => changed(f)));
+      watchers.push(watch(dir, { recursive: true }, (_e, f) => changed(f, dir)));
     } catch {
       // A folder that doesn't exist yet: nothing to watch.
     }
