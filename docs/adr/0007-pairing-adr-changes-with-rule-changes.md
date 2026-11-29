@@ -1,6 +1,6 @@
 # ADR 0007: Pairing ADR changes with rule changes
 
-- **Status:** Accepted 2026-11-29 (#14)
+- **Status:** Accepted 2026-11-29 (#14); amended 2026-11-29 (proposed)
 - **Date:** 2026-11-29
 - **From:** isoloop's Rules workflow (`scripts/rules-pairing/pr.ts`, isoloop ADR 0026 decision 11), which did this for one repo.
 
@@ -62,6 +62,30 @@ Rules: `cmd.pair-read-only`, `cmd.pair-record`
 When `state.json` is missing or has no commit, the pairing is skipped with a notice that names `archeion check --record`. The rest of the check runs and passes or fails as usual.
 
 Rules: `cmd.pair-no-state`
+
+### Amended 2026-11-29: the history the check needs
+
+Proposed 2026-11-29, waiting for review.
+
+- **Full history:** the pairing needs the base commit, and for `--base` and the date fallback the history back to it, in the clone. CI checkouts are shallow by default (`actions/checkout` fetches one commit), so the job that runs `archeion check` sets `fetch-depth: 0`. On a shallow clone where the base is missing, the check fails and says to fetch the full history or pass `--base`. A local clone has the full history and needs nothing.
+- **No repository:** outside a git repository, or before its first commit, the pairing is skipped with a notice, as decision 7 does without a state commit. The rest of the check runs.
+- **The date:** `--record` writes `HEAD`'s commit date next to its id ([ADR 0002](0002-commands-and-layout.md), amended 2026-11-29).
+
+Alternatives considered for shallow clones:
+
+- **Fetching only the base commit** (`git fetch --depth=1 origin <sha>`): cheaper on a very large repo, but it doesn't cover `--base` or the date fallback, and the workflow has to read `state.json` first.
+- **Archeion fetching the commit itself:** a check would reach the network and change the clone.
+- **Skipping the pairing on a shallow clone:** CI would pass without pairing and nobody would notice.
+
+Rules: `cmd.pair-full-history`, `cmd.pair-no-state`, `cmd.pair-record`
+
+### Clarified 2026-11-29: the date fallback
+
+Proposed 2026-11-29, waiting for review.
+
+When `state.commit` is gone, decision 2's base is the last commit on `HEAD`'s first-parent history whose commit date is at or before `state.date`. With no `date` in `state.json`, or no such commit, the check fails and says to fetch the full history or pass `--base`.
+
+Rules: `cmd.pair-date-fallback`
 
 ## Consequences
 

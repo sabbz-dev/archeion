@@ -14,6 +14,28 @@
     ]
   },
   {
+    "id": "layout.state",
+    "statement": "`state.json` holds the last processed commit and its commit date, `{ \"commit\", \"date\" }`; a file with only `commit` still works while that commit exists.",
+    "code": ["src/pairing.ts"],
+    "related": ["layout.one-folder", "cmd.pair-date-fallback"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0002#amended-2026-11-29-the-state-file",
+        "why": "Git can no longer tell the date of a commit a squash has removed, so the fallback needs it stored."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#17",
+        "why": "`check --record` writes the date from this PR."
+      }
+    ]
+  },
+  {
     "id": "layout.marker",
     "statement": "`archeion.json` marks the Archeion folder. Commands look in `.archeion/` first, then search the repo skipping `node_modules`; `--root` always wins, and two markers is an error that names both.",
     "status": "decided",

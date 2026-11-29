@@ -288,6 +288,28 @@
     ]
   },
   {
+    "id": "fmt.ref-precedence",
+    "statement": "A ref is read as an ADR ref, then a PR or issue, then a release tag, then a source ref, so `owner/repo#N` is always a PR and a source heading whose anchor is only digits can't be referenced.",
+    "code": ["src/registry.ts"],
+    "related": ["fmt.refs", "fmt.sources"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0003#clarified-2026-11-29-line-endings-and-ref-precedence",
+        "why": "Source refs and cross-repo PR refs share a shape; one order keeps every existing ref meaning what it meant."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#18",
+        "why": "`parseRef` tries the kinds in this order from this PR."
+      }
+    ]
+  },
+  {
     "id": "fmt.target",
     "statement": "A `decided` rule has a `target`, the version it's planned for. A `proposed` rule may have one, and gains one in the change that decides it.",
     "status": "decided",
@@ -445,6 +467,28 @@
         "ref": "adr/0003#8-concepts-and-files",
         "why": "Moved from isoloop into Archeion, worded for any repo.",
         "prev": "The registry is JSON, one file per concept in `docs/rules/`, validated by `scripts/rules/check.ts` with no library. `schema.json` gives editors hints only."
+      }
+    ]
+  },
+  {
+    "id": "fmt.line-endings",
+    "statement": "Archeion reads every file it parses with CRLF or CR line endings as LF, so a Windows checkout gives the same registry, page and check result.",
+    "code": ["src/config.ts"],
+    "related": ["fmt.json"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0003#clarified-2026-11-29-line-endings-and-ref-precedence",
+        "why": "A checkout with `core.autocrlf=true` broke the ADR parser."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#11",
+        "why": "Every read goes through `readText` from this PR."
       }
     ]
   },

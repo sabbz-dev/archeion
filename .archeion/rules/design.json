@@ -54,7 +54,7 @@
   },
   {
     "id": "ds.literal-ban",
-    "statement": "CI fails on a colour, a font size, a font family or a spacing value written in a component or a view, outside the token files and the themes.",
+    "statement": "CI fails on a colour, a font size, a font family or a spacing value written in a component or a view, and on any number other than 0, 1 or 2 in the page's scripts, outside the token files and the themes.",
     "status": "decided",
     "code": ["src/literals.ts"],
     "target": "0.1.0",
@@ -78,6 +78,41 @@
         "ref": "adr/0006#3-no-literals-outside-the-tokens",
         "why": "Moved from isoloop into Archeion, worded for any repo.",
         "prev": "`rules:check` fails on a colour, a font size, a font family or a spacing value written in a component or a view, outside the files on one allowlist."
+      },
+      {
+        "type": "amended",
+        "date": "2026-11-29",
+        "ref": "adr/0006#amended-2026-11-29-numbers-in-scripts",
+        "why": "Chart geometry in scripts is a size like any other, and plain numbers there drifted from the tokens.",
+        "prev": "CI fails on a colour, a font size, a font family or a spacing value written in a component or a view, outside the token files and the themes."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#12",
+        "why": "The scanner covers every script under `src/board/` from this PR."
+      }
+    ]
+  },
+  {
+    "id": "ds.literal-ok",
+    "statement": "A number in the page's scripts that isn't geometry passes only with `// literal-ok: <reason>` on its line, or inside a `literal-ok-start: <reason>` and `literal-ok-end` block; a marker without a reason, or on a line with no number, fails.",
+    "code": ["src/literals.ts"],
+    "related": ["ds.literal-ban"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0006#amended-2026-11-29-numbers-in-scripts",
+        "why": "Tab orders, list caps and sample data are numbers but not sizes; the reason makes a marker on geometry stand out in review."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#12",
+        "why": "Markers are read by the scanner from this PR."
       }
     ]
   },
