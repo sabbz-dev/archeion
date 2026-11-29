@@ -150,6 +150,18 @@ describe('the command line', () => {
     expect(await run(['check'])).toBe(0);
   });
 
+  it('ship warns when it falls back to today, and not with --date', async () => {
+    quiet();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    process.chdir(demo());
+    expect(await run(['ship', '1.1.0', '--dry', '--date', '2026-03-01'])).toBe(0);
+    expect(warn).not.toHaveBeenCalled();
+    expect(await run(['ship', '1.1.0', '--dry'])).toBe(0);
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining("there's no v1.1.0 tag and no --date"),
+    );
+  });
+
   it('rejects a bad version or date', async () => {
     quiet();
     process.chdir(demo());
