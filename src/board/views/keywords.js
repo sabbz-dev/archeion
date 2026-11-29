@@ -76,7 +76,7 @@
     return out;
   }
 
-  const strength = (w) => (w >= 0.5 ? 3 : w >= 0.25 ? 2 : 1);
+  const strength = (w) => (w >= 0.5 ? 3 : w >= 0.25 ? 2 : 1); // literal-ok: a tie's weight to its line step
 
   function shareBar(ctx, slots, rules, label) {
     return AR.ShareBar({
@@ -116,7 +116,7 @@
         text: 'Pick a keyword on the map to see its definition, its strongest ties and its rules.',
       });
     const rules = rulesOf(ctx, k.id);
-    const near = (ties.get(k.id) || []).slice(0, 6);
+    const near = (ties.get(k.id) || []).slice(0, 6); // literal-ok: a list cap
     return html`<div class="ar-keywords-panel">
       ${AR.Stack({
         gap: '6',
@@ -194,6 +194,7 @@
         },
       });
     });
+    const drop = AR.chart.px('keywords-label-drop');
     const nodes = g.nodes.map((n) => {
       const count = rulesOf(ctx, n.id).length;
       const label = ctx.kwLabel[n.id] || n.id;
@@ -209,7 +210,7 @@
         })}
       >
         ${AR.chart.circle({ cx: n.x, cy: n.y, r: n.r, slot: slots.slotOf(dominant(ctx, n.id)) })}
-        ${AR.chart.text({ x: n.x, y: n.y + n.r + 13, value: label, anchor: 'middle', cls: 'ar-keywords-label' })}
+        ${AR.chart.text({ x: n.x, y: n.y + n.r + drop, value: label, anchor: 'middle', cls: 'ar-keywords-label' })}
       </g>`;
     });
     const chart = AR.ChartFrame({
@@ -280,7 +281,7 @@
             k.aliases.length
               ? html`Also:
                 ${AR.join(
-                  k.aliases.slice(0, 4).map((a) => html`<code>${a}</code>`),
+                  k.aliases.slice(0, 4).map((a) => html`<code>${a}</code>`), // literal-ok: a list cap
                   ', ',
                 )}`
               : '',
@@ -298,7 +299,7 @@
   function tooltipFor(ctx, id, ties) {
     const k = ctx.keywords.find((x) => x.id === id);
     if (!k) return '';
-    const near = (ties.get(id) || []).slice(0, 4);
+    const near = (ties.get(id) || []).slice(0, 4); // literal-ok: a list cap
     return html`<b>${k.label}</b> · ${rulesOf(ctx, id).length} rules<br />${k.definition}${
         near.length
           ? html`<br />Ties:
@@ -313,7 +314,7 @@
   Rules.view({
     id: 'keywords',
     label: 'Keywords',
-    order: 40,
+    order: 40, // literal-ok: tab order
     controls(ctx) {
       restore(ctx);
       return html`${AR.Tabs({

@@ -3,7 +3,7 @@
 Rules.view({
   id: 'board',
   label: 'Board',
-  order: 10,
+  order: 10, // literal-ok: tab order
   asOf: true,
   render(ctx) {
     const { html, md } = AR;

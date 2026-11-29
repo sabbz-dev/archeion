@@ -19,7 +19,7 @@ const Rules = (() => {
       links: [],
       tooCommon: [],
       keywordRules: {},
-      keywordGraph: { width: 1000, height: 600, nodes: [], edges: [] },
+      keywordGraph: { width: 1000, height: 600, nodes: [], edges: [] }, // literal-ok: the model's layout space (src/model.ts), scaled by the view
       keywordNeighbours: {},
       history: {},
       points: [],
@@ -238,7 +238,7 @@ const Rules = (() => {
     if (views.some((v) => v.id === def.id))
       throw new Error(`Rules.view: "${def.id}" is used twice`);
     views.push(def);
-    views.sort((a, b) => (a.order ?? 100) - (b.order ?? 100));
+    views.sort((a, b) => (a.order ?? 100) - (b.order ?? 100)); // literal-ok: tab order
   }
 
   /**

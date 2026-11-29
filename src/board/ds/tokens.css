@@ -1,10 +1,10 @@
-/* Design tokens (ADR 0026, amended 2026-11-28), in three layers:
+/* Design tokens (ADR 0006, decision 1), in three layers:
    1. primitives: raw values for space, radius, type, motion and stacking;
    2. semantic tokens: what a value is for (background, text, accent, status, chart slots).
       Each theme in themes/ sets them for light and dark, and nothing else;
    3. component tokens: what one component uses, built from the semantic layer.
    Components and views read only layers 2 and 3. This file and themes/ are the only
-   places a literal value may appear (the literal ban in rules:check).
+   places a literal value may appear (the literal ban, `pnpm literals`).
    The `ar` prefix comes from the product's name, Archeion; a rename is one mechanical pass. */
 @layer reset, tokens, base, layout, components, views;
 
@@ -176,5 +176,96 @@
     --ar-strip-height: 56px;
     --ar-strip-bar: var(--ar-border);
     --ar-strip-sel: var(--ar-accent);
+    /* Under the bars, room for the labels; above them, a little headroom. */
+    --ar-strip-label-band: var(--ar-space-6);
+    --ar-strip-headroom: var(--ar-space-2);
+
+    /* Chart geometry that scripts read with AR.chart.px (the literal ban covers scripts too).
+       Axes: tick length, the label below a bottom tick, the gap before a left label. */
+    --ar-chart-tick: var(--ar-space-2);
+    --ar-chart-axis-label-drop: var(--ar-space-5);
+    --ar-chart-axis-label-gap: var(--ar-space-2);
+    /* How far a label's baseline sits below the point it's centred on. */
+    --ar-chart-label-centre: var(--ar-space-2);
+    /* Sankey: node width, the gap between nodes, before a node's label, and around the plot. */
+    --ar-chart-sankey-node: var(--ar-space-4);
+    --ar-chart-sankey-gap: var(--ar-space-3);
+    --ar-chart-sankey-label-gap: var(--ar-space-3);
+    --ar-chart-sankey-pad: var(--ar-space-2);
+    /* A treemap cell's label: its inset and its baseline from the cell's top. */
+    --ar-chart-cell-inset: var(--ar-space-2);
+    --ar-chart-cell-baseline: 14px;
+
+    /* The tooltip: its offset beside and below the pointer, and the room it keeps from the window's edge. */
+    --ar-tooltip-beside: var(--ar-space-5);
+    --ar-tooltip-below: var(--ar-space-6);
+    --ar-tooltip-edge: var(--ar-space-4);
+
+    /* Keywords: a node's label below its circle, in the map's layout units. */
+    --ar-keywords-label-drop: 13px;
+
+    /* Timeline: the narrowest plot, room inside a day, the width a day's label needs. */
+    --ar-timeline-min-width: 240px;
+    --ar-timeline-day-pad: var(--ar-space-3);
+    --ar-timeline-day-label: 26px;
+    --ar-timeline-day-label-rise: var(--ar-space-4);
+    /* Release lines: labels closer than this are lifted; the line's overshoot, the label's inset and baseline. */
+    --ar-timeline-release-apart: 56px;
+    --ar-timeline-release-lift: var(--ar-space-5);
+    --ar-timeline-release-overshoot: var(--ar-space-2);
+    --ar-timeline-release-inset: 3px;
+    --ar-timeline-release-baseline: var(--ar-space-5);
+    --ar-timeline-release-stop: var(--ar-space-7);
+    /* Churn: slack beside the grid, the cell width that shows a count, and the totals row under it. */
+    --ar-timeline-churn-slack: var(--ar-space-2);
+    --ar-timeline-count-min: var(--ar-space-7);
+    --ar-timeline-totals-gap: var(--ar-space-3);
+    --ar-timeline-totals-label: 14px;
+    --ar-timeline-daybar-max: 30px;
+    --ar-timeline-daybar-base: 40px;
+    --ar-timeline-daybar-label: 52px;
+    --ar-timeline-totals-height: 58px;
+
+    /* Sources: the first width before the view is measured, where it turns narrow, a label's padding and mean glyph. */
+    --ar-sources-start-width: 960px;
+    --ar-sources-narrow: 640px;
+    --ar-sources-label-pad: var(--ar-space-4);
+    --ar-sources-glyph: 6.4px;
+    /* The Sankey: label columns, its smallest size, a row per node, the space between node labels. */
+    --ar-sources-label-left: 84px;
+    --ar-sources-label-left-narrow: 52px;
+    --ar-sources-label-right: 180px;
+    --ar-sources-label-right-narrow: 56px;
+    --ar-sources-sankey-min: 120px;
+    --ar-sources-sankey-min-height: 320px;
+    --ar-sources-row: 22px;
+    --ar-sources-row-narrow: 18px;
+    --ar-sources-label-apart: 13px;
+    /* The treemap: its height range, a group's heading, and the smallest group and cell that get a label. */
+    --ar-sources-treemap-max: 640px;
+    --ar-sources-treemap-min: 360px;
+    --ar-sources-group-head: 18px;
+    --ar-sources-group-min: 70px;
+    --ar-sources-group-body-min: var(--ar-space-5);
+    --ar-sources-group-baseline: 13px;
+    --ar-sources-cell-label-min: 26px;
+    /* A resize smaller than this doesn't redraw. */
+    --ar-sources-resize-slack: var(--ar-space-2);
+
+    /* The specimen's sample charts. */
+    --ar-specimen-chart-width: 480px;
+    --ar-specimen-chart-height: 200px;
+    --ar-specimen-axis-room: 40px;
+    --ar-specimen-pad: 10px;
+    --ar-specimen-foot: 30px;
+    --ar-specimen-foot-label: 14px;
+    --ar-specimen-time-height: 40px;
+    --ar-specimen-sankey-labels: 160px;
+    --ar-specimen-sankey-height: 150px;
+    --ar-specimen-sankey-box: 160px;
+    --ar-specimen-sankey-left: 70px;
+    --ar-specimen-ring: 200px;
+    --ar-specimen-ring-radius: 70px;
+    --ar-specimen-heat-cell: 30px;
   }
 }
