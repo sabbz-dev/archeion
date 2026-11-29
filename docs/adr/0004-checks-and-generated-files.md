@@ -1,6 +1,6 @@
 # ADR 0004: Checks and generated files
 
-- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#15)
+- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#15); clarified 2026-11-29 (proposed)
 - **Date:** 2026-11-28
 - **From:** isoloop's [ADR 0026](https://github.com/isoloop/isoloop/blob/main/docs/adr/0026-rules-registry.md) (decisions 10, 13–15 and the amendments of 2026-11-27 and 2026-11-28).
 

@@ -1,6 +1,6 @@
 # ADR 0007: Pairing ADR changes with rule changes
 
-- **Status:** Accepted 2026-11-29 (#14)
+- **Status:** Accepted 2026-11-29 (#14); amended 2026-11-29 (proposed)
 - **Date:** 2026-11-29
 - **From:** isoloop's Rules workflow (`scripts/rules-pairing/pr.ts`, isoloop ADR 0026 decision 11), which did this for one repo.
 
