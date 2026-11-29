@@ -373,5 +373,185 @@
         "prev": "One config file holds what's particular to a repo: the title, the rules and ADR folders, the ADR number from which `Rules:` lines are required, the GitHub owner and repo for links, and where the page is written."
       }
     ]
+  },
+  {
+    "id": "cmd.pair",
+    "statement": "`archeion check` also pairs ADR changes with registry changes since a base commit; there's no separate command.",
+    "status": "decided",
+    "target": "0.1.0",
+    "related": ["cmd.check", "cmd.update"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0007#1-a-part-of-archeion-check",
+        "why": "ADR 0002 already puts pairing in `check`, and one command is less to learn."
+      }
+    ]
+  },
+  {
+    "id": "cmd.pair-base",
+    "statement": "The pairing's base is `state.commit` in `state.json`: the commit as of which the registry matches the ADRs.",
+    "status": "decided",
+    "target": "0.1.0",
+    "related": ["cmd.check", "cmd.pair"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0007#2-the-base-commit",
+        "why": "One stored commit makes the check work locally and in any CI, with no ref to configure."
+      }
+    ]
+  },
+  {
+    "id": "cmd.pair-date-fallback",
+    "statement": "When `state.commit` no longer exists, the pairing compares the changes since that commit's date and says so in its output.",
+    "status": "decided",
+    "target": "0.1.0",
+    "related": ["cmd.check", "cmd.pair"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0007#2-the-base-commit",
+        "why": "Squash merges and rebases remove branch commits; `update` already falls back the same way."
+      }
+    ]
+  },
+  {
+    "id": "cmd.pair-base-flag",
+    "statement": "`archeion check --base <rev>` pairs against the merge base of `<rev>` and `HEAD` instead of `state.commit`.",
+    "status": "decided",
+    "target": "0.1.0",
+    "related": ["cmd.check", "cmd.pair"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0007#2-the-base-commit",
+        "why": "A PR job knows its exact base and can skip the date fallback."
+      }
+    ]
+  },
+  {
+    "id": "cmd.pair-counted",
+    "statement": "An ADR counts for pairing when its number is at or above `rulesLinesFrom`, or when it has `Rules:` lines before or after the change.",
+    "status": "decided",
+    "target": "0.1.0",
+    "related": ["cmd.check", "cmd.pair"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0007#3-which-adr-changes-count",
+        "why": "Older ADRs without `Rules:` lines predate the registry; the cutoff comes from config, not code."
+      }
+    ]
+  },
+  {
+    "id": "cmd.pair-rules-changed",
+    "statement": "When a counted ADR changed since the base, `archeion check` fails unless something under `rules/` changed too.",
+    "status": "decided",
+    "target": "0.1.0",
+    "related": ["cmd.check", "cmd.pair"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0007#3-which-adr-changes-count",
+        "why": "An ADR edit that changes a fact and leaves the registry alone makes the registry wrong."
+      }
+    ]
+  },
+  {
+    "id": "cmd.pair-ids-kept",
+    "statement": "`archeion check` fails when an id or alias in the registry at the base is no longer an id or alias at `HEAD`.",
+    "status": "decided",
+    "target": "0.1.0",
+    "related": ["cmd.check", "cmd.pair"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0007#4-no-rule-id-disappears",
+        "why": "A rule that stops holding changes status; a lost id breaks every link to it."
+      }
+    ]
+  },
+  {
+    "id": "cmd.pair-no-rules",
+    "statement": "`archeion check --no-rules` lets a counted ADR change without a registry change.",
+    "status": "decided",
+    "target": "0.1.0",
+    "related": ["cmd.check", "cmd.pair"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0007#5-two-exemptions-as-flags",
+        "why": "Some edits change no fact: a typo, a link. Flags work locally, where there are no PR labels."
+      }
+    ]
+  },
+  {
+    "id": "cmd.pair-rules-moved",
+    "statement": "`archeion check --rules-moved` lets rule ids disappear.",
+    "status": "decided",
+    "target": "0.1.0",
+    "related": ["cmd.check", "cmd.pair"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0007#5-two-exemptions-as-flags",
+        "why": "Moving rules to another registry is the one case where ids leave."
+      }
+    ]
+  },
+  {
+    "id": "cmd.pair-read-only",
+    "statement": "`archeion check` writes nothing unless it's given `--record`.",
+    "status": "decided",
+    "target": "0.1.0",
+    "related": ["cmd.check", "cmd.pair"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0007#6-read-only-unless-told-to-record",
+        "why": "CI needs no write access unless the repo chooses to give it."
+      }
+    ]
+  },
+  {
+    "id": "cmd.pair-record",
+    "statement": "`archeion check --record` writes the current `HEAD` to `state.commit` after every check passes.",
+    "status": "decided",
+    "target": "0.1.0",
+    "related": ["cmd.check", "cmd.pair"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0007#6-read-only-unless-told-to-record",
+        "why": "Moving the base past a passing change, exemptions included, keeps later checks from seeing it again."
+      }
+    ]
+  },
+  {
+    "id": "cmd.pair-no-state",
+    "statement": "When `state.json` has no commit, `archeion check` skips the pairing with a notice naming `--record`, and runs the rest.",
+    "status": "decided",
+    "target": "0.1.0",
+    "related": ["cmd.check", "cmd.pair"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0007#7-no-base-no-pairing",
+        "why": "A registry made without `/archeion init` has no base yet; failing would block it."
+      }
+    ]
   }
 ]
