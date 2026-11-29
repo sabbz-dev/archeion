@@ -209,27 +209,16 @@
     /* Keywords: a node's label below its circle, in the map's layout units. */
     --ar-keywords-label-drop: 13px;
 
-    /* Timeline: the narrowest plot, room inside a day, the width a day's label needs. */
-    --ar-timeline-min-width: 240px;
-    --ar-timeline-day-pad: var(--ar-space-3);
-    --ar-timeline-day-label: 26px;
-    --ar-timeline-day-label-rise: var(--ar-space-4);
-    /* Release lines: labels closer than this are lifted; the line's overshoot, the label's inset and baseline. */
-    --ar-timeline-release-apart: 56px;
-    --ar-timeline-release-lift: var(--ar-space-5);
-    --ar-timeline-release-overshoot: var(--ar-space-2);
-    --ar-timeline-release-inset: 3px;
-    --ar-timeline-release-baseline: var(--ar-space-5);
-    --ar-timeline-release-stop: var(--ar-space-7);
-    /* Churn: slack beside the grid, the cell width that shows a count, and the totals row under it. */
-    --ar-timeline-churn-slack: var(--ar-space-2);
-    --ar-timeline-count-min: var(--ar-space-7);
-    --ar-timeline-totals-gap: var(--ar-space-3);
-    --ar-timeline-totals-label: 14px;
-    --ar-timeline-daybar-max: 30px;
-    --ar-timeline-daybar-base: 40px;
-    --ar-timeline-daybar-label: 52px;
-    --ar-timeline-totals-height: 58px;
+    /* Timeline (ADR 0008, decision 11): a table of concept lanes by day. A day's column,
+       a lane's height, the widest lane label (narrower on a phone), the hatching of the
+       days after As of, and the most of the column the selected cell's events take. */
+    --ar-timeline-day: 2.6rem;
+    --ar-timeline-lane: 2.4rem;
+    --ar-timeline-label-max: 12rem;
+    --ar-timeline-label-max-narrow: 6rem;
+    --ar-timeline-hatch: 4px;
+    --ar-timeline-hatch-gap: 6px;
+    --ar-timeline-info-max: 38%;
 
     /* Sources: the first width before the view is measured, where it turns narrow, a label's padding and mean glyph. */
     --ar-sources-start-width: 960px;

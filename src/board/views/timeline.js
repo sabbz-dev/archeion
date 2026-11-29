@@ -1,14 +1,403 @@
-// The Timeline tab: a placeholder in the redesign's frame. The redesign's Timeline
-// view replaces this file in its own PR.
-Rules.view({
-  id: 'timeline',
-  label: 'Timeline',
-  key: '5',
-  order: 50, // literal-ok: tab order
-  allowEmpty: true,
-  head: () => ({ sub: 'Coming in the redesign' }),
-  render: () =>
-    AR.html`<div class="ar-shell-empty">${AR.EmptyState({
-      text: 'The Timeline tab is coming in the redesign. The Board shows every rule meanwhile.',
-    })}</div>`,
-});
+// The Timeline tab (ADR 0008, decisions 11 and 13): a table of concept lanes by
+// day, with the release days marked. Events shows each cell's events by their
+// family's symbol; Churn shows the amended, clarified and corrected events per
+// cell as a five-step heat ramp. The table is its own keyboard path: the arrow
+// keys move between cells and Enter lists a cell's events, where picking one
+// opens the rule panel. `t` swaps the grid for a table of each concept's total
+// and busiest day. Days after As of are hatched. Tokens only.
+(() => {
+  const { html, md, attrs } = AR;
+  const CHURN = new Set(['amended', 'clarified', 'corrected']);
+  /** The most symbols a cell draws before it shows "+n". */
+  const CELL_CAP = 6; // literal-ok: a count of symbols, not a size
+  const HEAT_STEPS = 5; // literal-ok: the heat ramp's steps (tokens --ar-heat-1 to 5)
+  /** Each event family's name in the legend; its types come from AR.events. */
+  const FAMILY_NAME = {
+    decision: 'Decisions',
+    change: 'Changes',
+    delivery: 'Delivery',
+    ending: 'Endings',
+    correction: 'Corrections',
+  };
+  const typesIn = (f) => AR.events.ORDER.filter((t) => AR.events.TYPES[t].family === f);
+
+  // View state, kept across renders.
+  let mode = null; // 'events' | 'churn'
+  let range = 'all'; // 'all' | 'd14' | 'd7' | 'release'
+  let asTable = false;
+  let cell = null; // 'concept|day' of the selected cell
+  let focusCell = false; // put the focus back on the selected cell after a render
+  let days = null;
+
+  const addDay = (d, n) => {
+    const x = new Date(d + 'T00:00:00Z');
+    x.setUTCDate(x.getUTCDate() + n);
+    return x.toISOString().slice(0, 10); // literal-ok: the YYYY-MM-DD prefix
+  };
+  const today = () => new Date().toISOString().slice(0, 10); // literal-ok: the YYYY-MM-DD prefix
+  const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+  /** Every day from the first event to today, and the release on each release day. */
+  function allDays(ctx) {
+    if (days) return days;
+    const dates = ctx.allRules.flatMap((r) => r.events.map((e) => e.date)).sort();
+    const first = dates[0] || today();
+    const last = dates[dates.length - 1] > today() ? dates[dates.length - 1] : today();
+    const list = [];
+    for (let d = first; d <= last; d = addDay(d, 1)) list.push(d);
+    const releases = new Map();
+    for (const r of ctx.allRules)
+      for (const e of r.events)
+        if (e.type === 'shipped' && !releases.has(e.date)) releases.set(e.date, e.ref);
+    days = { list, releases };
+    return days;
+  }
+
+  /** The latest release day, if any. */
+  const latestRelease = (ctx) => [...allDays(ctx).releases.keys()].sort().pop();
+
+  /** The days the chosen range shows. */
+  function shownDays(ctx) {
+    const { list } = allDays(ctx);
+    const n = list.length;
+    if (range === 'd7') return list.slice(Math.max(0, n - 7)); // literal-ok: days
+    if (range === 'd14') return list.slice(Math.max(0, n - 14)); // literal-ok: days
+    if (range === 'release') {
+      const rel = latestRelease(ctx);
+      const i = rel ? list.indexOf(rel) : -1;
+      if (i >= 0) return list.slice(Math.max(0, i - 3), i + 4); // literal-ok: three days either side
+    }
+    return list;
+  }
+
+  const modeOf = (ctx) => (mode ??= ctx.load('ar-timeline-mode') === 'churn' ? 'churn' : 'events');
+
+  /** Each cell's events, keyed 'concept|day', for the shown rules and days. */
+  function cellsOf(ctx, dayList) {
+    const inRange = new Set(dayList);
+    const churn = modeOf(ctx) === 'churn';
+    const cells = new Map();
+    let total = 0;
+    for (const r of ctx.rules)
+      for (const e of r.events) {
+        if (!inRange.has(e.date) || (churn && !CHURN.has(e.type))) continue;
+        const k = r.concept + '|' + e.date;
+        if (!cells.has(k)) cells.set(k, []);
+        cells.get(k).push({ r, e });
+        total++;
+      }
+    let max = 0;
+    for (const v of cells.values()) max = Math.max(max, v.length);
+    return { cells, total, max };
+  }
+
+  const lanesOf = (ctx) => ctx.concepts.filter((c) => ctx.rules.some((r) => r.concept === c.id));
+  const word = (ctx) => (modeOf(ctx) === 'churn' ? 'change' : 'event');
+  const releaseTag = (ctx, ref) => ctx.refLabel(ref).replace(/^v/, '');
+
+  function legend(ctx) {
+    if (modeOf(ctx) === 'events')
+      return html`<ul class="ar-legend ar-timeline-legend" aria-label="Event families">
+        ${AR.events.FAMILIES.map(
+          (f) =>
+            html`<li class="ar-legend-item" title="${typesIn(f).join(', ')}">
+              ${typesIn(f).map((t) => AR.EventIcon({ type: t }))}${FAMILY_NAME[f]}
+            </li>`,
+        )}
+      </ul>`;
+    return html`<span class="ar-timeline-ramp" aria-label="Fewer to more changes per cell">
+      <span class="ar-shell-muted">fewer</span>
+      ${Array.from(
+        { length: HEAT_STEPS },
+        (_, i) => html`<i class="ar-timeline-heat" data-heat="${i + 1}"></i>`,
+      )}
+      <span class="ar-shell-muted">more</span>
+    </span>`;
+  }
+
+  function tableOf(ctx, dayList, cells) {
+    const rows = lanesOf(ctx).map((c) => {
+      let n = 0;
+      let busiest = null;
+      let most = 0;
+      for (const d of dayList) {
+        const k = (cells.get(c.id + '|' + d) || []).length;
+        n += k;
+        if (k > most) {
+          most = k;
+          busiest = d;
+        }
+      }
+      return {
+        concept: c.name,
+        n: String(n),
+        busiest: busiest ? ctx.fmtLong(busiest) : '',
+        most: most ? String(most) : '',
+      };
+    });
+    const w = word(ctx);
+    return AR.Table({
+      caption: `${w === 'change' ? 'Changes' : 'Events'} per concept, with its busiest day`,
+      columns: [
+        { key: 'concept', label: 'Concept' },
+        { key: 'n', label: w === 'change' ? 'Changes' : 'Events', align: 'end' },
+        { key: 'busiest', label: 'Busiest day' },
+        { key: 'most', label: 'That day', align: 'end' },
+      ],
+      rows,
+    });
+  }
+
+  function gridOf(ctx, dayList, cells, max) {
+    const { releases } = allDays(ctx);
+    const churn = modeOf(ctx) === 'churn';
+    const cut = ctx.asOf.on ? ctx.asOf.point.date : null;
+    const lanes = lanesOf(ctx);
+    const w = word(ctx);
+    const last = dayList.length - 1;
+    let lastMonth = '';
+    const head = dayList.map((d) => {
+      const month = new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { month: 'short' });
+      const showMonth = month !== lastMonth;
+      lastMonth = month;
+      const rel = releases.get(d);
+      return html`<th
+        scope="col"
+        ${attrs({
+          'data-release': rel ? 'true' : null,
+          title: ctx.fmtLong(d) + (rel ? ' · release ' + ctx.refLabel(rel) : ''),
+        })}
+      >
+        <span class="ar-timeline-month">${rel ? releaseTag(ctx, rel) : showMonth ? month : ''}</span
+        >${new Date(d + 'T00:00:00').getDate()}
+      </th>`;
+    });
+    const body = lanes.map((c, li) => {
+      const n = dayList.reduce((s, d) => s + (cells.get(c.id + '|' + d) || []).length, 0);
+      return html`<tr>
+        <th scope="row" title="${c.name}">${c.name}<span class="ar-timeline-n">${n}</span></th>
+        ${dayList.map((d, di) => {
+          const key = c.id + '|' + d;
+          const list = cells.get(key) || [];
+          const first = !cell && li === 0 && di === last;
+          let inner = '';
+          if (!churn) {
+            inner = html`${list.slice(0, CELL_CAP).map((x) => AR.EventIcon({ type: x.e.type }))}${
+              list.length > CELL_CAP
+                ? html`<span class="ar-timeline-more">+${list.length - CELL_CAP}</span>`
+                : ''
+            }`;
+          } else if (list.length) inner = String(list.length);
+          const heat =
+            churn && list.length ? Math.max(1, Math.ceil((list.length / max) * HEAT_STEPS)) : null;
+          return html`<td
+            ${attrs({
+              'data-release': releases.has(d) ? 'true' : null,
+              'data-after': cut && d > cut ? 'true' : null,
+            })}
+          >
+            <button
+              type="button"
+              class="ar-timeline-cell"
+              ${attrs({
+                'data-cell': key,
+                'data-li': li,
+                'data-di': di,
+                'data-heat': heat,
+                'aria-pressed': String(cell === key),
+                'aria-label': `${c.name}, ${ctx.fmtLong(d)}: ${plural(list.length, w)}`,
+                tabindex: cell === key || first ? '0' : '-1',
+              })}
+            >
+              ${inner}
+            </button>
+          </td>`;
+        })}
+      </tr>`;
+    });
+    return html`<div class="ar-timeline-scroll" id="timeline-scroll">
+      <table
+        class="ar-timeline-grid"
+        ${attrs({ 'data-tl-view': modeOf(ctx) })}
+        aria-label="${w === 'change' ? 'Changes' : 'Events'} by concept and day. Arrow keys move between cells; Enter lists a cell's events."
+      >
+        <thead>
+          <tr>
+            <th scope="col"><span class="ar-sr">Concept</span></th>
+            ${head}
+          </tr>
+        </thead>
+        <tbody>
+          ${body}
+        </tbody>
+      </table>
+    </div>`;
+  }
+
+  function cellInfo(ctx, cells) {
+    if (!cell) return '';
+    const [cid, d] = cell.split('|');
+    const list = cells.get(cell) || [];
+    const order = [...new Set(list.map((x) => x.r.id))];
+    ctx.setOrder(order);
+    return html`<section class="ar-timeline-info" aria-label="The selected cell's events">
+      <h2 class="ar-timeline-info-head">
+        <span>${ctx.cName[cid]} · ${ctx.fmtLong(d)}</span
+        ><span class="ar-timeline-n">${plural(list.length, word(ctx))}</span>
+      </h2>
+      ${
+        list.length
+          ? html`<ul class="ar-timeline-events">
+              ${list.map(
+                (x) =>
+                  html`<li>
+                    <button
+                      type="button"
+                      class="ar-timeline-event"
+                      ${attrs({ 'data-id': x.r.id, 'aria-current': String(ctx.selected === x.r.id) })}
+                    >
+                      <span class="ar-timeline-type"
+                        >${AR.EventIcon({ type: x.e.type })}${x.e.type}</span
+                      >
+                      <span
+                        ><code class="ar-timeline-rid">${x.r.id}</code>
+                        <span class="ar-shell-muted">${md(x.e.why)}</span></span
+                      >
+                    </button>
+                  </li>`,
+              )}
+            </ul>`
+          : html`<p class="ar-timeline-none">Nothing in this cell.</p>`
+      }
+    </section>`;
+  }
+
+  /** Move the focus to the cell (li, di) of the grid, if there is one. */
+  function moveTo(li, di) {
+    const next = document.querySelector(`.ar-timeline-grid [data-li="${li}"][data-di="${di}"]`);
+    if (!(next instanceof HTMLElement)) return false;
+    for (const b of document.querySelectorAll('.ar-timeline-cell[tabindex="0"]'))
+      b.setAttribute('tabindex', '-1');
+    next.setAttribute('tabindex', '0');
+    next.focus();
+    next.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    return true;
+  }
+
+  Rules.view({
+    id: 'timeline',
+    label: 'Timeline',
+    key: '5',
+    order: 50, // literal-ok: tab order
+    fill: true,
+    head(ctx) {
+      const dayList = shownDays(ctx);
+      const { total } = cellsOf(ctx, dayList);
+      const hasRelease = Boolean(latestRelease(ctx));
+      return {
+        sub: `${plural(total, word(ctx))} · ${plural(dayList.length, 'day')} · ${plural(lanesOf(ctx).length, 'concept')}`,
+        controls: html`${AR.Tabs({
+          role: 'radio',
+          key: 'tl-mode',
+          label: 'What the cells show',
+          selected: modeOf(ctx),
+          items: [
+            { id: 'events', label: 'Events' },
+            { id: 'churn', label: 'Churn' },
+          ],
+        })}${AR.Tabs({
+          role: 'radio',
+          key: 'tl-range',
+          label: 'Days shown',
+          selected: range,
+          items: [
+            { id: 'all', label: 'All' },
+            { id: 'd14', label: '14 days' },
+            { id: 'd7', label: '7 days' },
+            ...(hasRelease
+              ? [
+                  {
+                    id: 'release',
+                    label: 'Around ' + ctx.refLabel(allDays(ctx).releases.get(latestRelease(ctx))),
+                  },
+                ]
+              : []),
+          ],
+        })}${asTable ? '' : legend(ctx)}${AR.Button({
+          label: asTable ? 'Grid' : 'Table',
+          attrs: { 'data-act': 'tl-table', 'aria-pressed': String(asTable), title: 'Key: t' },
+        })}`,
+      };
+    },
+    render(ctx) {
+      const dayList = shownDays(ctx);
+      const { cells, max } = cellsOf(ctx, dayList);
+      // A selected cell goes when its day or its lane is no longer shown.
+      if (cell) {
+        const [cid, d] = cell.split('|');
+        if (!dayList.includes(d) || !lanesOf(ctx).some((c) => c.id === cid)) cell = null;
+      }
+      if (asTable)
+        return html`<div class="ar-timeline-table">${tableOf(ctx, dayList, cells)}</div>`;
+      return html`${gridOf(ctx, dayList, cells, max)}${cellInfo(ctx, cells)}`;
+    },
+    mount() {
+      const scroll = document.getElementById('timeline-scroll');
+      if (!scroll) return;
+      if (!cell) scroll.scrollLeft = scroll.scrollWidth;
+      if (cell && focusCell) {
+        const b = document.querySelector(`.ar-timeline-cell[data-cell="${CSS.escape(cell)}"]`);
+        if (b instanceof HTMLElement) {
+          b.focus();
+          b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        }
+      }
+      focusCell = false;
+    },
+    onClick(e, ctx) {
+      const m = e.target.closest('[data-tl-mode]');
+      if (m) {
+        if (mode !== m.dataset.tlMode) cell = null;
+        mode = m.dataset.tlMode;
+        ctx.save('ar-timeline-mode', mode);
+        ctx.render();
+        return true;
+      }
+      const r = e.target.closest('[data-tl-range]');
+      if (r) {
+        range = r.dataset.tlRange;
+        ctx.render();
+        return true;
+      }
+      if (e.target.closest('[data-act="tl-table"]')) {
+        asTable = !asTable;
+        ctx.render();
+        return true;
+      }
+      const c = e.target.closest('[data-cell]');
+      if (c) {
+        cell = cell === c.dataset.cell ? null : c.dataset.cell;
+        focusCell = true;
+        ctx.render();
+        if (cell) ctx.announce(c.getAttribute('aria-label') || '');
+        return true;
+      }
+      return false;
+    },
+    onKey(e, ctx) {
+      if (e.key === 't') {
+        asTable = !asTable;
+        ctx.render();
+        return true;
+      }
+      const b = e.target instanceof Element ? e.target.closest('[data-cell]') : null;
+      if (!b) return false;
+      const step = { ArrowRight: [0, 1], ArrowLeft: [0, -1], ArrowDown: [1, 0], ArrowUp: [-1, 0] }[
+        e.key
+      ];
+      if (!step) return false;
+      moveTo(Number(b.dataset.li) + step[0], Number(b.dataset.di) + step[1]);
+      return true;
+    },
+  });
+})();
