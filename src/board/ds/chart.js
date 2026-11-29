@@ -1,19 +1,21 @@
-// The chart toolkit (ADR 0026, amended 2026-11-28): scales, ticks, axes, SVG
+// The chart toolkit (ADR 0006, decision 7): scales, ticks, axes, SVG
 // helpers and categorical slots. Everything returns plain numbers or SafeHtml;
 // colours come from slots (data-slot 1–8 or 'other'), never from literals.
 (function (AR) {
   const { html, attrs, raw } = AR;
 
   /** Round numbers for about `count` ticks between a and b: steps of 1, 2 or 5 × 10^k. */
-  function ticks(a, b, count = 5) {
+  function ticks(a, b, count) {
+    count ??= 5; // literal-ok: a tick count, not a size
     if (!(b > a)) return [a];
     const raw0 = (b - a) / Math.max(1, count);
-    const pow = 10 ** Math.floor(Math.log10(raw0));
+    const pow = 10 ** Math.floor(Math.log10(raw0)); // literal-ok: decimal steps
     const err = raw0 / pow;
-    const step = (err >= 7.5 ? 10 : err >= 3.5 ? 5 : err >= 1.5 ? 2 : 1) * pow;
+    const step = (err >= 7.5 ? 10 : err >= 3.5 ? 5 : err >= 1.5 ? 2 : 1) * pow; // literal-ok: the 1-2-5 step thresholds
     const out = [];
-    for (let v = Math.ceil(a / step) * step; v <= b + step * 1e-9; v += step)
-      out.push(Number(v.toFixed(12)));
+    const eps = step * 1e-9; // literal-ok: float tolerance
+    for (let v = Math.ceil(a / step) * step; v <= b + eps; v += step)
+      out.push(Number(v.toFixed(12))); // literal-ok: rounding digits
     return out;
   }
 
@@ -29,7 +31,8 @@
   }
 
   /** A band scale: each value gets a band; f(v) is its start, f.bandwidth() its width. */
-  function scaleBand(values, [r0, r1], padding = 0.1) {
+  function scaleBand(values, [r0, r1], padding) {
+    padding ??= 0.1; // literal-ok: a share of each band, not a length
     const n = values.length || 1;
     const step = (r1 - r0) / n;
     const pad = step * padding;
@@ -41,15 +44,16 @@
     return f;
   }
 
-  const DAY = 86400000;
+  const DAY = 86400000; // literal-ok: milliseconds in a day
   const toDay = (d) => Math.round(Date.parse(d + 'T00:00:00Z') / DAY);
-  const fromDay = (n) => new Date(n * DAY).toISOString().slice(0, 10);
+  const fromDay = (n) => new Date(n * DAY).toISOString().slice(0, 10); // literal-ok: the YYYY-MM-DD prefix
 
   /** A scale over dates (YYYY-MM-DD) by whole days; ticks() returns dates. */
   function scaleTime([a, b], range) {
     const lin = scaleLinear([toDay(a), toDay(b)], range);
     const f = (d) => lin(toDay(d));
-    f.ticks = (n = 6) => {
+    f.ticks = (n) => {
+      n ??= 6; // literal-ok: a tick count, not a size
       const d0 = toDay(a);
       const d1 = toDay(b);
       const step = Math.max(1, Math.ceil((d1 - d0) / Math.max(1, n)));
@@ -116,25 +120,39 @@
   const polar = (r, a) => [n(r * Math.cos(a)), n(r * Math.sin(a))];
 
   /**
-   * A CSS length in pixels: '12px' → 12, '18rem' → 18 × `rootPx`. Anything else
-   * (an empty value, a keyword) gives `fallback`.
+   * A CSS length in pixels: '12px' → 12, '18rem' → 18 × `rootPx`, '0' → 0.
+   * Anything else (an empty value, a keyword, a calc()) gives `fallback`.
    */
-  function toPx(value, rootPx = 16, fallback = 0) {
-    const m = /^\s*(-?[\d.]+)(px|rem)\s*$/.exec(String(value || ''));
+  function toPx(value, rootPx, fallback = 0) {
+    rootPx ??= 16; // literal-ok: CSS's default root font size
+    const s = String(value || '').trim();
+    if (s === '0') return 0;
+    const m = /^(-?[\d.]+)(px|rem)$/.exec(s);
     if (!m) return fallback;
     const v = Number(m[1]);
     return m[2] === 'rem' ? v * rootPx : v;
   }
 
-  /** A size token (`--ar-<name>`) in pixels, read from the page; `fallback` where there's no page. */
-  function px(name, fallback = 0) {
-    if (typeof document === 'undefined' || typeof getComputedStyle !== 'function') return fallback;
+  /**
+   * A length token (`--ar-<name>`) in pixels, read from the page: the one way a
+   * script gets geometry. On a page, a token that's missing or isn't a plain px
+   * or rem length throws, so the smoke test catches it; with no page (the
+   * tests' VM) it's 0.
+   */
+  function px(name) {
+    if (typeof document === 'undefined' || typeof getComputedStyle !== 'function') return 0;
     const root = getComputedStyle(document.documentElement);
-    return toPx(root.getPropertyValue('--ar-' + name), toPx(root.fontSize, 16, 16), fallback);
+    const value = root.getPropertyValue('--ar-' + name).trim();
+    const v = toPx(value, toPx(root.fontSize), NaN);
+    if (!Number.isFinite(v))
+      throw new Error(
+        `AR.chart.px: --ar-${name} ${value ? `is "${value}", not a px or rem length` : "isn't set"}`,
+      );
+    return v;
   }
 
   /** An axis along the bottom at `y`, from `scale` (with ticks()), each label from `format`. */
-  function axisBottom({ scale, y, count, format = String, size = 4, values }) {
+  function axisBottom({ scale, y, count, format = String, size = px('chart-tick'), values }) {
     const [r0, r1] = scale.range || [0, 0];
     const vs = values || scale.ticks(count);
     return html`<g class="ar-chart-axis-bottom"
@@ -143,7 +161,7 @@
           html`${line({ x1: scale(v), y1: y, x2: scale(v), y2: y + size, cls: 'ar-chart-tick' })}${text(
             {
               x: scale(v),
-              y: y + size + 12,
+              y: y + size + px('chart-axis-label-drop'),
               value: format(v),
               anchor: 'middle',
               cls: 'ar-chart-axis',
@@ -154,7 +172,9 @@
   }
 
   /** An axis down the left at `x`, with optional grid lines across to `gridTo`. */
-  function axisLeft({ scale, x, count, format = String, size = 4, gridTo, values }) {
+  function axisLeft({ scale, x, count, format = String, size = px('chart-tick'), gridTo, values }) {
+    const gap = px('chart-axis-label-gap');
+    const centre = px('chart-label-centre');
     const vs = values || scale.ticks(count);
     return html`<g class="ar-chart-axis-left"
       >${vs.map(
@@ -167,7 +187,7 @@
               y2: scale(v),
               cls: 'ar-chart-tick',
             },
-          )}${text({ x: x - size - 4, y: scale(v) + 4, value: format(v), anchor: 'end', cls: 'ar-chart-axis' })}`,
+          )}${text({ x: x - size - gap, y: scale(v) + centre, value: format(v), anchor: 'end', cls: 'ar-chart-axis' })}`,
       )}</g
     >`;
   }
@@ -177,7 +197,8 @@
    * given order; the rest share 'other'. items: [{ key, label, count }].
    * Returns { slotOf(key), groups: [{ key, label, slot, count }] } for a legend.
    */
-  function slots(items, max = 8) {
+  function slots(items, max) {
+    max ??= 8; // literal-ok: the eight chart slots (ds.chart-slots)
     const ranked = [...items].sort((a, b) => (b.count || 0) - (a.count || 0));
     const keep = new Set(ranked.slice(0, max).map((x) => x.key));
     const map = new Map();
@@ -208,7 +229,15 @@
    * nodes { key, label, value, x, y, h }, flows { ...flow, y0, y1, h, d }.
    * `d` is the ribbon's closed path, drawn with path({ d, slot, cls }).
    */
-  function sankey({ left, right, flows, width, height, nodeWidth = 8, gap = 6 }) {
+  function sankey({
+    left,
+    right,
+    flows,
+    width,
+    height,
+    nodeWidth = px('chart-sankey-node'),
+    gap = px('chart-sankey-gap'),
+  }) {
     const total = flows.reduce((s, f) => s + f.value, 0) || 1;
     const sum = (key, side) =>
       flows.reduce((s, f) => s + (f[side === 'left' ? 'from' : 'to'] === key ? f.value : 0), 0);
@@ -322,7 +351,7 @@
 
   /** The heat step for a count: 0 (none), then 1, 2, 3–4, 5–6, 7+ as steps 1–5. */
   const heatStep = (count) =>
-    count <= 0 ? 0 : count === 1 ? 1 : count === 2 ? 2 : count <= 4 ? 3 : count <= 6 ? 4 : 5;
+    count <= 0 ? 0 : count === 1 ? 1 : count === 2 ? 2 : count <= 4 ? 3 : count <= 6 ? 4 : 5; // literal-ok: counts to heat steps
   /** The labels for the 5 steps, in order. */
   const HEAT_LABELS = ['1', '2', '3–4', '5–6', '7+'];
 
@@ -382,10 +411,11 @@
   function strip({ counts, width, height, selected, labels = [], label }) {
     const max = Math.max(1, ...counts);
     const step = width / Math.max(1, counts.length);
-    const barH = height - 16;
+    const barH = height - px('strip-label-band');
+    const headroom = px('strip-headroom');
     const bars = counts.map((c, i) => {
       if (!c) return '';
-      const h = Math.max(2, (c / max) * (barH - 4));
+      const h = Math.max(2, (c / max) * (barH - headroom));
       return html`<rect
         class="ar-strip-bar"
         x="${n(i * step + 1)}"
@@ -404,7 +434,7 @@
     ></rect>`;
     const texts = labels.map((l, k) =>
       text({
-        x: (l.index + 0.5) * step,
+        x: (l.index + 0.5) * step, // literal-ok: the middle of a step
         y: height - 2,
         value: l.text,
         anchor: k === 0 ? 'start' : k === labels.length - 1 ? 'end' : 'middle',
@@ -455,16 +485,6 @@
     });
   }
 
-  /** A length token in pixels, read from the page (for SVG geometry); `fallback` outside a page. */
-  function px(name, fallback) {
-    if (typeof document === 'undefined') return fallback;
-    const style = getComputedStyle(document.documentElement);
-    const value = style.getPropertyValue(`--ar-${name}`).trim();
-    const v = parseFloat(value);
-    if (!Number.isFinite(v)) return fallback;
-    return /rem$/.test(value) ? v * (parseFloat(style.fontSize) || 16) : v;
-  }
-
   AR.chart = {
     ticks,
     scaleLinear,
@@ -491,7 +511,6 @@
     stripIndex,
     strip,
     brush,
-    px,
     raw,
   };
   AR.HeatRamp = HeatRamp;

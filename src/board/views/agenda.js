@@ -19,7 +19,7 @@
   Rules.view({
     id: 'agenda',
     label: 'Agenda',
-    order: 20,
+    order: 20, // literal-ok: tab order
     asOf: true,
     controls(ctx) {
       return AR.Tabs({

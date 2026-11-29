@@ -8,17 +8,17 @@
   /** What a click picked: { kind: 'flow' | 'node' | 'path', ... }, or null. */
   let pick = null;
   /** The view's width in CSS pixels, so the SVG draws at 1:1 and text keeps its token size. */
-  let width = 960;
+  let width = C.px('sources-start-width');
   let listening = false;
   const modeOf = (ctx) =>
     (mode ??= ['sources', 'code', 'health'].includes(ctx.load('ar-sources'))
       ? ctx.load('ar-sources')
       : 'sources');
-  const narrow = () => width < 640;
+  const narrow = () => width < C.px('sources-narrow');
   /** Cut a label to about the characters that fit in `px` at the chart label size, or '' when none do. */
   const fit = (label, px) => {
-    const max = Math.floor((px - 8) / 6.4);
-    if (max < 3) return '';
+    const max = Math.floor((px - C.px('sources-label-pad')) / C.px('sources-glyph'));
+    if (max < 3) return ''; // literal-ok: too few characters to be worth showing
     return label.length <= max ? label : label.slice(0, max - 1) + '…';
   };
 
@@ -67,10 +67,19 @@
     for (const f of flows) byType.set(f.type, (byType.get(f.type) || 0) + f.value);
     const s = C.slots([...byType].map(([key, count]) => ({ key, label: key, count })));
 
-    const labelL = narrow() ? 52 : 84;
-    const labelR = narrow() ? 56 : 180;
-    const inner = Math.max(120, width - labelL - labelR);
-    const height = Math.max(320, Math.max(left.length, right.length) * (narrow() ? 18 : 22));
+    const labelL = C.px(narrow() ? 'sources-label-left-narrow' : 'sources-label-left');
+    const labelR = C.px(narrow() ? 'sources-label-right-narrow' : 'sources-label-right');
+    const inner = Math.max(C.px('sources-sankey-min'), width - labelL - labelR);
+    const row = C.px(narrow() ? 'sources-row-narrow' : 'sources-row');
+    const height = Math.max(
+      C.px('sources-sankey-min-height'),
+      Math.max(left.length, right.length) * row,
+    );
+    const nodeW = C.px('chart-sankey-node');
+    const labelGap = C.px('chart-sankey-label-gap');
+    const centre = C.px('chart-label-centre');
+    const apart = C.px('sources-label-apart');
+    const pad = C.px('chart-sankey-pad');
     const lay = C.sankey({ left, right, flows, width: inner, height });
     const pickedFlow = pick?.kind === 'flow' ? pick.i : null;
     const pickedNode = pick?.kind === 'node' ? pick : null;
@@ -99,16 +108,16 @@
     const nodes = (list, side) => {
       let last = -Infinity;
       return list.map((nd) => {
-        const y = nd.y + nd.h / 2 + 4;
-        const show = y - last >= 13;
+        const y = nd.y + nd.h / 2 + centre;
+        const show = y - last >= apart;
         if (show) last = y;
         return html`<g class="ar-sources-node" data-node="${side}" data-key="${nd.key}">
           <title>${nd.label}: ${nd.value} rule${nd.value === 1 ? '' : 's'}</title>
-          ${C.rect({ x: nd.x, y: nd.y, width: 8, height: Math.max(1, nd.h), cls: 'ar-chart-node' })}
+          ${C.rect({ x: nd.x, y: nd.y, width: nodeW, height: Math.max(1, nd.h), cls: 'ar-chart-node' })}
           ${
             show
               ? C.text({
-                  x: side === 'left' ? -6 : nd.x + 14,
+                  x: side === 'left' ? -labelGap : nd.x + nodeW + labelGap,
                   y,
                   value: `${nd.label} ${nd.value}`,
                   anchor: side === 'left' ? 'end' : 'start',
@@ -121,9 +130,9 @@
     };
     const body = C.svg({
       width,
-      height: height + 8,
+      height: height + 2 * pad,
       label: 'Rules flowing from each ADR into each concept',
-      body: html`<g transform="translate(${labelL} 4)"
+      body: html`<g transform="translate(${labelL} ${pad})"
         >${ribbons}${nodes(lay.left, 'left')}${nodes(lay.right, 'right')}</g
       >`,
     });
@@ -167,7 +176,7 @@
   const groupOf = (p) => {
     const parts = p.replace(/\/$/, '').split('/');
     if (parts.length === 1) return '(root)';
-    return parts.length >= 3 ? parts.slice(0, 2).join('/') : parts[0];
+    return parts.length >= 3 ? parts.slice(0, 2).join('/') : parts[0]; // literal-ok: path parts
   };
   const baseOf = (p) => {
     const parts = p.replace(/\/$/, '').split('/');
@@ -212,18 +221,27 @@
       grp.value += p.value;
       grp.paths.push(p);
     }
-    const height = Math.round(Math.min(640, Math.max(360, width * 0.6)));
-    const head = 18;
+    const tall = width * 0.6; // literal-ok: the treemap's height as a share of its width
+    const height = Math.round(
+      Math.min(C.px('sources-treemap-max'), Math.max(C.px('sources-treemap-min'), tall)),
+    );
+    const head = C.px('sources-group-head');
+    const groupMin = C.px('sources-group-min');
+    const bodyMin = C.px('sources-group-body-min');
+    const inset = C.px('chart-cell-inset');
+    const groupBaseline = C.px('sources-group-baseline');
+    const cellLabelMin = C.px('sources-cell-label-min');
+    const cellBaseline = C.px('chart-cell-baseline');
     const outer = C.squarify([...groups.values()], { width, height });
     const cells = [];
     const heads = [];
     for (const g of outer) {
-      const show = g.width > 70 && g.height > head + 12;
+      const show = g.width > groupMin && g.height > head + bodyMin;
       if (show)
         heads.push(
           C.text({
-            x: g.x + 4,
-            y: g.y + 13,
+            x: g.x + inset,
+            y: g.y + groupBaseline,
             value: fit(`${g.key} ${g.value}`, g.width),
             cls: 'ar-chart-label ar-sources-group',
           }),
@@ -249,10 +267,10 @@
               attrs: { 'data-on': on },
             })}
             ${
-              c.height > 26 && fit(`${baseOf(c.path)} ${c.value}`, c.width)
+              c.height > cellLabelMin && fit(`${baseOf(c.path)} ${c.value}`, c.width)
                 ? C.text({
-                    x: c.x + 4,
-                    y: c.y + 14,
+                    x: c.x + inset,
+                    y: c.y + cellBaseline,
                     value: fit(`${baseOf(c.path)} ${c.value}`, c.width),
                     cls: 'ar-chart-label ar-sources-cell-label',
                   })
@@ -268,7 +286,7 @@
       label: 'Code paths sized by the rules that cite them',
       body: html`${cells}${heads}`,
     });
-    const hot = paths.slice(0, 10);
+    const hot = paths.slice(0, 10); // literal-ok: a list cap
     const table = AR.Table({
       caption: 'Most cited',
       columns: [
@@ -352,7 +370,7 @@
   Rules.view({
     id: 'sources',
     label: 'Sources',
-    order: 60,
+    order: 60, // literal-ok: tab order
     controls(ctx) {
       return AR.Tabs({
         items: [
@@ -411,13 +429,13 @@
             if (
               location.hash.replace('#', '') === 'sources' &&
               v &&
-              Math.abs(v.clientWidth - width) > 4
+              Math.abs(v.clientWidth - width) > C.px('sources-resize-slack')
             )
               ctx.render();
-          }, 150);
+          }, 150); // literal-ok: a resize debounce, in ms
         });
       }
-      if (w > 0 && Math.abs(w - width) > 4) {
+      if (w > 0 && Math.abs(w - width) > C.px('sources-resize-slack')) {
         width = w;
         ctx.render();
       }

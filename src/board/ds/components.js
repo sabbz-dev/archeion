@@ -357,10 +357,14 @@
       this.el.innerHTML = String(content);
       this.el.hidden = false;
       const box = this.el.getBoundingClientRect();
-      const left = Math.min(x + 12, window.innerWidth - box.width - 8);
-      const top = y + 16 + box.height > window.innerHeight ? y - box.height - 12 : y + 16;
-      this.el.style.left = Math.max(8, left) + 'px';
-      this.el.style.top = Math.max(8, top) + 'px';
+      const px = AR.chart.px;
+      const beside = px('tooltip-beside');
+      const below = px('tooltip-below');
+      const edge = px('tooltip-edge');
+      const left = Math.min(x + beside, window.innerWidth - box.width - edge);
+      const top = y + below + box.height > window.innerHeight ? y - box.height - beside : y + below;
+      this.el.style.left = Math.max(edge, left) + 'px';
+      this.el.style.top = Math.max(edge, top) + 'px';
     },
     hide() {
       if (this.el) this.el.hidden = true;

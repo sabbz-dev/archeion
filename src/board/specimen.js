@@ -1,5 +1,5 @@
-// The specimen page (ADR 0026, amended 2026-11-28): every token, type step,
-// layout primitive, component and chart part, on one tab. `rules:board
+// The specimen page (ADR 0006, decision 9): every token, type step, layout
+// primitive, component and chart part, on one tab. `archeion build
 // --specimen` builds it in place of the views.
 Rules.view({
   id: 'specimen',
@@ -37,6 +37,46 @@ Rules.view({
     const SLOTS = ['1', '2', '3', '4', '5', '6', '7', '8', 'other'];
     const SPACE = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'];
     const TEXT = ['xs', 's', 'm', 'l', 'xl'];
+    // literal-ok-start: the specimen's sample data, made-up counts and dates
+    const SAMPLE = {
+      // 11 categories, so 3 fall into Other.
+      cats: 'abcdefghijk'
+        .split('')
+        .map((k, i) => ({ key: k, label: 'Category ' + k.toUpperCase(), count: 24 - i * 2 })),
+      catMax: 25,
+      dates: ['2026-11-03', '2026-11-28'],
+      ticks: 5,
+      flows: [
+        { from: 'a', to: 'x', value: 6, kind: 'one' },
+        { from: 'a', to: 'y', value: 2, kind: 'two' },
+        { from: 'b', to: 'x', value: 3, kind: 'one' },
+        { from: 'c', to: 'y', value: 4, kind: 'three' },
+      ],
+      kinds: [
+        { key: 'one', label: 'One', count: 9 },
+        { key: 'two', label: 'Two', count: 2 },
+        { key: 'three', label: 'Three', count: 4 },
+      ],
+      items: [1, 2, 3],
+      moreItems: [1, 2, 3, 4, 5],
+      shares: [
+        { key: 'a', label: 'One', value: 5, slot: 1 },
+        { key: 'b', label: 'Two', value: 3, slot: 2 },
+        { key: 'c', label: 'Three', value: 2, slot: 3 },
+        { key: 'd', label: 'Other', value: 1, slot: 'other' },
+      ],
+      chips: [12, 3, 7],
+      rows: [
+        { name: 'Supervision', n: 25 },
+        { name: 'Durability', n: 26 },
+        { name: 'Bus', n: 123 },
+      ],
+      legendValue: 10,
+      heat: [0, 1, 2, 3, 5, 6, 8],
+      strip: { counts: [2, 5, 0, 9, 3, 1, 7, 4, 0, 6], selected: [3, 6] },
+    };
+    // literal-ok-end
+    const { px } = AR.chart;
     const TONES = ['ok', 'info', 'warn', 'off', 'gone', 'accent'];
     const section = (title, body) =>
       html`<section class="ar-stack ar-specimen-section">
@@ -49,19 +89,21 @@ Rules.view({
         ><code>--ar-${name}</code>${value ? html`<span>${value}</span>` : ''}
       </div>`;
 
-    // A sample chart: 11 categories, so 3 fall into Other.
-    const cats = 'abcdefghijk'
-      .split('')
-      .map((k, i) => ({ key: k, label: 'Category ' + k.toUpperCase(), count: 24 - i * 2 }));
+    // A sample chart.
+    const cats = SAMPLE.cats;
     const s = AR.chart.slots(cats);
-    const W = 480;
-    const H = 200;
+    const W = px('specimen-chart-width');
+    const H = px('specimen-chart-height');
+    const axisRoom = px('specimen-axis-room');
+    const pad = px('specimen-pad');
+    const foot = px('specimen-foot');
+    const bandPad = 0.2; // literal-ok: a share of each band
     const x = AR.chart.scaleBand(
       cats.map((c) => c.key),
-      [40, W - 10],
-      0.2,
+      [axisRoom, W - pad],
+      bandPad,
     );
-    const y = AR.chart.scaleLinear([0, 25], [H - 30, 10]);
+    const y = AR.chart.scaleLinear([0, SAMPLE.catMax], [H - foot, pad]);
     const bars = cats.map((c) =>
       AR.chart.rect({
         x: x(c.key),
@@ -71,7 +113,7 @@ Rules.view({
         slot: s.slotOf(c.key),
       }),
     );
-    const t = AR.chart.scaleTime(['2026-11-03', '2026-11-28'], [40, W - 10]);
+    const t = AR.chart.scaleTime(SAMPLE.dates, [axisRoom, W - pad]);
     const chart = AR.ChartFrame({
       title: 'Bars by category',
       sub: 'Scales, axes, grid lines, slots and a legend; more than 8 categories are grouped.',
@@ -80,11 +122,11 @@ Rules.view({
         width: W,
         height: H,
         label: 'Sample bar chart',
-        body: html`${AR.chart.axisLeft({ scale: y, x: 40, count: 5, gridTo: W - 10 })}${bars}${AR.chart.line({ x1: 40, y1: H - 30, x2: W - 10, y2: H - 30, cls: 'ar-chart-axis-line' })}${cats.map(
+        body: html`${AR.chart.axisLeft({ scale: y, x: axisRoom, count: SAMPLE.ticks, gridTo: W - pad })}${bars}${AR.chart.line({ x1: axisRoom, y1: H - foot, x2: W - pad, y2: H - foot, cls: 'ar-chart-axis-line' })}${cats.map(
           (c) =>
             AR.chart.text({
               x: x(c.key) + x.bandwidth() / 2,
-              y: H - 14,
+              y: H - px('specimen-foot-label'),
               value: c.key.toUpperCase(),
               anchor: 'middle',
               cls: 'ar-chart-axis',
@@ -97,9 +139,14 @@ Rules.view({
       title: 'A time axis',
       body: AR.chart.svg({
         width: W,
-        height: 40,
+        height: px('specimen-time-height'),
         label: 'Time axis',
-        body: AR.chart.axisBottom({ scale: t, y: 10, count: 5, format: (d) => d.slice(5) }),
+        body: AR.chart.axisBottom({
+          scale: t,
+          y: pad,
+          count: SAMPLE.ticks,
+          format: (d) => d.slice(5), // literal-ok: drop the year from YYYY-MM-DD
+        }),
       }),
     });
 
@@ -114,37 +161,40 @@ Rules.view({
         { key: 'x', label: 'Target X' },
         { key: 'y', label: 'Target Y' },
       ],
-      flows: [
-        { from: 'a', to: 'x', value: 6, kind: 'one' },
-        { from: 'a', to: 'y', value: 2, kind: 'two' },
-        { from: 'b', to: 'x', value: 3, kind: 'one' },
-        { from: 'c', to: 'y', value: 4, kind: 'three' },
-      ],
-      width: W - 160,
-      height: 150,
+      flows: SAMPLE.flows,
+      width: W - px('specimen-sankey-labels'),
+      height: px('specimen-sankey-height'),
     });
-    const kinds = AR.chart.slots([
-      { key: 'one', label: 'One', count: 9 },
-      { key: 'two', label: 'Two', count: 2 },
-      { key: 'three', label: 'Three', count: 4 },
-    ]);
+    const kinds = AR.chart.slots(SAMPLE.kinds);
+    const nodeW = px('chart-sankey-node');
+    const labelGap = px('chart-sankey-label-gap');
+    const centre = px('chart-label-centre');
     const sankey = AR.ChartFrame({
       title: 'A Sankey',
       sub: 'sankey() lays out nodes and ribbons; ribbons are paths with the ar-chart-ribbon class.',
       legend: AR.chart.legendFor(kinds.groups, 'Kinds'),
       body: AR.chart.svg({
         width: W,
-        height: 160,
+        height: px('specimen-sankey-box'),
         label: 'Sample Sankey',
-        body: html`<g transform="translate(70 4)"
+        body: html`<g transform="translate(${px('specimen-sankey-left')} ${px('chart-sankey-pad')})"
           >${sk.flows.map((f) =>
             AR.chart.path({ d: f.d, slot: kinds.slotOf(f.kind), cls: 'ar-chart-ribbon' }),
           )}${[...sk.left, ...sk.right].map((nd) =>
-            AR.chart.rect({ x: nd.x, y: nd.y, width: 8, height: nd.h, cls: 'ar-chart-node' }),
+            AR.chart.rect({ x: nd.x, y: nd.y, width: nodeW, height: nd.h, cls: 'ar-chart-node' }),
           )}${sk.left.map((nd) =>
-            AR.chart.text({ x: -6, y: nd.y + nd.h / 2 + 4, value: nd.label, anchor: 'end' }),
+            AR.chart.text({
+              x: -labelGap,
+              y: nd.y + nd.h / 2 + centre,
+              value: nd.label,
+              anchor: 'end',
+            }),
           )}${sk.right.map((nd) =>
-            AR.chart.text({ x: nd.x + 14, y: nd.y + nd.h / 2 + 4, value: nd.label }),
+            AR.chart.text({
+              x: nd.x + nodeW + labelGap,
+              y: nd.y + nd.h / 2 + centre,
+              value: nd.label,
+            }),
           )}</g
         >`,
       }),
@@ -154,19 +204,21 @@ Rules.view({
     // A sample treemap: squarify() places cells as close to square as it can.
     const tm = AR.chart.squarify(
       cats.map((c) => ({ key: c.key, value: c.count })),
-      { width: W, height: 200 },
+      { width: W, height: H },
     );
+    const inset = px('chart-cell-inset');
+    const baseline = px('chart-cell-baseline');
     const treemap = AR.ChartFrame({
       title: 'A treemap',
       sub: 'Cells use the ar-chart-cell class and a slot.',
       body: AR.chart.svg({
         width: W,
-        height: 200,
+        height: H,
         label: 'Sample treemap',
         body: tm.map(
           (c) =>
             html`${AR.chart.rect({ x: c.x, y: c.y, width: c.width, height: c.height, slot: s.slotOf(c.key), cls: 'ar-chart-cell' })}${AR.chart.text(
-              { x: c.x + 4, y: c.y + 14, value: c.key.toUpperCase() + ' ' + c.value },
+              { x: c.x + inset, y: c.y + baseline, value: c.key.toUpperCase() + ' ' + c.value },
             )}`,
         ),
       }),
@@ -174,16 +226,18 @@ Rules.view({
     });
 
     // Marks in tones (statuses, events) rather than slots, placed in polar coordinates.
+    const ring = px('specimen-ring');
+    const ringR = px('specimen-ring-radius');
     const toneDots = AR.ChartFrame({
       title: 'Marks in tones, placed by angle',
       body: AR.chart.svg({
-        width: 200,
-        height: 200,
+        width: ring,
+        height: ring,
         label: 'Tone marks around a circle',
-        body: html`<g transform="translate(100 100)">
+        body: html`<g transform="translate(${ring / 2} ${ring / 2})">
           ${TONES.map((tone, i) => {
-            const [cx, cy] = AR.chart.polar(70, -Math.PI / 2 + (2 * Math.PI * i) / TONES.length);
-            return AR.chart.circle({ cx, cy, r: 8, tone, changed: i === 0 });
+            const [cx, cy] = AR.chart.polar(ringR, -Math.PI / 2 + (2 * Math.PI * i) / TONES.length);
+            return AR.chart.circle({ cx, cy, r: px('dot'), tone, changed: i === 0 });
           })}
         </g>`,
       }),
@@ -233,19 +287,23 @@ Rules.view({
               html`<p>Stack</p>`,
               AR.Stack({
                 gap: '3',
-                children: [1, 2, 3].map((i) => html`<div class="ar-specimen-box">Item ${i}</div>`),
+                children: SAMPLE.items.map(
+                  (i) => html`<div class="ar-specimen-box">Item ${i}</div>`,
+                ),
               }),
               html`<p>Cluster</p>`,
               AR.Cluster({
                 gap: '3',
-                children: [1, 2, 3, 4, 5].map(
+                children: SAMPLE.moreItems.map(
                   (i) => html`<div class="ar-specimen-box">Item ${i}</div>`,
                 ),
               }),
               html`<p>Grid</p>`,
               AR.Grid({
                 gap: '4',
-                children: [1, 2, 3].map((i) => html`<div class="ar-specimen-box">Cell ${i}</div>`),
+                children: SAMPLE.items.map(
+                  (i) => html`<div class="ar-specimen-box">Cell ${i}</div>`,
+                ),
               }),
               html`<p>Split</p>`,
               AR.Split({
@@ -267,12 +325,7 @@ Rules.view({
           'Share bar',
           AR.ShareBar({
             label: 'Sample shares',
-            parts: [
-              { key: 'a', label: 'One', value: 5, slot: 1 },
-              { key: 'b', label: 'Two', value: 3, slot: 2 },
-              { key: 'c', label: 'Three', value: 2, slot: 3 },
-              { key: 'd', label: 'Other', value: 1, slot: 'other' },
-            ],
+            parts: SAMPLE.shares,
           }),
         ),
         section(
@@ -308,20 +361,20 @@ Rules.view({
               AR.Chip({
                 label: 'Pressed',
                 pressed: true,
-                count: 12,
+                count: SAMPLE.chips[0],
                 tone: 'ok',
                 attrs: { 'data-specimen': '1' },
               }),
               AR.Chip({
                 label: 'Not pressed',
-                count: 3,
+                count: SAMPLE.chips[1],
                 tone: 'warn',
                 attrs: { 'data-specimen': '1' },
               }),
               AR.Chip({
                 label: 'With a chart swatch',
                 pressed: true,
-                count: 7,
+                count: SAMPLE.chips[2],
                 slot: 2,
                 attrs: { 'data-specimen': '1' },
               }),
@@ -354,11 +407,7 @@ Rules.view({
               { key: 'name', label: 'Name' },
               { key: 'n', label: 'Rules', align: 'end' },
             ],
-            rows: [
-              { name: 'Supervision', n: 25 },
-              { name: 'Durability', n: 26 },
-              { name: 'Bus', n: 123 },
-            ],
+            rows: SAMPLE.rows,
           }),
         ),
         section(
@@ -368,7 +417,11 @@ Rules.view({
             children: [
               AR.Legend({
                 label: 'Sample legend',
-                items: SLOTS.map((sl) => ({ label: 'Slot ' + sl, slot: sl, value: 10 })),
+                items: SLOTS.map((sl) => ({
+                  label: 'Slot ' + sl,
+                  slot: sl,
+                  value: SAMPLE.legendValue,
+                })),
               }),
               AR.Legend({
                 label: 'A legend in tones',
@@ -467,21 +520,28 @@ Rules.view({
             children: [
               AR.HeatRamp({ label: 'Count' }),
               AR.chart.svg({
-                width: 7 * 30,
-                height: 30,
+                width: SAMPLE.heat.length * px('specimen-heat-cell'),
+                height: px('specimen-heat-cell'),
                 label: 'Heat cells, counts 0 to 8',
-                body: [0, 1, 2, 3, 5, 6, 8].map((count, i) =>
-                  AR.chart.heatCell({ x: i * 30 + 1, y: 1, width: 28, height: 28, count }),
-                ),
+                body: SAMPLE.heat.map((count, i) => {
+                  const cell = px('specimen-heat-cell');
+                  return AR.chart.heatCell({
+                    x: i * cell + 1,
+                    y: 1,
+                    width: cell - 2,
+                    height: cell - 2,
+                    count,
+                  });
+                }),
               }),
               AR.chart.strip({
-                counts: [2, 5, 0, 9, 3, 1, 7, 4, 0, 6],
+                counts: SAMPLE.strip.counts,
                 width: W,
-                height: 56,
-                selected: [3, 6],
+                height: px('strip-height'),
+                selected: SAMPLE.strip.selected,
                 labels: [
                   { index: 0, text: 'first' },
-                  { index: 9, text: 'last' },
+                  { index: SAMPLE.strip.counts.length - 1, text: 'last' },
                 ],
                 label: 'A strip with a selected range',
               }),

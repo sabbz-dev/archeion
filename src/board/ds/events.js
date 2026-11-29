@@ -51,12 +51,14 @@
           d="M${n(cx)} ${n(cy - h)}L${n(cx + h)} ${n(cy)}L${n(cx)} ${n(cy + h)}L${n(cx - h)} ${n(cy)}Z"
           ${at}
         ></path>`;
-      case 'triangle':
+      case 'triangle': {
+        const foot = cy + h * 0.85; // literal-ok: the triangle's shape, a share of its size
         return html`<path
           class="ar-symbol"
-          d="M${n(cx)} ${n(cy - h)}L${n(cx + h)} ${n(cy + h * 0.85)}L${n(cx - h)} ${n(cy + h * 0.85)}Z"
+          d="M${n(cx)} ${n(cy - h)}L${n(cx + h)} ${n(foot)}L${n(cx - h)} ${n(foot)}Z"
           ${at}
         ></path>`;
+      }
       case 'cross':
         return html`<path
           class="ar-symbol"
@@ -89,10 +91,12 @@
   };
 
   /** A small standalone <svg> holding one event type's symbol, for chips and legends. */
-  const EventIcon = ({ type }) =>
-    html`<svg class="ar-symbol-icon" viewBox="-6 -6 12 12" aria-hidden="true">
-      ${eventSymbol({ type, cx: 0, cy: 0, size: 8 })}
+  const EventIcon = ({ type }) => {
+    const size = 8; // literal-ok: units of the icon's own viewBox, which CSS scales
+    return html`<svg class="ar-symbol-icon" viewBox="-6 -6 12 12" aria-hidden="true">
+      ${eventSymbol({ type, cx: 0, cy: 0, size })}
     </svg>`;
+  };
 
   AR.events = { TYPES, ORDER, FAMILIES, typeOf, symbol, eventSymbol };
   AR.EventIcon = EventIcon;

@@ -6,7 +6,14 @@ import { join } from 'node:path';
 import { createContext, runInContext } from 'node:vm';
 import { describe, expect, it } from 'vitest';
 import { BOARD_DIR, DS_JS } from './build.ts';
-import { LITERAL_ALLOW, literalProblems, readSources, stripComments } from './literals.ts';
+import {
+  LITERAL_ALLOW,
+  literalProblems,
+  readSources,
+  scanScript,
+  scriptNumberProblems,
+  stripComments,
+} from './literals.ts';
 
 // --- Loading the browser scripts ---------------------------------------------
 
@@ -183,6 +190,87 @@ describe('the literal ban', () => {
   });
   it('keeps line numbers when it strips comments', () => {
     expect(stripComments('a\n/* b\nc */\nd').split('\n')).toHaveLength(4);
+  });
+});
+
+const numbersIn = (text: string) => scanScript(text).numbers.map((n) => n.text);
+
+describe('the literal ban in scripts', () => {
+  it('finds numbers in code, not in comments, strings, template text or regexes', () => {
+    const text = [
+      'const a = x + 12; // 34',
+      'const b = \'Last 7 days\' + "8";',
+      'const c = /\\d{4}/.test(s) ? 3.5 : .25;',
+      'const d = html`<b>9 items</b>${n * 6}<i>${`x${7}`}</i>`;',
+      '/* 10 */ const e = a / 5 / b;',
+      'const f = { k: 1e3, h: 0x1f, z: 0, o: 1, t: 2 };',
+      'const id = x1 + a2b;',
+    ].join('\n');
+    expect(numbersIn(text)).toEqual([
+      '12',
+      '3.5',
+      '.25',
+      '6',
+      '7',
+      '5',
+      '1e3',
+      '0x1f',
+      '0',
+      '1',
+      '2',
+    ]);
+    expect(scanScript(text).numbers.find((n) => n.text === '7')?.line).toBe(4);
+  });
+  it('fails on any number but 0, 1 and 2 unless its line says why', () => {
+    expect(scriptNumberProblems('const g = { x: w / 2 + 1, y: 0 };')).toEqual([]);
+    expect(scriptNumberProblems('const g = y + 12;')).toEqual([
+      "line 1: the number 12 in a script; put geometry in a token and read it with AR.chart.px, or end the line with `// literal-ok: <why it isn't geometry>`",
+    ]);
+    expect(scriptNumberProblems('setTimeout(f, 150); // literal-ok: a debounce, in ms')).toEqual(
+      [],
+    );
+  });
+  it('needs a reason on every marker, and a number on every marked line', () => {
+    expect(scriptNumberProblems('setTimeout(f, 150); // literal-ok')).toEqual([
+      'line 1: `literal-ok` needs a reason after a colon',
+    ]);
+    expect(scriptNumberProblems('const a = b; // literal-ok: nothing here')).toEqual([
+      'line 1: `literal-ok` on a line with no number to allow',
+    ]);
+  });
+  it('allows a block of sample data between start and end markers, with a reason', () => {
+    const sample = [
+      '// literal-ok-start: sample data',
+      'const S = { counts: [3, 5, 8] };',
+      '// literal-ok-end',
+      'const y = h - 30;',
+    ].join('\n');
+    expect(scriptNumberProblems(sample).map((p) => p.slice(0, 22))).toEqual([
+      'line 4: the number 30 ',
+    ]);
+    expect(scriptNumberProblems('// literal-ok-start\nconst a = 3;\n// literal-ok-end')).toEqual([
+      'line 1: `literal-ok-start` needs a reason after a colon',
+    ]);
+    expect(scriptNumberProblems('// literal-ok-start: data\nconst a = 3;')).toContain(
+      'line 1: `literal-ok-start` has no `literal-ok-end`',
+    );
+  });
+  it('checks scripts only, so CSS keeps its own checks', () => {
+    expect(literalProblems([{ path: 'views/x.css', text: '.a { order: 3; }' }])).toEqual([]);
+    expect(literalProblems([{ path: 'views/x.js', text: 'const a = 3;' }])).toHaveLength(1);
+  });
+  it('names a token that exists for every px() in the page sources', () => {
+    const tokens = new Set(
+      [
+        ...readFileSync(join(BOARD_DIR, 'ds', 'tokens.css'), 'utf8').matchAll(/--ar-([\w-]+):/g),
+      ].map((m) => m[1]),
+    );
+    const names: string[] = [];
+    for (const f of readSources(BOARD_DIR).filter((s) => s.path.endsWith('.js')))
+      for (const call of f.text.matchAll(/\bpx\(([^()]*)\)/g))
+        for (const q of call[1]!.matchAll(/'([\w-]+)'/g)) names.push(q[1]!);
+    expect(names.length).toBeGreaterThan(50);
+    expect(names.filter((n) => !tokens.has(n))).toEqual([]);
   });
 });
 
@@ -460,8 +548,10 @@ describe('the chart toolkit', () => {
     expect(chartFn('toPx')('18rem', 16)).toBe(288);
     expect(chartFn('toPx')(' 2.5px ')).toBe(2.5);
     expect(chartFn('toPx')('auto', 16, 7)).toBe(7);
-    // No page in the test VM, so px() falls back.
-    expect(chartFn('px')('space-5', 12)).toBe(12);
+    expect(chartFn('toPx')('0', 16, 7)).toBe(0);
+    expect(chartFn('toPx')('calc(1px + 2px)', 16, 7)).toBe(7);
+    // No page in the test VM, so px() gives 0 and never a made-up size.
+    expect(chartFn('px')('space-5')).toBe(0);
   });
   it('picks round ticks', () => {
     expect(chartFn('ticks')(0, 25, 5)).toEqual([0, 5, 10, 15, 20, 25]);

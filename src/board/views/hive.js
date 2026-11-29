@@ -50,30 +50,31 @@
   /** Geometry for a box `width` wide: each axis's angle, each dot's place and size. */
   function layout(ctx, m, width) {
     const { px, polar } = AR.chart;
-    const narrow = width < 2 * px('col-min', 288);
-    const height = Math.min(width, px('plot-max', 896));
+    const narrow = width < 2 * px('col-min');
+    const height = Math.min(width, px('plot-max'));
     // Room for the labels: two text lines above and below, a label's width at the sides.
-    const line = px('text-xs', 11) * 1.4;
-    const gap = px('space-5', 12);
+    const text = px('text-xs');
+    const line = text * 1.4; // literal-ok: a line's height as a share of its font size
+    const gap = px('space-5');
     const longest = Math.max(...m.axes.map((c) => (narrow ? c.prefix : `${c.name} 000`).length), 1);
-    const labelW = longest * px('text-xs', 11) * 0.62;
+    const labelW = longest * text * 0.62; // literal-ok: a glyph's mean width as a share of the font size
     const r1 = Math.max(
-      px('space-10', 48),
+      px('space-10'),
       Math.min(height / 2 - 2 * line - gap, width / 2 - labelW - gap),
     );
-    const r0 = r1 * 0.16;
+    const r0 = r1 * 0.16; // literal-ok: the empty centre, a share of the radius
     const angle = {};
     m.axes.forEach((c, i) => (angle[c.id] = -Math.PI / 2 + (2 * Math.PI * i) / m.axes.length));
     const pos = {};
-    const dotMax = px('dot', 8) / 2 + px('space-1', 2);
-    const dotMin = px('hairline', 1) * 1.5;
+    const dotMax = px('dot') / 2 + px('space-1');
+    const dotMin = px('hairline') * 1.5; // literal-ok: a share of the hairline
     for (const c of m.axes) {
       const list = m.visible
         .filter((r) => r.concept === c.id)
         .sort((a, b) => firstDate(a).localeCompare(firstDate(b)) || a.id.localeCompare(b.id));
-      const size = Math.max(dotMin, Math.min(dotMax, ((r1 - r0) / list.length) * 0.42));
+      const size = Math.max(dotMin, Math.min(dotMax, ((r1 - r0) / list.length) * 0.42)); // literal-ok: a dot's share of its slot
       list.forEach((r, k) => {
-        const rad = r0 + ((k + 0.5) / list.length) * (r1 - r0);
+        const rad = r0 + ((k + 0.5) / list.length) * (r1 - r0); // literal-ok: the middle of a slot
         pos[r.id] = { r: rad, a: angle[c.id], xy: polar(rad, angle[c.id]), size };
       });
     }
@@ -88,15 +89,15 @@
     let c1;
     let c2;
     if (p.a === q.a) {
-      const off = 0.12 + (0.5 * Math.abs(p.r - q.r)) / (g.r1 - g.r0 || 1);
+      const off = 0.12 + (0.5 * Math.abs(p.r - q.r)) / (g.r1 - g.r0 || 1); // literal-ok: a loop's bend, in radians
       c1 = polar(p.r, p.a + off);
       c2 = polar(q.r, q.a + off);
     } else {
       let d = q.a - p.a;
       while (d > Math.PI) d -= 2 * Math.PI;
       while (d < -Math.PI) d += 2 * Math.PI;
-      c1 = polar(p.r, p.a + d / 3);
-      c2 = polar(q.r, q.a - d / 3);
+      c1 = polar(p.r, p.a + d / 3); // literal-ok: curve tension, a share of the angle
+      c2 = polar(q.r, q.a - d / 3); // literal-ok: curve tension, a share of the angle
     }
     return `M${x1},${y1}C${c1[0]},${c1[1]} ${c2[0]},${c2[1]} ${x2},${y2}`;
   }
@@ -109,11 +110,11 @@
       const a = g.angle[c.id];
       const [x0, y0] = ch.polar(g.r0 - g.gap, a);
       const [x1, y1] = ch.polar(g.r1 + g.gap / 2, a);
-      const [lx, ly] = ch.polar(g.r1 + g.gap * 1.5, a);
+      const [lx, ly] = ch.polar(g.r1 + g.gap * 1.5, a); // literal-ok: a share of the gap
       const cos = Math.cos(a);
       const sin = Math.sin(a);
-      const anchor = cos > 0.25 ? 'start' : cos < -0.25 ? 'end' : 'middle';
-      const dy = sin > 0.6 ? g.line * 0.7 : sin < -0.6 ? 0 : g.line * 0.3;
+      const anchor = cos > 0.25 ? 'start' : cos < -0.25 ? 'end' : 'middle'; // literal-ok: angle thresholds
+      const dy = sin > 0.6 ? g.line * 0.7 : sin < -0.6 ? 0 : g.line * 0.3; // literal-ok: angle thresholds and shares of a line
       const count = m.visible.filter((r) => r.concept === c.id).length;
       return html`<g class="ar-hive-axis-g" data-c="${c.id}">
         ${ch.line({ x1: x0, y1: y0, x2: x1, y2: y1, cls: 'ar-hive-axis' })}
@@ -224,7 +225,7 @@
   Rules.view({
     id: 'hive',
     label: 'Hive',
-    order: 30,
+    order: 30, // literal-ok: tab order
     // "As of": ctx.rules holds the rules as they stood, so rules that didn't
     // exist yet drop out; rules changed since are ringed (the chart's
     // "changed since" mark). Links come from today's registry, as the ADR accepts.
@@ -263,7 +264,7 @@
         }),
       );
       const tooCommon = ctx.model.tooCommon.filter((t) => KIND_NAME[t.kind]);
-      const cap = (ctx.config.links && ctx.config.links.cap) || 12;
+      const cap = (ctx.config.links && ctx.config.links.cap) || 12; // literal-ok: the config's default links.cap
       const note = tooCommon.length
         ? html`<b>Too common to draw</b> (shared by more than ${cap} rules):
             ${AR.join(

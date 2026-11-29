@@ -19,7 +19,7 @@
   const addDay = (d, n) => {
     const x = new Date(d + 'T00:00:00Z');
     x.setUTCDate(x.getUTCDate() + n);
-    return x.toISOString().slice(0, 10);
+    return x.toISOString().slice(0, 10); // literal-ok: the YYYY-MM-DD prefix
   };
   const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
@@ -29,7 +29,7 @@
     const events = [];
     ctx.rules.forEach((r) => r.events.forEach((e) => events.push({ r, e })));
     const dates = events.map((x) => x.e.date).sort();
-    const first = dates[0] || new Date().toISOString().slice(0, 10);
+    const first = dates[0] || new Date().toISOString().slice(0, 10); // literal-ok: the YYYY-MM-DD prefix
     const last = dates[dates.length - 1] || first;
     const days = [];
     for (let d = first; d <= last; d = addDay(d, 1)) days.push(d);
@@ -76,6 +76,12 @@
           </div>`,
       )}`;
 
+  /** How often a day gets a label, for days `w` wide: every day, every other, or every fourth. */
+  const labelEvery = (w) => {
+    const room = AR.chart.px('timeline-day-label');
+    return w >= room ? 1 : w >= room / 2 ? 2 : 4; // literal-ok: every fourth day
+  };
+
   /** Day labels along the top, from a time scale; every `every` days, plus the first. */
   function dayAxis(days, scale, every, y) {
     return days.map((d, i) =>
@@ -93,14 +99,20 @@
 
   /** Release lines across the plot, labels at the top lifted when two are close. */
   function releaseLines(releases, scale, inRange, top, bottom) {
+    const { px } = AR.chart;
+    const apart = px('timeline-release-apart');
+    const step = px('timeline-release-lift');
+    const over = px('timeline-release-overshoot');
+    const inset = px('timeline-release-inset');
+    const baseline = px('timeline-release-baseline');
     let lastX = -Infinity;
     let lift = 0;
     return releases.filter(inRange).map((rel) => {
       const x = scale(rel.date);
-      lift = x - lastX < 56 ? (lift ? 0 : 12) : 0;
+      lift = x - lastX < apart ? (lift ? 0 : step) : 0;
       lastX = x;
-      return html`${AR.chart.line({ x1: x, y1: top - 4, x2: x, y2: bottom, cls: 'ar-timeline-release' })}${AR.chart.text(
-        { x: x + 3, y: 12 + lift, value: rel.tag, cls: 'ar-timeline-release-label' },
+      return html`${AR.chart.line({ x1: x, y1: top - over, x2: x, y2: bottom, cls: 'ar-timeline-release' })}${AR.chart.text(
+        { x: x + inset, y: baseline + lift, value: rel.tag, cls: 'ar-timeline-release-label' },
       )}`;
     });
   }
@@ -120,15 +132,15 @@
     const n = m.days.length - 1;
     const list = [
       { label: 'All', a: 0, b: n },
-      { label: 'Last 7 days', a: Math.max(0, n - 6), b: n },
-      { label: 'Last 14 days', a: Math.max(0, n - 13), b: n },
+      { label: 'Last 7 days', a: Math.max(0, n - 6), b: n }, // literal-ok: days
+      { label: 'Last 14 days', a: Math.max(0, n - 13), b: n }, // literal-ok: days
     ];
     const rel = m.releases[0] && m.dayIx[m.releases[0].date];
     if (rel !== undefined)
       list.push({
         label: `Week of ${m.releases[0].tag}`,
-        a: Math.max(0, rel - 3),
-        b: Math.min(n, rel + 3),
+        a: Math.max(0, rel - 3), // literal-ok: days
+        b: Math.min(n, rel + 3), // literal-ok: days
       });
     return list;
   }
@@ -196,8 +208,8 @@
     stripHost.innerHTML = String(
       AR.chart.strip({
         counts: perDay,
-        width: Math.max(240, stripHost.clientWidth),
-        height: AR.chart.px('strip-height', 56),
+        width: Math.max(AR.chart.px('timeline-min-width'), stripHost.clientWidth),
+        height: AR.chart.px('strip-height'),
         selected: [a, b],
         labels: [
           { index: 0, text: dLong(m.days[0]) },
@@ -217,16 +229,17 @@
     const scrollEl = chart.querySelector('.ar-timeline-scroll');
     const days = m.days.slice(a, b + 1);
     const nd = days.length;
-    const pitch = AR.chart.px('symbol-pitch', 10);
-    const size = AR.chart.px('symbol', 8);
-    const lanePad = AR.chart.px('lane-pad', 14);
-    const top = AR.chart.px('axis-band', 50);
+    const { px } = AR.chart;
+    const pitch = px('symbol-pitch');
+    const size = px('symbol');
+    const lanePad = px('lane-pad');
+    const top = px('axis-band');
     const labelW = labelsEl.getBoundingClientRect().width;
-    const avail = Math.max(240, chart.clientWidth - labelW - 2);
-    const dayW = Math.max(AR.chart.px('day-min', 30), Math.floor(avail / nd));
+    const avail = Math.max(px('timeline-min-width'), chart.clientWidth - labelW - 2);
+    const dayW = Math.max(px('day-min'), Math.floor(avail / nd));
     const W = nd * dayW;
     const x = AR.chart.scaleTime([days[0], days[nd - 1]], [dayW / 2, W - dayW / 2]);
-    const cols = Math.max(1, Math.floor((dayW - 6) / pitch));
+    const cols = Math.max(1, Math.floor((dayW - px('timeline-day-pad')) / pitch));
 
     const byLane = new Map(m.lanes.map((c) => [c.id, new Map()]));
     timelineEvents(ctx, m).forEach((ev) => {
@@ -279,7 +292,7 @@
     const grid = days
       .slice(1)
       .map((d) => AR.chart.line({ x1: x(d) - dayW / 2, y1: top, x2: x(d) - dayW / 2, y2: y }));
-    const every = dayW >= 26 ? 1 : dayW >= 13 ? 2 : 4;
+    const every = labelEvery(dayW);
     const inRange = (rel) => m.dayIx[rel.date] >= a && m.dayIx[rel.date] <= b;
     scrollEl.innerHTML = String(
       AR.chart.svg({
@@ -287,7 +300,7 @@
         height: y,
         label: 'Rule events per concept per day',
         attrs: { width: W, height: y, class: 'ar-timeline-svg' },
-        body: html`${bands}${grid}${dayAxis(days, x, every, top - 8)}${releaseLines(m.releases, x, inRange, top, y)}${marks}`,
+        body: html`${bands}${grid}${dayAxis(days, x, every, top - px('timeline-day-label-rise'))}${releaseLines(m.releases, x, inRange, top, y)}${marks}`,
       }),
     );
     labelsEl.innerHTML = String(labelsHtml(m.lanes, heights, top, counts, 'Concept'));
@@ -420,17 +433,18 @@
     const labelsEl = chart.querySelector('.ar-timeline-labels');
     const scrollEl = chart.querySelector('.ar-timeline-scroll');
     const totalsEl = chart.querySelector('.ar-timeline-totals');
-    const top = AR.chart.px('axis-band', 50);
-    const ch = AR.chart.px('heat-cell', 26);
+    const { px } = AR.chart;
+    const top = px('axis-band');
+    const ch = px('heat-cell');
     const nd = m.days.length;
     const avail = Math.max(
-      240,
+      px('timeline-min-width'),
       chart.clientWidth -
         labelsEl.getBoundingClientRect().width -
         totalsEl.getBoundingClientRect().width -
-        4,
+        px('timeline-churn-slack'),
     );
-    const cw = Math.max(AR.chart.px('heat-cell-min', 24), Math.floor(avail / nd));
+    const cw = Math.max(px('heat-cell-min'), Math.floor(avail / nd));
     const W = nd * cw;
     const x = AR.chart.scaleTime([m.days[0], m.days[nd - 1]], [cw / 2, W - cw / 2]);
     const cellsSvg = lanes.map((c, li) =>
@@ -443,7 +457,7 @@
           width: cw - 2,
           height: ch - 2,
           count: list.length,
-          showCount: cw >= 20,
+          showCount: cw >= px('timeline-count-min'),
           attrs: list.length
             ? { 'data-cell': k, role: 'button', 'aria-selected': String(churnSel === k) }
             : null,
@@ -451,31 +465,35 @@
       }),
     );
     // A row of totals per day under the grid.
-    const yAll = top + lanes.length * ch + 6;
+    const yAll = top + lanes.length * ch + px('timeline-totals-gap');
     const barMax = Math.max(1, ...perDay);
+    const barTop = px('timeline-daybar-max');
+    const barBase = yAll + px('timeline-daybar-base');
+    const countY = yAll + px('timeline-daybar-label');
+    const barW = cw * 0.6; // literal-ok: a bar's share of its day
     const dayBars = m.days.map((d, i) => {
       if (!perDay[i]) return '';
-      const h = Math.max(2, (perDay[i] / barMax) * 30);
-      return html`${AR.chart.rect({ x: x(d) - cw * 0.3, y: yAll + 40 - h, width: cw * 0.6, height: h, cls: 'ar-timeline-daybar', slot: null })}${AR.chart.text(
+      const h = Math.max(2, (perDay[i] / barMax) * barTop);
+      return html`${AR.chart.rect({ x: x(d) - barW / 2, y: barBase - h, width: barW, height: h, cls: 'ar-timeline-daybar', slot: null })}${AR.chart.text(
         {
           x: x(d),
-          y: yAll + 52,
+          y: countY,
           value: perDay[i],
           anchor: 'middle',
           cls: 'ar-chart-axis',
         },
       )}`;
     });
-    const H = yAll + 58;
+    const H = yAll + px('timeline-totals-height');
     scrollEl.innerHTML = String(
       AR.chart.svg({
         width: W,
         height: H,
         label: 'Amended, clarified and corrected events per concept per day',
         attrs: { width: W, height: H, class: 'ar-timeline-svg' },
-        body: html`${dayAxis(m.days, x, cw >= 26 ? 1 : cw >= 13 ? 2 : 4, top - 8)}${cellsSvg}${AR.chart.text(
-          { x: 2, y: yAll + 14, value: 'All', cls: 'ar-chart-axis' },
-        )}${dayBars}${releaseLines(m.releases, x, () => true, top, H - 20)}`,
+        body: html`${dayAxis(m.days, x, labelEvery(cw), top - px('timeline-day-label-rise'))}${cellsSvg}${AR.chart.text(
+          { x: 2, y: yAll + px('timeline-totals-label'), value: 'All', cls: 'ar-chart-axis' },
+        )}${dayBars}${releaseLines(m.releases, x, () => true, top, H - px('timeline-release-stop'))}`,
       }),
     );
     const heights = lanes.map(() => ch);
@@ -493,15 +511,12 @@
       html`<div class="ar-timeline-label" data-head style="height: ${top}px">
           <span class="ar-timeline-count">Total</span>
         </div>
-        ${lanes.map(
-          (c) =>
-            html`<div
-              class="ar-timeline-total"
-              style="height: ${ch}px; --ar-fill: ${(totals[c.id] / maxT).toFixed(3)}"
-            >
-              <span class="ar-timeline-total-bar"></span><span>${totals[c.id]}</span>
-            </div>`,
-        )}`,
+        ${lanes.map((c) => {
+          const fill = (totals[c.id] / maxT).toFixed(3); // literal-ok: rounding digits
+          return html`<div class="ar-timeline-total" style="height: ${ch}px; --ar-fill: ${fill}">
+            <span class="ar-timeline-total-bar"></span><span>${totals[c.id]}</span>
+          </div>`;
+        })}`,
     );
 
     scrollEl.addEventListener('pointerover', (ev) => {
@@ -510,12 +525,13 @@
       if (!cell) return AR.tooltip.hide();
       const [cid, d] = cell.dataset.cell.split('|');
       const list = cells.get(cell.dataset.cell) || [];
+      const shown = list.slice(0, 8); // literal-ok: a list cap
       AR.tooltip.show(
         html`<div class="ar-stack">
           <b>${ctx.cName[cid]} · ${dLong(d)} · ${plural(list.length, 'change')}</b>
           <ul class="ar-timeline-tip-list">
-            ${list.slice(0, 8).map((x) => html`<li><code>${x.r.id}</code> ${x.e.type}</li>`)}${
-              list.length > 8 ? html`<li>${list.length - 8} more</li>` : ''
+            ${shown.map((x) => html`<li><code>${x.r.id}</code> ${x.e.type}</li>`)}${
+              list.length > shown.length ? html`<li>${list.length - shown.length} more</li>` : ''
             }
           </ul>
         </div>`,
@@ -534,13 +550,13 @@
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => {
         if (lastCtx && document.querySelector('.ar-timeline')) lastCtx.render();
-      }, 150);
+      }, 150); // literal-ok: a resize debounce, in ms
     });
 
   Rules.view({
     id: 'timeline',
     label: 'Timeline',
-    order: 50,
+    order: 50, // literal-ok: tab order
     controls(ctx) {
       return AR.Tabs({
         items: [
