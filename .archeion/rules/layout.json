@@ -10,6 +10,12 @@
         "date": "2026-11-28",
         "ref": "adr/0002#one-folder",
         "why": "One predictable place in the user's repo."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-28",
+        "ref": "#4",
+        "why": "Built in the @sabbz/archeion package."
       }
     ]
   },

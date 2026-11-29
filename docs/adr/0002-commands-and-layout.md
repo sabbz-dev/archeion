@@ -1,6 +1,6 @@
 # ADR 0002: Commands and layout
 
-- **Status:** Accepted 2026-11-28 (#1); amended 2026-11-29 (#19); amended 2026-11-29 (#21); amended 2026-11-29 (proposed)
+- **Status:** Accepted 2026-11-28 (#1); amended 2026-11-29 (#19); amended 2026-11-29 (#21); amended 2026-11-29 (#23)
 - **Date:** 2026-11-28
 
 ## Context
@@ -143,7 +143,7 @@ Rules: `cmd.skill-links`
 
 ### Amended 2026-11-29: installing the skill, as built
 
-Proposed 2026-11-29, waiting for review.
+Accepted 2026-11-29 (#23).
 
 Building `archeion skill` (#22) changed one decision above and settled details the amendments didn't state.
 
