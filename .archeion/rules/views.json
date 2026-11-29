@@ -65,7 +65,7 @@
   },
   {
     "id": "view.hive",
-    "statement": "The Hive tab draws one axis per concept and a dot per rule, ordered by first event date and coloured by status, with links that cross concepts as curves between axes.",
+    "statement": "The Hive tab draws one axis per concept and a dot per rule, ordered by first event date and coloured by status, with links that cross concepts as curves between axes, drawn to fit its column without scrolling the page.",
     "status": "decided",
     "code": ["src/board/views/hive.js", "src/board/views/hive.css"],
     "target": "0.1.0",
@@ -89,6 +89,13 @@
         "ref": "adr/0008#8-hive",
         "why": "Links inside one concept are left out, since they lie along one axis.",
         "prev": "The Hive tab draws one axis per concept and a dot per rule, ordered by first event date and coloured by status, with links as curves between axes."
+      },
+      {
+        "type": "clarified",
+        "date": "2026-11-29",
+        "ref": "adr/0008#clarified-2026-11-29-hive-as-built",
+        "why": "How the plot fits its column, settled while building it.",
+        "prev": "The Hive tab draws one axis per concept and a dot per rule, ordered by first event date and coloured by status, with links that cross concepts as curves between axes."
       }
     ]
   },
@@ -122,7 +129,7 @@
   },
   {
     "id": "view.timeline",
-    "statement": "The Timeline tab is a table, one row per concept and one column per day with release days marked, in two modes: Events, each mark coloured by one of five event families, and Churn, a 5-step heat ramp of `amended`, `clarified` and `corrected` events.",
+    "statement": "The Timeline tab is a table, one row per concept and one column per day sharing the column's width with release days marked, in two modes: Events, each mark coloured by one of five event families, and Churn, a 5-step heat ramp of `amended`, `clarified` and `corrected` events.",
     "status": "decided",
     "code": ["src/board/views/timeline.js", "src/board/ds/events.js"],
     "target": "0.1.0",
@@ -146,6 +153,13 @@
         "ref": "adr/0008#11-timeline",
         "why": "As a table, the Timeline is its own keyboard path: arrow keys between cells, Enter lists a cell's events.",
         "prev": "The Timeline tab shows every event in one lane per concept, by date, with release tags as lines, and a Churn heatmap counts `amended`, `clarified` and `corrected` events per concept and day."
+      },
+      {
+        "type": "clarified",
+        "date": "2026-11-29",
+        "ref": "adr/0008#clarified-2026-11-29-timeline-as-built",
+        "why": "The grid fills its column, settled with the maintainer on the live page.",
+        "prev": "The Timeline tab is a table, one row per concept and one column per day with release days marked, in two modes: Events, each mark coloured by one of five event families, and Churn, a 5-step heat ramp of `amended`, `clarified` and `corrected` events."
       }
     ]
   },
@@ -314,16 +328,22 @@
   {
     "id": "view.five-tabs",
     "statement": "The page has five tabs, routed by the URL's hash: Board, Agenda, Hive, Map and Timeline, and one tab fills the main column at a time.",
-    "status": "decided",
-    "target": "0.1.0",
+    "status": "superseded",
     "events": [
       {
         "type": "decided",
         "date": "2026-11-29",
         "ref": "adr/0008#2-five-tabs-one-column-at-a-time",
         "why": "The first Workbench put too much on one screen to follow; one column at a time keeps each view readable."
+      },
+      {
+        "type": "superseded",
+        "date": "2026-11-29",
+        "ref": "adr/0008#amended-2026-11-29-a-sixth-tab-and-health-as-a-filter",
+        "why": "A sixth tab, Sources, gives the views of the whole registry a place."
       }
-    ]
+    ],
+    "supersededBy": "view.six-tabs"
   },
   {
     "id": "view.top-bar",
@@ -425,7 +445,7 @@
   },
   {
     "id": "view.board",
-    "statement": "The Board shows concepts as collapsible columns and rules as cards, each card with its status, its values as code and a \"changed since\" mark.",
+    "statement": "The Board shows concepts as collapsible columns, remembered where the browser allows, and rules as cards, each card with its status, its values as code and a \"changed since\" mark.",
     "status": "decided",
     "target": "0.1.0",
     "events": [
@@ -434,6 +454,13 @@
         "date": "2026-11-29",
         "ref": "adr/0008#6-board",
         "why": "The maintainer wanted the Board kept as it was, restyled."
+      },
+      {
+        "type": "clarified",
+        "date": "2026-11-29",
+        "ref": "adr/0008#clarified-2026-11-29-the-shell-search-and-the-board-as-built",
+        "why": "Collapsed columns stay so while the page is open, and across visits where the browser allows.",
+        "prev": "The Board shows concepts as collapsible columns and rules as cards, each card with its status, its values as code and a \"changed since\" mark."
       }
     ]
   },
@@ -453,7 +480,7 @@
   },
   {
     "id": "view.agenda",
-    "statement": "The Agenda lists events newest first, grouped by day or by release, in pages, and stops at the As of date when it's in the past.",
+    "statement": "The Agenda lists events newest first, grouped by day or by the first release dated on or after them, 200 to a page, and stops at the As of date when it's in the past.",
     "status": "decided",
     "target": "0.1.0",
     "events": [
@@ -462,12 +489,19 @@
         "date": "2026-11-29",
         "ref": "adr/0008#7-agenda",
         "why": "The Agenda idea is kept: what happened, in order."
+      },
+      {
+        "type": "clarified",
+        "date": "2026-11-29",
+        "ref": "adr/0008#clarified-2026-11-29-agenda-as-built",
+        "why": "The page size and how events fall into releases, settled while building it.",
+        "prev": "The Agenda lists events newest first, grouped by day or by release, in pages, and stops at the As of date when it's in the past."
       }
     ]
   },
   {
     "id": "view.map",
-    "statement": "The Map draws every rule as a point and each concept as a region placed near the concepts it links to most, with its most connected rules at its centre; it pans, zooms, goes to a region by name, and arrow keys move to the nearest rule.",
+    "statement": "The Map draws every rule as a point and each concept as a region placed near the concepts it links to most, with its most connected rules at its centre, laid out once from every rule so filters never move a point; it pans, zooms, goes to a region by name, and arrow keys move to the nearest rule.",
     "status": "decided",
     "target": "0.1.0",
     "events": [
@@ -476,12 +510,19 @@
         "date": "2026-11-29",
         "ref": "adr/0008#9-map",
         "why": "The connections as a page of their own, taken from the Map prototype."
+      },
+      {
+        "type": "clarified",
+        "date": "2026-11-29",
+        "ref": "adr/0008#clarified-2026-11-29-map-as-built",
+        "why": "The layout is fixed so the reader's sense of where things are survives filtering.",
+        "prev": "The Map draws every rule as a point and each concept as a region placed near the concepts it links to most, with its most connected rules at its centre; it pans, zooms, goes to a region by name, and arrow keys move to the nearest rule."
       }
     ]
   },
   {
     "id": "view.link-defaults",
-    "statement": "Hive and Map start with `related` and same-ADR-section links on, and shared-symbol and shared-code links off; the reader turns each kind on and off.",
+    "statement": "The Hive starts with `related`, same-ADR-section and shared-symbol links on and shared-`code` links off; the Map starts with `related` and same-ADR-section links on; the reader turns each kind on and off.",
     "status": "decided",
     "target": "0.1.0",
     "events": [
@@ -490,6 +531,13 @@
         "date": "2026-11-29",
         "ref": "adr/0008#10-link-kinds-shown-by-default",
         "why": "All four kinds at once draw up to 2,139 links on isoloop's registry, too many to read."
+      },
+      {
+        "type": "amended",
+        "date": "2026-11-29",
+        "ref": "adr/0008#amended-2026-11-29-link-kinds-as-ofs-changes-and-the-theme-dialog",
+        "why": "In isoloop every `related` link stays inside one concept, so the Hive drew only 39 links.",
+        "prev": "Hive and Map start with `related` and same-ADR-section links on, and shared-symbol and shared-code links off; the reader turns each kind on and off."
       }
     ]
   },
@@ -509,7 +557,7 @@
   },
   {
     "id": "view.keys",
-    "statement": "Keys: `1` to `5` choose a tab, `/` searches, `j` and `k` step through rules, `f` opens or minimises the drawer, `t` switches a chart to its table, Escape closes the panel and `?` lists every key.",
+    "statement": "Keys: `1` to `6` choose a tab, `/` searches, `j` and `k` step through rules, `f` opens or minimises the drawer, `t` switches a chart to its table, Escape closes the panel and `?` lists every key.",
     "status": "decided",
     "target": "0.1.0",
     "events": [
@@ -518,6 +566,13 @@
         "date": "2026-11-29",
         "ref": "adr/0008#13-keyboard-and-tables",
         "why": "Built for the keyboard from the start."
+      },
+      {
+        "type": "amended",
+        "date": "2026-11-29",
+        "ref": "adr/0008#amended-2026-11-29-a-sixth-tab-and-health-as-a-filter",
+        "why": "Six tabs need six keys.",
+        "prev": "Keys: `1` to `5` choose a tab, `/` searches, `j` and `k` step through rules, `f` opens or minimises the drawer, `t` switches a chart to its table, Escape closes the panel and `?` lists every key."
       }
     ]
   },
@@ -565,7 +620,7 @@
   },
   {
     "id": "view.theme-dialog",
-    "statement": "The page has a theme dialog that shows the theme in use as `theme.json`, lets a reader try changes live with a table of contrast results, rejects unknown keys and saves nothing.",
+    "statement": "The page has a read-only theme dialog that shows the theme in use, where each brand token comes from, and the contrast results in each mode.",
     "status": "decided",
     "target": "0.1.0",
     "events": [
@@ -574,6 +629,118 @@
         "date": "2026-11-29",
         "ref": "adr/0008#15-the-theme-dialog",
         "why": "Matching a host site is quicker with the page open and the effect visible."
+      },
+      {
+        "type": "amended",
+        "date": "2026-11-29",
+        "ref": "adr/0008#amended-2026-11-29-link-kinds-as-ofs-changes-and-the-theme-dialog",
+        "why": "A static page can't save a file, so the dialog shows and checks the theme, and the theme is changed in its file.",
+        "prev": "The page has a theme dialog that shows the theme in use as `theme.json`, lets a reader try changes live with a table of contrast results, rejects unknown keys and saves nothing."
+      }
+    ]
+  },
+  {
+    "id": "view.six-tabs",
+    "statement": "The page has six tabs, routed by the URL's hash: Board, Agenda, Hive, Map, Timeline and Sources, and one tab fills the main column at a time.",
+    "values": ["6 tabs"],
+    "related": ["view.modules", "view.sources-tab"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0008#amended-2026-11-29-a-sixth-tab-and-health-as-a-filter",
+        "why": "Four views of ADR 0005 had no place, and nothing was to be lost."
+      }
+    ]
+  },
+  {
+    "id": "view.sources-tab",
+    "statement": "The Sources tab holds the views of the whole registry: the keyword map, which ADRs feed which concepts, and the treemap of `code` paths.",
+    "related": ["view.six-tabs", "view.panel-sources"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0008#amended-2026-11-29-a-sixth-tab-and-health-as-a-filter",
+        "why": "The panel answers where one rule comes from; this tab answers it for the registry."
+      }
+    ]
+  },
+  {
+    "id": "view.health-filter",
+    "statement": "Health is a section of the filter drawer that lists each kind of health warning with its count; choosing one filters every tab to the rules it names.",
+    "related": ["view.drawer"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0008#amended-2026-11-29-a-sixth-tab-and-health-as-a-filter",
+        "why": "Gaps such as rules without keywords are seen best on the Board or the Map, so Health filters rather than lists."
+      }
+    ]
+  },
+  {
+    "id": "view.as-of-changes",
+    "statement": "With As of in the past, the As of control shows how many rules changed since that day and opens a list, grouped by kind, of the rules added, removed or changed in status or wording.",
+    "related": ["view.as-of", "view.changed-since"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0008#amended-2026-11-29-link-kinds-as-ofs-changes-and-the-theme-dialog",
+        "why": "Marks show changes one rule at a time; \"what is different since 0.1.0\" needs one list."
+      }
+    ]
+  },
+  {
+    "id": "view.search",
+    "statement": "Search matches the statement, id, knob, `code`, errors, aliases, symbols, event refs and whys, and keyword labels, and every word must match.",
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0008#clarified-2026-11-29-the-shell-search-and-the-board-as-built",
+        "why": "One search box replaces the old separate symbol filter."
+      }
+    ]
+  },
+  {
+    "id": "view.changed-since",
+    "statement": "\"Changed since\" marks a rule whose status or statement differs from today.",
+    "related": ["view.as-of"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0008#clarified-2026-11-29-the-shell-search-and-the-board-as-built",
+        "why": "A later event that changes neither, such as `built`, doesn't change what the reader sees."
+      }
+    ]
+  },
+  {
+    "id": "view.timeline-cells",
+    "statement": "A Timeline cell shows at most 3 rows of marks and a 4th row \"+n\" for the rest; each mark opens its own rule, and a selected rule's marks stay at full strength while the others fade.",
+    "related": ["view.timeline"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0008#clarified-2026-11-29-timeline-as-built",
+        "why": "The maintainer's feedback on the live page: one rule at a time, and a counter that never crowds the marks."
       }
     ]
   }

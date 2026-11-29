@@ -1,6 +1,6 @@
 # ADR 0006: Design system
 
-- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#19); amended 2026-11-29 (proposed)
+- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#19); amended 2026-11-29 (#29); amended 2026-11-29 (proposed)
 - **Date:** 2026-11-28
 - **From:** isoloop's [ADR 0026](https://github.com/isoloop/isoloop/blob/main/docs/adr/0026-rules-registry.md) (amended 2026-11-28: design system), grilled before any view was built.
 
@@ -76,7 +76,7 @@ Rules: `ds.literal-ban`, `ds.literal-ok`
 
 ### Amended 2026-11-29: themes and brand tokens
 
-Proposed 2026-11-29, waiting for review. Grilled with the redesign of the page ([ADR 0008](0008-the-page.md)).
+Accepted 2026-11-29 (#29). Grilled with the redesign of the page ([ADR 0008](0008-the-page.md)).
 
 The page must be able to look like the site it's shipped in, such as a repo's documentation, rather than like Archeion or isoloop. This changes decisions 1, 2 and 6.
 
@@ -97,6 +97,22 @@ The page must be able to look like the site it's shipped in, such as a repo's do
 **Fitting a host site.** The page is a standalone file, themed to match and served under the host's path with `build --base`; a site links to it or frames it. A script that mounts the page inside a host page, inheriting its fonts and CSS variables, is a 0.5.0 item that needs its own decision.
 
 Rules: `ds.tokens`, `ds.chart-slots`, `ds.type-scale`, `ds.theme-file`, `ds.theme-sections`, `ds.brand-tokens`, `ds.modes`, `ds.default-theme`, `ds.host-look`, `cmd.config`, `cmd.theme-contrast`
+
+### Amended 2026-11-29: the default font, and themes as built
+
+Proposed 2026-11-29, waiting for review. The default font was grilled after the redesign was built (question 30); the rest was settled while building it (#30).
+
+**The default font.** The default theme embeds Geist and Geist Mono in the page, two weights each, so it looks the same on every machine and works offline. A theme that names other fonts leaves them out, and its fonts come from the host site or fall back to the system's.
+
+**Derived at build time.** `archeion build` derives a theme's every token from its brand tokens and writes plain values into the page; the browser computes no colours. Derived sizes follow fixed steps: spacing is 0, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8 and 12 times 4 pixels times the density (1 for compact, 1.3 for roomy); type is 0.79, 0.86, 1, 1.2 and 1.6 times the base size; radii are 0.67, 1 and 1.4 times the radius.
+
+**Dark.** `dark` sets colours only; fonts, size, radius and density are the same in both modes. A near-grey colour's derived dark form takes the accent's hue.
+
+**Validation.** Colours are hex (`#rgb` or `#rrggbb`). The base size is 10 to 24 pixels and the radius 0 to 24. A `tokens` key must name a token that exists. No value may contain `;`, `{`, `}`, `<` or `>`.
+
+**Semantic names.** The existing semantic tokens keep their names and gain `danger`, `danger-soft`, `hover`, `selected` and `faint`. The event families map onto brand colours: decision to the accent, change to warning, delivery to success, ending to muted text and correction to danger. The heat ramp runs to the accent.
+
+Rules: `ds.default-theme`, `ds.theme-derived`, `ds.theme-valid`
 
 ### Alternatives considered for themes
 
