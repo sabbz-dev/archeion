@@ -61,10 +61,11 @@ async function main(): Promise<void> {
             if (children === 0) failures.push(`${where}: the view is empty`);
             runs++;
           }
-          if (!page.specimen)
-            await shellRuns(tab, width, (f) =>
-              failures.push(`${page.name} at ${width}px, ${theme}: ${f}`),
-            );
+          if (!page.specimen) {
+            const fail = (f: string) => failures.push(`${page.name} at ${width}px, ${theme}: ${f}`);
+            await shellRuns(tab, width, fail);
+            await agendaRuns(tab, fail);
+          }
           for (const e of errors) failures.push(`${page.name} at ${width}px, ${theme}: ${e}`);
           await tab.close();
         }
@@ -117,6 +118,24 @@ async function shellRuns(tab: Page, width: number, fail: (f: string) => void): P
     await tab.click('#asof-today');
     if (await tab.locator('#asof-today').isVisible()) fail("Back to today didn't return to today");
   }
+}
+
+/** The Agenda: rows, grouping by release, a row opening the panel, and j stepping to a rule. */
+async function agendaRuns(tab: Page, fail: (f: string) => void): Promise<void> {
+  await tab.click('[data-view="agenda"]');
+  const rows = tab.locator('.ar-agenda-row');
+  if ((await rows.count()) === 0) return fail('the Agenda has no events');
+  await tab.click('[data-g="release"]');
+  if ((await tab.locator('.ar-agenda-head').count()) === 0)
+    fail('the Agenda has no release groups');
+  await tab.click('[data-g="day"]');
+  await rows.first().click();
+  if (await tab.locator('#panel').isHidden()) fail("an Agenda row didn't open the rule panel");
+  await tab.keyboard.press('Escape');
+  await tab.keyboard.press('j');
+  if ((await tab.locator('.ar-agenda-row[aria-current="true"]').count()) === 0)
+    fail("j didn't select a rule in the Agenda");
+  await tab.keyboard.press('Escape');
 }
 
 /** The widest window in which the drawer covers the page (shell.css and shell.js match it). */

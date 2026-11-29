@@ -76,6 +76,7 @@
     --ar-dialog-w: 32rem;
     --ar-concept-radius: var(--ar-radius-l);
     --ar-board-col: 17rem;
+    --ar-agenda-max: 56rem;
     /* Status marks: shape and colour both carry a rule's status. */
     --ar-mark: 0.72em;
     --ar-mark-ring: var(--ar-rule);
