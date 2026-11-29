@@ -94,8 +94,13 @@ const Rules = (() => {
     (linksOf[l.b] ||= []).push({ other: l.a, link: l });
   }
   const healthOf = {};
-  for (const h of (MODEL.sources && MODEL.sources.health) || [])
+  const HEALTH = (MODEL.sources && MODEL.sources.health) || [];
+  /** The rules each rule-listing health check names, for the drawer's Health filter. */
+  const healthRules = {};
+  for (const h of HEALTH) {
+    if (h.rules) healthRules[h.id] = new Set(h.rules);
     for (const id of h.rules || []) (healthOf[id] ||= []).push(h);
+  }
 
   const fmtDate = (d) =>
     new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
@@ -141,19 +146,21 @@ const Rules = (() => {
   };
 
   // --- State -------------------------------------------------------------------
-  // Every filter applies to every tab: the statuses, the concepts, one keyword and
-  // the search. As of applies to every tab too.
+  // Every filter applies to every tab: the statuses, the concepts, one keyword, one
+  // health check and the search. As of applies to every tab too.
   const state = {
     query: '',
     on: new Set(DEFAULT_ON),
     concepts: null,
     keyword: null,
+    health: null,
     kwQuery: '',
     selected: null,
   };
   const activeFilters = () =>
     (state.concepts ? state.concepts.size : 0) +
     (state.keyword ? 1 : 0) +
+    (state.health ? 1 : 0) +
     (STATUSES.some((s) => state.on.has(s) !== DEFAULT_ON.includes(s)) ? 1 : 0);
 
   // --- As of -------------------------------------------------------------------
@@ -210,11 +217,21 @@ const Rules = (() => {
   }
   const rulesNow = () => (asOfOn() ? rulesAt(point()) : RULES);
 
-  /** Whether a rule passes the filters and the search. */
-  function matches(r) {
+  /**
+   * Whether a rule passes the filters and the search. `ignoreKeyword` leaves the
+   * keyword filter out, for a view that lays out every keyword (the keyword map).
+   */
+  function matches(r, opts) {
     if (!state.on.has(r.status)) return false;
     if (state.concepts && !state.concepts.has(r.concept)) return false;
-    if (state.keyword && !(r.keywords || []).includes(state.keyword)) return false;
+    if (
+      state.keyword &&
+      !(opts && opts.ignoreKeyword) &&
+      !(r.keywords || []).includes(state.keyword)
+    )
+      return false;
+    if (state.health && !(healthRules[state.health] && healthRules[state.health].has(r.id)))
+      return false;
     if (!state.query) return true;
     const hay = [
       r.id,
@@ -472,6 +489,54 @@ const Rules = (() => {
   }
 
   // --- Rendering ----------------------------------------------------------------
+  /**
+   * The drawer's Health section: one line per check. A check that names rules is a
+   * filter, counted over the rules that pass the statuses, concepts and keyword. A
+   * check that names other things (ADR files, concepts) lists them; a concept in
+   * that list is a concept filter.
+   */
+  function healthItems(item, inScope, base) {
+    return HEALTH.map((h) => {
+      if (h.rules) {
+        const ids = healthRules[h.id];
+        const n = base.filter((r) => ids.has(r.id) && state.on.has(r.status) && inScope(r)).length;
+        return item(
+          { 'data-health': h.id, disabled: n === 0 && state.health !== h.id },
+          state.health === h.id,
+          AR.Dot({ tone: n ? 'warn' : 'ok' }),
+          h.title,
+          n,
+          h.hint,
+        );
+      }
+      const items = h.items || [];
+      const head = html`${AR.Dot({ tone: items.length ? 'warn' : 'ok' })}<span>${h.title}</span
+        ><span class="ar-shell-n">${items.length}</span>`;
+      if (!items.length)
+        return html`<div class="ar-shell-fitem" data-static title="${h.hint}">${head}</div>`;
+      const list = items.map((x) =>
+        h.id === 'concept-unlinked' && cName[x]
+          ? html`<li>
+              <button
+                type="button"
+                class="ar-shell-link"
+                data-concept="${x}"
+                aria-pressed="${String(!!(state.concepts && state.concepts.has(x)))}"
+              >
+                ${cName[x]}
+              </button>
+            </li>`
+          : html`<li><code>${x}</code></li>`,
+      );
+      return html`<details class="ar-shell-fdetails">
+        <summary class="ar-shell-fitem" title="${h.hint}">${head}</summary>
+        <ul>
+          ${list}
+        </ul>
+      </details>`;
+    });
+  }
+
   function renderFilters(shown) {
     const base = rulesNow();
     const count = (pred) => base.filter(pred).length;
@@ -559,6 +624,7 @@ const Rules = (() => {
             )
           : ''
       }
+      ${HEALTH.length ? group('Health', state.health ? link('clear', 'health-clear') : '', healthItems(item, inScope, base)) : ''}
       ${activeFilters() ? AR.Button({ label: 'Clear every filter', attrs: { 'data-act': 'clear-all' } }) : ''}`,
     );
     $('shown').textContent = `${shown.length} of ${base.length}`;
@@ -581,6 +647,9 @@ const Rules = (() => {
       }),
     );
     $('col').setAttribute('aria-labelledby', 'tab-' + current.id);
+    // The tab row scrolls sideways when it's narrower than its tabs: keep the open one in view.
+    const on = $('tabs').querySelector('[aria-selected="true"]');
+    if (on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
 
   function renderAsOf() {
@@ -915,6 +984,11 @@ const Rules = (() => {
       state.keyword = state.keyword === kw.dataset.kw ? null : kw.dataset.kw;
       return render();
     }
+    const hc = t.closest('[data-health]');
+    if (hc) {
+      state.health = state.health === hc.dataset.health ? null : hc.dataset.health;
+      return render();
+    }
     const act = t.closest('[data-act]');
     if (act) {
       const a = act.dataset.act;
@@ -922,9 +996,11 @@ const Rules = (() => {
         state.on = new Set(state.on.size === STATUSES.length ? DEFAULT_ON : STATUSES);
       else if (a === 'all-concepts') state.concepts = null;
       else if (a === 'kw-clear') state.keyword = null;
+      else if (a === 'health-clear') state.health = null;
       else if (a === 'clear-all') {
         state.concepts = null;
         state.keyword = null;
+        state.health = null;
         state.on = new Set(DEFAULT_ON);
         state.query = '';
         $('q').value = '';

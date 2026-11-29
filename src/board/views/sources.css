@@ -1,0 +1,163 @@
+/* The Sources tab: the keyword map, ADRs into concepts, and code paths. Tokens
+   only; the SVGs are drawn at the column's width, so strokes and text are real
+   pixels. The keyboard cursor is a ring; a pick is the accent. */
+@layer views {
+  .ar-src {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ar-space-6);
+    padding: var(--ar-space-5) var(--ar-space-6) var(--ar-space-7);
+  }
+  .ar-src-plot {
+    border-radius: var(--ar-radius-m);
+  }
+  .ar-src-plot:focus-visible {
+    outline: var(--ar-rule) solid var(--ar-focus);
+    outline-offset: var(--ar-space-2);
+  }
+  .ar-src .ar-table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .ar-src-cell-btn {
+    font: inherit;
+    color: var(--ar-accent);
+    background: none;
+    border: 0;
+    padding: 0;
+    text-align: left;
+    cursor: pointer;
+  }
+  .ar-src-cell-btn:hover {
+    text-decoration: underline;
+  }
+
+  /* The keyword map. */
+  .ar-src-edge {
+    stroke: var(--ar-chart-edge);
+    stroke-width: var(--ar-hairline);
+  }
+  .ar-src-edge[data-strength='2'] {
+    stroke-width: var(--ar-rule);
+  }
+  .ar-src-edge[data-strength='3'] {
+    stroke-width: calc(var(--ar-rule) * 2);
+  }
+  .ar-src-edge[data-on] {
+    stroke: var(--ar-chart-edge-on);
+  }
+  svg[data-focus] .ar-src-edge:not([data-on]) {
+    opacity: var(--ar-chart-faded);
+  }
+  .ar-src-kw {
+    cursor: pointer;
+  }
+  .ar-src-kw[data-faded] {
+    opacity: var(--ar-chart-faded);
+  }
+  .ar-src-kw[data-on] .ar-src-kw-dot {
+    stroke: var(--ar-fg);
+    stroke-width: var(--ar-rule);
+  }
+  .ar-src-kw[data-cursor] .ar-src-kw-dot,
+  .ar-src-node[data-cursor] .ar-chart-node,
+  .ar-src-cellg[data-cursor] .ar-chart-cell {
+    stroke: var(--ar-focus);
+    stroke-width: var(--ar-rule);
+    opacity: 1;
+  }
+  .ar-src-kw-label,
+  .ar-src-node-label,
+  .ar-src-group,
+  .ar-src-cell-label {
+    paint-order: stroke;
+    stroke: var(--ar-chart-halo);
+    stroke-width: var(--ar-space-2);
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+  .ar-src-kw[data-on] .ar-src-kw-label {
+    font-weight: var(--ar-weight-bold);
+  }
+
+  /* ADRs into concepts, and code paths. */
+  .ar-src-node {
+    cursor: pointer;
+  }
+  .ar-src-group {
+    font-weight: var(--ar-weight-bold);
+  }
+
+  /* What a pick lists. */
+  .ar-src-picked {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ar-space-4);
+    border-top: var(--ar-hairline) solid var(--ar-line);
+    padding-top: var(--ar-space-5);
+  }
+  .ar-src-picked-title {
+    font-size: var(--ar-text-m);
+    font-weight: var(--ar-weight-bold);
+  }
+  .ar-src-def {
+    max-width: var(--ar-agenda-max);
+  }
+  .ar-src-muted {
+    font-size: var(--ar-text-s);
+    color: var(--ar-muted);
+  }
+  .ar-src-actions {
+    --ar-gap: var(--ar-space-3);
+  }
+  .ar-src-list {
+    display: flex;
+    flex-direction: column;
+    border-top: var(--ar-hairline) solid var(--ar-line);
+  }
+  .ar-src-rule {
+    display: grid;
+    grid-template-columns: auto minmax(0, var(--ar-type-col)) minmax(0, 1fr);
+    gap: var(--ar-space-4);
+    align-items: baseline;
+    width: 100%;
+    text-align: left;
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    border-bottom: var(--ar-hairline) solid var(--ar-line);
+    padding: var(--ar-space-3) var(--ar-space-2);
+    cursor: pointer;
+  }
+  .ar-src-rule:hover {
+    background: var(--ar-hover);
+  }
+  .ar-src-rule:focus-visible {
+    outline: var(--ar-rule) solid var(--ar-accent);
+    outline-offset: calc(-1 * var(--ar-rule));
+  }
+  .ar-src-rule[aria-current='true'] {
+    background: var(--ar-selected);
+    box-shadow: inset var(--ar-rule) 0 0 var(--ar-accent);
+  }
+  .ar-src-rule-id {
+    font-family: var(--ar-font-mono);
+    font-size: var(--ar-text-s);
+    overflow-wrap: anywhere;
+  }
+  .ar-src-rule-text {
+    font-size: var(--ar-text-s);
+  }
+  @media (max-width: 760px) {
+    .ar-src {
+      padding: var(--ar-space-4);
+    }
+    .ar-src-rule {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+    .ar-src-rule-text {
+      grid-column: 2;
+    }
+  }
+}

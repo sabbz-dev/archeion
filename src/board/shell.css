@@ -287,6 +287,35 @@
   .ar-shell-fitem[aria-pressed='false'] .ar-mark {
     opacity: var(--ar-opacity-dim);
   }
+  /* Health: a check that names no rules opens a list instead of filtering. */
+  .ar-shell-fitem:disabled,
+  .ar-shell-fitem[data-static] {
+    cursor: default;
+    color: var(--ar-muted);
+  }
+  .ar-shell-fitem:disabled:hover,
+  .ar-shell-fitem[data-static]:hover {
+    background: none;
+  }
+  .ar-shell-fdetails summary {
+    list-style: none;
+  }
+  .ar-shell-fdetails summary::-webkit-details-marker {
+    display: none;
+  }
+  .ar-shell-fdetails ul {
+    margin: var(--ar-space-2) 0 var(--ar-space-3) var(--ar-space-7);
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ar-space-2);
+    font-size: var(--ar-text-s);
+  }
+  .ar-shell-fdetails .ar-shell-link[aria-pressed='true'] {
+    border-color: var(--ar-accent);
+    background: var(--ar-selected);
+  }
   .ar-shell-n {
     font-family: var(--ar-font-mono);
     font-size: var(--ar-text-s);

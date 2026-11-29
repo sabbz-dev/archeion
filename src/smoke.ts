@@ -3,8 +3,9 @@
 // in headless Chromium at 2 widths in both colour modes. It fails on a console
 // error, a page error, a sideways scroll or an empty view. On the page it also
 // opens a rule in the panel and closes it with Escape, minimises and opens the
-// filter drawer, moves As of back and to today, and drives the Hive (hover,
-// keyboard cursor, table). No pixel snapshots.
+// filter drawer, moves As of back and to today, drives the Hive (hover,
+// keyboard cursor, table), and drives the Sources tab and the drawer's Health
+// filter. No pixel snapshots.
 /* oxlint-disable no-await-in-loop -- one page at a time, so each run sees a fresh browser page and failures read in order */
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -69,6 +70,7 @@ async function main(): Promise<void> {
             await timelineRuns(tab, fail);
             await hiveRuns(tab, fail);
             await mapRuns(tab, fail);
+            await sourcesRuns(tab, width, fail);
           }
           for (const e of errors) failures.push(`${page.name} at ${width}px, ${theme}: ${e}`);
           await tab.close();
@@ -307,6 +309,75 @@ async function mapRuns(tab: Page, fail: (f: string) => void): Promise<void> {
     fail("the table doesn't list every point on the map");
   await tab.keyboard.press('t');
   if ((await tab.locator('#ar-map').count()) !== 1) fail("t didn't bring the map back");
+}
+
+/**
+ * The Sources tab and the drawer's Health filter (Q29): key 6 opens the tab; on
+ * each sub-view a pick lists rules and a listed rule opens the panel; the
+ * keyboard cursor moves and Enter picks; `t` swaps a chart for its table and
+ * back. A Health check filters every tab and counts as a filter.
+ */
+async function sourcesRuns(tab: Page, width: number, fail: (f: string) => void): Promise<void> {
+  if ((await tab.locator('[data-view="sources"]').count()) === 0) return;
+  await tab.click('[data-view="board"]');
+  await tab.locator('body').focus();
+  await tab.keyboard.press('6');
+  if ((await tab.locator('[data-view="sources"][aria-selected="true"]').count()) !== 1)
+    return fail("key 6 didn't open the Sources tab");
+  const picked = () => tab.locator('.ar-src-picked .ar-src-rule').count();
+  const subviews = [
+    { id: 'keywords', mark: '.ar-src-kw' },
+    { id: 'adrs', mark: '.ar-chart-ribbon' },
+    { id: 'code', mark: '.ar-src-cellg' },
+  ];
+  for (const s of subviews) {
+    await tab.click(`[data-srcview="${s.id}"]`);
+    const marks = tab.locator(`#ar-src-plot ${s.mark}`);
+    if ((await marks.count()) === 0) {
+      // A registry with nothing to show (the demo names no code paths) says so instead.
+      if ((await tab.locator('.ar-src .ar-empty').count()) !== 1)
+        fail(`Sources › ${s.id} drew nothing and says nothing`);
+      continue;
+    }
+    await marks.first().click({ force: true });
+    if ((await picked()) === 0) fail(`picking a mark in Sources › ${s.id} listed no rules`);
+    else {
+      await tab.locator('.ar-src-picked .ar-src-rule').first().click();
+      if (await tab.locator('#panel').isHidden())
+        fail(`a rule listed in Sources › ${s.id} didn't open the panel`);
+      await tab.keyboard.press('Escape');
+    }
+    await tab.locator('#ar-src-plot').focus();
+    await tab.keyboard.press('ArrowRight');
+    await tab.keyboard.press('ArrowDown');
+    if ((await tab.locator('#ar-src-plot [data-cursor]').count()) !== 1)
+      fail(`the keyboard cursor didn't show in Sources › ${s.id}`);
+    await tab.keyboard.press('t');
+    if ((await tab.locator('.ar-src table').count()) !== 1)
+      fail(`t didn't show Sources › ${s.id} as a table`);
+    await tab.keyboard.press('t');
+    if ((await tab.locator('#ar-src-plot').count()) !== 1)
+      fail(`t didn't bring Sources › ${s.id}'s chart back`);
+  }
+
+  const covers = width <= DRAWER_COVERS;
+  if (covers) await tab.click('#filters-btn');
+  const check = tab.locator('[data-health]:not([disabled])').first();
+  if ((await check.count()) === 0) {
+    if (covers) await tab.keyboard.press('Escape');
+    return;
+  }
+  const shown = async () => tab.$eval('#shown', (el) => el.textContent ?? '');
+  const before = await shown();
+  await check.click();
+  if ((await tab.locator('[data-health][aria-pressed="true"]').count()) !== 1)
+    fail("a Health check didn't turn on");
+  if ((await shown()) === before) fail("a Health check didn't narrow the shown rules");
+  const count = await tab.locator('[data-count]').first().textContent();
+  if (count !== '1') fail(`a Health check counts as ${count} filters, not 1`);
+  await tab.locator('[data-health][aria-pressed="true"]').click();
+  if ((await shown()) !== before) fail("turning a Health check off didn't restore the rules");
+  if (covers) await tab.keyboard.press('Escape');
 }
 
 /** The widest window in which the drawer covers the page (shell.css and shell.js match it). */
