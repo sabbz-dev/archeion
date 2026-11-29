@@ -1,0 +1,221 @@
+// The theme (the redesign's Q12–Q21): theme.json read, validated and merged over
+// the default; the palettes derived for light and dark; the CSS the page gets; and
+// the contrast warnings `build` and `check` give.
+import { execFileSync } from 'node:child_process';
+import { cpSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { boardTokens } from './build.ts';
+import { run } from './cli.ts';
+import { parseConfig } from './config.ts';
+import {
+  contrast,
+  contrastWarnings,
+  DEFAULT_THEME,
+  derive,
+  parseTheme,
+  sizes,
+  themeCss,
+} from './theme.ts';
+
+const KNOWN = boardTokens();
+const parse = (raw: unknown) => parseTheme(raw, KNOWN);
+
+describe('reading theme.json', () => {
+  it('merges a partial theme over the default, key by key', () => {
+    const { theme, problems } = parse({
+      brand: { accent: '#0a7d5a', fontSans: 'Inter, sans-serif' },
+    });
+    expect(problems).toEqual([]);
+    expect(theme.brand).toEqual({
+      ...DEFAULT_THEME.brand,
+      accent: '#0a7d5a',
+      fontSans: 'Inter, sans-serif',
+    });
+    expect(theme.modes).toEqual(['light', 'dark']);
+  });
+
+  it('takes dark colours, modes and token overrides', () => {
+    const { theme, problems } = parse({
+      dark: { background: '#101418' },
+      modes: ['light'],
+      tokens: { 'cat-3': '#c2410c', '--ar-panel-w': '28rem' },
+    });
+    expect(problems).toEqual([]);
+    expect(theme.dark).toEqual({ background: '#101418' });
+    expect(theme.modes).toEqual(['light']);
+    expect(theme.tokens).toEqual({ 'cat-3': '#c2410c', 'panel-w': '28rem' });
+  });
+
+  it('names every problem, and keeps what parsed', () => {
+    const { theme, problems } = parse({
+      brand: {
+        accent: 'blue',
+        fontSize: 40,
+        density: 'airy',
+        logo: 'x.png',
+        fontMono: 'x; } body { color: red',
+        surface: '#fafafa',
+      },
+      dark: { fontSans: 'Inter', text: '#zzz' },
+      modes: ['light', 'light'],
+      tokens: { nope: '1px', 'cat-1': 'red; }' },
+      colours: {},
+    });
+    expect(problems).toEqual([
+      'unknown section "colours"; a theme has brand, dark, modes and tokens',
+      'brand.accent: must be a hex colour such as "#3050c8"',
+      'brand.fontSize: must be a number of px from 10 to 24',
+      'brand.density: must be "compact" or "roomy"',
+      expect.stringMatching(/^brand\.logo: unknown brand token/),
+      'brand.fontMono: must be a font-family list, such as "Inter, sans-serif"',
+      expect.stringMatching(/^dark\.fontSans: only colours can differ in dark mode/),
+      'dark.text: must be a hex colour such as "#101418"',
+      '"modes" must be ["light"], ["dark"] or ["light", "dark"]',
+      'tokens.nope: no such token',
+      'tokens.cat-1: must be a CSS value, without ; { } < or >',
+    ]);
+    expect(theme.brand.surface).toBe('#fafafa');
+    expect(theme.brand.accent).toBe(DEFAULT_THEME.brand.accent);
+  });
+
+  it('refuses a theme that is not an object', () => {
+    expect(parse([]).problems).toEqual(['must be a JSON object']);
+  });
+});
+
+describe('deriving the palette', () => {
+  it('uses the brand as given in light mode', () => {
+    const t = derive(DEFAULT_THEME, 'light');
+    expect(t['bg']).toBe('#f3f4f7');
+    expect(t['accent']).toBe('#3050c8');
+    expect(t['on-accent']).toBe('#ffffff');
+  });
+
+  it('derives a dark palette that keeps the brand readable', () => {
+    const t = derive(DEFAULT_THEME, 'dark');
+    expect(contrast(t['fg']!, t['bg']!)).toBeGreaterThan(10);
+    expect(contrast(t['accent']!, t['surface']!)).toBeGreaterThan(4.5);
+    // A near-grey surface takes the accent's hue, not the arbitrary hue of white.
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(t['surface']!.slice(i, i + 2), 16));
+    expect(b).toBeGreaterThanOrEqual(r!);
+    expect(b).toBeGreaterThanOrEqual(g!);
+  });
+
+  it("lets the theme's dark colours win over the derived ones", () => {
+    const { theme } = parse({ dark: { background: '#101418' } });
+    expect(derive(theme, 'dark')['bg']).toBe('#101418');
+  });
+
+  it('spaces 8 chart slots around the accent, each readable on the surface', () => {
+    for (const mode of ['light', 'dark'] as const) {
+      const t = derive(DEFAULT_THEME, mode);
+      const slots = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => t[`cat-${i}`]!);
+      expect(new Set(slots).size).toBe(8);
+      for (const s of slots) expect(contrast(s, t['surface']!)).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it('sets the size primitives from density, base size and radius', () => {
+    expect(sizes({ ...DEFAULT_THEME.brand, density: 'compact' })['space-4']).toBe('8px');
+    expect(sizes({ ...DEFAULT_THEME.brand, density: 'roomy' })['space-4']).toBe('10.4px');
+    expect(sizes({ ...DEFAULT_THEME.brand, fontSize: 16 })['text-m']).toBe('16px');
+    expect(sizes({ ...DEFAULT_THEME.brand, radius: 10 })['radius-m']).toBe('10px');
+  });
+});
+
+describe('the theme as CSS', () => {
+  it('writes light on :root, and dark for the system setting and for data-theme', () => {
+    const css = themeCss(DEFAULT_THEME);
+    expect(css).toContain('--ar-accent: #3050c8;');
+    expect(css).toContain('@media (prefers-color-scheme: dark)');
+    expect(css).toContain(":root[data-theme='dark']");
+    expect(css).toContain('--ar-font-sans: system-ui');
+  });
+
+  it('writes one palette for a single-mode theme', () => {
+    const { theme } = parse({ modes: ['dark'] });
+    const css = themeCss(theme);
+    expect(css).not.toContain('prefers-color-scheme');
+    expect(css).toContain('color-scheme: dark;');
+    expect(css).toContain(`--ar-bg: ${derive(theme, 'dark')['bg']};`);
+  });
+
+  it('puts token overrides in every mode', () => {
+    const { theme } = parse({ tokens: { 'cat-3': '#c2410c' } });
+    expect(themeCss(theme).match(/--ar-cat-3: #c2410c;/g)).toHaveLength(3);
+  });
+});
+
+describe('contrast warnings', () => {
+  it('gives none for the default theme', () => {
+    expect(contrastWarnings(DEFAULT_THEME)).toEqual([]);
+  });
+
+  it('names each pair below AA, with its mode and ratio', () => {
+    const { theme } = parse({ brand: { muted: '#b0b0b0' }, modes: ['light'] });
+    expect(contrastWarnings(theme)).toEqual([
+      expect.stringMatching(
+        /^theme\.json: muted text on surface in light mode is 2\.\d\d:1, below the 4\.5:1/,
+      ),
+      expect.stringMatching(/^theme\.json: muted text on background in light mode is/),
+    ]);
+  });
+});
+
+describe('theme.json in a repo', () => {
+  const FIXTURE = join(import.meta.dirname, '../fixtures/demo');
+  const demo = (): string => {
+    const root = mkdtempSync(join(tmpdir(), 'archeion-theme-'));
+    cpSync(FIXTURE, root, { recursive: true });
+    execFileSync('git', ['init', '-q'], { cwd: root });
+    return root;
+  };
+  const cwd = process.cwd();
+  // Plain output, as on a terminal: on GitHub Actions `check` prints annotations instead.
+  beforeEach(() => vi.stubEnv('GITHUB_ACTIONS', ''));
+  afterEach(() => {
+    process.chdir(cwd);
+    vi.restoreAllMocks();
+    vi.unstubAllEnvs();
+  });
+
+  it('styles the page and tells it the modes; check passes and warns on contrast', async () => {
+    const root = demo();
+    writeFileSync(
+      join(root, '.archeion/theme.json'),
+      JSON.stringify({ brand: { accent: '#0a7d5a', muted: '#b0b0b0' }, modes: ['light'] }),
+    );
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    process.chdir(root);
+    expect(await run(['build'])).toBe(0);
+    const page = readFileSync(join(root, '.archeion/web/index.html'), 'utf8');
+    expect(page).toContain('--ar-accent: #0a7d5a;');
+    expect(page).not.toContain('prefers-color-scheme: dark');
+    const data: unknown = JSON.parse(readFileSync(join(root, '.archeion/web/rules.json'), 'utf8'));
+    expect(data).toMatchObject({ config: { modes: ['light'] } });
+    expect(warn.mock.calls.flat().join('\n')).toMatch(/muted text on surface in light mode/);
+    expect(await run(['check'])).toBe(0);
+    expect(log.mock.calls.flat().join('\n')).toMatch(/note {4}theme\.json: muted text/);
+  });
+
+  it('fails check on a theme.json with problems', async () => {
+    const root = demo();
+    writeFileSync(
+      join(root, '.archeion/theme.json'),
+      JSON.stringify({ brand: { accent: 'teal' } }),
+    );
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    process.chdir(root);
+    expect(await run(['check'])).toBe(1);
+    expect(log.mock.calls.flat().join('\n')).toContain(
+      'error   .archeion/theme.json: brand.accent: must be a hex colour such as "#3050c8"',
+    );
+  });
+
+  it('points an old "theme" setting in archeion.json at theme.json', () => {
+    expect(() => parseConfig({ theme: 'neutral' })).toThrow(/theme\.json/);
+  });
+});

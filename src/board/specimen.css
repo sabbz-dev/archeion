@@ -1,5 +1,8 @@
 /* The specimen page (owner: specimen). */
 @layer views {
+  [data-specimen] {
+    padding: var(--ar-space-6);
+  }
   .ar-specimen-h {
     font-size: var(--ar-text-l);
     font-weight: var(--ar-weight-bold);

@@ -19,6 +19,9 @@ Rules.view({
       'accent-soft',
       'on-accent',
       'focus',
+      'hover',
+      'selected',
+      'faint',
       'ok',
       'ok-soft',
       'info',
@@ -29,6 +32,8 @@ Rules.view({
       'off-soft',
       'gone',
       'gone-soft',
+      'danger',
+      'danger-soft',
       'tooltip-bg',
       'tooltip-fg',
       'grid',
@@ -77,7 +82,7 @@ Rules.view({
     };
     // literal-ok-end
     const { px } = AR.chart;
-    const TONES = ['ok', 'info', 'warn', 'off', 'gone', 'accent'];
+    const TONES = ['ok', 'info', 'warn', 'off', 'gone', 'danger', 'accent'];
     const section = (title, body) =>
       html`<section class="ar-stack ar-specimen-section">
         <h2 class="ar-specimen-h">${title}</h2>
@@ -245,6 +250,7 @@ Rules.view({
 
     return AR.Stack({
       gap: '9',
+      attrs: { 'data-specimen': '' },
       children: [
         section(
           'Semantic colours',
@@ -339,6 +345,42 @@ Rules.view({
             selected: 'a',
             label: 'Sample tabs',
             key: 'specimen-tab',
+          }),
+        ),
+        section(
+          'Tabs, line variant',
+          AR.Tabs({
+            items: [
+              { id: 'a', label: 'Board', key: '1' },
+              { id: 'b', label: 'Agenda', key: '2' },
+            ],
+            selected: 'a',
+            label: 'Sample tab bar',
+            key: 'specimen-line',
+            variant: 'line',
+          }),
+        ),
+        section(
+          'Status marks',
+          AR.Cluster({
+            gap: '6',
+            children: ['active', 'decided', 'proposed', 'rejected', 'withdrawn', 'superseded'].map(
+              (status) => AR.Mark({ status, label: true }),
+            ),
+          }),
+        ),
+        section(
+          'Buttons and keys',
+          AR.Cluster({
+            gap: '4',
+            children: [
+              AR.Button({ label: 'Button' }),
+              AR.Button({ label: 'Primary', variant: 'primary' }),
+              AR.Button({ label: 'Quiet', variant: 'quiet' }),
+              AR.Button({ label: '?', icon: true, attrs: { 'aria-label': 'Help' } }),
+              AR.Kbd({ key: '/' }),
+              AR.Kbd({ key: 'Esc' }),
+            ],
           }),
         ),
         section(

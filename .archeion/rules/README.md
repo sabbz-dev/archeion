@@ -865,7 +865,7 @@ History:
 
 ### `view.hive`
 
-- **Code:** `src/board/views/hive.js`, `src/board/views/hive.css`
+- **Code:** `src/board/views/hive.js`
 - **Related:** `view.links`, `view.tabs`
 - **Why:** It shows which concepts connect, and exploring one rule's links by hover reads well.
 
@@ -876,7 +876,7 @@ History:
 
 ### `view.keywords`
 
-- **Code:** `src/board/views/keywords.js`, `src/model.ts`
+- **Code:** `src/board/shell.js`, `src/model.ts`
 - **Related:** `fmt.keywords`, `view.tabs`
 - **Why:** Keywords group ideas that cut across concepts, and the map shows how those ideas cluster.
 
@@ -898,7 +898,7 @@ History:
 
 ### `view.sources`
 
-- **Code:** `src/board/views/sources.js`, `src/model.ts`, `src/board/ds/chart.js`
+- **Code:** `src/board/shell.js`, `src/model.ts`
 - **Related:** `view.tabs`
 - **Why:** It shows where facts come from, where they live in the code, and what the registry is missing.
 
