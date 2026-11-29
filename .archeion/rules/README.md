@@ -19,6 +19,7 @@ Where Archeion keeps its files in a repo, and how it finds them. Prefix `layout`
 History:
 
 - 2026-11-28 · decided · [ADR 0002 · One folder](../../docs/adr/0002-commands-and-layout.md#one-folder) · One predictable place in the user's repo.
+- 2026-11-28 · built · [#4](https://github.com/sabbz-dev/archeion/issues/4) · Built in the @sabbz/archeion package.
 
 ### `layout.state`
 
@@ -848,6 +849,7 @@ The tabs of the page and the links between rules. Prefix `view`.
 History:
 
 - 2026-11-28 · decided · [ADR 0005 · 1. Six tabs](../../docs/adr/0005-views.md#1-six-tabs) · The prototypes showed each question needs its own view: what holds, what changed, what connects, which ideas cut across, when, and where from.
+- 2026-11-28 · built · [isoloop/isoloop#515](https://github.com/isoloop/isoloop/issues/515) · All six tabs are on the page from this PR, which added the last one, Sources.
 
 ### `view.modules`
 

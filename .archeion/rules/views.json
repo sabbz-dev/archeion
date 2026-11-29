@@ -12,6 +12,12 @@
         "date": "2026-11-28",
         "ref": "adr/0005#1-six-tabs",
         "why": "The prototypes showed each question needs its own view: what holds, what changed, what connects, which ideas cut across, when, and where from."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-28",
+        "ref": "isoloop/isoloop#515",
+        "why": "All six tabs are on the page from this PR, which added the last one, Sources."
       }
     ]
   },
