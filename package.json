@@ -31,7 +31,8 @@
     "smoke": "node src/smoke.ts",
     "changeset": "changeset",
     "prepack": "pnpm build",
-    "check": "node src/cli.ts check"
+    "check": "node src/cli.ts check",
+    "dev": "node src/cli.ts serve"
   },
   "devDependencies": {
     "@changesets/cli": "3.0.3",

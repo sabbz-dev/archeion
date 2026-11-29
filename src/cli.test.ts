@@ -5,8 +5,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { run } from './cli.ts';
-import { findHome, findMarkers } from './config.ts';
-import { listenFrom } from './serve.ts';
+import { BOARD_DIR } from './build.ts';
+import { findHome, findMarkers, openWorkspace } from './config.ts';
+import { listenFrom, serve } from './serve.ts';
 
 const FIXTURE = join(import.meta.dirname, '../fixtures/demo');
 
@@ -137,5 +138,26 @@ describe('serve', () => {
     expect(got).toBeGreaterThan(first);
     await new Promise<void>((r) => next.close(() => r()));
     await new Promise<void>((r) => holder.close(() => r()));
+  });
+
+  it("reloads open tabs when the page's own sources change", async () => {
+    quiet();
+    const ws = openWorkspace(demo());
+    const board = mkdtempSync(join(tmpdir(), 'archeion-board-'));
+    cpSync(BOARD_DIR, board, { recursive: true });
+    const served = await serve(ws, { port: 32724, board });
+    try {
+      const events = await fetch(`${served.url}__archeion/events`);
+      const reader = events.body!.getReader();
+      await reader.read(); // ': connected'
+      const css = join(board, 'shell.css');
+      writeFileSync(css, `${readFileSync(css, 'utf8')}\n.edited-in-test {}\n`);
+      const { value } = await reader.read();
+      expect(new TextDecoder().decode(value)).toMatch(/^data: /);
+      expect(await (await fetch(served.url)).text()).toContain('edited-in-test');
+      await reader.cancel();
+    } finally {
+      await served.close();
+    }
   });
 });

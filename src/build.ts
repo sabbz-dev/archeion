@@ -239,7 +239,7 @@ export interface BuildOptions {
 /** The page for the current workspace, ready to serve or write. */
 export function renderSite(
   ws: Workspace,
-  opts: { specimen?: boolean; base?: string } = {},
+  opts: { specimen?: boolean; base?: string; board?: string } = {},
 ): {
   html: string;
   data: unknown;
@@ -249,6 +249,7 @@ export function renderSite(
   const data = boardData(reg, adrs);
   if (opts.base && typeof data === 'object' && data !== null) Reflect.set(data, 'base', opts.base);
   const src = readBoardSources({
+    ...(opts.board === undefined ? {} : { dir: opts.board }),
     theme: cfg().theme,
     home: ws.home,
     specimen: opts.specimen ?? false,
