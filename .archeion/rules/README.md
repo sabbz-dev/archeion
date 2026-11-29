@@ -49,12 +49,16 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | --- | --- | --- | --- | --- |
 | `cmd.skill` | A skill provides the `/archeion` slash command and does the judgement work: `init` and `update`. It ships in the npm package, and `archeion skill` installs it into the repo. |  | decided | target `0.1.0` |
 | `cmd.skill-install` | `skill/` is in the package's `files`, and `archeion skill` writes the skill into the repo; running it again updates it. |  | decided | target `0.1.0` |
-| `cmd.skill-folders` | `archeion skill` always writes `.agents/skills/archeion/`, also writes `.claude/skills/archeion/` when the repo root has `.claude/` or `CLAUDE.md`, and writes nothing else; `--dir <path>` writes that one folder instead. It reports each folder it wrote and why. |  | decided | target `0.1.0` |
-| `cmd.skill-overwrite` | `archeion skill` writes nothing over an identical copy, replaces a copy still matching the fingerprint in its frontmatter, and refuses an edited copy, naming the file, unless given `--force`. |  | decided | target `0.1.0` |
+| `cmd.skill-folders` | `archeion skill` always writes `.agents/skills/archeion/`, also writes `.claude/skills/archeion/` when the repo root has `.claude/` or `CLAUDE.md`, and writes nothing else; `--dir <path>` names one skills folder instead, read from the repo root unless absolute, and the skill goes in `archeion/` under it. It reports each folder it wrote and why. |  | decided | target `0.1.0` |
+| `cmd.skill-overwrite` | `archeion skill` writes nothing over an identical copy, replaces a copy still matching the fingerprint in its frontmatter, and refuses an edited copy, or one it never wrote, naming the file, unless given `--force`. |  | decided | target `0.1.0` |
 | `cmd.skill-committed` | The installed skill folders are committed, so a team shares one version; an upgrade is one PR: bump the version, run `archeion skill`, commit. |  | decided | target `0.1.0` |
-| `cmd.skill-version-notice` | `archeion check` prints a notice, without failing, when a skill copy in `.agents/skills/archeion/` or `.claude/skills/archeion/` names a different version from the CLI's. |  | decided | target `0.1.0` |
+| `cmd.skill-version-notice` | `archeion check` prints a notice, without failing, when a skill copy in `.agents/skills/archeion/` or `.claude/skills/archeion/` names a different version from the CLI's, or none. |  | decided | target `0.1.0` |
 | `cmd.skill-runs-cli` | The skill runs the repo's own `node_modules/.bin/archeion` when there is one, and otherwise `npx @sabbz/archeion@<version>` at its own exact version, adding nothing to the repo; without Node 22.12 or later it stops and says so. |  | decided | target `0.1.0` |
-| `cmd.skill-links` | The package build rewrites the skill's relative ADR links to GitHub at the release's tag, `https://github.com/sabbz-dev/archeion/blob/v<version>/docs/adr/…`. |  | decided | target `0.1.0` |
+| `cmd.skill-links` | `archeion skill` rewrites the skill's relative ADR links to GitHub at its version's tag, `https://github.com/sabbz-dev/archeion/blob/v<version>/docs/adr/…`, as it writes each copy; the package ships the links relative, and its build fails when one opens no file in the repo. |  | decided | target `0.1.0` |
+| `cmd.skill-root` | `archeion skill` takes no `--root`; the repo root is git's top level, or the current folder outside a git repo. |  | decided | target `0.1.0` |
+| `cmd.skill-stamp` | An installed copy names its Archeion version and its fingerprint as `archeion-version` and `archeion-fingerprint` under the frontmatter's `metadata` field. |  | decided | target `0.1.0` |
+| `cmd.skill-refusal` | When `archeion skill` refuses any copy, it writes none, so the folders never end up on different versions. |  | decided | target `0.1.0` |
+| `cmd.skill-one-file` | `archeion skill` installs only `SKILL.md`; another file in `skill/` would need its own decision. |  | decided | target `0.1.0` |
 | `cmd.cli` | The `archeion` command, from `@sabbz/archeion`, does the exact work: `serve`, `build`, `check`, `ship` and `skill`. `/archeion run` and `/archeion build` call it. |  | decided | target `0.1.0` |
 | `cmd.init` | `/archeion init` runs once: it finds the ADRs, proposes concepts, extracts the rules and records the current commit and its date in `state.json` with `archeion check --record`. With `archeion.json` already there it stops and points to `update`; `--force` starts over. In a repo with a `package.json`, it asks once whether to install `@sabbz/archeion` as a devDependency pinned to its exact version or to keep using `npx`. |  | decided | target `0.1.0` |
 | `cmd.init-prs` | `/archeion init` shows the rule counts, then asks whether to open one PR for everything or one PR per concept. |  | decided | target `0.1.0` |
@@ -107,22 +111,24 @@ History:
 ### `cmd.skill-folders`
 
 - **Related:** `cmd.skill`
-- **Why:** Codex, Gemini CLI, Copilot and Cursor read `.agents/skills/`; Claude Code reads only `.claude/skills/`.
+- **Why:** #22 settled what `--dir` names and where a relative path starts.
 
 History:
 
 - 2026-11-29 · decided · [ADR 0002 · Amended 2026-11-29: distributing the skill](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-distributing-the-skill) · Codex, Gemini CLI, Copilot and Cursor read `.agents/skills/`; Claude Code reads only `.claude/skills/`.
 - 2026-11-29 · built · [#22](https://github.com/sabbz-dev/archeion/issues/22) · archeion skill writes .agents/skills/ always, .claude/skills/ when Claude Code is found, or the one --dir folder.
+- 2026-11-29 · clarified · [ADR 0002 · Amended 2026-11-29: installing the skill, as built](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-installing-the-skill-as-built) · #22 settled what `--dir` names and where a relative path starts. Before: `archeion skill` always writes `.agents/skills/archeion/`, also writes `.claude/skills/archeion/` when the repo root has `.claude/` or `CLAUDE.md`, and writes nothing else; `--dir <path>` writes that one folder instead. It reports each folder it wrote and why.
 
 ### `cmd.skill-overwrite`
 
 - **Related:** `cmd.skill`
-- **Why:** Upgrades replace unedited copies; a team's own edits are never lost without warning.
+- **Why:** A copy with no fingerprint can't be told from an edited one, so it's treated the same way.
 
 History:
 
 - 2026-11-29 · decided · [ADR 0002 · Amended 2026-11-29: distributing the skill](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-distributing-the-skill) · Upgrades replace unedited copies; a team's own edits are never lost without warning.
 - 2026-11-29 · built · [#22](https://github.com/sabbz-dev/archeion/issues/22) · Each copy carries its version and a fingerprint, so an unedited copy is replaced and an edited one refused unless --force.
+- 2026-11-29 · clarified · [ADR 0002 · Amended 2026-11-29: installing the skill, as built](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-installing-the-skill-as-built) · A copy with no fingerprint can't be told from an edited one, so it's treated the same way. Before: `archeion skill` writes nothing over an identical copy, replaces a copy still matching the fingerprint in its frontmatter, and refuses an edited copy, naming the file, unless given `--force`.
 
 ### `cmd.skill-committed`
 
@@ -137,12 +143,13 @@ History:
 ### `cmd.skill-version-notice`
 
 - **Related:** `cmd.skill`
-- **Why:** An outdated skill isn't a registry error, so it mustn't block CI.
+- **Why:** A copy naming no version is as likely to be out of date as one naming another.
 
 History:
 
 - 2026-11-29 · decided · [ADR 0002 · Amended 2026-11-29: distributing the skill](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-distributing-the-skill) · An outdated skill isn't a registry error, so it mustn't block CI.
 - 2026-11-29 · built · [#22](https://github.com/sabbz-dev/archeion/issues/22) · archeion check notes a copy in the default folders that names another version.
+- 2026-11-29 · clarified · [ADR 0002 · Amended 2026-11-29: installing the skill, as built](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-installing-the-skill-as-built) · A copy naming no version is as likely to be out of date as one naming another. Before: `archeion check` prints a notice, without failing, when a skill copy in `.agents/skills/archeion/` or `.claude/skills/archeion/` names a different version from the CLI's.
 
 ### `cmd.skill-runs-cli`
 
@@ -157,12 +164,57 @@ History:
 ### `cmd.skill-links`
 
 - **Related:** `cmd.skill`
-- **Why:** Relative links break once the skill is copied into another repo, and the tag matches the installed version.
+- **Why:** Rewriting at package build would change a committed source file, and runs from source would still need the same step.
 
 History:
 
 - 2026-11-29 · decided · [ADR 0002 · Amended 2026-11-29: the skill links to tagged ADRs](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-the-skill-links-to-tagged-adrs) · Relative links break once the skill is copied into another repo, and the tag matches the installed version.
 - 2026-11-29 · built · [#22](https://github.com/sabbz-dev/archeion/issues/22) · archeion skill points the installed copy at the ADRs at its version tag.
+- 2026-11-29 · amended · [ADR 0002 · Amended 2026-11-29: installing the skill, as built](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-installing-the-skill-as-built) · Rewriting at package build would change a committed source file, and runs from source would still need the same step. Before: The package build rewrites the skill's relative ADR links to GitHub at the release's tag, `https://github.com/sabbz-dev/archeion/blob/v<version>/docs/adr/…`.
+
+### `cmd.skill-root`
+
+- **Code:** `src/skill.ts`
+- **Related:** `cmd.skill`
+- **Why:** It runs before there's an Archeion folder to find.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0002 · Amended 2026-11-29: installing the skill, as built](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-installing-the-skill-as-built) · It runs before there's an Archeion folder to find.
+- 2026-11-29 · built · [#22](https://github.com/sabbz-dev/archeion/issues/22) · archeion skill rejects --root and finds the repo root from git.
+
+### `cmd.skill-stamp`
+
+- **Code:** `src/skill.ts`
+- **Related:** `cmd.skill`
+- **Why:** `metadata` is the Agent Skills standard's place for a tool's own keys.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0002 · Amended 2026-11-29: installing the skill, as built](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-installing-the-skill-as-built) · `metadata` is the Agent Skills standard's place for a tool's own keys.
+- 2026-11-29 · built · [#22](https://github.com/sabbz-dev/archeion/issues/22) · archeion skill stamps each copy under metadata.
+
+### `cmd.skill-refusal`
+
+- **Code:** `src/skill.ts`
+- **Related:** `cmd.skill`
+- **Why:** Half an upgrade would leave two agents reading different skills.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0002 · Amended 2026-11-29: installing the skill, as built](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-installing-the-skill-as-built) · Half an upgrade would leave two agents reading different skills.
+- 2026-11-29 · built · [#22](https://github.com/sabbz-dev/archeion/issues/22) · A refusal leaves every folder as it was.
+
+### `cmd.skill-one-file`
+
+- **Code:** `src/skill.ts`
+- **Related:** `cmd.skill`
+- **Why:** It's the only file the skill has.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0002 · Amended 2026-11-29: installing the skill, as built](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-installing-the-skill-as-built) · It's the only file the skill has.
+- 2026-11-29 · built · [#22](https://github.com/sabbz-dev/archeion/issues/22) · archeion skill writes SKILL.md alone.
 
 ### `cmd.cli`
 
