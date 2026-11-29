@@ -4,6 +4,8 @@ import { parseArgs } from 'node:util';
 import { runBuild } from './build.ts';
 import { runCheck } from './check.ts';
 import { openWorkspace } from './config.ts';
+import { gitIn } from './git.ts';
+import { recordState, runPairing } from './pairing.ts';
 import { isVersion } from './registry.ts';
 import { serve } from './serve.ts';
 import { runShip } from './ship.ts';
@@ -13,7 +15,7 @@ const USAGE = `usage: archeion <command> [options]
 commands:
   serve                 the site on localhost (port 2724, or the next free one), rebuilt on change
   build                 the rules README and the site (web/ in the Archeion folder)
-  check                 validates the registry; for CI
+  check                 validates the registry, and pairs ADR changes with rule changes; for CI
   ship <version>        marks the rules planned for <version> as shipped
 
 options:
@@ -21,6 +23,10 @@ options:
   serve:  --port <n>    the first port to try
   build:  --out <dir>   where the site goes   --base <path>  the path it's served under
           --specimen    also write the design system's specimen page
+  check:  --base <rev>   pair against the merge base of <rev> and HEAD, not state.json's commit
+          --no-rules     an ADR may change with no rules change (the edit changes no fact)
+          --rules-moved  rule ids may disappear (rules moved to another registry)
+          --record       after a pass, write HEAD to state.json
   ship:   --date <YYYY-MM-DD>   --dry  list what would change, write nothing
 `;
 
@@ -29,7 +35,12 @@ const COMMON: Spec = { root: { type: 'string' }, help: { type: 'boolean' } };
 const COMMANDS: Record<string, Spec> = {
   serve: { port: { type: 'string' } },
   build: { out: { type: 'string' }, base: { type: 'string' }, specimen: { type: 'boolean' } },
-  check: {},
+  check: {
+    base: { type: 'string' },
+    'no-rules': { type: 'boolean' },
+    'rules-moved': { type: 'boolean' },
+    record: { type: 'boolean' },
+  },
   ship: { date: { type: 'string' }, dry: { type: 'boolean' } },
 };
 
@@ -63,8 +74,15 @@ export async function main(argv: string[]): Promise<number> {
 
   if (command === 'check') {
     const t0 = performance.now();
-    const problems = runCheck(ws);
+    const git = gitIn(ws.repoRoot);
+    const pairing = runPairing(ws, git, {
+      ...(typeof v['base'] === 'string' ? { base: v['base'] } : {}),
+      noRules: v['no-rules'] === true,
+      rulesMoved: v['rules-moved'] === true,
+    });
+    const problems = [...runCheck(ws), ...pairing.problems];
     const ci = process.env['GITHUB_ACTIONS'] === 'true';
+    for (const n of pairing.notes) console.log(ci ? `::notice::${n}` : `note    ${n}`);
     for (const p of problems)
       console.log(ci ? `::error file=${p.file}::${p.message}` : `error   ${p.file}: ${p.message}`);
     const ms = Math.round(performance.now() - t0);
@@ -73,7 +91,16 @@ export async function main(argv: string[]): Promise<number> {
         ? `archeion check passed in ${ms} ms`
         : `archeion check: ${problems.length} problem(s), in ${ms} ms`,
     );
-    return problems.length === 0 ? 0 : 1;
+    if (problems.length > 0) return 1;
+    if (v['record'] === true) {
+      const head = recordState(ws, git);
+      if (!head) {
+        console.error('archeion check --record: no commit to record');
+        return 1;
+      }
+      console.log(`archeion check recorded ${head.slice(0, 7)} in state.json`);
+    }
+    return 0;
   }
 
   if (command === 'build') {
