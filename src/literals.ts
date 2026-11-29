@@ -1,8 +1,9 @@
 // The literal ban (ADR 0026, amended 2026-11-28): outside the token files, the
 // page's sources may not write a colour, a font size, a font family or a
 // spacing value; they use tokens. scripts/literals.ts runs it on src/board/.
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { readText } from './config.ts';
 import type { Problem } from './registry.ts';
 
 /** The one allowlist: paths under the board folder where literals live. */
@@ -60,7 +61,7 @@ export function readSources(dir: string): { path: string; text: string }[] {
       const p = join(d, e.name);
       if (e.isDirectory()) walk(p);
       else if (/\.(css|js|html)$/.test(e.name))
-        out.push({ path: relative(dir, p).split('\\').join('/'), text: readFileSync(p, 'utf8') });
+        out.push({ path: relative(dir, p).split('\\').join('/'), text: readText(p) });
     }
   };
   walk(dir);

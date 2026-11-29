@@ -5,6 +5,12 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 
+/** Text with CRLF and lone CR line endings turned into LF, so a Windows checkout reads the same. */
+export const toLf = (text: string): string => text.replace(/\r\n?/g, '\n');
+
+/** A text file's contents, with LF line endings whatever the checkout wrote. */
+export const readText = (path: string): string => toLf(readFileSync(path, 'utf8'));
+
 /** The config file; it also marks the Archeion folder (ADR 0002, decision 4). */
 export const CONFIG_FILE = 'archeion.json';
 /** The default Archeion folder, at the repo root. */
@@ -51,7 +57,7 @@ const isRec = (v: unknown): v is Record<string, unknown> =>
 export function loadConfig(home: string): Config {
   const path = join(home, CONFIG_FILE);
   if (!existsSync(path)) return DEFAULTS;
-  const raw: unknown = JSON.parse(readFileSync(path, 'utf8'));
+  const raw: unknown = JSON.parse(readText(path));
   return parseConfig(raw);
 }
 

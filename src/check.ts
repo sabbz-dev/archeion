@@ -5,10 +5,10 @@
 //
 // ADRs below `rulesLinesFrom` are checked on their `Rules:` lines only once they
 // have some; an ADR ref from a rule is always checked.
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderReadme } from './build.ts';
-import type { Workspace } from './config.ts';
+import { readText, type Workspace } from './config.ts';
 import {
   type Adr,
   adrDir,
@@ -330,7 +330,7 @@ export function runCheck(ws: Workspace): Problem[] {
     reg: readRegistry(root),
     adrs: readAdrs(root),
     exists: (p) => existsSync(join(root, p)),
-    readme: existsSync(readmeAbs) ? readFileSync(readmeAbs, 'utf8') : undefined,
+    readme: existsSync(readmeAbs) ? readText(readmeAbs) : undefined,
     version: packagesVersion(root),
   });
 }

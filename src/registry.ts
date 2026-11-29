@@ -1,9 +1,9 @@
 // The rules registry (ADR 0026): its types, and reading it and the ADRs from
 // disk. check.ts, build.ts, ship.ts and pr.ts share this module; none of it
 // needs a dependency.
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { join, posix } from 'node:path';
-import { cfg, homeRel } from './config.ts';
+import { cfg, homeRel, readText, toLf } from './config.ts';
 
 // Paths relative to the repo root, read from the current workspace.
 /** The registry folder: `rules/` in the Archeion folder. */
@@ -350,12 +350,13 @@ export function unruledSections(md: string): string[] {
 export function parseAdr(file: string, md: string): Adr | undefined {
   const m = /^(\d{4})-.+\.md$/.exec(file);
   if (!m) return undefined;
+  const text = toLf(md);
   return {
     number: m[1]!,
     file,
-    anchors: readAnchors(md),
-    rulesIds: readRulesLines(md),
-    unruled: unruledSections(md),
+    anchors: readAnchors(text),
+    rulesIds: readRulesLines(text),
+    unruled: unruledSections(text),
   };
 }
 
@@ -366,7 +367,7 @@ export function readAdrs(root: string): Map<string, Adr> {
   const files = readdirSync(dir);
   files.sort();
   for (const file of files) {
-    const adr = parseAdr(file, readFileSync(join(dir, file), 'utf8'));
+    const adr = parseAdr(file, readText(join(dir, file)));
     if (adr) out.set(adr.number, adr);
   }
   return out;
@@ -376,7 +377,7 @@ export function readAdrs(root: string): Map<string, Adr> {
 
 export function readRegistry(root: string): Registry {
   const dir = join(root, rulesDir());
-  const concepts: unknown = JSON.parse(readFileSync(join(root, conceptsFile()), 'utf8'));
+  const concepts: unknown = JSON.parse(readText(join(root, conceptsFile())));
   const files: RuleFile[] = [];
   const names = readdirSync(dir);
   names.sort();
@@ -385,7 +386,7 @@ export function readRegistry(root: string): Registry {
     const path = `${rulesDir()}/${name}`;
     let data: unknown;
     try {
-      data = JSON.parse(readFileSync(join(root, path), 'utf8'));
+      data = JSON.parse(readText(join(root, path)));
     } catch (e) {
       data = { parseError: e instanceof Error ? e.message : String(e) };
     }
@@ -395,7 +396,7 @@ export function readRegistry(root: string): Registry {
   if (!existsSync(kwPath)) return { concepts, files };
   let keywords: unknown;
   try {
-    keywords = JSON.parse(readFileSync(kwPath, 'utf8'));
+    keywords = JSON.parse(readText(kwPath));
   } catch (e) {
     keywords = { parseError: e instanceof Error ? e.message : String(e) };
   }
@@ -456,7 +457,7 @@ export function packagesVersion(root: string): string | undefined {
     if (!d.isDirectory()) continue;
     const manifest = join(dir, d.name, 'package.json');
     if (!existsSync(manifest)) continue;
-    const pkg: unknown = JSON.parse(readFileSync(manifest, 'utf8'));
+    const pkg: unknown = JSON.parse(readText(manifest));
     if (typeof pkg !== 'object' || pkg === null) continue;
     if (Reflect.get(pkg, 'private') === true) continue;
     const v: unknown = Reflect.get(pkg, 'version');
