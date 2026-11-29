@@ -3,8 +3,11 @@
 // family's symbol; Churn shows the amended, clarified and corrected events per
 // cell as a five-step heat ramp. The table is its own keyboard path: the arrow
 // keys move between cells and Enter lists a cell's events, where picking one
-// opens the rule panel. `t` swaps the grid for a table of each concept's total
-// and busiest day. Days after As of are hatched. Tokens only.
+// opens the rule panel. Each event's mark is its own button too: clicking it
+// opens that rule, and hovering it lights the rule's other marks. The grid fills
+// its column, with a minimum width per day, and scrolls sideways below that.
+// `t` swaps the grid for a table of each concept's total and busiest day. Days
+// after As of are hatched. Tokens only.
 (() => {
   const { html, md, attrs } = AR;
   const CHURN = new Set(['amended', 'clarified', 'corrected']);
@@ -175,19 +178,35 @@
     const body = lanes.map((c, li) => {
       const n = dayList.reduce((s, d) => s + (cells.get(c.id + '|' + d) || []).length, 0);
       return html`<tr>
-        <th scope="row" title="${c.name}">${c.name}<span class="ar-timeline-n">${n}</span></th>
+        <th scope="row" title="${c.name}">
+          <span class="ar-timeline-label">${c.name}<span class="ar-timeline-n">${n}</span></span>
+        </th>
         ${dayList.map((d, di) => {
           const key = c.id + '|' + d;
           const list = cells.get(key) || [];
           const first = !cell && li === 0 && di === last;
-          let inner = '';
-          if (!churn) {
-            inner = html`${list.slice(0, CELL_CAP).map((x) => AR.EventIcon({ type: x.e.type }))}${
-              list.length > CELL_CAP
-                ? html`<span class="ar-timeline-more">+${list.length - CELL_CAP}</span>`
-                : ''
-            }`;
-          } else if (list.length) inner = String(list.length);
+          const open = cell === key;
+          const shown = churn ? [] : list.slice(0, CELL_CAP);
+          const marks = shown.map((x) => {
+            const name = `${x.r.id} · ${x.e.type} · ${ctx.fmtLong(d)}`;
+            return html`<button
+              type="button"
+              class="ar-timeline-mark"
+              ${attrs({
+                'data-id': x.r.id,
+                'aria-current': String(ctx.selected === x.r.id),
+                'aria-label': name,
+                title: name,
+                tabindex: open ? '0' : '-1',
+              })}
+            >
+              ${AR.EventIcon({ type: x.e.type })}
+            </button>`;
+          });
+          const more =
+            !churn && list.length > CELL_CAP
+              ? html`<span class="ar-timeline-more">+${list.length - CELL_CAP}</span>`
+              : '';
           const heat =
             churn && list.length ? Math.max(1, Math.ceil((list.length / max) * HEAT_STEPS)) : null;
           return html`<td
@@ -196,21 +215,24 @@
               'data-after': cut && d > cut ? 'true' : null,
             })}
           >
-            <button
-              type="button"
-              class="ar-timeline-cell"
-              ${attrs({
-                'data-cell': key,
-                'data-li': li,
-                'data-di': di,
-                'data-heat': heat,
-                'aria-pressed': String(cell === key),
-                'aria-label': `${c.name}, ${ctx.fmtLong(d)}: ${plural(list.length, w)}`,
-                tabindex: cell === key || first ? '0' : '-1',
-              })}
-            >
-              ${inner}
-            </button>
+            <div class="ar-timeline-slot">
+              <button
+                type="button"
+                class="ar-timeline-cell"
+                ${attrs({
+                  'data-cell': key,
+                  'data-li': li,
+                  'data-di': di,
+                  'data-heat': heat,
+                  'aria-pressed': String(open),
+                  'aria-label': `${c.name}, ${ctx.fmtLong(d)}: ${plural(list.length, w)}`,
+                  tabindex: open || first ? '0' : '-1',
+                })}
+              >
+                ${churn && list.length ? String(list.length) : ''}
+              </button>
+              ${marks.length ? html`<div class="ar-timeline-marks">${marks}${more}</div>` : ''}
+            </div>
           </td>`;
         })}
       </tr>`;
@@ -218,8 +240,8 @@
     return html`<div class="ar-timeline-scroll" id="timeline-scroll">
       <table
         class="ar-timeline-grid"
-        ${attrs({ 'data-tl-view': modeOf(ctx) })}
-        aria-label="${w === 'change' ? 'Changes' : 'Events'} by concept and day. Arrow keys move between cells; Enter lists a cell's events."
+        ${attrs({ 'data-tl-view': modeOf(ctx), style: `--ar-tl-days: ${dayList.length}` })}
+        aria-label="${w === 'change' ? 'Changes' : 'Events'} by concept and day. Arrow keys move between cells; Enter lists a cell's events; Tab reaches a listed cell's marks, each opening its rule."
       >
         <thead>
           <tr>
@@ -274,7 +296,7 @@
 
   /** Move the focus to the cell (li, di) of the grid, if there is one. */
   function moveTo(li, di) {
-    const next = document.querySelector(`.ar-timeline-grid [data-li="${li}"][data-di="${di}"]`);
+    const next = document.querySelector(`.ar-timeline-cell[data-li="${li}"][data-di="${di}"]`);
     if (!(next instanceof HTMLElement)) return false;
     for (const b of document.querySelectorAll('.ar-timeline-cell[tabindex="0"]'))
       b.setAttribute('tabindex', '-1');
@@ -344,6 +366,19 @@
     mount() {
       const scroll = document.getElementById('timeline-scroll');
       if (!scroll) return;
+      // Hovering or focusing a mark lights that rule's other marks across the grid.
+      const light = (e, on) => {
+        const m = e.target instanceof Element ? e.target.closest('.ar-timeline-mark') : null;
+        if (!m) return;
+        for (const x of scroll.querySelectorAll(
+          `.ar-timeline-mark[data-id="${CSS.escape(m.dataset.id)}"]`,
+        ))
+          x.toggleAttribute('data-lit', on);
+      };
+      scroll.addEventListener('pointerover', (e) => light(e, true));
+      scroll.addEventListener('pointerout', (e) => light(e, false));
+      scroll.addEventListener('focusin', (e) => light(e, true));
+      scroll.addEventListener('focusout', (e) => light(e, false));
       if (!cell) scroll.scrollLeft = scroll.scrollWidth;
       if (cell && focusCell) {
         const b = document.querySelector(`.ar-timeline-cell[data-cell="${CSS.escape(cell)}"]`);
@@ -390,8 +425,10 @@
         ctx.render();
         return true;
       }
-      const b = e.target instanceof Element ? e.target.closest('[data-cell]') : null;
-      if (!b) return false;
+      // Arrow keys move between cells from a cell or from one of its marks.
+      const slot = e.target instanceof Element ? e.target.closest('.ar-timeline-slot') : null;
+      const b = slot ? slot.querySelector('.ar-timeline-cell') : null;
+      if (!(b instanceof HTMLElement)) return false;
       const step = { ArrowRight: [0, 1], ArrowLeft: [0, -1], ArrowDown: [1, 0], ArrowUp: [-1, 0] }[
         e.key
       ];

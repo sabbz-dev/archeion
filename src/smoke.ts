@@ -143,14 +143,43 @@ async function agendaRuns(tab: Page, fail: (f: string) => void): Promise<void> {
 }
 
 /**
- * The Timeline (ADR 0008, decision 11): the grid has cells, the arrow keys move
- * between them, Enter lists a cell's events, picking one opens the rule panel,
- * Churn shows the heat ramp and `t` swaps the grid for a table.
+ * The Timeline (ADR 0008, decision 11): the grid fills its column, the arrow keys
+ * move between cells, Enter lists a cell's events, picking one opens the rule
+ * panel, a single mark opens its own rule, Churn shows the heat ramp and `t`
+ * swaps the grid for a table.
  */
 async function timelineRuns(tab: Page, fail: (f: string) => void): Promise<void> {
   await tab.click('[data-view="timeline"]');
-  const busy = tab.locator('.ar-timeline-cell:has(svg)').last();
-  if ((await busy.count()) === 0) return fail('the Timeline has no events');
+  // At 2000px the grid is never narrower than its column: with few days it fills
+  // the column exactly; with many it is wider and scrolls.
+  const size = tab.viewportSize();
+  if (size) {
+    await tab.setViewportSize({ width: 2000, height: size.height }); // literal-ok: a wide screen
+    const gap = () =>
+      tab.evaluate(() => {
+        const scroll = document.getElementById('timeline-scroll');
+        const grid = scroll?.querySelector('table');
+        if (!scroll || !grid) return Number.NaN;
+        const pad = parseFloat(getComputedStyle(scroll).paddingRight) || 0;
+        return Math.round(scroll.clientWidth - pad - grid.getBoundingClientRect().width);
+      });
+    const all = await gap();
+    if (!(all <= 0)) fail(`the Timeline grid leaves ${all}px empty at 2000px`);
+    await tab.click('[data-tl-range="d7"]');
+    const week = await gap();
+    if (week !== 0) fail(`the 7-day Timeline grid doesn't fill its column at 2000px (${week}px)`);
+    await tab.click('[data-tl-range="all"]');
+    await tab.setViewportSize(size);
+  }
+  const mark = tab.locator('.ar-timeline-mark').last();
+  if ((await mark.count()) === 0) return fail('the Timeline has no events');
+  const markId = await mark.getAttribute('data-id');
+  await mark.click();
+  if (await tab.locator('#panel').isHidden()) fail("a Timeline mark didn't open the rule panel");
+  else if (!(await tab.locator('#panel').innerText()).includes(markId ?? ' '))
+    fail(`a Timeline mark didn't open its own rule, ${markId}`);
+  await tab.keyboard.press('Escape');
+  const busy = tab.locator('.ar-timeline-slot:has(.ar-timeline-mark) .ar-timeline-cell').last();
   await busy.focus();
   const cellOf = () =>
     tab.evaluate(() =>
@@ -163,6 +192,11 @@ async function timelineRuns(tab: Page, fail: (f: string) => void): Promise<void>
   await tab.keyboard.press('Enter');
   const event = tab.locator('.ar-timeline-event').first();
   if ((await event.count()) === 0) return fail("Enter didn't list the cell's events");
+  await tab.keyboard.press('Tab');
+  const onMark = await tab.evaluate(
+    () => document.activeElement?.classList.contains('ar-timeline-mark') ?? false,
+  );
+  if (!onMark) fail("Tab didn't reach the listed cell's marks");
   await event.click();
   if (await tab.locator('#panel').isHidden()) fail("a Timeline event didn't open the rule panel");
   await tab.keyboard.press('Escape');
