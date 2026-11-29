@@ -412,7 +412,7 @@ export function healthChecks(
     {
       id: 'no-keywords',
       title: 'No keywords',
-      hint: 'Rules not tagged with any keyword yet, so they don’t show on the Keywords tab.',
+      hint: 'Rules not tagged with any keyword yet, so the Keywords filter and the keyword map miss them.',
       rules: live.filter(({ rule }) => !rule.keywords?.length).map(({ rule }) => rule.id),
     },
     {
