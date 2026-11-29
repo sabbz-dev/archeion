@@ -32,6 +32,12 @@
         "date": "2026-11-29",
         "ref": "adr/0002#amended-2026-11-29-distributing-the-skill",
         "why": "The skill and the CLI come from one package, so their versions always match."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#22",
+        "why": "skill/ ships in the package, and archeion skill installs it."
       }
     ]
   },
@@ -47,6 +53,12 @@
         "date": "2026-11-29",
         "ref": "adr/0002#amended-2026-11-29-distributing-the-skill",
         "why": "Codex, Gemini CLI, Copilot and Cursor read `.agents/skills/`; Claude Code reads only `.claude/skills/`."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#22",
+        "why": "archeion skill writes .agents/skills/ always, .claude/skills/ when Claude Code is found, or the one --dir folder."
       }
     ]
   },
@@ -62,6 +74,12 @@
         "date": "2026-11-29",
         "ref": "adr/0002#amended-2026-11-29-distributing-the-skill",
         "why": "Upgrades replace unedited copies; a team's own edits are never lost without warning."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#22",
+        "why": "Each copy carries its version and a fingerprint, so an unedited copy is replaced and an edited one refused unless --force."
       }
     ]
   },
@@ -77,6 +95,12 @@
         "date": "2026-11-29",
         "ref": "adr/0002#amended-2026-11-29-distributing-the-skill",
         "why": "A per-user install lets each person run a different version of the skill."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#22",
+        "why": "The skill and the README say to commit the skill folders, and how to upgrade in one PR."
       }
     ]
   },
@@ -92,6 +116,12 @@
         "date": "2026-11-29",
         "ref": "adr/0002#amended-2026-11-29-distributing-the-skill",
         "why": "An outdated skill isn't a registry error, so it mustn't block CI."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#22",
+        "why": "archeion check notes a copy in the default folders that names another version."
       }
     ]
   },
@@ -107,6 +137,12 @@
         "date": "2026-11-29",
         "ref": "adr/0002#amended-2026-11-29-how-the-skill-runs-the-cli",
         "why": "The skill and the CLI must agree, and the CLI's work done by hand would differ from CI's."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#22",
+        "why": "The installed skill runs the repo install or npx pinned to its version, and stops without Node 22.12."
       }
     ]
   },
@@ -122,6 +158,12 @@
         "date": "2026-11-29",
         "ref": "adr/0002#amended-2026-11-29-the-skill-links-to-tagged-adrs",
         "why": "Relative links break once the skill is copied into another repo, and the tag matches the installed version."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#22",
+        "why": "archeion skill points the installed copy at the ADRs at its version tag."
       }
     ]
   },
@@ -150,6 +192,12 @@
         "ref": "adr/0002#amended-2026-11-29-distributing-the-skill",
         "why": "Installing the skill is exact work, so it is a CLI command.",
         "prev": "The `archeion` command, from `@sabbz/archeion`, does the exact work: `serve`, `build`, `check` and `ship`. `/archeion run` and `/archeion build` call it."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#22",
+        "why": "The fifth command, skill, joins serve, build, check and ship."
       }
     ]
   },

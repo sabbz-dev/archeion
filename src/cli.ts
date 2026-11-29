@@ -1,14 +1,15 @@
-// The `archeion` command (ADR 0002): serve, build, check and ship. Every
+// The `archeion` command (ADR 0002): serve, build, check, ship and skill. Every
 // command rejects flags it doesn't know, so a typo never runs as something else.
 import { parseArgs } from 'node:util';
 import { runBuild } from './build.ts';
 import { runCheck } from './check.ts';
-import { openWorkspace } from './config.ts';
+import { openWorkspace, repoRootOf } from './config.ts';
 import { gitIn } from './git.ts';
 import { recordState, runPairing } from './pairing.ts';
 import { isVersion } from './registry.ts';
 import { serve } from './serve.ts';
 import { runShip } from './ship.ts';
+import { installSkill, skillNotes } from './skill.ts';
 
 const USAGE = `usage: archeion <command> [options]
 
@@ -17,6 +18,7 @@ commands:
   build                 the rules README and the site (web/ in the Archeion folder)
   check                 validates the registry, and pairs ADR changes with rule changes; for CI
   ship <version>        marks the rules planned for <version> as shipped
+  skill                 installs the /archeion skill into the repo for coding agents
 
 options:
   --root <dir>          the Archeion folder (found from archeion.json otherwise)
@@ -28,6 +30,9 @@ options:
           --rules-moved  rule ids may disappear (rules moved to another registry)
           --record       after a pass, write HEAD to state.json
   ship:   --date <YYYY-MM-DD>   --dry  list what would change, write nothing
+  skill:  --dir <path>  the one skills folder to write, instead of .agents/skills
+                        (and .claude/skills when the repo uses Claude Code)
+          --force       replace a copy that was edited after it was installed
 `;
 
 type Spec = Record<string, { type: 'string' | 'boolean' }>;
@@ -42,7 +47,10 @@ const COMMANDS: Record<string, Spec> = {
     record: { type: 'boolean' },
   },
   ship: { date: { type: 'string' }, dry: { type: 'boolean' } },
+  skill: { dir: { type: 'string' }, force: { type: 'boolean' } },
 };
+/** `skill` runs before there's an Archeion folder, so it takes no `--root`. */
+const NO_ROOT = new Set(['skill']);
 
 class UsageError extends Error {}
 
@@ -54,11 +62,14 @@ export async function main(argv: string[]): Promise<number> {
   }
   const spec = COMMANDS[command];
   if (!spec) throw new UsageError(`unknown command "${command}"`);
+  const options: Spec = NO_ROOT.has(command)
+    ? { help: { type: 'boolean' }, ...spec }
+    : { ...COMMON, ...spec };
   let parsed;
   try {
     parsed = parseArgs({
       args: rest,
-      options: { ...COMMON, ...spec },
+      options,
       strict: true,
       allowPositionals: command === 'ship',
     });
@@ -70,6 +81,31 @@ export async function main(argv: string[]): Promise<number> {
     process.stdout.write(USAGE);
     return 0;
   }
+
+  if (command === 'skill') {
+    const repoRoot = repoRootOf(process.cwd());
+    const outcomes = installSkill(repoRoot, {
+      ...(typeof v['dir'] === 'string' ? { dir: v['dir'] } : {}),
+      force: v['force'] === true,
+    });
+    const refused = outcomes.filter((o) => o.kind === 'refused');
+    for (const o of outcomes) {
+      if (o.kind === 'refused') console.error(`refused ${o.file}: ${o.reason}`);
+      else if (refused.length === 0) {
+        const what =
+          o.kind === 'updated' ? `updated from ${o.from ?? 'an unknown version'}` : o.kind;
+        console.log(`archeion skill ${what} ${o.file} (${o.why})`);
+      }
+    }
+    if (refused.length > 0) {
+      console.error(
+        'archeion skill wrote nothing. Keep your edits, or run it again with --force to replace them.',
+      );
+      return 1;
+    }
+    return 0;
+  }
+
   const ws = openWorkspace(process.cwd(), typeof v['root'] === 'string' ? v['root'] : undefined);
 
   if (command === 'check') {
@@ -82,7 +118,8 @@ export async function main(argv: string[]): Promise<number> {
     });
     const problems = [...runCheck(ws), ...pairing.problems];
     const ci = process.env['GITHUB_ACTIONS'] === 'true';
-    for (const n of pairing.notes) console.log(ci ? `::notice::${n}` : `note    ${n}`);
+    for (const n of [...pairing.notes, ...skillNotes(ws.repoRoot)])
+      console.log(ci ? `::notice::${n}` : `note    ${n}`);
     for (const p of problems)
       console.log(ci ? `::error file=${p.file}::${p.message}` : `error   ${p.file}: ${p.message}`);
     const ms = Math.round(performance.now() - t0);

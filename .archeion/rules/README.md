@@ -102,6 +102,7 @@ History:
 History:
 
 - 2026-11-29 · decided · [ADR 0002 · Amended 2026-11-29: distributing the skill](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-distributing-the-skill) · The skill and the CLI come from one package, so their versions always match.
+- 2026-11-29 · built · [#22](https://github.com/sabbz-dev/archeion/issues/22) · skill/ ships in the package, and archeion skill installs it.
 
 ### `cmd.skill-folders`
 
@@ -111,6 +112,7 @@ History:
 History:
 
 - 2026-11-29 · decided · [ADR 0002 · Amended 2026-11-29: distributing the skill](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-distributing-the-skill) · Codex, Gemini CLI, Copilot and Cursor read `.agents/skills/`; Claude Code reads only `.claude/skills/`.
+- 2026-11-29 · built · [#22](https://github.com/sabbz-dev/archeion/issues/22) · archeion skill writes .agents/skills/ always, .claude/skills/ when Claude Code is found, or the one --dir folder.
 
 ### `cmd.skill-overwrite`
 
@@ -120,6 +122,7 @@ History:
 History:
 
 - 2026-11-29 · decided · [ADR 0002 · Amended 2026-11-29: distributing the skill](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-distributing-the-skill) · Upgrades replace unedited copies; a team's own edits are never lost without warning.
+- 2026-11-29 · built · [#22](https://github.com/sabbz-dev/archeion/issues/22) · Each copy carries its version and a fingerprint, so an unedited copy is replaced and an edited one refused unless --force.
 
 ### `cmd.skill-committed`
 
@@ -129,6 +132,7 @@ History:
 History:
 
 - 2026-11-29 · decided · [ADR 0002 · Amended 2026-11-29: distributing the skill](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-distributing-the-skill) · A per-user install lets each person run a different version of the skill.
+- 2026-11-29 · built · [#22](https://github.com/sabbz-dev/archeion/issues/22) · The skill and the README say to commit the skill folders, and how to upgrade in one PR.
 
 ### `cmd.skill-version-notice`
 
@@ -138,6 +142,7 @@ History:
 History:
 
 - 2026-11-29 · decided · [ADR 0002 · Amended 2026-11-29: distributing the skill](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-distributing-the-skill) · An outdated skill isn't a registry error, so it mustn't block CI.
+- 2026-11-29 · built · [#22](https://github.com/sabbz-dev/archeion/issues/22) · archeion check notes a copy in the default folders that names another version.
 
 ### `cmd.skill-runs-cli`
 
@@ -147,6 +152,7 @@ History:
 History:
 
 - 2026-11-29 · decided · [ADR 0002 · Amended 2026-11-29: how the skill runs the CLI](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-how-the-skill-runs-the-cli) · The skill and the CLI must agree, and the CLI's work done by hand would differ from CI's.
+- 2026-11-29 · built · [#22](https://github.com/sabbz-dev/archeion/issues/22) · The installed skill runs the repo install or npx pinned to its version, and stops without Node 22.12.
 
 ### `cmd.skill-links`
 
@@ -156,6 +162,7 @@ History:
 History:
 
 - 2026-11-29 · decided · [ADR 0002 · Amended 2026-11-29: the skill links to tagged ADRs](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-the-skill-links-to-tagged-adrs) · Relative links break once the skill is copied into another repo, and the tag matches the installed version.
+- 2026-11-29 · built · [#22](https://github.com/sabbz-dev/archeion/issues/22) · archeion skill points the installed copy at the ADRs at its version tag.
 
 ### `cmd.cli`
 
@@ -167,6 +174,7 @@ History:
 - 2026-11-28 · decided · [ADR 0002 · Two parts](../../docs/adr/0002-commands-and-layout.md#two-parts) · Serving, building and checking must give the same result with or without an agent.
 - 2026-11-28 · built · [#4](https://github.com/sabbz-dev/archeion/issues/4) · Built in the @sabbz/archeion package.
 - 2026-11-29 · amended · [ADR 0002 · Amended 2026-11-29: distributing the skill](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-distributing-the-skill) · Installing the skill is exact work, so it is a CLI command. Before: The `archeion` command, from `@sabbz/archeion`, does the exact work: `serve`, `build`, `check` and `ship`. `/archeion run` and `/archeion build` call it.
+- 2026-11-29 · built · [#22](https://github.com/sabbz-dev/archeion/issues/22) · The fifth command, skill, joins serve, build, check and ship.
 
 ### `cmd.init`
 
