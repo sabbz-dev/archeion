@@ -1,0 +1,220 @@
+import { execFileSync } from 'node:child_process';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { run } from './cli.ts';
+import { readText } from './config.ts';
+import {
+  installSkill,
+  isUnedited,
+  packageInfo,
+  PACKAGE_ROOT,
+  SKILL_SOURCE,
+  skillFor,
+  skillLinkProblems,
+  skillNotes,
+  versionOf,
+} from './skill.ts';
+
+const REPO = 'https://github.com/sabbz-dev/archeion';
+const at = (version: string) => ({ version, repoUrl: REPO });
+const SOURCE = readText(SKILL_SOURCE);
+
+const repo = (): string => mkdtempSync(join(tmpdir(), 'archeion-skill-'));
+const read = (root: string, rel: string) => readFileSync(join(root, rel), 'utf8');
+const SHARED = '.agents/skills/archeion/SKILL.md';
+const CLAUDE = '.claude/skills/archeion/SKILL.md';
+
+describe('the installed skill', () => {
+  const text = skillFor(SOURCE, at('1.2.3'));
+
+  it('names its version and pins npx to it', () => {
+    expect(versionOf(text)).toBe('1.2.3');
+    expect(text).toContain('npx @sabbz/archeion@1.2.3 <command>');
+    expect(text).not.toContain('{{version}}');
+  });
+
+  it('links to the ADRs at its version tag', () => {
+    expect(text).toContain(`](${REPO}/blob/v1.2.3/docs/adr/0003-the-registry-format.md)`);
+    expect(text).not.toMatch(/\]\(\.\.\//);
+  });
+
+  it('keeps its frontmatter and adds the metadata to it', () => {
+    expect(text).toMatch(
+      /^---\nname: archeion\ndescription: .+\nmetadata:\n {2}archeion-version: "1\.2\.3"\n {2}archeion-fingerprint: "sha256-[0-9a-f]{64}"\n---\n/,
+    );
+  });
+
+  it('matches its own fingerprint until someone edits it', () => {
+    expect(isUnedited(text)).toBe(true);
+    expect(isUnedited(text.replace('# Archeion', '# Archeion, our way'))).toBe(false);
+    expect(isUnedited(SOURCE)).toBe(false);
+  });
+
+  it('reads the version and repo from package.json', () => {
+    const info = packageInfo(PACKAGE_ROOT);
+    expect(info.repoUrl).toBe(REPO);
+    expect(info.version).toMatch(/^\d+\.\d+\.\d+/);
+  });
+});
+
+describe('checking the source before packaging', () => {
+  it('passes on the skill as shipped', () => {
+    expect(skillLinkProblems(SOURCE, PACKAGE_ROOT, at('1.2.3'))).toEqual([]);
+  });
+
+  it('names a link that opens no file, and a source with no frontmatter', () => {
+    const broken = `${SOURCE}\n[gone](../docs/adr/9999-gone.md)\n`;
+    expect(skillLinkProblems(broken, PACKAGE_ROOT, at('1.2.3'))).toEqual([
+      'link ../docs/adr/9999-gone.md opens no file in the repo',
+    ]);
+    expect(skillLinkProblems('# no frontmatter\n', PACKAGE_ROOT, at('1.2.3'))).toEqual([
+      'SKILL.md: no frontmatter',
+    ]);
+  });
+});
+
+describe('archeion skill', () => {
+  it('writes the shared folder only, when the repo has no sign of Claude Code', () => {
+    const root = repo();
+    const out = installSkill(root, { source: SOURCE, info: at('1.0.0') });
+    expect(out).toEqual([
+      { kind: 'installed', file: SHARED, why: 'the shared folder of the Agent Skills standard' },
+    ]);
+    expect(versionOf(read(root, SHARED))).toBe('1.0.0');
+    expect(existsSync(join(root, CLAUDE))).toBe(false);
+  });
+
+  it('also writes Claude Code’s folder when it finds .claude/ or CLAUDE.md', () => {
+    const a = repo();
+    mkdirSync(join(a, '.claude'));
+    expect(
+      installSkill(a, { source: SOURCE, info: at('1.0.0') }).map((o) => [o.file, o.why]),
+    ).toEqual([
+      [SHARED, 'the shared folder of the Agent Skills standard'],
+      [CLAUDE, 'found .claude/'],
+    ]);
+    const b = repo();
+    writeFileSync(join(b, 'CLAUDE.md'), '# notes\n');
+    expect(installSkill(b, { source: SOURCE, info: at('1.0.0') })[1]).toMatchObject({
+      file: CLAUDE,
+      why: 'found CLAUDE.md',
+    });
+    expect(read(b, CLAUDE)).toBe(read(b, SHARED));
+  });
+
+  it('leaves an identical copy alone', () => {
+    const root = repo();
+    installSkill(root, { source: SOURCE, info: at('1.0.0') });
+    expect(installSkill(root, { source: SOURCE, info: at('1.0.0') })[0]!.kind).toBe('unchanged');
+  });
+
+  it('replaces a copy nobody edited: an upgrade', () => {
+    const root = repo();
+    installSkill(root, { source: SOURCE, info: at('1.0.0') });
+    expect(installSkill(root, { source: SOURCE, info: at('1.1.0') })[0]).toMatchObject({
+      kind: 'updated',
+      from: '1.0.0',
+    });
+    expect(versionOf(read(root, SHARED))).toBe('1.1.0');
+  });
+
+  it('refuses an edited copy, writes nothing anywhere, and replaces it with force', () => {
+    const root = repo();
+    mkdirSync(join(root, '.claude'));
+    installSkill(root, { source: SOURCE, info: at('1.0.0') });
+    const edited = read(root, CLAUDE).replace('# Archeion', '# Archeion, our way');
+    writeFileSync(join(root, CLAUDE), edited);
+    const out = installSkill(root, { source: SOURCE, info: at('1.1.0') });
+    expect(out.find((o) => o.kind === 'refused')).toEqual({
+      kind: 'refused',
+      file: CLAUDE,
+      why: 'found .claude/',
+      reason: 'it was edited after archeion skill wrote it',
+    });
+    expect(versionOf(read(root, SHARED))).toBe('1.0.0');
+    expect(read(root, CLAUDE)).toBe(edited);
+    const forced = installSkill(root, { source: SOURCE, info: at('1.1.0'), force: true });
+    expect(forced.map((o) => o.kind)).toEqual(['updated', 'overwritten']);
+    expect(versionOf(read(root, CLAUDE))).toBe('1.1.0');
+  });
+
+  it('refuses a copy it never wrote', () => {
+    const root = repo();
+    mkdirSync(join(root, '.agents/skills/archeion'), { recursive: true });
+    writeFileSync(join(root, SHARED), '---\nname: archeion\ndescription: x\n---\n');
+    expect(installSkill(root, { source: SOURCE, info: at('1.0.0') })[0]).toMatchObject({
+      kind: 'refused',
+      reason: "it wasn't written by archeion skill",
+    });
+  });
+
+  it('writes only the folder --dir names, relative to the repo root', () => {
+    const root = repo();
+    mkdirSync(join(root, '.claude'));
+    const out = installSkill(root, { source: SOURCE, info: at('1.0.0'), dir: 'tools/skills' });
+    expect(out).toEqual([
+      { kind: 'installed', file: 'tools/skills/archeion/SKILL.md', why: '--dir' },
+    ]);
+    expect(existsSync(join(root, SHARED))).toBe(false);
+    expect(existsSync(join(root, CLAUDE))).toBe(false);
+  });
+});
+
+describe('the skill command line', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('installs from the repo root, without an Archeion folder', async () => {
+    const root = repo();
+    execFileSync('git', ['init', '-q'], { cwd: root });
+    mkdirSync(join(root, 'sub'));
+    vi.spyOn(process, 'cwd').mockReturnValue(join(root, 'sub'));
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    expect(await run(['skill'])).toBe(0);
+    expect(existsSync(join(root, SHARED))).toBe(true);
+    expect(log.mock.calls.flat().join('\n')).toContain(`archeion skill installed ${SHARED}`);
+  });
+
+  it('exits 1 on a refusal and 2 on --root', async () => {
+    const root = repo();
+    vi.spyOn(process, 'cwd').mockReturnValue(root);
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
+    mkdirSync(join(root, '.agents/skills/archeion'), { recursive: true });
+    writeFileSync(join(root, SHARED), 'hand-written\n');
+    expect(await run(['skill'])).toBe(1);
+    expect(err.mock.calls.flat().join('\n')).toContain(`refused ${SHARED}`);
+    expect(await run(['skill', '--root', '.'])).toBe(2);
+  });
+});
+
+describe('the notice in archeion check', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllEnvs();
+  });
+
+  it('notes a copy in the default folders that names another version, and passes', async () => {
+    const root = repo();
+    mkdirSync(join(root, '.claude'));
+    installSkill(root, { source: SOURCE, info: at('0.0.1') });
+    expect(skillNotes(root, '0.0.1')).toEqual([]);
+    expect(skillNotes(root, '0.0.2')).toEqual([
+      `${SHARED} is the skill from Archeion 0.0.1, and the CLI is 0.0.2; run archeion skill to update it`,
+      `${CLAUDE} is the skill from Archeion 0.0.1, and the CLI is 0.0.2; run archeion skill to update it`,
+    ]);
+
+    const demo = mkdtempSync(join(tmpdir(), 'archeion-skill-check-'));
+    cpSync(join(import.meta.dirname, '../fixtures/demo'), demo, { recursive: true });
+    installSkill(demo, { source: SOURCE, info: at('0.0.1') });
+    vi.stubEnv('GITHUB_ACTIONS', '');
+    vi.spyOn(process, 'cwd').mockReturnValue(demo);
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    expect(await run(['check'])).toBe(0);
+    expect(log.mock.calls.flat().join('\n')).toContain(
+      `note    ${SHARED} is the skill from Archeion 0.0.1`,
+    );
+  });
+});

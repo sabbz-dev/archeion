@@ -5,7 +5,18 @@ description: Turn a repo's decision records (ADRs) into a registry of facts with
 
 # Archeion
 
-Archeion keeps a **registry of rules**: one fact per rule, each with a history of typed events, extracted from the repo's ADRs. You do the reading and judging. The `archeion` command (`npx @sabbz/archeion <command>`) does everything exact. Never hand-write what it generates: the rules `README.md`, the site, `shipped` events and `since`.
+Archeion keeps a **registry of rules**: one fact per rule, each with a history of typed events, extracted from the repo's ADRs. You do the reading and judging. The `archeion` command does everything exact. Never hand-write what it generates: the rules `README.md`, the site, `shipped` events and `since`.
+
+## Running the CLI
+
+This skill is from Archeion {{version}}, and runs the CLI of the same version:
+
+- When the repo has it installed (`node_modules/.bin/archeion` exists), run that: `node_modules/.bin/archeion <command>`, or the package manager's `exec`.
+- Otherwise run `npx @sabbz/archeion@{{version}} <command>`, always with that exact version, never the latest. It adds nothing to the repo.
+
+The CLI needs Node 22.12 or later. Check with `node --version` first. Without it, stop and tell the user: never do the CLI's work by hand, since the result would differ from CI's.
+
+Below, `archeion <command>` means whichever of the two applies.
 
 The layout, the commands and the format are fixed by Archeion's ADRs: [0002](../docs/adr/0002-commands-and-layout.md) (commands and layout) and [0003](../docs/adr/0003-the-registry-format.md) (the format). Read them before acting.
 
@@ -17,8 +28,9 @@ The layout, the commands and the format are fixed by Archeion's ADRs: [0002](../
 | `archeion check [--base <rev>] [--no-rules] [--rules-moved] [--record]` | Validates the registry, and pairs ADR changes with rule changes since the commit in `state.json` ([ADR 0007](../docs/adr/0007-pairing-adr-changes-with-rule-changes.md)). Run it before you show or commit anything; exit code 0 means it passed. `--record` writes `HEAD` to `state.json` after a pass. |
 | `archeion serve [--port <n>]` | The site on localhost, port 2724 or the next free one, rebuilt on change. |
 | `archeion ship <version> [--date YYYY-MM-DD] [--dry]` | Marks the rules targeting `<version>` as shipped. Try `--dry` first. |
+| `archeion skill [--dir <path>] [--force]` | Installs or updates this skill in `.agents/skills/archeion/`, and in `.claude/skills/archeion/` when the repo uses Claude Code. It refuses to replace a copy someone edited, unless `--force`. |
 
-Every command takes `--root <dir>` and rejects flags it doesn't know (exit code 2). Without `--root`, it finds the folder from `archeion.json`: `.archeion/` first, then the one in the repo.
+Every command except `skill` takes `--root <dir>`, and every command rejects flags it doesn't know (exit code 2). Without `--root`, it finds the folder from `archeion.json`: `.archeion/` first, then the one in the repo.
 
 ## Commands
 
@@ -38,7 +50,9 @@ Every command takes `--root <dir>` and rejects flags it doesn't know (exit code 
 4. **Extract the rules** (rules below), concept by concept.
 5. **Run `archeion build`, then `archeion check`,** and fix every failure before showing anything.
 6. **Show the counts** (total and per concept), the mismatches you found, and anything you couldn't settle. Then ask: **one PR for everything, or one PR per concept?**
-7. **Ask before adding `Rules:` lines** to the user's ADRs (it edits their files). Offer the CI workflow that runs `archeion check`.
+7. **Ask before adding `Rules:` lines** to the user's ADRs (it edits their files). Offer the CI workflow that runs `archeion check`; its checkout needs the full history (`fetch-depth: 0`).
+   - **When the repo has a `package.json`, ask once:** install `@sabbz/archeion` as a devDependency pinned to {{version}} (faster, offline, locked in the lockfile), or keep using `npx`. Both are fine; don't push either. A repo without a `package.json` isn't asked.
+   - **Commit the skill folders** `archeion skill` wrote (`.agents/skills/archeion/`, and `.claude/skills/archeion/` if it wrote one), so the team shares one version. To upgrade later: bump the version, run `archeion skill`, commit.
 8. Run `archeion check --record` to write the current commit and its date to `state.json`, then open the PRs. Each PR body lists every rule (id, status, statement) and the open points.
 
 ## update

@@ -1,6 +1,6 @@
 # ADR 0002: Commands and layout
 
-- **Status:** Accepted 2026-11-28 (#1); amended 2026-11-29 (#19); amended 2026-11-29 (proposed)
+- **Status:** Accepted 2026-11-28 (#1); amended 2026-11-29 (#19); amended 2026-11-29 (#21)
 - **Date:** 2026-11-28
 
 ## Context
@@ -93,7 +93,7 @@ Rules: `cmd.serve`
 
 ### Amended 2026-11-29: distributing the skill
 
-Proposed 2026-11-29, waiting for review.
+Accepted 2026-11-29 (#21).
 
 Decisions 1 and 2 said what the skill does but not how a user gets it. The package published only `bin/` and `dist/`, so the skill stayed in this repo.
 
@@ -123,7 +123,7 @@ Rules: `cmd.skill`, `cmd.cli`, `cmd.skill-install`, `cmd.skill-folders`, `cmd.sk
 
 ### Amended 2026-11-29: how the skill runs the CLI
 
-Proposed 2026-11-29, waiting for review.
+Accepted 2026-11-29 (#21).
 
 The skill runs the repo's own install when there is one (`node_modules/.bin/archeion`). Otherwise it runs `npx @sabbz/archeion@<version>`, where the version is the skill's own exact version, never the latest, and nothing is added to the repo. Both ways are equally supported.
 
@@ -135,7 +135,7 @@ Rules: `cmd.skill-runs-cli`, `cmd.init`
 
 ### Amended 2026-11-29: the skill links to tagged ADRs
 
-Proposed 2026-11-29, waiting for review.
+Accepted 2026-11-29 (#21).
 
 The skill points the agent at Archeion's ADRs. In this repo, `skill/SKILL.md` links to them relatively (`../docs/adr/…`), so the source stays readable. When the package is built, `scripts/build-package.ts` rewrites those links to GitHub at the release's tag, `https://github.com/sabbz-dev/archeion/blob/v<version>/docs/adr/…`, so an installed copy opens the ADRs its version was built from.
 
