@@ -156,6 +156,8 @@ const Rules = (() => {
     health: null,
     kwQuery: '',
     selected: null,
+    /** The What changed list is open in the column, in place of the tab (As of only). */
+    changes: false,
   };
   const activeFilters = () =>
     (state.concepts ? state.concepts.size : 0) +
@@ -219,10 +221,11 @@ const Rules = (() => {
 
   /**
    * Whether a rule passes the filters and the search. `ignoreKeyword` leaves the
-   * keyword filter out, for a view that lays out every keyword (the keyword map).
+   * keyword filter out, for a view that lays out every keyword (the keyword map);
+   * `anyStatus` leaves the status filter out, for What changed.
    */
   function matches(r, opts) {
-    if (!state.on.has(r.status)) return false;
+    if (!(opts && opts.anyStatus) && !state.on.has(r.status)) return false;
     if (state.concepts && !state.concepts.has(r.concept)) return false;
     if (
       state.keyword &&
@@ -250,7 +253,45 @@ const Rules = (() => {
       .toLowerCase();
     return state.query.split(/\s+/).every((w) => hay.includes(w));
   }
-  const visible = () => rulesNow().filter(matches);
+  const visible = () => rulesNow().filter((r) => matches(r));
+
+  // --- What changed (As of) -----------------------------------------------------
+  // Between the As of day and today: rules added since, rules that ended since
+  // (withdrawn, rejected or superseded today but not then), other status changes,
+  // and wording changes. Today's rules go through the concept, keyword, health and search
+  // filters but not the status filter, which would hide every rule that ended.
+  const CHANGE_GROUPS = [
+    { id: 'added', label: 'Added since' },
+    { id: 'ended', label: 'Ended since' },
+    { id: 'status', label: 'Status changed' },
+    { id: 'wording', label: 'Wording changed' },
+  ];
+  const changesCache = new Map();
+  function changes() {
+    const p = point();
+    const key =
+      p.id +
+      '|' +
+      JSON.stringify([state.query, state.keyword, state.health, [...(state.concepts || [])]]);
+    if (changesCache.has(key)) return changesCache.get(key);
+    const out = { added: [], ended: [], status: [], wording: [], total: 0 };
+    if (asOfOn())
+      for (const r of RULES) {
+        if (!matches(r, { anyStatus: true })) continue;
+        const then = ruleAt(r, p);
+        let group = null;
+        if (!then) group = 'added';
+        else if (then.status !== r.status) group = DIM.includes(r.status) ? 'ended' : 'status';
+        else if (then.statement !== r.statement) group = 'wording';
+        if (!group) continue;
+        out[group].push({ r, then });
+        out.total++;
+      }
+    changesCache.clear();
+    changesCache.set(key, out);
+    return out;
+  }
+  const changesOpen = () => state.changes && asOfOn();
 
   // --- Views -------------------------------------------------------------------
   const views = [];
@@ -367,6 +408,7 @@ const Rules = (() => {
       ['← → ↑ ↓', 'On a focused chart: move between rules or cells'],
       ['Enter', 'On a chart: open what the cursor is on'],
       ['[ ]', 'As of: the day before or after'],
+      ['c', 'As of: open or close the list of what changed since that day'],
       ['Esc', 'Close the panel, a dialog, or the search'],
       ['?', 'This list'],
     ];
@@ -409,6 +451,20 @@ const Rules = (() => {
                       })
                 }
                 ${AR.Button({
+                  label: html`<svg class="ar-shell-icon" viewBox="0 0 16 16" aria-hidden="true">
+                      <circle cx="8" cy="8" r="6" />
+                      <path d="M8 2v12M8 2a6 6 0 0 1 0 12" class="ar-shell-icon-fill" />
+                    </svg>
+                    <span class="ar-shell-btn-text">Theme</span>`,
+                  attrs: {
+                    id: 'theme-btn',
+                    'aria-label': 'Theme',
+                    'aria-expanded': 'false',
+                    'aria-controls': 'theme',
+                    title: 'The theme in use and its contrast',
+                  },
+                })}
+                ${AR.Button({
                   label: '?',
                   icon: true,
                   attrs: {
@@ -429,6 +485,15 @@ const Rules = (() => {
                       <label for="asof">As of</label>
                       <input id="asof" type="range" min="0" step="1" aria-describedby="asof-v" />
                       <output id="asof-v" for="asof"></output>
+                      ${AR.Button({
+                        label: html`<span id="asof-n"></span> changed`,
+                        attrs: {
+                          id: 'asof-changes',
+                          hidden: true,
+                          'aria-pressed': 'false',
+                          title: 'What changed between this day and today (c)',
+                        },
+                      })}
                       ${AR.Button({ label: 'Back to today', attrs: { id: 'asof-today', hidden: true } })}
                     </div>`
                   : ''
@@ -484,7 +549,8 @@ const Rules = (() => {
                   <dd>${what}</dd>`,
             )}
           </dl>
-        </div>`,
+        </div>
+        <div class="ar-shell-dialog" id="theme" hidden role="dialog" aria-label="Theme"></div>`,
     );
   }
 
@@ -661,8 +727,175 @@ const Rules = (() => {
     $('asof-v').textContent = pointLabel(p);
     a.setAttribute('aria-valuetext', p.id === 'today' ? 'today' : fmtLong(p.date));
     $('asof-today').hidden = !asOfOn();
+    const c = $('asof-changes');
+    c.hidden = !asOfOn();
+    if (asOfOn()) {
+      const n = changes().total;
+      $('asof-n').textContent = String(n);
+      c.setAttribute('aria-pressed', String(changesOpen()));
+      c.setAttribute('aria-label', `${n} rules changed between this day and today`);
+    }
   }
 
+  /** The What changed list, in the column in place of the tab. */
+  function renderChanges() {
+    const ch = changes();
+    order = CHANGE_GROUPS.flatMap((g) => ch[g.id].map((x) => x.r.id));
+    $('col-head').innerHTML = String(
+      html`<h1 class="ar-shell-h1">What changed</h1>
+        <span class="ar-shell-muted"
+          >${ch.total} rules between ${fmtLong(point().date)} and today</span
+        >
+        <span class="ar-shell-grow"></span>
+        ${AR.Button({
+          label: `Back to ${current.label}`,
+          attrs: { id: 'changes-close', title: 'Back to the tab (Esc or c)' },
+        })}`,
+    );
+    const row = ({ r, then }) => {
+      const notes = [];
+      if (then && then.status !== r.status)
+        notes.push(
+          html`<span class="ar-shell-change-note"
+            >${STATUS[then.status]} → ${STATUS[r.status]}</span
+          >`,
+        );
+      if (then && then.statement !== r.statement)
+        notes.push(
+          html`<span class="ar-shell-change-then"
+            ><span class="ar-shell-muted">Then:</span> ${md(then.statement)}</span
+          >`,
+        );
+      return html`<li>
+        <button type="button" class="ar-shell-change" data-id="${r.id}" aria-current="false">
+          <span class="ar-shell-change-top"
+            >${statusMark(r.status)}<code>${r.id}</code
+            ><span class="ar-shell-muted">${cName[r.concept] || r.concept}</span></span
+          >
+          <span class="ar-shell-change-now">${md(r.statement)}</span>
+          ${notes}
+        </button>
+      </li>`;
+    };
+    const body = $('view');
+    body.toggleAttribute('data-fill', false);
+    body.innerHTML = String(
+      ch.total
+        ? html`<div class="ar-shell-changes">
+            ${CHANGE_GROUPS.filter((g) => ch[g.id].length).map(
+              (g) =>
+                html`<section>
+                  <h2 class="ar-shell-label">
+                    ${g.label} <span class="ar-shell-muted">${ch[g.id].length}</span>
+                  </h2>
+                  <ul>
+                    ${ch[g.id].map(row)}
+                  </ul>
+                </section>`,
+            )}
+          </div>`
+        : html`<div class="ar-shell-empty">
+            <b>Nothing changed.</b>
+            <span
+              >No rule that passes the concept, keyword and search filters changed since this
+              day.</span
+            >
+          </div>`,
+    );
+    body.scrollTop = 0;
+    lastView = null;
+    markSelected();
+    renderPanel();
+  }
+
+  /** The Theme dialog: each brand token and where it comes from, the dark colours, and the contrast results. */
+  function renderTheme() {
+    const t = DATA.config.theme;
+    const swatch = (v) =>
+      /^#[0-9a-f]{3,8}$/i.test(v)
+        ? html`<span class="ar-shell-swatch" style="--ar-swatch: ${v}" aria-hidden="true"></span>`
+        : '';
+    const tokenRows = (list) =>
+      list.map(
+        (x) =>
+          html`<tr>
+            <th scope="row"><code>${x.key}</code></th>
+            <td>${swatch(x.value)}<code>${x.value}</code></td>
+            <td class="ar-shell-muted">${x.from}</td>
+          </tr>`,
+      );
+    const table = (caption, list) =>
+      html`<table class="ar-shell-theme-table">
+        <caption>
+          ${caption}
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Token</th>
+            <th scope="col">Value</th>
+            <th scope="col">From</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${tokenRows(list)}
+        </tbody>
+      </table>`;
+    const contrastTable = (mode) => {
+      const rows = t.contrast.filter((c) => c.mode === mode);
+      const fails = rows.filter((c) => !c.pass).length;
+      return html`<table class="ar-shell-theme-table">
+        <caption>
+          Contrast in ${mode} mode:
+          ${fails ? `${fails} of ${rows.length} below WCAG AA` : `all ${rows.length} pass WCAG AA`}
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Pair</th>
+            <th scope="col">Ratio</th>
+            <th scope="col">AA</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows.map(
+            (c) =>
+              html`<tr ${attrs({ 'data-fail': !c.pass })}>
+                <th scope="row">${swatch(c.fg)}${swatch(c.bg)}${c.label}</th>
+                <td><code>${c.ratio.toFixed(2)}:1</code></td>
+                <td>${c.pass ? 'pass' : html`<b>below ${c.need}:1</b>`}</td>
+              </tr>`,
+          )}
+        </tbody>
+      </table>`;
+    };
+    $('theme').innerHTML = String(
+      t
+        ? html`<h2>Theme</h2>
+            <p class="ar-shell-muted">
+              ${
+                t.file
+                  ? html`From <code>theme.json</code> in the Archeion folder, over the default.`
+                  : html`The default theme. Add <code>theme.json</code> to the Archeion folder to
+                      change it.`
+              }
+              Read-only: edit the file and rebuild.
+            </p>
+            ${table('Brand', t.brand)} ${t.dark.length ? table('Dark mode', t.dark) : ''}
+            ${
+              t.tokens.length
+                ? html`<p>
+                    Token overrides:
+                    ${AR.join(
+                      t.tokens.map((k) => html`<code>${k}</code>`),
+                      ', ',
+                    )}
+                  </p>`
+                : ''
+            }
+            ${t.modes.map(contrastTable)}`
+        : html`<h2>Theme</h2>
+            <p class="ar-shell-muted">This page was built without the theme's details.</p>`,
+    );
+  }
   const emptyState = () =>
     html`<div class="ar-shell-empty">
       <b>No rules match.</b>
@@ -677,6 +910,8 @@ const Rules = (() => {
     renderTabs();
     renderFilters(shown);
     renderAsOf();
+    if (changesOpen()) return renderChanges();
+    state.changes = false;
     const body = $('view');
     const keep = lastView === current.id ? body.scrollTop : 0;
     order = shown.map((r) => r.id);
@@ -725,7 +960,8 @@ const Rules = (() => {
       const [name] = first.label.split(' · ');
       const url = first.url ? first.url.split('#')[0] : null;
       const parts = [...refs].map((ref) => {
-        const lab = refLabel(ref).split(' · ').slice(1).join(' · ') || ref;
+        // The section's title; a heading the build couldn't find shows as its anchor, never the raw ref.
+        const lab = refLabel(ref).split(' · ').slice(1).join(' · ') || ref.split('#')[1] || ref;
         const r2 = REFS[ref];
         return r2 && r2.url
           ? html`<a href="${r2.url}" target="_blank" rel="noopener">${lab}</a>`
@@ -949,10 +1185,28 @@ const Rules = (() => {
     } catch (e) {}
     render();
   }
-  const dialogOpen = () => !$('keys').hidden;
+  const dialogOpen = () => !$('keys').hidden || !$('theme').hidden;
   function toggleKeys(open = $('keys').hidden) {
+    if (open) toggleTheme(false);
     $('keys').hidden = !open;
     $('keys-btn').setAttribute('aria-expanded', String(open));
+  }
+  function toggleTheme(open = $('theme').hidden) {
+    if (open) {
+      toggleKeys(false);
+      renderTheme();
+    }
+    $('theme').hidden = !open;
+    $('theme-btn').setAttribute('aria-expanded', String(open));
+  }
+  function closeDialogs() {
+    toggleKeys(false);
+    toggleTheme(false);
+  }
+  function setChanges(open) {
+    state.changes = open && asOfOn();
+    render();
+    if (!state.changes) $('asof-changes')?.focus();
   }
 
   // --- Events -------------------------------------------------------------------
@@ -960,7 +1214,10 @@ const Rules = (() => {
     const t = e.target;
     if (t.closest('a')) return;
     const tab = t.closest('[data-view]');
-    if (tab) return show(tab.dataset.view, true);
+    if (tab) {
+      state.changes = false;
+      return show(tab.dataset.view, true);
+    }
     const mode = t.closest('[data-mode]');
     if (mode) return setMode(mode.dataset.mode);
     const st = t.closest('[data-status]');
@@ -1004,7 +1261,7 @@ const Rules = (() => {
         state.on = new Set(DEFAULT_ON);
         state.query = '';
         $('q').value = '';
-      } else if (!(current && current.onClick && current.onClick(e, ctx))) return;
+      } else if (changesOpen() || !(current && current.onClick && current.onClick(e, ctx))) return;
       return render();
     }
     if (t.closest('#panel-close')) return closePanel();
@@ -1017,8 +1274,11 @@ const Rules = (() => {
     if (t.closest('#drawer-open')) return setDrawer(true);
     if (t.closest('#filters-btn')) return setDrawer($('body').dataset.drawer !== 'open');
     if (t.closest('#keys-btn')) return toggleKeys();
+    if (t.closest('#theme-btn')) return toggleTheme();
+    if (t.closest('#asof-changes')) return setChanges(!state.changes);
+    if (t.closest('#changes-close')) return setChanges(false);
     if (t.closest('#asof-today')) return setAsOf(POINTS.length - 1);
-    if (current && current.onClick && current.onClick(e, ctx)) return;
+    if (!changesOpen() && current && current.onClick && current.onClick(e, ctx)) return;
     const id = t.closest('[data-id]');
     if (id) select(id.dataset.id, 'click');
   }
@@ -1026,7 +1286,7 @@ const Rules = (() => {
   function onKey(e) {
     const inField = e.target.matches('input:not([type="range"]), textarea, select');
     if (e.key === 'Escape') {
-      if (dialogOpen()) return toggleKeys(false);
+      if (dialogOpen()) return closeDialogs();
       if (inField && e.target.id === 'q' && e.target.value) {
         e.target.value = '';
         state.query = '';
@@ -1036,11 +1296,12 @@ const Rules = (() => {
       if (state.selected) return closePanel();
       if (window.matchMedia(DRAWER_COVERS).matches && $('body').dataset.drawer === 'open')
         return setDrawer(false);
+      if (changesOpen()) return setChanges(false);
       return;
     }
     if (inField || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.target.id === 'asof' && e.key.startsWith('Arrow')) return;
-    if (current && current.onKey && current.onKey(e, ctx)) {
+    if (!changesOpen() && current && current.onKey && current.onKey(e, ctx)) {
       e.preventDefault();
       return;
     }
@@ -1050,10 +1311,14 @@ const Rules = (() => {
     }
     if (e.key === '?') return toggleKeys();
     const v = views.find((x) => x.key === e.key);
-    if (v) return show(v.id, true);
+    if (v) {
+      state.changes = false;
+      return show(v.id, true);
+    }
     if (e.key === 'f') return setDrawer($('body').dataset.drawer !== 'open');
     if (e.key === '[') return setAsOf(asOfIx - 1);
     if (e.key === ']') return setAsOf(asOfIx + 1);
+    if (e.key === 'c' && asOfOn()) return setChanges(!state.changes);
     if (e.key === 'j' || e.key === 'k') {
       if (!order.length) return;
       const i = order.indexOf(state.selected);
