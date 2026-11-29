@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { cpSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { boardTokens } from './build.ts';
 import { run } from './cli.ts';
 import { parseConfig } from './config.ts';
@@ -173,9 +173,12 @@ describe('theme.json in a repo', () => {
     return root;
   };
   const cwd = process.cwd();
+  // Plain output, as on a terminal: on GitHub Actions `check` prints annotations instead.
+  beforeEach(() => vi.stubEnv('GITHUB_ACTIONS', ''));
   afterEach(() => {
     process.chdir(cwd);
     vi.restoreAllMocks();
+    vi.unstubAllEnvs();
   });
 
   it('styles the page and tells it the modes; check passes and warns on contrast', async () => {
