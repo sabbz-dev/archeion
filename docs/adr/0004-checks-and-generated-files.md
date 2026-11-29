@@ -1,6 +1,6 @@
 # ADR 0004: Checks and generated files
 
-- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (proposed)
+- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#15)
 - **Date:** 2026-11-28
 - **From:** isoloop's [ADR 0026](https://github.com/isoloop/isoloop/blob/main/docs/adr/0026-rules-registry.md) (decisions 10, 13–15 and the amendments of 2026-11-27 and 2026-11-28).
 
@@ -48,7 +48,7 @@ Rules: `cmd.strict-flags`, `cmd.ship-dry`
 
 ### Amended 2026-11-29: source documents
 
-Proposed 2026-11-29, waiting for review, with ADR 0003's amendment of the same date.
+Accepted 2026-11-29 (#15), with ADR 0003's amendment of the same date.
 
 `archeion.json` also holds `sources`, the other folders of decision documents a ref can open, each with a kind. `archeion check` fails on a broken source ref the same way it fails on a broken ADR ref.
 

@@ -1,6 +1,6 @@
 # ADR 0003: The registry format
 
-- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (proposed)
+- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#15)
 - **Date:** 2026-11-28
 - **From:** isoloop's [ADR 0026](https://github.com/isoloop/isoloop/blob/main/docs/adr/0026-rules-registry.md) (decisions 1–9 and its amendments of 2026-11-27 and 2026-11-28), where the format was grilled and accepted. Their history continues here; isoloop keeps only how it uses Archeion.
 
@@ -86,7 +86,7 @@ Rules: `fmt.keywords`, `fmt.symbols`
 
 ### Amended 2026-11-29: proposals without a target, and refs to RFCs and plans
 
-Proposed 2026-11-29, waiting for review.
+Accepted 2026-11-29 (#15).
 
 Two kinds of fact had no place in the registry. A proposal with no version yet can't be recorded, because `archeion check` fails a `proposed` rule without a `target`. A fact decided in an RFC or a plan can't cite it, because a ref can only open an ADR, a PR or a tag. In isoloop, six rules on supervision defaults cite RFC 0001 only in their `why` and point their ref at ADR 0001, and the M4b devtools decisions live only in a plan.
 
