@@ -13,7 +13,12 @@
         "ref": "adr/0001#1-an-append-only-log",
         "why": "The service lost events on restart."
       },
-      { "type": "built", "date": "2026-01-15", "ref": "#12", "why": "The log writer." },
+      {
+        "type": "built",
+        "date": "2026-01-15",
+        "ref": "#12",
+        "why": "The log writer."
+      },
       {
         "type": "shipped",
         "date": "2026-01-30",
@@ -55,6 +60,20 @@
         "date": "2026-01-10",
         "ref": "adr/0001#alternatives-considered",
         "why": "Why not a database? Another service to run, for a log we only append to."
+      }
+    ]
+  },
+  {
+    "id": "store.compaction",
+    "statement": "A background task rewrites a log segment that holds only superseded events.",
+    "status": "proposed",
+    "related": ["store.append-only"],
+    "events": [
+      {
+        "type": "proposed",
+        "date": "2026-03-02",
+        "ref": "rfc/0001#compaction",
+        "why": "Segments full of superseded events waste disk; nothing needs them."
       }
     ]
   }

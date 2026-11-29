@@ -237,6 +237,12 @@
         "ref": "adr/0004#amended-2026-11-29-source-documents",
         "why": "A source ref has to open, like an ADR ref.",
         "prev": "`archeion check` fails on a malformed registry, an unknown or repeated id, a broken ADR ref, a status that doesn't match its fields and events, a `Rules:` line naming an unknown rule, a missing `prev`, a `code` path that doesn't exist, an unknown keyword, and a README out of date."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#18",
+        "why": "The check fails on a broken source ref from this PR."
       }
     ]
   },
@@ -385,6 +391,12 @@
         "ref": "adr/0004#amended-2026-11-29-source-documents",
         "why": "Where a repo keeps its RFCs and plans is particular to it.",
         "prev": "`archeion.json` holds what's particular to a repo: the title, the ADR folder, the ADR number from which `Rules:` lines are required, the GitHub owner and repo for links, the theme and the link cap."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#18",
+        "why": "The config takes sources from this PR."
       }
     ]
   },

@@ -178,6 +178,7 @@ History:
 - 2026-11-27 · built · [isoloop/isoloop#483](https://github.com/isoloop/isoloop/issues/483) · In force from the PR that built the rules registry.
 - 2026-11-28 · clarified · [ADR 0004 · 1. archeion check](../../docs/adr/0004-checks-and-generated-files.md#1-archeion-check) · Moved from isoloop into Archeion, worded for any repo. Before: `pnpm rules:check` runs in CI. It fails on a malformed registry, an unknown or repeated id, a broken ADR ref, a status that doesn't match its fields and events, a repo rule with a version or a shipped event, a missing `code` path or an out-of-date README.
 - 2026-11-29 · amended · [ADR 0004 · Amended 2026-11-29: source documents](../../docs/adr/0004-checks-and-generated-files.md#amended-2026-11-29-source-documents) · A source ref has to open, like an ADR ref. Before: `archeion check` fails on a malformed registry, an unknown or repeated id, a broken ADR ref, a status that doesn't match its fields and events, a `Rules:` line naming an unknown rule, a missing `prev`, a `code` path that doesn't exist, an unknown keyword, and a README out of date.
+- 2026-11-29 · built · [#18](https://github.com/sabbz-dev/archeion/issues/18) · The check fails on a broken source ref from this PR.
 
 ### `cmd.ship-due`
 
@@ -230,6 +231,7 @@ History:
 - 2026-11-28 · built · [isoloop/isoloop#510](https://github.com/isoloop/isoloop/issues/510) · In force from the PR that built Archeion's design system, the page shell and the build-time model.
 - 2026-11-28 · clarified · [ADR 0004 · 5. The config](../../docs/adr/0004-checks-and-generated-files.md#5-the-config) · Moved from isoloop into Archeion, worded for any repo. Before: One config file holds what's particular to a repo: the title, the rules and ADR folders, the ADR number from which `Rules:` lines are required, the GitHub owner and repo for links, and where the page is written.
 - 2026-11-29 · amended · [ADR 0004 · Amended 2026-11-29: source documents](../../docs/adr/0004-checks-and-generated-files.md#amended-2026-11-29-source-documents) · Where a repo keeps its RFCs and plans is particular to it. Before: `archeion.json` holds what's particular to a repo: the title, the ADR folder, the ADR number from which `Rules:` lines are required, the GitHub owner and repo for links, the theme and the link cap.
+- 2026-11-29 · built · [#18](https://github.com/sabbz-dev/archeion/issues/18) · The config takes sources from this PR.
 
 ### `cmd.pair`
 
@@ -492,6 +494,7 @@ History:
 - 2026-11-27 · built · [isoloop/isoloop#483](https://github.com/isoloop/isoloop/issues/483) · In force from the PR that built the rules registry.
 - 2026-11-28 · clarified · [ADR 0003 · 7. Refs](../../docs/adr/0003-the-registry-format.md#7-refs) · Moved from isoloop into Archeion, worded for any repo. Before: An event's `ref` is something a reader can open on GitHub: `adr/NNNN#anchor` for an ADR heading (the anchor is required), `#N` or `repo#N` for a PR or an issue, or `vX.Y.Z` for a release tag. Each event type takes only the ref kinds in decision 6's table, and grilling notes and agent memory are never a source.
 - 2026-11-29 · amended · [ADR 0003 · Amended 2026-11-29: proposals without a target, and refs to RFCs and plans](../../docs/adr/0003-the-registry-format.md#amended-2026-11-29-proposals-without-a-target-and-refs-to-rfcs-and-plans) · Facts decided in an RFC or a plan can cite where they were decided. Before: An event's `ref` is something a reader can open: `adr/NNNN#anchor` for an ADR heading (the anchor is required), `#N`, `repo#N` or `owner/repo#N` for a PR or issue, and `vX.Y.Z` for a release tag.
+- 2026-11-29 · built · [#18](https://github.com/sabbz-dev/archeion/issues/18) · Source refs parse and resolve from this PR.
 
 ### `fmt.target`
 
@@ -501,6 +504,7 @@ History:
 History:
 
 - 2026-11-29 · decided · [ADR 0003 · Amended 2026-11-29: proposals without a target, and refs to RFCs and plans](../../docs/adr/0003-the-registry-format.md#amended-2026-11-29-proposals-without-a-target-and-refs-to-rfcs-and-plans) · A proposal often has no version yet, and a made-up one records a date nobody chose.
+- 2026-11-29 · built · [#18](https://github.com/sabbz-dev/archeion/issues/18) · Proposals without a target pass the check from this PR.
 
 ### `fmt.sources`
 
@@ -510,6 +514,7 @@ History:
 History:
 
 - 2026-11-29 · decided · [ADR 0003 · Amended 2026-11-29: proposals without a target, and refs to RFCs and plans](../../docs/adr/0003-the-registry-format.md#amended-2026-11-29-proposals-without-a-target-and-refs-to-rfcs-and-plans) · Folder names are the repo's own words, and moving a folder is one line of config.
+- 2026-11-29 · built · [#18](https://github.com/sabbz-dev/archeion/issues/18) · The check reads the config's sources folders from this PR.
 
 ### `fmt.source-ref-events`
 
@@ -519,6 +524,7 @@ History:
 History:
 
 - 2026-11-29 · decided · [ADR 0003 · Amended 2026-11-29: proposals without a target, and refs to RFCs and plans](../../docs/adr/0003-the-registry-format.md#amended-2026-11-29-proposals-without-a-target-and-refs-to-rfcs-and-plans) · Some facts are decided only in a plan, so `decided` has to accept one; narrowing later is easier than widening.
+- 2026-11-29 · built · [#18](https://github.com/sabbz-dev/archeion/issues/18) · Source refs are accepted wherever ADR refs are from this PR.
 
 ### `fmt.sources-no-rules-lines`
 
@@ -528,6 +534,7 @@ History:
 History:
 
 - 2026-11-29 · decided · [ADR 0003 · Amended 2026-11-29: proposals without a target, and refs to RFCs and plans](../../docs/adr/0003-the-registry-format.md#amended-2026-11-29-proposals-without-a-target-and-refs-to-rfcs-and-plans) · Plans record intent and change often; pairing them would label nearly every plan edit.
+- 2026-11-29 · built · [#18](https://github.com/sabbz-dev/archeion/issues/18) · Source documents are read for headings only, from this PR.
 
 ### `fmt.source-links`
 
@@ -537,6 +544,7 @@ History:
 History:
 
 - 2026-11-29 · decided · [ADR 0003 · Amended 2026-11-29: proposals without a target, and refs to RFCs and plans](../../docs/adr/0003-the-registry-format.md#amended-2026-11-29-proposals-without-a-target-and-refs-to-rfcs-and-plans) · A reader opens a source ref the same way as an ADR ref.
+- 2026-11-29 · built · [#18](https://github.com/sabbz-dev/archeion/issues/18) · The README and the page link source refs from this PR.
 
 ### `fmt.concepts`
 

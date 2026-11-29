@@ -30,7 +30,7 @@ Every command takes `--root <dir>` and rejects flags it doesn't know (exit code 
 ## init, step by step
 
 1. **Find the ADRs.** Look for `docs/adr`, `doc/adr`, `adr`, `docs/decisions`; ask if none or several. Ask where the Archeion folder goes (default `.archeion/`), and create it with:
-   - `archeion.json`: `{ "title": "<Repo> rules", "adrDir": "<adr folder>", "github": { "owner": "<owner>", "repo": "<repo>" } }`, plus `"rulesLinesFrom": "0001"` if the user wants `Rules:` lines (step 7);
+   - `archeion.json`: `{ "title": "<Repo> rules", "adrDir": "<adr folder>", "github": { "owner": "<owner>", "repo": "<repo>" } }`, plus `"rulesLinesFrom": "0001"` if the user wants `Rules:` lines (step 7), and `"sources": { "rfc": "docs/rfcs", "plan": "docs/plans" }` for any folders of RFCs, plans or other decision documents the rules should cite;
    - `rules/concepts.json` and one `rules/<concept>.json` per concept;
    - a `.gitignore` line for `<folder>/web/`.
 2. **Read every ADR in full,** amendments included, and the code where a fact names a default, a limit or an error. A fact must be true **today**: when an ADR and the code disagree, the rule follows the code and you list the mismatch for the user (don't fix their ADR).
@@ -52,10 +52,10 @@ Every command takes `--root <dir>` and rejects flags it doesn't know (exit code 
 - **One fact per rule:** one default, one limit or one behaviour. If an ADR section holds three facts, write three rules and link them with `related`.
 - **The statement** is one or two present-tense sentences saying what holds, with no why. The why goes in the events.
 - **Ids** are `<prefix>.<kebab-slug>`, never changed. A renamed or moved rule gets a new id and keeps the old one in `aliases`.
-- **Status** is one of: active, decided, proposed, withdrawn, rejected, superseded. "Merged but not released" is a `built` event, not a status.
+- **Status** is one of: active, decided, proposed, withdrawn, rejected, superseded. "Merged but not released" is a `built` event, not a status. A `decided` rule has a `target`; a `proposed` one may leave it out until it's decided.
 - **Rules about the repo itself** (CI, release process, layout) get `repo: true`: they're in force from their `built` event and have no versions.
 - **Events** each have a type, a date, a ref and a one-line `why`. `amended` and `clarified` also need `prev`: the old wording, so the rule as it was can be read without the ADR.
-- **Refs** must be something a reader can open: `adr/NNNN#heading-anchor` (anchor required), `#123`, `other-repo#123` or `owner/repo#123` for PRs and issues, `vX.Y.Z` for tags. When an ADR has no heading for the decision, use the nearest anchor and note it as an open point. Facts decided only in an RFC or a plan have no valid ref yet: cite the ADR that adopts them if there is one, otherwise leave them out and list them.
+- **Refs** must be something a reader can open: `adr/NNNN#heading-anchor` (anchor required), `<kind>/<name>#heading-anchor` for a source document named in `sources` (the name is the file's leading number, or its file name without `.md`: `rfc/0001#kernel-config`, `plan/m4-devtools-release#scope`), `#123`, `other-repo#123` or `owner/repo#123` for PRs and issues, `vX.Y.Z` for tags. When a document has no heading for the decision, use the nearest anchor and note it as an open point. A fact decided in an RFC or a plan cites it directly; when an ADR later adopts it, the ADR gets its own event. Source documents take no `Rules:` lines.
 - **Rejected rules** only for an alternative that answers a real "why don't you just…?". Say that question in the `why`. Smaller options stay in the ADR.
 - **`built` events** come from `git log` and the PR history, never from memory.
 - **Shipped versions are generated:** give a released rule `target: <version>` and run `archeion ship <version>` (it dates the event from the `v<version>` tag). Never type a `shipped` event or `since` by hand. A rule built but not released stays `decided` with its `target`.

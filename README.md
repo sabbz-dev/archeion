@@ -22,7 +22,7 @@ npx @sabbz/archeion <command>
 | --- | --- |
 | `serve` | The site on localhost, on port 2724 or the next free one, rebuilt when a rule or an ADR changes. |
 | `build` | The rules `README.md` and the site: `web/index.html` (self-contained) and `web/rules.json`. `--out <dir>` and `--base <path>` for hosting it elsewhere. |
-| `check` | Validates the registry: fields, ids, events, ADR refs and `Rules:` lines, and that the README is current. It also pairs ADR changes with rule changes since the commit in `state.json`, and fails when a rule id disappears ([ADR 0007](docs/adr/0007-pairing-adr-changes-with-rule-changes.md)). `--base <rev>` pairs against a PR's base instead; `--no-rules` and `--rules-moved` are the two exemptions; `--record` writes `HEAD` to `state.json` after a pass. For CI, with the full history checked out. |
+| `check` | Validates the registry: fields, ids, events, refs to ADRs and other decision documents, and `Rules:` lines, and that the README is current. It also pairs ADR changes with rule changes since the commit in `state.json`, and fails when a rule id disappears ([ADR 0007](docs/adr/0007-pairing-adr-changes-with-rule-changes.md)). `--base <rev>` pairs against a PR's base instead; `--no-rules` and `--rules-moved` are the two exemptions; `--record` writes `HEAD` to `state.json` after a pass. For CI, with the full history checked out. |
 | `ship <version>` | Marks the rules planned for `<version>` as shipped. `--dry` lists them without writing. |
 
 Every command takes `--root <dir>` and rejects flags it doesn't know.
@@ -31,7 +31,7 @@ Everything lives in one folder, `.archeion/` by default ([ADR 0002](docs/adr/000
 
 ```
 .archeion/
-  archeion.json   config; it also marks the folder
+  archeion.json   config (title, ADR folder, other source folders, GitHub repo); it also marks the folder
   rules/          the registry and its generated README.md
   state.json      the commit the registry matches the ADRs as of
   web/            the built site (gitignored)

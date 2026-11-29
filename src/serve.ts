@@ -115,7 +115,8 @@ export async function serve(
     }, 100);
   };
   const watchers: FSWatcher[] = [];
-  for (const dir of [ws.home, join(ws.repoRoot, cfg().adrDir), board])
+  const sourceDirs = Object.values(cfg().sources).map((d) => join(ws.repoRoot, d));
+  for (const dir of [ws.home, join(ws.repoRoot, cfg().adrDir), ...sourceDirs, board])
     try {
       watchers.push(watch(dir, { recursive: true }, (_e, f) => changed(f, dir)));
     } catch {

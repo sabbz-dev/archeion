@@ -11,6 +11,7 @@ How events are kept on disk. Prefix `store`.
 | `store.append-only` | Events are appended to a log on disk and never rewritten. |  | active | since `1.0.0` |
 | `store.flush-batch` | Appends are flushed in batches, every 20 ms or 500 events. | `20 ms`, `500 events` | decided | target `1.1.0` |
 | `store.no-database` | Events aren't stored in a database. |  | rejected |  |
+| `store.compaction` | A background task rewrites a log segment that holds only superseded events. |  | proposed |  |
 
 ### `store.append-only`
 
@@ -37,6 +38,14 @@ History:
 History:
 
 - 2026-01-10 · rejected · [ADR 0001 · Alternatives considered](../../docs/adr/0001-store-events.md#alternatives-considered) · Why not a database? Another service to run, for a log we only append to.
+
+### `store.compaction`
+
+- **Related:** `store.append-only`
+
+History:
+
+- 2026-03-02 · proposed · [rfc 0001 · Compaction](../../docs/rfcs/0001-event-log.md#compaction) · Segments full of superseded events waste disk; nothing needs them.
 
 ## API
 
