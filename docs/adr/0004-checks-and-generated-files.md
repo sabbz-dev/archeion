@@ -1,6 +1,6 @@
 # ADR 0004: Checks and generated files
 
-- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#15); clarified 2026-11-29 (proposed)
+- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#15); clarified 2026-11-29 (#19)
 - **Date:** 2026-11-28
 - **From:** isoloop's [ADR 0026](https://github.com/isoloop/isoloop/blob/main/docs/adr/0026-rules-registry.md) (decisions 10, 13–15 and the amendments of 2026-11-27 and 2026-11-28).
 
@@ -56,7 +56,7 @@ Rules: `cmd.config`, `cmd.check`
 
 ### Clarified 2026-11-29: invalid sources
 
-Proposed 2026-11-29, waiting for review.
+Accepted 2026-11-29 (#19).
 
 A source kind is kebab-case and is never `adr`, and its value is a folder path; any other `sources` entry stops every command with an error naming it. `archeion check` fails when a source folder doesn't exist, or when two files in one folder resolve to the same name, since a ref couldn't tell them apart.
 

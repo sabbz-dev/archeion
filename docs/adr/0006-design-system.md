@@ -1,6 +1,6 @@
 # ADR 0006: Design system
 
-- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (proposed)
+- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#19)
 - **Date:** 2026-11-28
 - **From:** isoloop's [ADR 0026](https://github.com/isoloop/isoloop/blob/main/docs/adr/0026-rules-registry.md) (amended 2026-11-28: design system), grilled before any view was built.
 
@@ -66,7 +66,7 @@ Rules: `ds.specimen`, `ds.tests`
 
 ### Amended 2026-11-29: numbers in scripts
 
-Proposed 2026-11-29, waiting for review.
+Accepted 2026-11-29 (#19).
 
 Decision 3 also covers the page's scripts, every `.js` file under `src/board/`, toolkit included. Chart geometry (offsets, gaps, minimum sizes) is a size like any other, so it lives in layer 3 tokens named for the part that uses them (`--ar-chart-*`, `--ar-timeline-*` and so on) and is read with `AR.chart.px`. That function throws on a page when the token is missing or isn't plain `px` or `rem`.
 
