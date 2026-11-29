@@ -3,7 +3,7 @@
 // with the raw data. The page is board/shell.html with board/shell.css and
 // shell.js, then every view's CSS and JS from board/views/ (by file name), the
 // registry and the derived model inlined.
-import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { cfg, readText, type Workspace } from './config.ts';
 import { buildModel, buildSources } from './model.ts';
@@ -26,7 +26,16 @@ import {
   type Sources,
   rulesOf,
 } from './registry.ts';
-import { DEFAULT_THEME, knownTokens, loadTheme, type Theme, themeCss } from './theme.ts';
+import {
+  DEFAULT_THEME,
+  embeddedFonts,
+  knownTokens,
+  loadTheme,
+  type Theme,
+  THEME_FILE,
+  themeCss,
+  themeSummary,
+} from './theme.ts';
 
 /** The site's folder in the Archeion folder; gitignored. */
 export const WEB_DIR = 'web';
@@ -179,6 +188,23 @@ export function workspaceTheme(
   return loadTheme(ws.home, boardTokens(dir));
 }
 
+/** The default theme's embedded fonts (ds/fonts/), one variable file per family. */
+const FONT_FILES = {
+  sans: { family: 'Geist', file: 'Geist-Variable.woff2' },
+  mono: { family: 'Geist Mono', file: 'GeistMono-Variable.woff2' },
+} as const;
+
+/** `@font-face` rules with the fonts inlined as data URIs, for the families the theme keeps from the default. */
+export function fontFaceCss(theme: Theme, dir: string = BOARD_DIR): string {
+  return embeddedFonts(theme)
+    .map((k) => {
+      const { family, file } = FONT_FILES[k];
+      const data = readFileSync(join(dir, 'ds', 'fonts', file)).toString('base64');
+      return `@font-face {\n  font-family: '${family}';\n  src: url(data:font/woff2;base64,${data}) format('woff2');\n  font-weight: 100 900;\n  font-style: normal;\n  font-display: swap;\n}`;
+    })
+    .join('\n');
+}
+
 /**
  * Reads the page's sources from `dir` (board/ by default): the design system with
  * the theme's CSS after its tokens, the shell, then every view in views/ by file
@@ -194,6 +220,7 @@ export function readBoardSources(
   return {
     shell: read(join(dir, 'shell.html')),
     css: [
+      fontFaceCss(opts.theme ?? DEFAULT_THEME, dir),
       tokens!,
       themeCss(opts.theme ?? DEFAULT_THEME),
       ...rest,
@@ -234,11 +261,17 @@ export interface BuildOptions {
   specimen?: boolean;
 }
 
-/** Tells the page which colour modes the theme has, so a single-mode theme hides the switch. */
-export function withModes(data: unknown, theme: Theme): void {
+/**
+ * Tells the page about the theme: which colour modes it has, so a single-mode
+ * theme hides the switch, and what the Theme dialog shows (`file` is whether a
+ * theme.json exists).
+ */
+export function withTheme(data: unknown, theme: Theme, file: boolean): void {
   if (typeof data !== 'object' || data === null) return;
   const config: unknown = Reflect.get(data, 'config');
-  if (typeof config === 'object' && config !== null) Reflect.set(config, 'modes', theme.modes);
+  if (typeof config !== 'object' || config === null) return;
+  Reflect.set(config, 'modes', theme.modes);
+  Reflect.set(config, 'theme', themeSummary(theme, file));
 }
 
 /** The page for the current workspace, ready to serve or write. */
@@ -256,7 +289,7 @@ export function renderSite(
   const dir = opts.board ?? BOARD_DIR;
   // A theme.json with problems fails `check`; the page falls back to what parsed.
   const { theme } = workspaceTheme(ws, dir);
-  withModes(data, theme);
+  withTheme(data, theme, existsSync(join(ws.home, THEME_FILE)));
   const src = readBoardSources({ dir, theme, specimen: opts.specimen ?? false });
   const title = opts.specimen ? `${cfg().title} · specimen` : cfg().title;
   return { html: renderBoard(src, data, title), data };

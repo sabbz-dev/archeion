@@ -10,8 +10,8 @@
 (() => {
   /** The link kinds, in the shell's order, each with its chart slot. */
   const kindsList = (ctx) => ctx.LINK_KINDS.map((k, i) => ({ ...k, slot: i + 1 }));
-  const DEFAULT_KINDS = ['related', 'section'];
-  const SAVED = 'ar-hive-links';
+  const DEFAULT_KINDS = ['related', 'section', 'symbol'];
+  const SAVED = 'ar-hive-links-2'; // a new key when the defaults change, so an old choice doesn't hide them
   const MARK = {
     active: 'solid',
     decided: 'ring',

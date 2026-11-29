@@ -206,9 +206,13 @@ export function workspace(): Workspace {
   return current;
 }
 
-/** Opens the workspace for `cwd` and makes it current. */
+/**
+ * Opens the workspace for `cwd` and makes it current. With `--root`, the repo is
+ * the one that folder is in, not the one `cwd` is in, so a command run from one
+ * checkout against another repo's Archeion folder reads that repo's ADRs.
+ */
 export function openWorkspace(cwd: string, rootFlag?: string): Workspace {
-  const repoRoot = repoRootOf(cwd);
+  const repoRoot = repoRootOf(rootFlag === undefined ? cwd : resolve(cwd, rootFlag));
   const home = findHome(repoRoot, rootFlag);
   const ws = { repoRoot, home, config: loadConfig(home) };
   useWorkspace(ws);

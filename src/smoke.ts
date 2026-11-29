@@ -11,9 +11,10 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium, type Page } from 'playwright';
-import { boardData, readBoardSources, renderBoard } from './build.ts';
+import { boardData, readBoardSources, renderBoard, withTheme } from './build.ts';
 import { loadConfig, useWorkspace } from './config.ts';
 import { readAdrs, readRegistry, readSources } from './registry.ts';
+import { DEFAULT_THEME } from './theme.ts';
 
 export const WIDTHS = [1280, 400] as const;
 export const THEMES = ['light', 'dark'] as const;
@@ -24,6 +25,7 @@ async function main(): Promise<void> {
   const home = join(repoRoot, '.archeion');
   useWorkspace({ repoRoot, home, config: loadConfig(home) });
   const data = boardData(readRegistry(repoRoot), readAdrs(repoRoot), readSources(repoRoot));
+  withTheme(data, DEFAULT_THEME, false);
   const pages = [
     { name: 'board', path: join(dir, 'index.html'), specimen: false },
     { name: 'specimen', path: join(dir, 'specimen.html'), specimen: true },
@@ -66,6 +68,8 @@ async function main(): Promise<void> {
           if (!page.specimen) {
             const fail = (f: string) => failures.push(`${page.name} at ${width}px, ${theme}: ${f}`);
             await shellRuns(tab, width, fail);
+            await themeRuns(tab, fail);
+            await changesRuns(tab, fail);
             await agendaRuns(tab, fail);
             await timelineRuns(tab, fail);
             await hiveRuns(tab, fail);
@@ -95,8 +99,16 @@ async function shellRuns(tab: Page, width: number, fail: (f: string) => void): P
   await card.click();
   if (await tab.locator('#panel').isHidden()) fail("the rule panel didn't open");
   if ((await tab.locator('#detail .ar-shell-rule-id').count()) !== 1) fail('the panel has no rule');
+  const decided = await tab.locator('#detail .ar-shell-sources').innerText();
+  if (/\b[a-z][a-z0-9-]*\/[^\s#]+#\S/.test(decided))
+    fail(`the panel's sources show a raw ref: ${decided.slice(0, 80)}`);
   await tab.keyboard.press('Escape');
   if (await tab.locator('#panel').isVisible()) fail("Escape didn't close the panel");
+
+  const zeros = await tab.$$eval('[data-count]', (els) =>
+    els.filter((e) => e instanceof HTMLElement && e.offsetParent !== null && e.textContent === '0'),
+  );
+  if (zeros.length) fail('a filter count shows "0" with no filters set');
 
   const drawer = () =>
     tab.$eval('#body', (el) => (el instanceof HTMLElement ? el.dataset['drawer'] : ''));
@@ -124,6 +136,59 @@ async function shellRuns(tab: Page, width: number, fail: (f: string) => void): P
     await tab.click('#asof-today');
     if (await tab.locator('#asof-today').isVisible()) fail("Back to today didn't return to today");
   }
+}
+
+/** The Theme dialog: opens from the top bar, shows the brand and the contrast, closes with Escape; the default fonts load. */
+async function themeRuns(tab: Page, fail: (f: string) => void): Promise<void> {
+  await tab.click('#theme-btn');
+  const dialog = tab.locator('#theme');
+  if (await dialog.isHidden()) return fail("the Theme button didn't open the dialog");
+  const text = await dialog.innerText();
+  for (const want of ['accent', 'fontSans', 'Contrast in light mode', 'Contrast in dark mode'])
+    if (!text.includes(want)) fail(`the Theme dialog doesn't show "${want}"`);
+  if (/below \d/.test(text)) fail("the default theme's contrast fails in the Theme dialog");
+  await tab.keyboard.press('Escape');
+  if (await dialog.isVisible()) fail("Escape didn't close the Theme dialog");
+  const fonts = await tab.evaluate(async () => {
+    await document.fonts.ready;
+    return [document.fonts.check('16px Geist'), document.fonts.check('16px "Geist Mono"')];
+  });
+  if (!fonts.every(Boolean)) fail("the embedded Geist fonts didn't load");
+}
+
+/** As of's What changed list: the count, the list, a row opening the panel, and Escape back to the tab. */
+async function changesRuns(tab: Page, fail: (f: string) => void): Promise<void> {
+  if ((await tab.locator('#asof').count()) === 0) return;
+  await tab.click('[data-view="board"]');
+  await tab.$eval('#asof', (el) => {
+    if (!(el instanceof HTMLInputElement)) return;
+    el.value = '0';
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  const btn = tab.locator('#asof-changes');
+  if (await btn.isHidden()) return fail('As of in the past shows no "changed" count');
+  const n = Number(await tab.locator('#asof-n').innerText());
+  await btn.click();
+  if ((await tab.locator('#col-head h1').innerText()) !== 'What changed')
+    return fail("the changed count didn't open What changed");
+  const rows = tab.locator('.ar-shell-change');
+  if ((await rows.count()) !== n)
+    fail(`What changed lists ${await rows.count()} rules, the count says ${n}`);
+  if (n > 0) {
+    await rows.first().click();
+    if (await tab.locator('#panel').isHidden()) fail("a What changed row didn't open the rule");
+    await tab.keyboard.press('Escape');
+  }
+  await tab.keyboard.press('Escape');
+  if ((await tab.locator('#col-head h1').innerText()) === 'What changed')
+    fail("Escape didn't return from What changed to the tab");
+  await tab.keyboard.press('c');
+  if ((await tab.locator('#col-head h1').innerText()) !== 'What changed')
+    fail("c didn't open What changed");
+  await tab.click('#changes-close');
+  if ((await tab.locator('#col-head h1').innerText()) === 'What changed')
+    fail("Back to the tab didn't close What changed");
+  await tab.click('#asof-today');
 }
 
 /** The Agenda: rows, grouping by release, a row opening the panel, and j stepping to a rule. */
@@ -275,6 +340,11 @@ async function hiveRuns(tab: Page, fail: (f: string) => void): Promise<void> {
     await dots.nth(i).hover({ force: true });
     if ((await where()) !== before) return fail(`hovering Hive dot ${i} moved the plot`);
   }
+  const kinds = await tab.$$eval('[data-hive-kind][aria-pressed="true"]', (els) =>
+    els.map((e) => (e instanceof HTMLElement ? (e.dataset['hiveKind'] ?? '') : '')).toSorted(),
+  );
+  if (kinds.join() !== 'related,section,symbol')
+    fail(`the Hive's default link kinds are ${kinds.join(', ')}, not related, section and symbol`);
   await tab.locator('#ar-hive-plot').focus();
   await tab.keyboard.press('ArrowRight');
   if ((await tab.locator('.ar-hive-cursor:not([hidden])').count()) !== 1)

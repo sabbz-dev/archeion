@@ -125,9 +125,10 @@
     min-width: var(--ar-space-7);
     text-align: center;
   }
+  /* No filters beyond the defaults: no badge, here or on the rail, so the
+     count never reads "0" beside the drawer's "416 of 483". */
   .ar-shell-count[data-zero] {
-    background: var(--ar-sunk);
-    color: var(--ar-muted);
+    display: none;
   }
   #tabs {
     align-self: stretch;
@@ -554,6 +555,122 @@
   .ar-shell-keys dd {
     color: var(--ar-muted);
   }
+
+  /* ---- The Theme dialog (read-only) ---- */
+  #theme {
+    width: min(var(--ar-dialog-wide), calc(100vw - 2 * var(--ar-gutter)));
+  }
+  .ar-shell-theme-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--ar-text-s);
+  }
+  .ar-shell-theme-table caption {
+    text-align: start;
+    font-weight: var(--ar-weight-bold);
+    padding-bottom: var(--ar-space-2);
+  }
+  .ar-shell-theme-table th,
+  .ar-shell-theme-table td {
+    text-align: start;
+    font-weight: var(--ar-weight-regular);
+    padding: var(--ar-space-1) var(--ar-space-3);
+    border-bottom: var(--ar-hairline) solid var(--ar-border);
+    vertical-align: middle;
+  }
+  .ar-shell-theme-table thead th {
+    color: var(--ar-muted);
+    font-size: var(--ar-text-xs);
+  }
+  .ar-shell-theme-table tr[data-fail] {
+    color: var(--ar-danger);
+  }
+  #theme-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ar-space-2);
+  }
+  .ar-shell-icon-fill {
+    fill: currentColor;
+  }
+  .ar-shell-swatch {
+    display: inline-block;
+    width: var(--ar-space-5);
+    height: var(--ar-space-5);
+    margin-inline-end: var(--ar-space-2);
+    vertical-align: middle;
+    border-radius: var(--ar-radius-s);
+    border: var(--ar-hairline) solid var(--ar-border);
+    background: var(--ar-swatch);
+  }
+
+  /* ---- What changed (As of) ---- */
+  #asof-changes[aria-pressed='true'] {
+    background: var(--ar-accent);
+    color: var(--ar-on-accent);
+    border-color: var(--ar-accent);
+  }
+  .ar-shell-changes {
+    display: grid;
+    gap: var(--ar-space-7);
+    max-width: var(--ar-changes-max);
+    padding: var(--ar-space-6);
+  }
+  .ar-shell-changes h2 {
+    display: flex;
+    align-items: baseline;
+    gap: var(--ar-space-3);
+  }
+  .ar-shell-changes h2 .ar-shell-muted {
+    font-family: var(--ar-font-mono);
+    font-weight: var(--ar-weight-regular);
+    text-transform: none;
+    letter-spacing: normal;
+  }
+  .ar-shell-changes ul {
+    list-style: none;
+    margin: var(--ar-space-3) 0 0;
+    padding: 0;
+    display: grid;
+    gap: var(--ar-space-2);
+  }
+  .ar-shell-change {
+    display: grid;
+    gap: var(--ar-space-2);
+    width: 100%;
+    text-align: start;
+    font: inherit;
+    color: inherit;
+    background: var(--ar-surface);
+    border: var(--ar-hairline) solid var(--ar-border);
+    border-radius: var(--ar-radius-m);
+    padding: var(--ar-space-4) var(--ar-space-5);
+    cursor: pointer;
+  }
+  .ar-shell-change:hover {
+    background: var(--ar-hover);
+  }
+  .ar-shell-change[aria-current='true'] {
+    border-color: var(--ar-accent);
+    background: var(--ar-selected);
+  }
+  .ar-shell-change-top {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--ar-space-3);
+    font-size: var(--ar-text-s);
+  }
+  .ar-shell-change-note {
+    font-size: var(--ar-text-s);
+    color: var(--ar-accent);
+  }
+  .ar-shell-change-then {
+    font-size: var(--ar-text-s);
+    color: var(--ar-muted);
+    text-decoration: line-through;
+    text-decoration-color: var(--ar-border);
+  }
   .ar-shell-scrim {
     position: fixed;
     inset: 0;
@@ -618,6 +735,13 @@
     }
     #filters-btn {
       display: inline-flex;
+    }
+    .ar-shell-btn-text {
+      display: none;
+    }
+    .ar-shell-asof {
+      flex-wrap: wrap;
+      row-gap: var(--ar-space-2);
     }
     .ar-shell-body,
     .ar-shell-body[data-drawer='min'] {

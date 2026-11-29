@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import {
+  realpathSync,
   cpSync,
   existsSync,
   mkdirSync,
@@ -36,6 +37,15 @@ describe('finding the Archeion folder', () => {
     writeFileSync(join(other, 'archeion.json'), '{}');
     expect(findHome(root)).toBe(join(root, '.archeion'));
     expect(findHome(root, other)).toBe(other);
+  });
+
+  it("takes the repo from --root, not from where the command runs, so it reads that repo's ADRs", () => {
+    const here = demo();
+    const there = demo();
+    const ws = openWorkspace(here, join(there, '.archeion'));
+    expect(realpathSync(ws.repoRoot)).toBe(realpathSync(there));
+    expect(ws.home).toBe(join(there, '.archeion'));
+    expect(realpathSync(openWorkspace(here).repoRoot)).toBe(realpathSync(here));
   });
 
   it('names both folders when there are two and no .archeion/', () => {

@@ -52,12 +52,18 @@ export interface Theme {
   modes: Mode[];
   /** Token overrides by name, without the `--ar-` prefix. */
   tokens: Record<string, string>;
+  /** The keys theme.json set, by section; everything else comes from the default. */
+  set?: { brand: string[]; dark: string[] };
 }
 
 const SYSTEM_SANS = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
 const SYSTEM_MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace";
 
-/** Archeion's own theme: the redesign's Workbench look, on the system fonts so the page needs no network. */
+/** The default theme's families: Geist, embedded in the page (src/board/ds/fonts/), then the system's. */
+export const GEIST_SANS = `'Geist', ${SYSTEM_SANS}`;
+export const GEIST_MONO = `'Geist Mono', ${SYSTEM_MONO}`;
+
+/** Archeion's own theme: the redesign's Workbench look, in Geist, embedded so the page needs no network. */
 export const DEFAULT_THEME: Theme = {
   brand: {
     background: '#f3f4f7',
@@ -70,8 +76,8 @@ export const DEFAULT_THEME: Theme = {
     success: '#1c7a4c',
     warning: '#8f5c08',
     danger: '#b4291f',
-    fontSans: SYSTEM_SANS,
-    fontMono: SYSTEM_MONO,
+    fontSans: GEIST_SANS,
+    fontMono: GEIST_MONO,
     fontSize: 14,
     radius: 6,
     density: 'roomy',
@@ -110,6 +116,7 @@ export function parseTheme(
     dark: {},
     modes: [...DEFAULT_THEME.modes],
     tokens: {},
+    set: { brand: [], dark: [] },
   };
   if (!isRec(raw)) return { theme, problems: ['must be a JSON object'] };
   for (const k of Object.keys(raw))
@@ -123,7 +130,10 @@ export function parseTheme(
       for (const [k, v] of Object.entries(brand)) {
         const bad = brandProblem(k, v);
         if (bad) problems.push(`brand.${k}: ${bad}`);
-        else Reflect.set(theme.brand, k, v);
+        else {
+          Reflect.set(theme.brand, k, v);
+          theme.set!.brand.push(k);
+        }
       }
   }
   const dark = raw['dark'];
@@ -137,7 +147,10 @@ export function parseTheme(
           );
         else if (typeof v !== 'string' || !HEX.test(v))
           problems.push(`dark.${k}: must be a hex colour such as "#101418"`);
-        else theme.dark[k] = v;
+        else {
+          theme.dark[k] = v;
+          theme.set!.dark.push(k);
+        }
       }
   }
   const modes = raw['modes'];
@@ -458,20 +471,71 @@ export const CONTRAST_PAIRS: readonly [string, string, string, number][] = [
   ['chart slot 7 on surface', 'cat-7', 'surface', 3],
 ];
 
-/** One line per pair below WCAG AA, in each mode the theme has. Warnings, never failures. */
-export function contrastWarnings(theme: Theme): string[] {
-  const out: string[] = [];
+export interface ContrastResult {
+  mode: Mode;
+  label: string;
+  fg: string;
+  bg: string;
+  /** The ratio, to 2 decimals. */
+  ratio: number;
+  need: number;
+  pass: boolean;
+}
+
+/** Every pair in CONTRAST_PAIRS, measured in each mode the theme has. */
+export function contrastResults(theme: Theme): ContrastResult[] {
+  const out: ContrastResult[] = [];
   for (const mode of theme.modes) {
     const t = { ...derive(theme, mode), ...theme.tokens };
-    for (const [label, fg, bg, need] of CONTRAST_PAIRS) {
-      const [a, b] = [t[fg], t[bg]];
-      if (!a || !b || !HEX.test(a.slice(0, 7)) || !HEX.test(b.slice(0, 7))) continue;
-      const r = contrast(a, b);
-      if (r < need)
-        out.push(
-          `${THEME_FILE}: ${label} in ${mode} mode is ${r.toFixed(2)}:1, below the ${need}:1 WCAG AA needs`,
-        );
+    for (const [label, fgName, bgName, need] of CONTRAST_PAIRS) {
+      const [fg, bg] = [t[fgName], t[bgName]];
+      if (!fg || !bg || !HEX.test(fg.slice(0, 7)) || !HEX.test(bg.slice(0, 7))) continue;
+      const ratio = Math.round(contrast(fg, bg) * 100) / 100;
+      out.push({ mode, label, fg, bg, ratio, need, pass: ratio >= need });
     }
   }
   return out;
+}
+
+/** One line per pair below WCAG AA, in each mode the theme has. Warnings, never failures. */
+export function contrastWarnings(theme: Theme): string[] {
+  return contrastResults(theme)
+    .filter((c) => !c.pass)
+    .map(
+      (c) =>
+        `${THEME_FILE}: ${c.label} in ${c.mode} mode is ${c.ratio.toFixed(2)}:1, below the ${c.need}:1 WCAG AA needs`,
+    );
+}
+
+/** The families of the default theme the page embeds: a theme.json that names its own font drops that one. */
+export function embeddedFonts(theme: Theme): ('sans' | 'mono')[] {
+  const out: ('sans' | 'mono')[] = [];
+  if (theme.brand.fontSans === GEIST_SANS) out.push('sans');
+  if (theme.brand.fontMono === GEIST_MONO) out.push('mono');
+  return out;
+}
+
+/** What the page's Theme dialog shows: each brand token with where it comes from, the modes and the contrast results. */
+export function themeSummary(theme: Theme, file: boolean): unknown {
+  const set = theme.set ?? { brand: [], dark: [] };
+  const keys = [...COLOUR_KEYS, 'fontSans', 'fontMono', 'fontSize', 'radius', 'density'] as const;
+  const derivedDark = theme.modes.includes('dark') ? darkBrand(theme.brand) : undefined;
+  return {
+    file,
+    modes: theme.modes,
+    brand: keys.map((k) => ({
+      key: k,
+      value: String(theme.brand[k]),
+      from: set.brand.includes(k) ? THEME_FILE : 'default',
+    })),
+    dark: derivedDark
+      ? COLOUR_KEYS.map((k) => ({
+          key: k,
+          value: theme.dark[k] ?? derivedDark[k],
+          from: set.dark.includes(k) ? THEME_FILE : 'derived',
+        }))
+      : [],
+    tokens: Object.keys(theme.tokens),
+    contrast: contrastResults(theme),
+  };
 }

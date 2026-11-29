@@ -131,7 +131,7 @@ describe('the theme as CSS', () => {
     expect(css).toContain('--ar-accent: #3050c8;');
     expect(css).toContain('@media (prefers-color-scheme: dark)');
     expect(css).toContain(":root[data-theme='dark']");
-    expect(css).toContain('--ar-font-sans: system-ui');
+    expect(css).toContain("--ar-font-sans: 'Geist', system-ui");
   });
 
   it('writes one palette for a single-mode theme', () => {

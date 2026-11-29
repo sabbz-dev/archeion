@@ -74,6 +74,9 @@
     --ar-asof-max: 18rem;
     --ar-asof-label: 6.2em;
     --ar-dialog-w: 32rem;
+    --ar-dialog-wide: 40rem;
+    /* The What changed list's widest line length. */
+    --ar-changes-max: 56rem;
     --ar-concept-radius: var(--ar-radius-l);
     --ar-board-col: 17rem;
     --ar-agenda-max: 56rem;
