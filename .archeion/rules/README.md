@@ -74,7 +74,7 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.ship-due` | `archeion check` fails when a `decided` or `proposed` rule's `target` is at or below the version the repo's packages are at. Previews never trigger it. |  | decided | target `0.1.0` |
 | `cmd.readme` | `archeion build` writes `rules/README.md`, which is committed: per concept, a table of rules, then each rule's history. |  | decided | target `0.1.0` |
 | `cmd.page` | `archeion build` writes one self-contained page with the registry inlined to `web/index.html` in the Archeion folder, which is gitignored; `archeion serve` serves the same page. |  | decided | target `0.1.0` |
-| `cmd.config` | `archeion.json` holds what's particular to a repo: the title, the ADR folder, the ADR number from which `Rules:` lines are required, the other source folders refs can open, the GitHub owner and repo for links, the theme and the link cap. |  | decided | target `0.1.0` |
+| `cmd.config` | `archeion.json` holds what's particular to a repo: the title, the ADR folder, the ADR number from which `Rules:` lines are required, the other source folders refs can open, the GitHub owner and repo for links, and the link cap. |  | decided | target `0.1.0` |
 | `cmd.sources-valid` | A `sources` kind must be kebab-case and not `adr`, with a folder path as its value, or every command stops with an error; `archeion check` fails on a missing source folder or on two files in one folder that resolve to one name. |  | decided | target `0.1.0` |
 | `cmd.pair` | `archeion check` also pairs ADR changes with registry changes since a base commit; there's no separate command. |  | decided | target `0.1.0` |
 | `cmd.pair-base` | The pairing's base is `state.commit` in `state.json`: the commit as of which the registry matches the ADRs. |  | decided | target `0.1.0` |
@@ -89,6 +89,7 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.pair-read-only` | `archeion check` writes nothing unless it's given `--record`. |  | decided | target `0.1.0` |
 | `cmd.pair-record` | `archeion check --record` writes the current `HEAD` and its commit date to `state.json` after every check passes. |  | decided | target `0.1.0` |
 | `cmd.pair-no-state` | When `state.json` has no commit, outside a git repository, or before the first commit, `archeion check` skips the pairing with a notice and runs the rest. |  | decided | target `0.1.0` |
+| `cmd.theme-contrast` | `archeion build` and `archeion check` warn, and never fail, when a theme's text, muted text, accent text, status colours or chart slots fall below WCAG AA against its background or surface in a mode it supports. |  | decided | target `0.1.0` |
 
 ### `cmd.skill`
 
@@ -375,7 +376,7 @@ History:
 
 - **Code:** `src/config.ts`
 - **Related:** `view.modules`
-- **Why:** Where a repo keeps its RFCs and plans is particular to it.
+- **Why:** The theme moved to its own file, `theme.json`.
 
 History:
 
@@ -384,6 +385,7 @@ History:
 - 2026-11-28 · clarified · [ADR 0004 · 5. The config](../../docs/adr/0004-checks-and-generated-files.md#5-the-config) · Moved from isoloop into Archeion, worded for any repo. Before: One config file holds what's particular to a repo: the title, the rules and ADR folders, the ADR number from which `Rules:` lines are required, the GitHub owner and repo for links, and where the page is written.
 - 2026-11-29 · amended · [ADR 0004 · Amended 2026-11-29: source documents](../../docs/adr/0004-checks-and-generated-files.md#amended-2026-11-29-source-documents) · Where a repo keeps its RFCs and plans is particular to it. Before: `archeion.json` holds what's particular to a repo: the title, the ADR folder, the ADR number from which `Rules:` lines are required, the GitHub owner and repo for links, the theme and the link cap.
 - 2026-11-29 · built · [#18](https://github.com/sabbz-dev/archeion/issues/18) · The config takes sources from this PR.
+- 2026-11-29 · amended · [ADR 0006 · Amended 2026-11-29: themes and brand tokens](../../docs/adr/0006-design-system.md#amended-2026-11-29-themes-and-brand-tokens) · The theme moved to its own file, `theme.json`. Before: `archeion.json` holds what's particular to a repo: the title, the ADR folder, the ADR number from which `Rules:` lines are required, the other source folders refs can open, the GitHub owner and repo for links, the theme and the link cap.
 
 ### `cmd.sources-valid`
 
@@ -529,6 +531,14 @@ History:
 - 2026-11-29 · decided · [ADR 0007 · 7. No base, no pairing](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#7-no-base-no-pairing) · A registry made without `/archeion init` has no base yet; failing would block it.
 - 2026-11-29 · built · [#17](https://github.com/sabbz-dev/archeion/issues/17) · Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts.
 - 2026-11-29 · amended · [ADR 0007 · Amended 2026-11-29: the history the check needs](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#amended-2026-11-29-the-history-the-check-needs) · Without a repository or a first commit there is nothing to pair against; the rest of the check still holds. Built in #17. Before: When `state.json` has no commit, `archeion check` skips the pairing with a notice naming `--record`, and runs the rest.
+
+### `cmd.theme-contrast`
+
+- **Why:** A repo's own colours aren't tested unless the tool tests them, and a warning leaves the choice with the repo.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0006 · Amended 2026-11-29: themes and brand tokens](../../docs/adr/0006-design-system.md#amended-2026-11-29-themes-and-brand-tokens) · A repo's own colours aren't tested unless the tool tests them, and a warning leaves the choice with the repo.
 
 ## Format
 
@@ -829,20 +839,41 @@ The tabs of the page and the links between rules. Prefix `view`.
 
 | Rule | Statement | Values | Status | Version |
 | --- | --- | --- | --- | --- |
-| `view.tabs` | The rules page has six tabs, routed by the URL's hash: Board, Agenda, Hive, Keywords, Timeline and Sources. | `6 tabs` | decided | target `0.1.0` |
-| `view.modules` | Each tab is its own module next to a small shell that holds the tabs, the shared filters, the theme and the rule drawer, and the build inlines them all into one page. |  | decided | target `0.1.0` |
-| `view.hive` | The Hive tab draws one axis per concept and a dot per rule, ordered by first event date and coloured by status, with links as curves between axes. |  | decided | target `0.1.0` |
-| `view.keywords` | The Keywords tab holds the keyword glossary, each keyword with its definition and its rules by concept, and the keyword map, which joins keywords that tag the same rules. |  | decided | target `0.1.0` |
-| `view.timeline` | The Timeline tab shows every event in one lane per concept, by date, with release tags as lines, and a Churn heatmap counts `amended`, `clarified` and `corrected` events per concept and day. |  | decided | target `0.1.0` |
-| `view.sources` | The Sources tab shows which ADRs feed which concepts, a treemap of the `code` paths rules cite, and a Health list of where the registry is weak. |  | decided | target `0.1.0` |
-| `view.as-of` | Board, Agenda and Hive have an "as of" option that rebuilds each rule as it stood on a chosen date or release, and a diff that lists what changed between two points. |  | decided | target `0.1.0` |
+| `view.tabs` | The rules page has six tabs, routed by the URL's hash: Board, Agenda, Hive, Keywords, Timeline and Sources. | `6 tabs` | superseded |  |
+| `view.modules` | Each tab is its own module next to a shell that holds the top bar, the filter drawer and the rule panel, and the build inlines them all into one page. |  | decided | target `0.1.0` |
+| `view.hive` | The Hive tab draws one axis per concept and a dot per rule, ordered by first event date and coloured by status, with links that cross concepts as curves between axes. |  | decided | target `0.1.0` |
+| `view.keywords` | The Keywords tab holds the keyword glossary, each keyword with its definition and its rules by concept, and the keyword map, which joins keywords that tag the same rules. |  | superseded |  |
+| `view.timeline` | The Timeline tab is a table, one row per concept and one column per day with release days marked, in two modes: Events, each mark coloured by one of five event families, and Churn, a 5-step heat ramp of `amended`, `clarified` and `corrected` events. |  | decided | target `0.1.0` |
+| `view.sources` | The Sources tab shows which ADRs feed which concepts, a treemap of the `code` paths rules cite, and a Health list of where the registry is weak. |  | superseded |  |
+| `view.as-of` | As of sits in the top bar and every tab follows it: a slider rebuilds each rule as it stood on a chosen day, and a diff lists what changed between two points. |  | decided | target `0.1.0` |
 | `view.as-of-limits` | "As of" places a whole day at once, since events have no time; earlier wording comes from `prev`, which is free text; only the statement and the status have a history. |  | decided | target `0.1.0` |
 | `view.links` | Links between rules are derived when the page is built, in four kinds: `related` and `supersededBy`, the same ADR section, a shared symbol, and a shared `code` path. | `4 kinds` | decided | target `0.1.0` |
 | `view.link-cap` | A key shared by more than 12 rules makes no links; the page lists it instead. | `12 rules` | decided | target `0.1.0` |
 | `view.link-weight` | A link from a key shared by n rules weighs 1/(n−1), so a narrow key counts more than a broad one. | `1/(n−1)` | decided | target `0.1.0` |
+| `view.page-stays` | The page stays one self-contained HTML file with the registry inlined, with no UI framework or chart library and colours and sizes only from tokens; the build-time model and `rules.json` don't change. |  | decided | target `0.1.0` |
+| `view.five-tabs` | The page has five tabs, routed by the URL's hash: Board, Agenda, Hive, Map and Timeline, and one tab fills the main column at a time. |  | decided | target `0.1.0` |
+| `view.top-bar` | The top bar has two rows: the title, search and the theme controls, then the tabs with As of at the right; search is always visible, and at phone width the filters open from a button there. |  | decided | target `0.1.0` |
+| `view.drawer` | Filters sit in a drawer on the left that minimises to a rail showing how many filters are active: one per chosen concept, one for a keyword, and one when the status set isn't the default. |  | decided | target `0.1.0` |
+| `view.status-filter` | The default status set is active, decided and proposed, and a hidden status is filtered out rather than shown dimmed. |  | decided | target `0.1.0` |
+| `view.keywords-facet` | Keywords are a facet in the filter drawer, with their definitions and a find box, listing only keywords that tag a visible rule; choosing one narrows every tab. |  | decided | target `0.1.0` |
+| `view.panel` | Choosing a rule on any tab opens it in one panel on the right, beside the main column on a wide screen and over the page below 1180 pixels; Escape closes it, and every rule has a link of its own. |  | decided | target `0.1.0` |
+| `view.panel-sections` | The rule panel shows, in order: History (each event with its why and source, and the wording before each amendment), Related, Connected (by link kind, at most 24 per kind), Keywords and Sources. |  | decided | target `0.1.0` |
+| `view.panel-sources` | The rule panel's Sources section lists the ADR sections the rule was decided in, its `code` paths, and the health checks that name it, or "no warnings". |  | decided | target `0.1.0` |
+| `view.board` | The Board shows concepts as collapsible columns and rules as cards, each card with its status, its values as code and a "changed since" mark. |  | decided | target `0.1.0` |
+| `view.status-shapes` | Status shows by shape as well as colour: a solid dot for active, a ring for decided, a dashed ring for proposed, a struck mark for rejected or withdrawn, and a square for superseded. |  | decided | target `0.1.0` |
+| `view.agenda` | The Agenda lists events newest first, grouped by day or by release, in pages, and stops at the As of date when it's in the past. |  | decided | target `0.1.0` |
+| `view.map` | The Map draws every rule as a point and each concept as a region placed near the concepts it links to most, with its most connected rules at its centre; it pans, zooms, goes to a region by name, and arrow keys move to the nearest rule. |  | decided | target `0.1.0` |
+| `view.link-defaults` | Hive and Map start with `related` and same-ADR-section links on, and shared-symbol and shared-code links off; the reader turns each kind on and off. |  | decided | target `0.1.0` |
+| `view.as-of-steps` | The As of slider steps over the days that have events; `[` and `]` step it, and "Back to today" shows whenever it isn't today. |  | decided | target `0.1.0` |
+| `view.keys` | Keys: `1` to `5` choose a tab, `/` searches, `j` and `k` step through rules, `f` opens or minimises the drawer, `t` switches a chart to its table, Escape closes the panel and `?` lists every key. |  | decided | target `0.1.0` |
+| `view.chart-tables` | Every chart, Hive, Map and Timeline, has a keyboard path and a table that shows the same data. |  | decided | target `0.1.0` |
+| `view.breakpoints` | Below 1180 pixels the rule panel covers the page, and below 760 pixels the drawer opens over the page behind a scrim. |  | decided | target `0.1.0` |
+| `view.scale` | The page stays responsive at 2,000 rules, and its colours meet WCAG AA in every theme and mode Archeion ships. |  | decided | target `0.1.0` |
+| `view.theme-dialog` | The page has a theme dialog that shows the theme in use as `theme.json`, lets a reader try changes live with a table of contrast results, rejects unknown keys and saves nothing. |  | decided | target `0.1.0` |
 
 ### `view.tabs`
 
+- **Superseded by:** `view.five-tabs`
 - **Related:** `cmd.page`, `view.modules`
 - **Why:** The prototypes showed each question needs its own view: what holds, what changed, what connects, which ideas cut across, when, and where from.
 
@@ -850,33 +881,37 @@ History:
 
 - 2026-11-28 · decided · [ADR 0005 · 1. Six tabs](../../docs/adr/0005-views.md#1-six-tabs) · The prototypes showed each question needs its own view: what holds, what changed, what connects, which ideas cut across, when, and where from.
 - 2026-11-28 · built · [isoloop/isoloop#515](https://github.com/isoloop/isoloop/issues/515) · All six tabs are on the page from this PR, which added the last one, Sources.
+- 2026-11-29 · superseded · [ADR 0008 · 2. Five tabs, one column at a time](../../docs/adr/0008-the-page.md#2-five-tabs-one-column-at-a-time) · Five tabs, one column at a time: Keywords became a drawer facet and Sources part of the rule panel.
 
 ### `view.modules`
 
 - **Code:** `src/board/shell.js`, `src/board/views/`
 - **Related:** `view.tabs`, `cmd.page`
-- **Why:** Moved from isoloop into Archeion, worded for any repo.
+- **Why:** The shell now holds a top bar, a drawer and a panel instead of tabs, filters and a drawer.
 
 History:
 
 - 2026-11-28 · decided · [ADR 0005 · 1. Six tabs](../../docs/adr/0005-views.md#1-six-tabs) · Views are built and changed one at a time without touching the others.
 - 2026-11-28 · built · [isoloop/isoloop#510](https://github.com/isoloop/isoloop/issues/510) · In force from the PR that built Archeion's design system, the page shell and the build-time model.
 - 2026-11-28 · clarified · [ADR 0005 · 1. Six tabs](../../docs/adr/0005-views.md#1-six-tabs) · Moved from isoloop into Archeion, worded for any repo. Before: Each tab is its own module next to a small shell that holds the tabs, the shared filters, the theme and the rule drawer, and `rules:board` inlines them into one self-contained page.
+- 2026-11-29 · amended · [ADR 0008 · 2. Five tabs, one column at a time](../../docs/adr/0008-the-page.md#2-five-tabs-one-column-at-a-time) · The shell now holds a top bar, a drawer and a panel instead of tabs, filters and a drawer. Before: Each tab is its own module next to a small shell that holds the tabs, the shared filters, the theme and the rule drawer, and the build inlines them all into one page.
 
 ### `view.hive`
 
 - **Code:** `src/board/views/hive.js`, `src/board/views/hive.css`
 - **Related:** `view.links`, `view.tabs`
-- **Why:** It shows which concepts connect, and exploring one rule's links by hover reads well.
+- **Why:** Links inside one concept are left out, since they lie along one axis.
 
 History:
 
 - 2026-11-28 · decided · [ADR 0005 · 2. Hive](../../docs/adr/0005-views.md#2-hive) · It shows which concepts connect, and exploring one rule's links by hover reads well.
 - 2026-11-28 · built · [isoloop/isoloop#511](https://github.com/isoloop/isoloop/issues/511) · The Hive tab is on the board, built on the design system and the model's links.
+- 2026-11-29 · amended · [ADR 0008 · 8. Hive](../../docs/adr/0008-the-page.md#8-hive) · Links inside one concept are left out, since they lie along one axis. Before: The Hive tab draws one axis per concept and a dot per rule, ordered by first event date and coloured by status, with links as curves between axes.
 
 ### `view.keywords`
 
 - **Code:** `src/board/views/keywords.js`, `src/model.ts`
+- **Superseded by:** `view.keywords-facet`
 - **Related:** `fmt.keywords`, `view.tabs`
 - **Why:** Keywords group ideas that cut across concepts, and the map shows how those ideas cluster.
 
@@ -884,21 +919,24 @@ History:
 
 - 2026-11-28 · decided · [ADR 0005 · 3. Keywords](../../docs/adr/0005-views.md#3-keywords) · Keywords group ideas that cut across concepts, and the map shows how those ideas cluster.
 - 2026-11-28 · built · [isoloop/isoloop#514](https://github.com/isoloop/isoloop/issues/514) · The Keywords tab is in force from this PR.
+- 2026-11-29 · superseded · [ADR 0008 · 4. The filter drawer](../../docs/adr/0008-the-page.md#4-the-filter-drawer) · Keywords became a facet in the filter drawer; the keyword map isn't carried over.
 
 ### `view.timeline`
 
 - **Code:** `src/board/views/timeline.js`, `src/board/ds/events.js`
 - **Related:** `view.tabs`
-- **Why:** It shows when decisions were made and where they keep changing.
+- **Why:** As a table, the Timeline is its own keyboard path: arrow keys between cells, Enter lists a cell's events.
 
 History:
 
 - 2026-11-28 · decided · [ADR 0005 · 4. Timeline](../../docs/adr/0005-views.md#4-timeline) · It shows when decisions were made and where they keep changing.
 - 2026-11-28 · built · [isoloop/isoloop#512](https://github.com/isoloop/isoloop/issues/512) · The Timeline tab, with Churn, built on the design system.
+- 2026-11-29 · amended · [ADR 0008 · 11. Timeline](../../docs/adr/0008-the-page.md#11-timeline) · As a table, the Timeline is its own keyboard path: arrow keys between cells, Enter lists a cell's events. Before: The Timeline tab shows every event in one lane per concept, by date, with release tags as lines, and a Churn heatmap counts `amended`, `clarified` and `corrected` events per concept and day.
 
 ### `view.sources`
 
 - **Code:** `src/board/views/sources.js`, `src/model.ts`, `src/board/ds/chart.js`
+- **Superseded by:** `view.panel-sources`
 - **Related:** `view.tabs`
 - **Why:** It shows where facts come from, where they live in the code, and what the registry is missing.
 
@@ -906,17 +944,19 @@ History:
 
 - 2026-11-28 · decided · [ADR 0005 · 5. Sources](../../docs/adr/0005-views.md#5-sources) · It shows where facts come from, where they live in the code, and what the registry is missing.
 - 2026-11-28 · built · [isoloop/isoloop#515](https://github.com/isoloop/isoloop/issues/515) · The Sources tab, with Code and Health, is in force from this PR.
+- 2026-11-29 · superseded · [ADR 0008 · 5. The rule panel](../../docs/adr/0008-the-page.md#5-the-rule-panel) · Sources became a section of the rule panel; the ADR-to-concept view, the code treemap and the registry-wide Health list aren't carried over.
 
 ### `view.as-of`
 
 - **Code:** `src/model.ts`, `src/board/shell.js`
 - **Related:** `view.as-of-limits`
-- **Why:** Seeing what held at a release, and what changed since, answers what a release changed in facts rather than commits.
+- **Why:** A reader looking at a past day sees it on every tab, not only Board, Agenda and Hive.
 
 History:
 
 - 2026-11-28 · decided · [ADR 0005 · 6. As of](../../docs/adr/0005-views.md#6-as-of) · Seeing what held at a release, and what changed since, answers what a release changed in facts rather than commits.
 - 2026-11-28 · built · [isoloop/isoloop#513](https://github.com/isoloop/isoloop/issues/513) · The "as of" option and the Changes panel are built on Board, Agenda and Hive.
+- 2026-11-29 · amended · [ADR 0008 · 12. As of](../../docs/adr/0008-the-page.md#12-as-of) · A reader looking at a past day sees it on every tab, not only Board, Agenda and Hive. Before: Board, Agenda and Hive have an "as of" option that rebuilds each rule as it stood on a chosen date or release, and a diff that lists what changed between two points.
 
 ### `view.as-of-limits`
 
@@ -962,47 +1002,215 @@ History:
 - 2026-11-28 · decided · [ADR 0005 · 7. Links](../../docs/adr/0005-views.md#7-links) · Broad keys still connect rules, but a pair that shares a rare key is the stronger tie.
 - 2026-11-28 · built · [isoloop/isoloop#510](https://github.com/isoloop/isoloop/issues/510) · In force from the PR that built Archeion's design system, the page shell and the build-time model.
 
+### `view.page-stays`
+
+- **Why:** The redesign changes the page, not what it's built from or how it ships.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0008 · 1. What stays](../../docs/adr/0008-the-page.md#1-what-stays) · The redesign changes the page, not what it's built from or how it ships.
+
+### `view.five-tabs`
+
+- **Why:** The first Workbench put too much on one screen to follow; one column at a time keeps each view readable.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0008 · 2. Five tabs, one column at a time](../../docs/adr/0008-the-page.md#2-five-tabs-one-column-at-a-time) · The first Workbench put too much on one screen to follow; one column at a time keeps each view readable.
+
+### `view.top-bar`
+
+- **Why:** Search and the time a reader is looking at belong on every tab.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0008 · 3. The top bar](../../docs/adr/0008-the-page.md#3-the-top-bar) · Search and the time a reader is looking at belong on every tab.
+
+### `view.drawer`
+
+- **Why:** Filters stay one click away without taking the main column's width.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0008 · 4. The filter drawer](../../docs/adr/0008-the-page.md#4-the-filter-drawer) · Filters stay one click away without taking the main column's width.
+
+### `view.status-filter`
+
+- **Why:** Dimmed rules still cost the reader attention; hidden ones don't.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0008 · 4. The filter drawer](../../docs/adr/0008-the-page.md#4-the-filter-drawer) · Dimmed rules still cost the reader attention; hidden ones don't.
+
+### `view.keywords-facet`
+
+- **Why:** A keyword is a way to narrow what any tab shows, not a view of its own.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0008 · 4. The filter drawer](../../docs/adr/0008-the-page.md#4-the-filter-drawer) · A keyword is a way to narrow what any tab shows, not a view of its own.
+
+### `view.panel`
+
+- **Why:** The selected rule follows the reader from tab to tab without losing their place.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0008 · 5. The rule panel](../../docs/adr/0008-the-page.md#5-the-rule-panel) · The selected rule follows the reader from tab to tab without losing their place.
+
+### `view.panel-sections`
+
+- **Why:** Everything known about one rule in one place, with its story first.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0008 · 5. The rule panel](../../docs/adr/0008-the-page.md#5-the-rule-panel) · Everything known about one rule in one place, with its story first.
+
+### `view.panel-sources`
+
+- **Why:** Where a fact comes from and lives is read per rule, so it moves from its own tab into the panel.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0008 · 5. The rule panel](../../docs/adr/0008-the-page.md#5-the-rule-panel) · Where a fact comes from and lives is read per rule, so it moves from its own tab into the panel.
+
+### `view.board`
+
+- **Why:** The maintainer wanted the Board kept as it was, restyled.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0008 · 6. Board](../../docs/adr/0008-the-page.md#6-board) · The maintainer wanted the Board kept as it was, restyled.
+
+### `view.status-shapes`
+
+- **Why:** Colour alone fails readers who can't tell the colours apart, and fails in print.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0008 · 6. Board](../../docs/adr/0008-the-page.md#6-board) · Colour alone fails readers who can't tell the colours apart, and fails in print.
+
+### `view.agenda`
+
+- **Why:** The Agenda idea is kept: what happened, in order.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0008 · 7. Agenda](../../docs/adr/0008-the-page.md#7-agenda) · The Agenda idea is kept: what happened, in order.
+
+### `view.map`
+
+- **Why:** The connections as a page of their own, taken from the Map prototype.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0008 · 9. Map](../../docs/adr/0008-the-page.md#9-map) · The connections as a page of their own, taken from the Map prototype.
+
+### `view.link-defaults`
+
+- **Why:** All four kinds at once draw up to 2,139 links on isoloop's registry, too many to read.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0008 · 10. Link kinds shown by default](../../docs/adr/0008-the-page.md#10-link-kinds-shown-by-default) · All four kinds at once draw up to 2,139 links on isoloop's registry, too many to read.
+
+### `view.as-of-steps`
+
+- **Why:** Days without events change nothing, so stepping over them saves the reader's time.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0008 · 12. As of](../../docs/adr/0008-the-page.md#12-as-of) · Days without events change nothing, so stepping over them saves the reader's time.
+
+### `view.keys`
+
+- **Why:** Built for the keyboard from the start.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0008 · 13. Keyboard and tables](../../docs/adr/0008-the-page.md#13-keyboard-and-tables) · Built for the keyboard from the start.
+
+### `view.chart-tables`
+
+- **Why:** A chart a screen reader or keyboard can't use hides the registry from some readers; this was planned for 0.4.0 and comes in now.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0008 · 13. Keyboard and tables](../../docs/adr/0008-the-page.md#13-keyboard-and-tables) · A chart a screen reader or keyboard can't use hides the registry from some readers; this was planned for 0.4.0 and comes in now.
+
+### `view.breakpoints`
+
+- **Why:** The widths where the prototype stopped fitting side by side.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0008 · 14. Narrow screens and size](../../docs/adr/0008-the-page.md#14-narrow-screens-and-size) · The widths where the prototype stopped fitting side by side.
+
+### `view.scale`
+
+- **Why:** Planned for 0.4.0 and brought into the redesign, since adding them later means reworking it.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0008 · 14. Narrow screens and size](../../docs/adr/0008-the-page.md#14-narrow-screens-and-size) · Planned for 0.4.0 and brought into the redesign, since adding them later means reworking it.
+
+### `view.theme-dialog`
+
+- **Why:** Matching a host site is quicker with the page open and the effect visible.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0008 · 15. The theme dialog](../../docs/adr/0008-the-page.md#15-the-theme-dialog) · Matching a host site is quicker with the page open and the effect visible.
+
 ## Design system
 
 Tokens, components, layout, type and charts behind the page. Prefix `ds`.
 
 | Rule | Statement | Values | Status | Version |
 | --- | --- | --- | --- | --- |
-| `ds.tokens` | Design tokens come in three layers: primitives, semantic tokens and component tokens. Components read only semantic and component tokens, and a theme changes only the semantic layer. | `3 layers` | decided | target `0.1.0` |
-| `ds.chart-slots` | Charts have 8 categorical colour slots, and a chart with more than 8 categories groups the rest. | `8 slots` | decided | target `0.1.0` |
+| `ds.tokens` | Design tokens come in three layers: primitives, semantic tokens and component tokens. Components read only semantic and component tokens; a theme sets brand tokens, from which the rest are derived, and may override any semantic or component token. | `3 layers` | decided | target `0.1.0` |
+| `ds.chart-slots` | Charts have 8 categorical colour slots, by default 8 hues 45° apart around the accent at a fixed OKLCH lightness per mode (0.55 light, 0.76 dark), overridable as a set; a chart with more than 8 categories groups the rest. | `8 slots` | decided | target `0.1.0` |
 | `ds.literal-ban` | CI fails on a colour, a font size, a font family or a spacing value written in a component or a view, and on any number other than 0, 1 or 2 in the page's scripts, outside the token files and the themes. |  | decided | target `0.1.0` |
 | `ds.literal-ok` | A number in the page's scripts that isn't geometry passes only with `// literal-ok: <reason>` on its line, or inside a `literal-ok-start: <reason>` and `literal-ok-end` block; a marker without a reason, or on a line with no number, fails. |  | decided | target `0.1.0` |
 | `ds.components` | Components are plain functions that return HTML through an `html` tagged template, which escapes every value; `raw()` marks HTML that's already safe. There's no framework. |  | decided | target `0.1.0` |
 | `ds.layout` | Layout uses four primitives, Stack, Cluster, Grid and Split, spaced with `gap`; a component never sets its own outer margin. | `4 primitives` | decided | target `0.1.0` |
-| `ds.type-scale` | Type has a 5-step scale (xs, s, m, l, xl) with tabular numbers where digits line up; data views stay at the m step or below. The default font is the system stack, and a theme may swap in a webfont. | `5 steps` | decided | target `0.1.0` |
+| `ds.type-scale` | Type has a 5-step scale (xs, s, m, l, xl) with tabular numbers where digits line up; data views stay at the m step or below. The fonts are brand tokens; the default is Geist and Geist Mono with a system-font fallback. | `5 steps` | decided | target `0.1.0` |
 | `ds.chart-toolkit` | Charts share one toolkit: scales, axes, a legend, a tooltip and SVG helpers. |  | decided | target `0.1.0` |
 | `ds.css-layers` | CSS uses `@layer` (reset, tokens, base, layout, components, views), each class is prefixed with its owner, a component or a view, and there are no utility classes. |  | decided | target `0.1.0` |
 | `ds.prefix` | Tokens use the prefix `--ar-` and classes `.ar-`, from Archeion's name. | `--ar-`, `ar-` | decided | target `0.1.0` |
 | `ds.specimen` | `archeion build --specimen` writes a page with every token, type step, layout primitive, component and chart part. |  | decided | target `0.1.0` |
 | `ds.tests` | The design system is tested for WCAG AA contrast in both themes, for the literal ban, with unit tests per component, and with a headless smoke test of every view and the specimen at 2 widths in both themes; there are no pixel snapshots. |  | decided | target `0.1.0` |
+| `ds.theme-file` | A repo's theme is `.archeion/theme.json`, JSON only and optional, merged key by key over the default theme shipped in the package; CSS theme files and the `theme` key in `archeion.json` are removed. |  | decided | target `0.1.0` |
+| `ds.theme-sections` | `theme.json` has four sections: `brand` (light brand tokens), `dark` (optional dark brand tokens), `modes` (the modes it supports) and `tokens` (any semantic or component token by name); `archeion check` fails on an unknown key or an invalid value. |  | decided | target `0.1.0` |
+| `ds.brand-tokens` | A theme sets 15 brand tokens: background, surface, text, muted text, border, accent, accent text, success, warning, danger, sans font, mono font, base font size, radius and density; every other token is derived from them. |  | decided | target `0.1.0` |
+| `ds.modes` | Light is required; without `dark` the page derives dark from the light tokens, and a theme whose `modes` names one mode shows only that mode, with the theme switch hidden. |  | decided | target `0.1.0` |
+| `ds.default-theme` | The default theme uses Geist and Geist Mono, a blue accent, a 14-pixel base size, a 6-pixel radius and roomy density, which spaces the page 1.3 times as wide as compact. |  | decided | target `0.1.0` |
+| `ds.host-look` | The page fits a host site as a standalone file, themed to match and served under the host's path with `build --base`; mounting it inside a host page is left to a later decision. |  | decided | target `0.1.0` |
 
 ### `ds.tokens`
 
 - **Code:** `src/board/ds/tokens.css`
 - **Related:** `ds.literal-ban`
-- **Why:** Moved from isoloop into Archeion, worded for any repo.
+- **Why:** So a repo can match its own site by setting a few values.
 
 History:
 
 - 2026-11-28 · decided · [ADR 0006 · 1. Three layers of tokens](../../docs/adr/0006-design-system.md#1-three-layers-of-tokens) · One place per kind of decision: raw values, what a value is for, and what one component uses.
 - 2026-11-28 · built · [isoloop/isoloop#510](https://github.com/isoloop/isoloop/issues/510) · In force from the PR that built Archeion's design system, the page shell and the build-time model.
 - 2026-11-28 · clarified · [ADR 0006 · 1. Three layers of tokens](../../docs/adr/0006-design-system.md#1-three-layers-of-tokens) · Moved from isoloop into Archeion, worded for any repo. Before: Design tokens come in three layers: primitives, semantic tokens and component tokens. Components read only semantic and component tokens, and themes change only the semantic layer.
+- 2026-11-29 · amended · [ADR 0006 · Amended 2026-11-29: themes and brand tokens](../../docs/adr/0006-design-system.md#amended-2026-11-29-themes-and-brand-tokens) · So a repo can match its own site by setting a few values. Before: Design tokens come in three layers: primitives, semantic tokens and component tokens. Components read only semantic and component tokens, and a theme changes only the semantic layer.
 
 ### `ds.chart-slots`
 
 - **Code:** `src/board/ds/chart.js`
 - **Related:** `ds.chart-toolkit`
-- **Why:** More than 8 colours can't be told apart reliably.
+- **Why:** Slots derived from the accent work against whatever background a theme sets.
 
 History:
 
 - 2026-11-28 · decided · [ADR 0006 · 2. Eight chart slots](../../docs/adr/0006-design-system.md#2-eight-chart-slots) · More than 8 colours can't be told apart reliably.
 - 2026-11-28 · built · [isoloop/isoloop#510](https://github.com/isoloop/isoloop/issues/510) · In force from the PR that built Archeion's design system, the page shell and the build-time model.
+- 2026-11-29 · amended · [ADR 0006 · Amended 2026-11-29: themes and brand tokens](../../docs/adr/0006-design-system.md#amended-2026-11-29-themes-and-brand-tokens) · Slots derived from the accent work against whatever background a theme sets. Before: Charts have 8 categorical colour slots, and a chart with more than 8 categories groups the rest.
 
 ### `ds.literal-ban`
 
@@ -1054,12 +1262,13 @@ History:
 ### `ds.type-scale`
 
 - **Code:** `src/board/ds/tokens.css`
-- **Why:** Dense data reads better small and aligned, and a system font needs no download.
+- **Why:** The default theme is the Workbench look the maintainer chose.
 
 History:
 
 - 2026-11-28 · decided · [ADR 0006 · 6. Type](../../docs/adr/0006-design-system.md#6-type) · Dense data reads better small and aligned, and a system font needs no download.
 - 2026-11-28 · built · [isoloop/isoloop#510](https://github.com/isoloop/isoloop/issues/510) · In force from the PR that built Archeion's design system, the page shell and the build-time model.
+- 2026-11-29 · amended · [ADR 0006 · Amended 2026-11-29: themes and brand tokens](../../docs/adr/0006-design-system.md#amended-2026-11-29-themes-and-brand-tokens) · The default theme is the Workbench look the maintainer chose. Before: Type has a 5-step scale (xs, s, m, l, xl) with tabular numbers where digits line up; data views stay at the m step or below. The default font is the system stack, and a theme may swap in a webfont.
 
 ### `ds.chart-toolkit`
 
@@ -1117,3 +1326,51 @@ History:
 
 - 2026-11-28 · decided · [ADR 0006 · 9. Specimen and tests](../../docs/adr/0006-design-system.md#9-specimen-and-tests) · These catch what breaks in practice (unreadable colours, drift, broken markup, overflow, errors) without snapshots that fail on every intended change.
 - 2026-11-28 · built · [isoloop/isoloop#510](https://github.com/isoloop/isoloop/issues/510) · In force from the PR that built Archeion's design system, the page shell and the build-time model.
+
+### `ds.theme-file`
+
+- **Why:** JSON runs no code and can be checked without a library, and a partial file keeps up with improvements to the default.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0006 · Amended 2026-11-29: themes and brand tokens](../../docs/adr/0006-design-system.md#amended-2026-11-29-themes-and-brand-tokens) · JSON runs no code and can be checked without a library, and a partial file keeps up with improvements to the default.
+
+### `ds.theme-sections`
+
+- **Why:** A small, checked shape covers the common case and the escape hatch.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0006 · Amended 2026-11-29: themes and brand tokens](../../docs/adr/0006-design-system.md#amended-2026-11-29-themes-and-brand-tokens) · A small, checked shape covers the common case and the escape hatch.
+
+### `ds.brand-tokens`
+
+- **Why:** Matching a site by setting 140 tokens means nobody does it; 15 takes minutes with the site open beside it.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0006 · Amended 2026-11-29: themes and brand tokens](../../docs/adr/0006-design-system.md#amended-2026-11-29-themes-and-brand-tokens) · Matching a site by setting 140 tokens means nobody does it; 15 takes minutes with the site open beside it.
+
+### `ds.modes`
+
+- **Why:** Many docs sites are light-only, and a page that turns dark there looks foreign.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0006 · Amended 2026-11-29: themes and brand tokens](../../docs/adr/0006-design-system.md#amended-2026-11-29-themes-and-brand-tokens) · Many docs sites are light-only, and a page that turns dark there looks foreign.
+
+### `ds.default-theme`
+
+- **Why:** The Workbench look, one step roomier, since the first build felt packed.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0006 · Amended 2026-11-29: themes and brand tokens](../../docs/adr/0006-design-system.md#amended-2026-11-29-themes-and-brand-tokens) · The Workbench look, one step roomier, since the first build felt packed.
+
+### `ds.host-look`
+
+- **Why:** Theming the standalone page gets most of the way; an embed brings CSS isolation and routing inside someone else's page.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0006 · Amended 2026-11-29: themes and brand tokens](../../docs/adr/0006-design-system.md#amended-2026-11-29-themes-and-brand-tokens) · Theming the standalone page gets most of the way; an embed brings CSS isolation and routing inside someone else's page.
