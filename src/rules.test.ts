@@ -45,7 +45,7 @@ import {
   type Rule,
   slug,
 } from './registry.ts';
-import { ship } from './ship.ts';
+import { inDateOrder, ship } from './ship.ts';
 
 const ADR_7 = `# ADR 0007: Bus worker supervision
 
@@ -733,6 +733,13 @@ describe('rules:build', () => {
   });
 });
 
+const dated = (date: string, type: Rule['events'][number]['type']) => ({
+  type,
+  date,
+  ref: '#1',
+  why: 'x',
+});
+
 describe('rules:ship', () => {
   it('turns a target into since, adds a shipped event, and passes the check after', () => {
     const reg = registry();
@@ -751,6 +758,33 @@ describe('rules:ship', () => {
       why: 'First released in 0.2.0.',
     });
     expect(messages(input(reg, { version: '0.2.0' }))).toEqual([]);
+  });
+
+  it('puts a backdated shipped event in date order, so the check still passes', () => {
+    const reg = registry();
+    ship(reg, '0.2.0', '2026-11-20');
+    const r = rulesIn(reg.files[0]!.data)[1]!;
+    expect(r.events.map((e) => `${e.date} ${e.type}`)).toEqual([
+      '2026-11-20 shipped',
+      '2026-11-24 decided',
+      '2026-11-24 built',
+    ]);
+    expect(messages(input(reg, { version: '0.2.0' }))).toEqual([]);
+  });
+
+  it('inserts an event after every event dated on or before it', () => {
+    const events = [dated('2026-01-01', 'decided'), dated('2026-02-01', 'built')];
+    expect(inDateOrder(events, dated('2026-02-01', 'shipped')).map((e) => e.type)).toEqual([
+      'decided',
+      'built',
+      'shipped',
+    ]);
+    expect(inDateOrder(events, dated('2026-01-15', 'shipped')).map((e) => e.type)).toEqual([
+      'decided',
+      'shipped',
+      'built',
+    ]);
+    expect(inDateOrder(events, dated('2026-03-01', 'shipped')).at(-1)!.type).toBe('shipped');
   });
 
   it('skips repo rules', () => {
