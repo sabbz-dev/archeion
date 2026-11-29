@@ -17,11 +17,13 @@ import {
   readmePath,
   readAdrs,
   readRegistry,
+  readSources,
   refLabel,
   refUrl,
   type Registry,
   type Rule,
   rulesDir,
+  type Sources,
   rulesOf,
 } from './registry.ts';
 
@@ -37,24 +39,28 @@ const SCRIPTS_MARK = '/*SCRIPTS*/';
 
 const cell = (s: string): string => s.replace(/\|/g, '\\|').replace(/\n/g, ' ');
 
-function refMd(raw: string, adrs: Map<string, Adr>): string {
+function refMd(raw: string, adrs: Map<string, Adr>, sources: Sources): string {
   const ref = parseRef(raw);
   if (!ref) return cell(raw);
-  const url = refUrl(ref, adrs, true);
-  const label = refLabel(ref, adrs);
+  const url = refUrl(ref, adrs, true, sources);
+  const label = refLabel(ref, adrs, sources);
   return url ? `[${cell(label)}](${url})` : cell(label);
 }
 
 function versionCell(r: Rule, adrs: Map<string, Adr>): string {
   const built = inForce(r);
-  if (built) return `in force since ${refMd(built.ref, adrs)}`;
+  if (built) return `in force since ${refMd(built.ref, adrs, new Map())}`;
   if (r.since) return `since \`${r.since}\``;
   if (r.target) return `target \`${r.target}\``;
   return '';
 }
 
 /** The README: one section per concept, a table, then each rule's history. */
-export function renderReadme(reg: Registry, adrs: Map<string, Adr>): string {
+export function renderReadme(
+  reg: Registry,
+  adrs: Map<string, Adr>,
+  sources: Sources = new Map(),
+): string {
   const all = rulesOf(reg);
   const out: string[] = [`# ${cfg().title}`, '', cfg().readmeIntro, ''];
   const concepts = conceptsOf(reg);
@@ -96,7 +102,7 @@ export function renderReadme(reg: Registry, adrs: Map<string, Adr>): string {
       out.push('History:', '');
       for (const e of r.events) {
         const prev = e.prev ? ` Before: ${e.prev}` : '';
-        out.push(`- ${e.date} · ${e.type} · ${refMd(e.ref, adrs)} · ${e.why}${prev}`);
+        out.push(`- ${e.date} · ${e.type} · ${refMd(e.ref, adrs, sources)} · ${e.why}${prev}`);
       }
       out.push('');
     }
@@ -105,15 +111,20 @@ export function renderReadme(reg: Registry, adrs: Map<string, Adr>): string {
 }
 
 /** The data the page reads: config, concepts, rules, each ref's label and link, keywords and the derived model. */
-export function boardData(reg: Registry, adrs: Map<string, Adr>): unknown {
+export function boardData(
+  reg: Registry,
+  adrs: Map<string, Adr>,
+  sources: Sources = new Map(),
+): unknown {
   const refs: Record<string, { label: string; url?: string }> = {};
   const all = rulesOf(reg);
   for (const { rule } of all)
     for (const e of rule.events) {
       const ref = parseRef(e.ref);
       if (!ref) continue;
-      const url = refUrl(ref, adrs, false);
-      refs[e.ref] = url ? { label: refLabel(ref, adrs), url } : { label: refLabel(ref, adrs) };
+      const url = refUrl(ref, adrs, false, sources);
+      const label = refLabel(ref, adrs, sources);
+      refs[e.ref] = url ? { label, url } : { label };
     }
   const keywords = keywordsOf(reg);
   const rules = all.map(({ rule }) => rule);
@@ -246,7 +257,7 @@ export function renderSite(
 } {
   const reg = readRegistry(ws.repoRoot);
   const adrs = readAdrs(ws.repoRoot);
-  const data = boardData(reg, adrs);
+  const data = boardData(reg, adrs, readSources(ws.repoRoot));
   if (opts.base && typeof data === 'object' && data !== null) Reflect.set(data, 'base', opts.base);
   const src = readBoardSources({
     ...(opts.board === undefined ? {} : { dir: opts.board }),
@@ -264,7 +275,7 @@ export function runBuild(ws: Workspace, opts: BuildOptions = {}): string[] {
   const reg = readRegistry(ws.repoRoot);
   const adrs = readAdrs(ws.repoRoot);
   const readme = join(ws.repoRoot, readmePath());
-  writeFileSync(readme, renderReadme(reg, adrs));
+  writeFileSync(readme, renderReadme(reg, adrs, readSources(ws.repoRoot)));
   written.push(readme);
   const out = opts.out ? resolve(opts.out) : join(ws.home, WEB_DIR);
   mkdirSync(out, { recursive: true });

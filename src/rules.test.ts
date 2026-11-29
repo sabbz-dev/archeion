@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { boardData, readBoardSources, renderBoard, renderReadme } from './build.ts';
-import { cpSync, mkdtempSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { parseConfig, useWorkspace } from './config.ts';
@@ -33,6 +33,11 @@ import {
   readAnchors,
   readRegistry,
   readRulesLines,
+  readSources,
+  REF_KINDS,
+  type Sources,
+  sourceName,
+  sourceProblems,
   rulesOf,
   unruledSections,
   rulesIn,
@@ -485,7 +490,7 @@ describe('rules:check', () => {
       expect.stringContaining('must be adr/NNNN#heading-anchor'),
     );
     expect(ev((e) => (e['ref'] = '#12'))).toContainEqual(
-      expect.stringContaining("a decided event's ref must be adr, not issue"),
+      expect.stringContaining("a decided event's ref must be adr or source, not issue"),
     );
   });
 
@@ -568,7 +573,9 @@ describe('rules:check', () => {
       withRule((r) => {
         pushEvent(r, { type: 'superseded', date: '2026-11-25', ref: '#12', why: 'Replaced.' });
       }),
-    ).toContainEqual(expect.stringContaining("a superseded event's ref must be adr, not issue"));
+    ).toContainEqual(
+      expect.stringContaining("a superseded event's ref must be adr or source, not issue"),
+    );
     expect(withRule((r) => (r['supersededBy'] = 'sup.short-runs'))).toContainEqual(
       expect.stringContaining('only a superseded rule has "supersededBy"'),
     );
@@ -1148,5 +1155,143 @@ describe('the config', () => {
     expect(() => parseConfig({ github: { x: 'y' } })).toThrow(/unknown field "github.x"/);
     expect(() => parseConfig({ symbolsIgnore: [1] })).toThrow(/array of strings/);
     expect(() => parseConfig([])).toThrow(/must be an object/);
+  });
+});
+
+const RFC_1 = '# RFC 0001: Threaded runtime\n\n## Kernel config\n\nText.\n';
+const withSources = () =>
+  useWorkspace({
+    repoRoot: '/repo',
+    home: '/repo/docs',
+    config: parseConfig({
+      title: 'Test rules',
+      rulesLinesFrom: '0026',
+      github: { owner: 'acme', repo: 'repo' },
+      sources: { rfc: 'docs/rfcs', plan: 'docs/plans' },
+    }),
+  });
+const sources = (): Sources =>
+  new Map([
+    [
+      'rfc',
+      new Map([
+        ['0001', { name: '0001', file: '0001-threaded-runtime.md', anchors: readAnchors(RFC_1) }],
+      ]),
+    ],
+    ['plan', new Map()],
+  ]);
+
+/** The check's messages with the first supervision rule's first (decided) event pointed at `ref`. */
+const refTo = (ref: string): string[] => {
+  const r = rules();
+  const list: unknown = raw(r.sup[0])['events'];
+  if (Array.isArray(list)) raw(list[0])['ref'] = ref;
+  const reg = registry(r);
+  const s = sources();
+  return messages(input(reg, { sources: s, readme: renderReadme(reg, adrs(), s) }));
+};
+
+describe('proposals and source documents (ADR 0003, amended 2026-11-29)', () => {
+  it('lets a proposed rule have no target, and still needs one on a decided rule', () => {
+    expect(
+      withRule((r) => {
+        r['status'] = 'proposed';
+        delete r['target'];
+      }, 1),
+    ).toEqual([]);
+    expect(withRule((r) => delete r['target'], 1)).toContainEqual(
+      expect.stringContaining('a decided rule needs "target"'),
+    );
+  });
+
+  it('reads a source ref, and keeps PRs in other repos and ADR refs as they were', () => {
+    expect(parseRef('rfc/0001#kernel-config')).toEqual({
+      kind: 'source',
+      source: 'rfc',
+      name: '0001',
+      anchor: 'kernel-config',
+    });
+    expect(parseRef('plan/m4-devtools-release#scope')).toMatchObject({
+      name: 'm4-devtools-release',
+    });
+    expect(parseRef('isoloop/isoloop#483')).toMatchObject({ kind: 'issue', number: 483 });
+    expect(parseRef('adr/0007#decision')).toMatchObject({ kind: 'adr' });
+    expect(parseRef('adr/7#decision')).toBeUndefined();
+    expect(parseRef('rfc/0001')).toBeUndefined();
+    for (const [type, kinds] of Object.entries(REF_KINDS))
+      expect(kinds.includes('source'), type).toBe(kinds.includes('adr'));
+  });
+
+  it('names a file by its leading number, or by its name without .md', () => {
+    expect(sourceName('0001-threaded-runtime.md')).toBe('0001');
+    expect(sourceName('m4-devtools-release.md')).toBe('m4-devtools-release');
+    expect(sourceName('README.txt')).toBeUndefined();
+  });
+
+  it('checks the kind, the file and the heading of a source ref', () => {
+    withSources();
+    expect(refTo('rfc/0001#kernel-config')).toEqual([]);
+    expect(refTo('spec/0001#kernel-config')).toContainEqual(
+      expect.stringContaining(`"spec" isn't a source kind in archeion.json (rfc, plan)`),
+    );
+    expect(refTo('rfc/0002#kernel-config')).toContainEqual(
+      expect.stringContaining('no rfc "0002" in docs/rfcs'),
+    );
+    expect(refTo('rfc/0001#nope')).toContainEqual(
+      expect.stringContaining('no heading #nope in 0001-threaded-runtime.md'),
+    );
+    expect(refTo('plan/m4#scope')).toContainEqual(expect.stringContaining('no plan "m4"'));
+  });
+
+  it('links a source ref like an ADR ref, labelled with its kind', () => {
+    withSources();
+    const ref = parseRef('rfc/0001#kernel-config')!;
+    expect(refUrl(ref, new Map(), false, sources())).toBe(
+      'https://github.com/acme/repo/blob/main/docs/rfcs/0001-threaded-runtime.md#kernel-config',
+    );
+    expect(refUrl(ref, new Map(), true, sources())).toBe(
+      '../rfcs/0001-threaded-runtime.md#kernel-config',
+    );
+    expect(refLabel(ref, new Map(), sources())).toBe('rfc 0001 · Kernel config');
+    const r = rules();
+    const list: unknown = raw(r.sup[0])['events'];
+    if (Array.isArray(list)) raw(list[0])['ref'] = 'rfc/0001#kernel-config';
+    const reg = registry(r);
+    expect(renderReadme(reg, adrs(), sources())).toContain(
+      '[rfc 0001 · Kernel config](../rfcs/0001-threaded-runtime.md#kernel-config)',
+    );
+    const data = raw(boardData(reg, adrs(), sources()));
+    expect(raw(data['refs'])['rfc/0001#kernel-config']).toEqual({
+      label: 'rfc 0001 · Kernel config',
+      url: 'https://github.com/acme/repo/blob/main/docs/rfcs/0001-threaded-runtime.md#kernel-config',
+    });
+  });
+
+  it('reads source folders from disk, and reports a missing folder or two files with one name', () => {
+    const root = mkdtempSync(join(tmpdir(), 'archeion-sources-'));
+    mkdirSync(join(root, 'docs/rfcs'), { recursive: true });
+    writeFileSync(join(root, 'docs/rfcs/0001-threaded-runtime.md'), RFC_1.replace(/\n/g, '\r\n'));
+    writeFileSync(join(root, 'docs/rfcs/0001-again.md'), '# Again\n');
+    writeFileSync(join(root, 'docs/rfcs/notes.txt'), 'not a document');
+    useWorkspace({
+      repoRoot: root,
+      home: join(root, '.archeion'),
+      config: parseConfig({ sources: { rfc: 'docs/rfcs', plan: 'docs/plans' } }),
+    });
+    const s = readSources(root);
+    expect([...s.get('rfc')!.keys()]).toEqual(['0001']);
+    expect(s.get('rfc')!.get('0001')!.file).toBe('0001-again.md');
+    expect(sourceProblems(root).map((p) => `${p.file}: ${p.message}`)).toEqual([
+      'docs/rfcs/0001-threaded-runtime.md: rfc/0001 also names 0001-again.md',
+      `docs/plans: the "plan" source folder doesn't exist`,
+    ]);
+  });
+
+  it('refuses a malformed sources config', () => {
+    expect(parseConfig({ sources: { rfc: 'docs/rfcs' } }).sources).toEqual({ rfc: 'docs/rfcs' });
+    expect(() => parseConfig({ sources: { adr: 'docs/adr' } })).toThrow(/isn't a source kind/);
+    expect(() => parseConfig({ sources: { RFC: 'docs/rfcs' } })).toThrow(/kebab-case/);
+    expect(() => parseConfig({ sources: { rfc: 3 } })).toThrow(/must be a folder path/);
+    expect(() => parseConfig({ sources: [] })).toThrow(/must be an object/);
   });
 });

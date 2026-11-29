@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { chromium, type Page } from 'playwright';
 import { boardData, readBoardSources, renderBoard } from './build.ts';
 import { loadConfig, useWorkspace } from './config.ts';
-import { readAdrs, readRegistry } from './registry.ts';
+import { readAdrs, readRegistry, readSources } from './registry.ts';
 
 export const WIDTHS = [1280, 400] as const;
 export const THEMES = ['light', 'dark'] as const;
@@ -20,7 +20,7 @@ async function main(): Promise<void> {
   const repoRoot = process.argv[2] ?? join(import.meta.dirname, '../fixtures/demo');
   const home = join(repoRoot, '.archeion');
   useWorkspace({ repoRoot, home, config: loadConfig(home) });
-  const data = boardData(readRegistry(repoRoot), readAdrs(repoRoot));
+  const data = boardData(readRegistry(repoRoot), readAdrs(repoRoot), readSources(repoRoot));
   const pages = [
     { name: 'board', path: join(dir, 'index.html'), specimen: false },
     { name: 'specimen', path: join(dir, 'specimen.html'), specimen: true },

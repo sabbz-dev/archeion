@@ -50,18 +50,18 @@ export type EventType = (typeof EVENT_TYPES)[number];
 
 /** The kind of `ref` each event type takes (decision 6's table). */
 export const REF_KINDS: Record<EventType, readonly RefKind[]> = {
-  proposed: ['adr', 'issue'],
-  decided: ['adr'],
-  clarified: ['adr'],
-  amended: ['adr'],
+  proposed: ['adr', 'source', 'issue'],
+  decided: ['adr', 'source'],
+  clarified: ['adr', 'source'],
+  amended: ['adr', 'source'],
   built: ['issue'],
   shipped: ['tag'],
-  corrected: ['adr'],
+  corrected: ['adr', 'source'],
   reopened: ['issue'],
-  removed: ['adr'],
-  rejected: ['adr'],
-  withdrawn: ['adr'],
-  superseded: ['adr'],
+  removed: ['adr', 'source'],
+  rejected: ['adr', 'source'],
+  withdrawn: ['adr', 'source'],
+  superseded: ['adr', 'source'],
 };
 
 export interface RuleEvent {
@@ -146,19 +146,24 @@ export interface Problem {
 
 // --- Refs ---------------------------------------------------------------------
 
-export type RefKind = 'adr' | 'issue' | 'tag';
+export type RefKind = 'adr' | 'source' | 'issue' | 'tag';
 export type Ref =
   | { kind: 'adr'; number: string; anchor: string }
+  | { kind: 'source'; source: string; name: string; anchor: string }
   | { kind: 'issue'; owner?: string; repo?: string; number: number }
   | { kind: 'tag'; tag: string };
 
 /**
- * The three ref forms:
+ * The ref forms:
  * - `adr/0007#1-supervise-the-bus-like-an-isolate` (an ADR and a heading in it; the
  *   anchor is required, amended 2026-11-27);
  * - `#390`, `web#285` or `isoloop/isoloop#483` (a PR or an issue, in this repo,
  *   another repo of the same owner, or any repo; GitHub serves both under one number);
- * - `v0.1.0` (a release tag).
+ * - `v0.1.0` (a release tag);
+ * - `rfc/0001#kernel-config` (a heading in a source document, ADR 0003 amended
+ *   2026-11-29: the kind is a key of the config's `sources`, the name the file's
+ *   leading number or its name without `.md`). An anchor of digits only reads as
+ *   a PR in another repo, which comes first.
  */
 export function parseRef(ref: string): Ref | undefined {
   let m = /^adr\/(\d{4})#([a-z0-9_-]+)$/.exec(ref);
@@ -171,13 +176,27 @@ export function parseRef(ref: string): Ref | undefined {
   }
   m = /^v(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/.exec(ref);
   if (m) return { kind: 'tag', tag: ref };
+  m = /^([a-z][a-z0-9-]*)\/([A-Za-z0-9][\w.-]*)#([a-z0-9_-]+)$/.exec(ref);
+  if (m && m[1] !== 'adr') return { kind: 'source', source: m[1]!, name: m[2]!, anchor: m[3]! };
   return undefined;
 }
 
 /** Where a ref points, for the board (absolute) or the README (`relativeAdr`: from the rules folder). */
-export function refUrl(ref: Ref, adrs: Map<string, Adr>, relativeAdr: boolean): string | undefined {
+export function refUrl(
+  ref: Ref,
+  adrs: Map<string, Adr>,
+  relativeAdr: boolean,
+  sources: Sources = new Map(),
+): string | undefined {
   const { owner, repo } = cfg().github;
   const gh = owner && repo ? `https://github.com/${owner}` : undefined;
+  if (ref.kind === 'source') {
+    const doc = sources.get(ref.source)?.get(ref.name);
+    const dir = cfg().sources[ref.source];
+    if (!doc || dir === undefined) return undefined;
+    if (relativeAdr) return `${posix.relative(rulesDir(), dir)}/${doc.file}#${ref.anchor}`;
+    return gh ? `${gh}/${repo}/blob/main/${dir}/${doc.file}#${ref.anchor}` : undefined;
+  }
   if (ref.kind === 'adr') {
     const adr = adrs.get(ref.number);
     if (!adr) return undefined;
@@ -194,8 +213,12 @@ export function refUrl(ref: Ref, adrs: Map<string, Adr>, relativeAdr: boolean): 
   return `${gh}/${repo}/releases/tag/${ref.tag}`;
 }
 
-/** A short label: `ADR 0007 · 1. Supervise the bus like an isolate`, `#390`, `v0.1.0`. */
-export function refLabel(ref: Ref, adrs: Map<string, Adr>): string {
+/** A short label: `ADR 0007 · 1. Supervise the bus like an isolate`, `rfc 0001 · Kernel config`, `#390`, `v0.1.0`. */
+export function refLabel(ref: Ref, adrs: Map<string, Adr>, sources: Sources = new Map()): string {
+  if (ref.kind === 'source') {
+    const heading = sources.get(ref.source)?.get(ref.name)?.anchors.get(ref.anchor);
+    return heading ? `${ref.source} ${ref.name} · ${heading}` : `${ref.source} ${ref.name}`;
+  }
   if (ref.kind === 'adr') {
     const heading = ref.anchor ? adrs.get(ref.number)?.anchors.get(ref.anchor) : undefined;
     return heading ? `ADR ${ref.number} · ${heading}` : `ADR ${ref.number}`;
@@ -369,6 +392,71 @@ export function readAdrs(root: string): Map<string, Adr> {
   for (const file of files) {
     const adr = parseAdr(file, readText(join(dir, file)));
     if (adr) out.set(adr.number, adr);
+  }
+  return out;
+}
+
+// --- Source documents (ADR 0003, amended 2026-11-29) -------------------------
+
+/** A document in one of the config's `sources` folders. */
+export interface SourceDoc {
+  /** Its leading number when it has one, otherwise its file name without `.md`. */
+  name: string;
+  file: string;
+  anchors: Map<string, string>;
+}
+/** Kind → name → document. */
+export type Sources = Map<string, Map<string, SourceDoc>>;
+
+/** The name a source ref uses for a file: `0001-threaded-runtime.md` → `0001`, `m4-plan.md` → `m4-plan`. */
+export function sourceName(file: string): string | undefined {
+  if (!file.endsWith('.md')) return undefined;
+  return /^(\d+)-.+\.md$/.exec(file)?.[1] ?? file.slice(0, -'.md'.length);
+}
+
+/**
+ * Every Markdown file in each source folder, by kind and name. Source documents
+ * take no `Rules:` lines, so only their headings are read. A missing folder or
+ * two files with one name are reported by sourceProblems; the first file wins.
+ */
+export function readSources(root: string): Sources {
+  const out: Sources = new Map();
+  for (const [kind, dir] of Object.entries(cfg().sources)) {
+    const docs = new Map<string, SourceDoc>();
+    out.set(kind, docs);
+    const abs = join(root, dir);
+    if (!existsSync(abs)) continue;
+    const files = readdirSync(abs);
+    files.sort();
+    for (const file of files) {
+      const name = sourceName(file);
+      if (name === undefined || docs.has(name)) continue;
+      docs.set(name, { name, file, anchors: readAnchors(readText(join(abs, file))) });
+    }
+  }
+  return out;
+}
+
+/** A source folder that doesn't exist, and two files a ref can't tell apart. */
+export function sourceProblems(root: string): Problem[] {
+  const out: Problem[] = [];
+  for (const [kind, dir] of Object.entries(cfg().sources)) {
+    const abs = join(root, dir);
+    if (!existsSync(abs)) {
+      out.push({ file: dir, message: `the "${kind}" source folder doesn't exist` });
+      continue;
+    }
+    const seen = new Map<string, string>();
+    const files = readdirSync(abs);
+    files.sort();
+    for (const file of files) {
+      const name = sourceName(file);
+      if (name === undefined) continue;
+      const first = seen.get(name);
+      if (first)
+        out.push({ file: `${dir}/${file}`, message: `${kind}/${name} also names ${first}` });
+      else seen.set(name, file);
+    }
   }
   return out;
 }

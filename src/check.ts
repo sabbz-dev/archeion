@@ -1,6 +1,6 @@
 // `archeion check` (ADR 0002, decision 9): fails when the registry could
-// quietly be wrong: a malformed rule, a ref to an ADR heading that doesn't
-// exist, a `Rules:` line naming an unknown rule, a target already reached, or a
+// quietly be wrong: a malformed rule, a ref to an ADR or source heading that
+// doesn't exist, a `Rules:` line naming an unknown rule, a target already reached, or a
 // README out of date. It reads only files in the repo, and is meant for CI.
 //
 // ADRs below `rulesLinesFrom` are checked on their `Rules:` lines only once they
@@ -8,7 +8,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderReadme } from './build.ts';
-import { readText, type Workspace } from './config.ts';
+import { cfg, readText, type Workspace } from './config.ts';
 import {
   type Adr,
   adrDir,
@@ -23,6 +23,9 @@ import {
   readmePath,
   readAdrs,
   readRegistry,
+  readSources,
+  sourceProblems,
+  type Sources,
   REF_KINDS,
   rulesDir,
   rulesLinesFrom,
@@ -33,6 +36,10 @@ import {
 export interface CheckInput {
   reg: Registry;
   adrs: Map<string, Adr>;
+  /** The config's source documents; none when left out. */
+  sources?: Sources;
+  /** Source folders that are missing or hold two files with one name. */
+  sourceProblems?: Problem[];
   /** Whether a repo-relative path exists. */
   exists: (path: string) => boolean;
   /** The rules folder's README.md as on disk, `undefined` when it's missing. */
@@ -76,7 +83,8 @@ const KEYWORD_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export function checkRules(input: CheckInput): Problem[] {
   const { reg, adrs, exists } = input;
-  const problems: Problem[] = [];
+  const sources: Sources = input.sources ?? new Map();
+  const problems: Problem[] = [...(input.sourceProblems ?? [])];
   const at = (file: string, message: string) => problems.push({ file, message });
 
   // Concepts.
@@ -247,7 +255,7 @@ export function checkRules(input: CheckInput): Problem[] {
       if (!ref) {
         at(
           file,
-          `${where}: ref "${e['ref']}" must be adr/NNNN#heading-anchor, #N, repo#N or vX.Y.Z`,
+          `${where}: ref "${e['ref']}" must be adr/NNNN#heading-anchor, <source>/<name>#heading-anchor, #N, repo#N or vX.Y.Z`,
         );
         return;
       }
@@ -261,6 +269,20 @@ export function checkRules(input: CheckInput): Problem[] {
         if (!adr) at(file, `${where}: ref "${e['ref']}": no ADR ${ref.number} in ${adrDir()}`);
         else if (!adr.anchors.has(ref.anchor))
           at(file, `${where}: ref "${e['ref']}": no heading #${ref.anchor} in ${adr.file}`);
+      }
+      if (ref.kind === 'source') {
+        const dir = cfg().sources[ref.source];
+        const doc = sources.get(ref.source)?.get(ref.name);
+        const kinds = Object.keys(cfg().sources);
+        if (dir === undefined)
+          at(
+            file,
+            `${where}: ref "${e['ref']}": "${ref.source}" isn't a source kind in archeion.json${kinds.length > 0 ? ` (${kinds.join(', ')})` : ''}`,
+          );
+        else if (!doc)
+          at(file, `${where}: ref "${e['ref']}": no ${ref.source} "${ref.name}" in ${dir}`);
+        else if (!doc.anchors.has(ref.anchor))
+          at(file, `${where}: ref "${e['ref']}": no heading #${ref.anchor} in ${doc.file}`);
       }
     });
 
@@ -278,8 +300,9 @@ export function checkRules(input: CheckInput): Problem[] {
         if (!isStr(r['since'])) at(file, `${name}: an active rule needs "since"`);
         if (!has('shipped')) at(file, `${name}: an active rule needs a shipped event`);
       }
-      if ((status === 'decided' || status === 'proposed') && !isStr(r['target']))
-        at(file, `${name}: a ${status} rule needs "target"`);
+      // ADR 0003, amended 2026-11-29: a proposal may have no version yet.
+      if (status === 'decided' && !isStr(r['target']))
+        at(file, `${name}: a decided rule needs "target"`);
       if (status !== 'decided' && status !== 'proposed' && 'target' in r)
         at(file, `${name}: only a decided or proposed rule has "target"`);
     }
@@ -316,7 +339,7 @@ export function checkRules(input: CheckInput): Problem[] {
 
   // The generated README, only once the registry itself is sound.
   if (problems.length === 0) {
-    const want = renderReadme(reg, adrs);
+    const want = renderReadme(reg, adrs, sources);
     if (input.readme !== want) at(readmePath(), `out of date: run archeion build`);
   }
   return problems;
@@ -329,6 +352,8 @@ export function runCheck(ws: Workspace): Problem[] {
   return checkRules({
     reg: readRegistry(root),
     adrs: readAdrs(root),
+    sources: readSources(root),
+    sourceProblems: sourceProblems(root),
     exists: (p) => existsSync(join(root, p)),
     readme: existsSync(readmeAbs) ? readText(readmeAbs) : undefined,
     version: packagesVersion(root),

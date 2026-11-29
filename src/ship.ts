@@ -12,6 +12,7 @@ import type { Workspace } from './config.ts';
 import {
   readmePath,
   readAdrs,
+  readSources,
   readRegistry,
   type Registry,
   type Rule,
@@ -94,7 +95,7 @@ export function runShip(
     written.push(f.path);
   }
   if (written.length > 0) {
-    writeFileSync(join(root, readmePath()), renderReadme(reg, readAdrs(root)));
+    writeFileSync(join(root, readmePath()), renderReadme(reg, readAdrs(root), readSources(root)));
     written.push(readmePath());
   }
   return { date, shipped, written };
