@@ -3,7 +3,8 @@
 // in headless Chromium at 2 widths in both colour modes. It fails on a console
 // error, a page error, a sideways scroll or an empty view. On the page it also
 // opens a rule in the panel and closes it with Escape, minimises and opens the
-// filter drawer, and moves As of back and to today. No pixel snapshots.
+// filter drawer, moves As of back and to today, and drives the Hive (hover,
+// keyboard cursor, table). No pixel snapshots.
 /* oxlint-disable no-await-in-loop -- one page at a time, so each run sees a fresh browser page and failures read in order */
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -66,6 +67,7 @@ async function main(): Promise<void> {
             await shellRuns(tab, width, fail);
             await agendaRuns(tab, fail);
             await timelineRuns(tab, fail);
+            await hiveRuns(tab, fail);
           }
           for (const e of errors) failures.push(`${page.name} at ${width}px, ${theme}: ${e}`);
           await tab.close();
@@ -172,6 +174,43 @@ async function timelineRuns(tab: Page, fail: (f: string) => void): Promise<void>
     fail("t didn't show the Timeline as a table");
   await tab.keyboard.press('t');
   await tab.click('[data-tl-mode="events"]');
+}
+
+/**
+ * The Hive: hovering dots never moves the plot (it once did, when a side panel
+ * set the page's height), the keyboard cursor opens a rule, and `t` swaps the
+ * plot for its table and back.
+ */
+async function hiveRuns(tab: Page, fail: (f: string) => void): Promise<void> {
+  if ((await tab.locator('[data-view="hive"]').count()) === 0) return;
+  await tab.click('[data-view="hive"]');
+  const plot = tab.locator('#ar-hive-plot svg');
+  if ((await plot.count()) === 0) return fail('the Hive drew no plot');
+  const where = async () => {
+    const b = await plot.boundingBox();
+    const y = await tab.evaluate(() => window.scrollY);
+    return b ? `${Math.round(b.x)},${Math.round(b.y)},${y}` : 'none';
+  };
+  const before = await where();
+  const dots = tab.locator('.ar-hive-dot');
+  const n = Math.min(await dots.count(), 30);
+  for (let i = 0; i < n; i++) {
+    await dots.nth(i).hover({ force: true });
+    if ((await where()) !== before) return fail(`hovering Hive dot ${i} moved the plot`);
+  }
+  await tab.locator('#ar-hive-plot').focus();
+  await tab.keyboard.press('ArrowRight');
+  if ((await tab.locator('.ar-hive-cursor:not([hidden])').count()) !== 1)
+    fail("the Hive's keyboard cursor didn't show");
+  await tab.keyboard.press('Enter');
+  if (await tab.locator('#panel').isHidden())
+    fail("Enter on the Hive's cursor didn't open the rule");
+  await tab.keyboard.press('Escape');
+  await tab.keyboard.press('t');
+  if ((await tab.locator('.ar-hive-table table').count()) !== 1)
+    fail("t didn't show the Hive's table");
+  await tab.keyboard.press('t');
+  if ((await plot.count()) !== 1) fail("t didn't bring the Hive's plot back");
 }
 
 /** The widest window in which the drawer covers the page (shell.css and shell.js match it). */

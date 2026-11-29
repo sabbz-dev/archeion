@@ -1,0 +1,148 @@
+/* The Hive tab (owner: hive). Sizes, colours and opacities come from tokens; the
+   SVG is drawn at its box's size, so strokes and text are real pixels. Nothing
+   outside the SVG changes on hover, so the plot never moves under the pointer. */
+@layer views {
+  .ar-hive-plot {
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: var(--ar-space-4) var(--ar-space-6);
+    overflow: hidden;
+    overflow-anchor: none;
+  }
+  .ar-hive-plot:focus-visible {
+    outline: var(--ar-rule) solid var(--ar-focus);
+    outline-offset: calc(-1 * var(--ar-rule));
+  }
+  .ar-hive-plot svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+  .ar-hive-note {
+    flex: none;
+    font-size: var(--ar-text-xs);
+    color: var(--ar-muted);
+    padding: var(--ar-space-3) var(--ar-space-6) var(--ar-space-4);
+    border-top: var(--ar-hairline) solid var(--ar-line);
+    max-height: var(--ar-list-max);
+    overflow: auto;
+  }
+  .ar-hive-note summary {
+    cursor: pointer;
+  }
+  .ar-hive-kinds {
+    --ar-gap: var(--ar-space-2);
+  }
+  .ar-hive-table {
+    overflow: auto;
+    padding: var(--ar-space-4) var(--ar-space-6);
+  }
+  .ar-hive-row {
+    cursor: pointer;
+  }
+  .ar-hive-row:hover,
+  .ar-hive-row[aria-current='true'] {
+    background: var(--ar-hover);
+  }
+
+  /* Axes and their labels. */
+  .ar-hive-axis {
+    stroke: var(--ar-line);
+    stroke-width: var(--ar-hairline);
+  }
+  .ar-hive-axis-hit {
+    stroke: transparent;
+    stroke-width: var(--ar-space-5);
+    cursor: pointer;
+  }
+  .ar-hive-label {
+    fill: var(--ar-muted);
+    font-size: var(--ar-text-xs);
+    font-weight: var(--ar-weight-medium);
+  }
+  .ar-hive-label[data-hot] {
+    fill: var(--ar-fg);
+    font-weight: var(--ar-weight-bold);
+  }
+  .ar-hive-count {
+    fill: var(--ar-muted);
+    font-weight: var(--ar-weight-regular);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Links: faint at rest, strong when their rule or axis is traced. */
+  .ar-hive-link {
+    fill: none;
+    stroke: var(--ar-swatch, var(--ar-cat-other));
+    stroke-width: var(--ar-hairline);
+    stroke-opacity: var(--ar-opacity-dim);
+    pointer-events: none;
+  }
+  .ar-hive-plot svg[data-focus] .ar-hive-link {
+    stroke-opacity: var(--ar-opacity-faint);
+  }
+  .ar-hive-plot svg[data-focus] .ar-hive-link[data-hot] {
+    stroke-opacity: var(--ar-opacity-strong);
+    stroke-width: var(--ar-rule);
+  }
+
+  /* Dots: the status by shape and colour, as Mark shows it. */
+  .ar-hive-dot {
+    cursor: pointer;
+    stroke-width: var(--ar-hairline);
+  }
+  .ar-hive-dot[data-mark='solid'] {
+    fill: var(--ar-ok);
+    stroke: var(--ar-surface);
+  }
+  .ar-hive-dot[data-mark='ring'] {
+    fill: var(--ar-surface);
+    stroke: var(--ar-accent);
+    stroke-width: var(--ar-rule);
+  }
+  .ar-hive-dot[data-mark='dashed'] {
+    fill: var(--ar-surface);
+    stroke: var(--ar-warn);
+    stroke-width: var(--ar-rule);
+    stroke-dasharray: var(--ar-rule) var(--ar-hairline);
+  }
+  .ar-hive-dot[data-mark='struck'] {
+    fill: var(--ar-danger);
+    fill-opacity: var(--ar-opacity-dim);
+    stroke: var(--ar-danger);
+  }
+  .ar-hive-dot[data-mark='square'] {
+    fill: var(--ar-faint);
+    stroke: var(--ar-surface);
+  }
+  .ar-hive-plot svg[data-focus] .ar-hive-dot {
+    opacity: var(--ar-opacity-dim);
+  }
+  .ar-hive-plot svg[data-focus] .ar-hive-dot[data-hot] {
+    opacity: 1;
+  }
+  .ar-hive-dot[data-sel] {
+    stroke: var(--ar-fg);
+    stroke-width: var(--ar-rule);
+  }
+
+  /* "Changed since" while As of shows an earlier day: a ring around the dot. */
+  .ar-hive-changed {
+    fill: none;
+    stroke: var(--ar-chart-changed);
+    stroke-width: var(--ar-hairline);
+    pointer-events: none;
+  }
+
+  /* The keyboard cursor. */
+  .ar-hive-cursor {
+    fill: none;
+    stroke: var(--ar-focus);
+    stroke-width: var(--ar-rule);
+    pointer-events: none;
+  }
+}
