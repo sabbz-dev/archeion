@@ -1,6 +1,6 @@
 # ADR 0003: The registry format
 
-- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#15); clarified 2026-11-29 (proposed)
+- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#15); clarified 2026-11-29 (#19)
 - **Date:** 2026-11-28
 - **From:** isoloop's [ADR 0026](https://github.com/isoloop/isoloop/blob/main/docs/adr/0026-rules-registry.md) (decisions 1–9 and its amendments of 2026-11-27 and 2026-11-28), where the format was grilled and accepted. Their history continues here; isoloop keeps only how it uses Archeion.
 
@@ -107,7 +107,7 @@ Rules: `fmt.target`, `fmt.sources`, `fmt.refs`, `fmt.source-ref-events`, `fmt.so
 
 ### Clarified 2026-11-29: line endings and ref precedence
 
-Proposed 2026-11-29, waiting for review.
+Accepted 2026-11-29 (#19).
 
 - **Line endings:** Archeion reads every file it parses (ADRs, source documents, rules files, `concepts.json`, `keywords.json`, `archeion.json`, `state.json`) with CRLF or CR line endings as if they were LF. A Windows checkout with `core.autocrlf=true` gives the same registry, page and check result as an LF one.
 - **Ref precedence:** a ref is read as an ADR ref first, then as a PR or issue, then as a release tag, then as a source ref. So `owner/repo#483` is always a PR, even when `owner` is also a source kind, and a source heading whose anchor is only digits can't be referenced.

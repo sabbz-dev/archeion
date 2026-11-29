@@ -1,6 +1,6 @@
 # ADR 0002: Commands and layout
 
-- **Status:** Accepted 2026-11-28 (#1); amended 2026-11-29 (proposed)
+- **Status:** Accepted 2026-11-28 (#1); amended 2026-11-29 (#19)
 - **Date:** 2026-11-28
 
 ## Context
@@ -75,7 +75,7 @@ Archeion has two kinds of work. Reading ADRs and deciding what the rules are nee
 
 ### Amended 2026-11-29: the state file
 
-Proposed 2026-11-29, waiting for review.
+Accepted 2026-11-29 (#19).
 
 `state.json` holds the last processed commit and that commit's date: `{ "commit": "<sha>", "date": "<ISO 8601>" }`. The date is what decision 6 falls back on: once a squash or rebase has removed the commit, git can no longer tell its date, so it has to be stored. A file with only `commit` still works while that commit exists.
 
@@ -85,7 +85,7 @@ Rules: `layout.state`, `cmd.init`, `cmd.update`
 
 ### Amended 2026-11-29: what `serve` watches
 
-Proposed 2026-11-29, waiting for review.
+Accepted 2026-11-29 (#19).
 
 `archeion serve` rebuilds the page and reloads open tabs when anything changes in the Archeion folder (except `web/`), the ADR folder, a `sources` folder ([ADR 0003](0003-the-registry-format.md), amended 2026-11-29) or the folder the page's own sources are read from. The last one matters when working on Archeion itself; `pnpm dev` runs `serve` from source for that.
 

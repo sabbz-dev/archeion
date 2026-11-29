@@ -1,6 +1,6 @@
 # ADR 0007: Pairing ADR changes with rule changes
 
-- **Status:** Accepted 2026-11-29 (#14); amended 2026-11-29 (proposed)
+- **Status:** Accepted 2026-11-29 (#14); amended 2026-11-29 (#19)
 - **Date:** 2026-11-29
 - **From:** isoloop's Rules workflow (`scripts/rules-pairing/pr.ts`, isoloop ADR 0026 decision 11), which did this for one repo.
 
@@ -65,7 +65,7 @@ Rules: `cmd.pair-no-state`
 
 ### Amended 2026-11-29: the history the check needs
 
-Proposed 2026-11-29, waiting for review.
+Accepted 2026-11-29 (#19).
 
 - **Full history:** the pairing needs the base commit, and for `--base` and the date fallback the history back to it, in the clone. CI checkouts are shallow by default (`actions/checkout` fetches one commit), so the job that runs `archeion check` sets `fetch-depth: 0`. On a shallow clone where the base is missing, the check fails and says to fetch the full history or pass `--base`. A local clone has the full history and needs nothing.
 - **No repository:** outside a git repository, or before its first commit, the pairing is skipped with a notice, as decision 7 does without a state commit. The rest of the check runs.
@@ -81,7 +81,7 @@ Rules: `cmd.pair-full-history`, `cmd.pair-no-state`, `cmd.pair-record`
 
 ### Clarified 2026-11-29: the date fallback
 
-Proposed 2026-11-29, waiting for review.
+Accepted 2026-11-29 (#19).
 
 When `state.commit` is gone, decision 2's base is the last commit on `HEAD`'s first-parent history whose commit date is at or before `state.date`. With no `date` in `state.json`, or no such commit, the check fails and says to fetch the full history or pass `--base`.
 
