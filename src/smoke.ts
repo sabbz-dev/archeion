@@ -171,14 +171,54 @@ async function timelineRuns(tab: Page, fail: (f: string) => void): Promise<void>
     await tab.click('[data-tl-range="all"]');
     await tab.setViewportSize(size);
   }
-  const mark = tab.locator('.ar-timeline-mark').last();
-  if ((await mark.count()) === 0) return fail('the Timeline has no events');
-  const markId = await mark.getAttribute('data-id');
-  await mark.click();
+  // The cells refit their marks after a resize; wait for that before picking one.
+  await tab.evaluate(
+    () =>
+      new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(null)))),
+  );
+  const handle = await tab.locator('.ar-timeline-mark:not([hidden])').last().elementHandle();
+  if (!handle) return fail('the Timeline has no events');
+  const markId = await handle.getAttribute('data-id');
+  await handle.click();
   if (await tab.locator('#panel').isHidden()) fail("a Timeline mark didn't open the rule panel");
   else if (!(await tab.locator('#panel').innerText()).includes(markId ?? ' '))
     fail(`a Timeline mark didn't open its own rule, ${markId}`);
+  // A selected rule keeps its marks and fades every other one, with no ring.
+  const look = await tab.evaluate((id) => {
+    const marks = [...document.querySelectorAll<HTMLElement>('.ar-timeline-mark:not([hidden])')];
+    const mine = marks.find((m) => m.dataset['id'] === id);
+    const other = marks.find((m) => m.dataset['id'] !== id);
+    const s = mine ? getComputedStyle(mine) : null;
+    return {
+      mine: s ? Number(s.opacity) : Number.NaN,
+      ring: s
+        ? s.boxShadow !== 'none' || (s.outlineStyle !== 'none' && s.outlineWidth !== '0px')
+        : true,
+      other: other ? Number(getComputedStyle(other).opacity) : Number.NaN,
+    };
+  }, markId);
+  if (look.mine !== 1) fail(`the selected rule's Timeline mark is faded (${look.mine})`);
+  if (look.ring) fail("the selected rule's Timeline mark has a ring");
+  if (!(look.other < 1))
+    fail(`a selected rule didn't fade the other Timeline marks (${look.other})`);
   await tab.keyboard.press('Escape');
+  // A crowded cell shows three rows of marks and "+n" on a fourth row of its own.
+  const rows = await tab.evaluate(() => {
+    const more = document.querySelector<HTMLElement>('.ar-timeline-more:not([hidden])');
+    const box = more?.parentElement;
+    if (!more || !box) return null;
+    const tops = new Set(
+      [...box.querySelectorAll<HTMLElement>('.ar-timeline-mark:not([hidden])')].map((m) =>
+        Math.round(m.getBoundingClientRect().top),
+      ),
+    );
+    const lowest = Math.max(...tops);
+    return { rows: tops.size, below: more.getBoundingClientRect().top >= lowest + 1 };
+  });
+  if (rows && (rows.rows !== 3 || !rows.below))
+    fail(
+      `a crowded Timeline cell shows ${rows.rows} rows of marks, "+n" below them: ${rows.below}`,
+    );
   const busy = tab.locator('.ar-timeline-slot:has(.ar-timeline-mark) .ar-timeline-cell').last();
   await busy.focus();
   const cellOf = () =>
