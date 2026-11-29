@@ -400,6 +400,12 @@
         "date": "2026-11-29",
         "ref": "adr/0007#1-a-part-of-archeion-check",
         "why": "ADR 0002 already puts pairing in `check`, and one command is less to learn."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#17",
+        "why": "Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts."
       }
     ]
   },
@@ -415,6 +421,12 @@
         "date": "2026-11-29",
         "ref": "adr/0007#2-the-base-commit",
         "why": "One stored commit makes the check work locally and in any CI, with no ref to configure."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#17",
+        "why": "Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts."
       }
     ]
   },
@@ -430,6 +442,12 @@
         "date": "2026-11-29",
         "ref": "adr/0007#2-the-base-commit",
         "why": "Squash merges and rebases remove branch commits; `update` already falls back the same way."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#17",
+        "why": "Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts."
       }
     ]
   },
@@ -445,6 +463,12 @@
         "date": "2026-11-29",
         "ref": "adr/0007#2-the-base-commit",
         "why": "A PR job knows its exact base and can skip the date fallback."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#17",
+        "why": "Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts."
       }
     ]
   },
@@ -460,6 +484,12 @@
         "date": "2026-11-29",
         "ref": "adr/0007#3-which-adr-changes-count",
         "why": "Older ADRs without `Rules:` lines predate the registry; the cutoff comes from config, not code."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#17",
+        "why": "Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts."
       }
     ]
   },
@@ -475,6 +505,12 @@
         "date": "2026-11-29",
         "ref": "adr/0007#3-which-adr-changes-count",
         "why": "An ADR edit that changes a fact and leaves the registry alone makes the registry wrong."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#17",
+        "why": "Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts."
       }
     ]
   },
@@ -490,6 +526,12 @@
         "date": "2026-11-29",
         "ref": "adr/0007#4-no-rule-id-disappears",
         "why": "A rule that stops holding changes status; a lost id breaks every link to it."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#17",
+        "why": "Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts."
       }
     ]
   },
@@ -505,6 +547,12 @@
         "date": "2026-11-29",
         "ref": "adr/0007#5-two-exemptions-as-flags",
         "why": "Some edits change no fact: a typo, a link. Flags work locally, where there are no PR labels."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#17",
+        "why": "Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts."
       }
     ]
   },
@@ -520,6 +568,12 @@
         "date": "2026-11-29",
         "ref": "adr/0007#5-two-exemptions-as-flags",
         "why": "Moving rules to another registry is the one case where ids leave."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#17",
+        "why": "Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts."
       }
     ]
   },
@@ -535,6 +589,12 @@
         "date": "2026-11-29",
         "ref": "adr/0007#6-read-only-unless-told-to-record",
         "why": "CI needs no write access unless the repo chooses to give it."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#17",
+        "why": "Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts."
       }
     ]
   },
@@ -550,6 +610,12 @@
         "date": "2026-11-29",
         "ref": "adr/0007#6-read-only-unless-told-to-record",
         "why": "Moving the base past a passing change, exemptions included, keeps later checks from seeing it again."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#17",
+        "why": "Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts."
       }
     ]
   },
@@ -565,6 +631,12 @@
         "date": "2026-11-29",
         "ref": "adr/0007#7-no-base-no-pairing",
         "why": "A registry made without `/archeion init` has no base yet; failing would block it."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#17",
+        "why": "Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts."
       }
     ]
   }

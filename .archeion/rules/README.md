@@ -239,6 +239,7 @@ History:
 History:
 
 - 2026-11-29 · decided · [ADR 0007 · 1. A part of archeion check](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#1-a-part-of-archeion-check) · ADR 0002 already puts pairing in `check`, and one command is less to learn.
+- 2026-11-29 · built · [#17](https://github.com/sabbz-dev/archeion/issues/17) · Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts.
 
 ### `cmd.pair-base`
 
@@ -248,6 +249,7 @@ History:
 History:
 
 - 2026-11-29 · decided · [ADR 0007 · 2. The base commit](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#2-the-base-commit) · One stored commit makes the check work locally and in any CI, with no ref to configure.
+- 2026-11-29 · built · [#17](https://github.com/sabbz-dev/archeion/issues/17) · Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts.
 
 ### `cmd.pair-date-fallback`
 
@@ -257,6 +259,7 @@ History:
 History:
 
 - 2026-11-29 · decided · [ADR 0007 · 2. The base commit](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#2-the-base-commit) · Squash merges and rebases remove branch commits; `update` already falls back the same way.
+- 2026-11-29 · built · [#17](https://github.com/sabbz-dev/archeion/issues/17) · Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts.
 
 ### `cmd.pair-base-flag`
 
@@ -266,6 +269,7 @@ History:
 History:
 
 - 2026-11-29 · decided · [ADR 0007 · 2. The base commit](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#2-the-base-commit) · A PR job knows its exact base and can skip the date fallback.
+- 2026-11-29 · built · [#17](https://github.com/sabbz-dev/archeion/issues/17) · Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts.
 
 ### `cmd.pair-counted`
 
@@ -275,6 +279,7 @@ History:
 History:
 
 - 2026-11-29 · decided · [ADR 0007 · 3. Which ADR changes count](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#3-which-adr-changes-count) · Older ADRs without `Rules:` lines predate the registry; the cutoff comes from config, not code.
+- 2026-11-29 · built · [#17](https://github.com/sabbz-dev/archeion/issues/17) · Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts.
 
 ### `cmd.pair-rules-changed`
 
@@ -284,6 +289,7 @@ History:
 History:
 
 - 2026-11-29 · decided · [ADR 0007 · 3. Which ADR changes count](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#3-which-adr-changes-count) · An ADR edit that changes a fact and leaves the registry alone makes the registry wrong.
+- 2026-11-29 · built · [#17](https://github.com/sabbz-dev/archeion/issues/17) · Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts.
 
 ### `cmd.pair-ids-kept`
 
@@ -293,6 +299,7 @@ History:
 History:
 
 - 2026-11-29 · decided · [ADR 0007 · 4. No rule id disappears](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#4-no-rule-id-disappears) · A rule that stops holding changes status; a lost id breaks every link to it.
+- 2026-11-29 · built · [#17](https://github.com/sabbz-dev/archeion/issues/17) · Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts.
 
 ### `cmd.pair-no-rules`
 
@@ -302,6 +309,7 @@ History:
 History:
 
 - 2026-11-29 · decided · [ADR 0007 · 5. Two exemptions, as flags](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#5-two-exemptions-as-flags) · Some edits change no fact: a typo, a link. Flags work locally, where there are no PR labels.
+- 2026-11-29 · built · [#17](https://github.com/sabbz-dev/archeion/issues/17) · Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts.
 
 ### `cmd.pair-rules-moved`
 
@@ -311,6 +319,7 @@ History:
 History:
 
 - 2026-11-29 · decided · [ADR 0007 · 5. Two exemptions, as flags](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#5-two-exemptions-as-flags) · Moving rules to another registry is the one case where ids leave.
+- 2026-11-29 · built · [#17](https://github.com/sabbz-dev/archeion/issues/17) · Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts.
 
 ### `cmd.pair-read-only`
 
@@ -320,6 +329,7 @@ History:
 History:
 
 - 2026-11-29 · decided · [ADR 0007 · 6. Read-only unless told to record](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#6-read-only-unless-told-to-record) · CI needs no write access unless the repo chooses to give it.
+- 2026-11-29 · built · [#17](https://github.com/sabbz-dev/archeion/issues/17) · Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts.
 
 ### `cmd.pair-record`
 
@@ -329,6 +339,7 @@ History:
 History:
 
 - 2026-11-29 · decided · [ADR 0007 · 6. Read-only unless told to record](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#6-read-only-unless-told-to-record) · Moving the base past a passing change, exemptions included, keeps later checks from seeing it again.
+- 2026-11-29 · built · [#17](https://github.com/sabbz-dev/archeion/issues/17) · Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts.
 
 ### `cmd.pair-no-state`
 
@@ -338,6 +349,7 @@ History:
 History:
 
 - 2026-11-29 · decided · [ADR 0007 · 7. No base, no pairing](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#7-no-base-no-pairing) · A registry made without `/archeion init` has no base yet; failing would block it.
+- 2026-11-29 · built · [#17](https://github.com/sabbz-dev/archeion/issues/17) · Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts.
 
 ## Format
 
