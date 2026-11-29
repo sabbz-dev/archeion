@@ -204,9 +204,12 @@ describe('archeion check: pairing', () => {
   afterEach(() => {
     process.chdir(cwd);
     vi.restoreAllMocks();
+    vi.unstubAllEnvs();
   });
   function capture(): void {
     out = [];
+    // Plain output, as on a terminal, even when the tests run in GitHub Actions.
+    vi.stubEnv('GITHUB_ACTIONS', '');
     vi.spyOn(console, 'log').mockImplementation((...a: unknown[]) => void out.push(a.join(' ')));
     vi.spyOn(console, 'error').mockImplementation((...a: unknown[]) => void out.push(a.join(' ')));
     vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
