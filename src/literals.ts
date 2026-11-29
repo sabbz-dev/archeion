@@ -9,7 +9,7 @@ import { readText } from './config.ts';
 import type { Problem } from './registry.ts';
 
 /** The one allowlist: paths under the board folder where literals live. */
-export const LITERAL_ALLOW: readonly string[] = ['ds/tokens.css', 'ds/themes/'];
+export const LITERAL_ALLOW: readonly string[] = ['ds/tokens.css'];
 
 const BANNED: { what: string; re: RegExp }[] = [
   { what: 'a hex colour', re: /(?<![&\w])#[0-9a-fA-F]{3,8}\b/ },

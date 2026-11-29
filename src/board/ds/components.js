@@ -64,13 +64,19 @@
   // --- Components -------------------------------------------------------------
 
   /**
-   * Tabs: { items: [{ id, label }], selected, label, role: 'tab' | 'radio',
-   * key: the data attribute that carries each id (default 'view'), idPrefix }.
+   * Tabs: { items: [{ id, label, key?, controls?, title? }], selected, label,
+   * role: 'tab' | 'radio', key: the data attribute that carries each id (default
+   * 'view'), idPrefix, variant: 'line' for a tab bar underlined like the page's own }.
+   * An item's `key` is the keyboard shortcut shown beside its label.
    */
-  function Tabs({ items, selected, label, role = 'tab', key = 'view', idPrefix }) {
+  function Tabs({ items, selected, label, role = 'tab', key = 'view', idPrefix, variant }) {
     return html`<div
       class="ar-tabs"
-      ${attrs({ role: role === 'tab' ? 'tablist' : 'radiogroup', 'aria-label': label })}
+      ${attrs({
+        role: role === 'tab' ? 'tablist' : 'radiogroup',
+        'aria-label': label,
+        'data-variant': variant,
+      })}
     >
       ${items.map(
         (it) =>
@@ -81,19 +87,61 @@
               id: idPrefix ? idPrefix + it.id : null,
               ['data-' + key]: it.id,
               'aria-selected': String(it.id === selected),
+              'aria-controls': it.controls || null,
+              title: it.title || null,
             })}
           >
-            ${it.label}
+            ${it.label}${it.key ? html`<span class="ar-tabs-key" aria-hidden="true">${it.key}</span>` : ''}
           </button>`,
       )}
     </div>`;
   }
 
-  /** Pill: { text, tone: ok|info|warn|off|gone|accent, variant: soft|outline|code }. */
+  /** Pill: { text, tone: ok|info|warn|off|gone|danger|accent, variant: soft|outline|code }. */
   const Pill = ({ text, tone, variant }) =>
     html`<span class="ar-pill" ${attrs({ 'data-tone': tone, 'data-variant': variant })}
       >${text}</span
     >`;
+
+  /** The shape each status takes, so a mark reads without its colour. */
+  const MARK = {
+    active: 'solid',
+    decided: 'ring',
+    proposed: 'dashed',
+    rejected: 'struck',
+    withdrawn: 'struck',
+    superseded: 'square',
+  };
+  /**
+   * Mark: a rule's status by shape and colour together: solid for active, a ring for
+   * decided, a dashed ring for proposed, struck for rejected and withdrawn, a square
+   * for superseded. { status, label: true to show the status's name beside it }.
+   */
+  const Mark = ({ status, label = false }) => {
+    const m = html`<span
+      class="ar-mark"
+      ${attrs({ 'data-mark': MARK[status] || 'ring', 'data-status': status, 'aria-hidden': 'true' })}
+    ></span>`;
+    return label
+      ? html`<span class="ar-mark-label">${m}${status}</span>`
+      : html`${m}<span class="ar-sr">${status}</span>`;
+  };
+
+  /**
+   * Button: { label, attrs, variant: 'primary' | 'quiet', icon: true for a square
+   * button that holds one symbol (give it `attrs['aria-label']`) }.
+   */
+  const Button = ({ label, attrs: a, variant, icon = false }) =>
+    html`<button
+      type="button"
+      class="ar-button"
+      ${attrs({ 'data-variant': variant, 'data-icon': icon, ...a })}
+    >
+      ${label}
+    </button>`;
+
+  /** Kbd: a key, as shown in shortcut lists. */
+  const Kbd = ({ key }) => html`<kbd class="ar-kbd">${key}</kbd>`;
 
   /** Dot: a small marker in a tone. */
   const Dot = ({ tone }) => html`<span class="ar-dot" ${attrs({ 'data-tone': tone })}></span>`;
@@ -382,6 +430,9 @@
     Tabs,
     Pill,
     Dot,
+    Mark,
+    Button,
+    Kbd,
     Chip,
     Card,
     Drawer,

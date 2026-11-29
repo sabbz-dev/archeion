@@ -6,9 +6,10 @@
 // ADRs below `rulesLinesFrom` are checked on their `Rules:` lines only once they
 // have some; an ADR ref from a rule is always checked.
 import { existsSync } from 'node:fs';
-import { join } from 'node:path';
-import { renderReadme } from './build.ts';
+import { join, relative } from 'node:path';
+import { renderReadme, workspaceTheme } from './build.ts';
 import { cfg, readText, type Workspace } from './config.ts';
+import { THEME_FILE } from './theme.ts';
 import {
   type Adr,
   adrDir,
@@ -349,13 +350,21 @@ export function checkRules(input: CheckInput): Problem[] {
 export function runCheck(ws: Workspace): Problem[] {
   const root = ws.repoRoot;
   const readmeAbs = join(root, readmePath());
-  return checkRules({
-    reg: readRegistry(root),
-    adrs: readAdrs(root),
-    sources: readSources(root),
-    sourceProblems: sourceProblems(root),
-    exists: (p) => existsSync(join(root, p)),
-    readme: existsSync(readmeAbs) ? readText(readmeAbs) : undefined,
-    version: packagesVersion(root),
-  });
+  const themeFile = relative(root, join(ws.home, THEME_FILE)).split('\\').join('/');
+  const themeProblems = workspaceTheme(ws).problems.map((message) => ({
+    file: themeFile,
+    message,
+  }));
+  return [
+    ...themeProblems,
+    ...checkRules({
+      reg: readRegistry(root),
+      adrs: readAdrs(root),
+      sources: readSources(root),
+      sourceProblems: sourceProblems(root),
+      exists: (p) => existsSync(join(root, p)),
+      readme: existsSync(readmeAbs) ? readText(readmeAbs) : undefined,
+      version: packagesVersion(root),
+    }),
+  ];
 }

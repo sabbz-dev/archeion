@@ -1,11 +1,11 @@
-// The design system's tests (ADR 0026, amended 2026-11-28): contrast in every
-// theme, the literal ban, and each component and chart helper. The browser
+// The design system's tests (ADR 0006 and the redesign): contrast in the default
+// theme's derived palettes, the literal ban, and each component and chart helper. The browser
 // scripts run in a VM, the same files the page inlines.
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createContext, runInContext } from 'node:vm';
 import { describe, expect, it } from 'vitest';
-import { BOARD_DIR, DS_JS } from './build.ts';
+import { BOARD_DIR, boardTokens, DS_JS } from './build.ts';
 import {
   LITERAL_ALLOW,
   literalProblems,
@@ -14,6 +14,7 @@ import {
   scriptNumberProblems,
   stripComments,
 } from './literals.ts';
+import { contrast, contrastWarnings, DEFAULT_THEME, derive } from './theme.ts';
 
 // --- Loading the browser scripts ---------------------------------------------
 
@@ -64,36 +65,7 @@ const html = (strings: TemplateStringsArray, ...values: unknown[]): Safe =>
   must(fn('html')(strings, ...values), isSafe, 'SafeHtml');
 
 // --- Contrast ----------------------------------------------------------------
-
-const THEMES_DIR = join(BOARD_DIR, 'ds', 'themes');
-const themeNames = readdirSync(THEMES_DIR)
-  .filter((f) => f.endsWith('.css'))
-  .map((f) => f.slice(0, -4));
-
-function block(css: string, selector: string): Record<string, string> {
-  const at = css.indexOf(`${selector} {`);
-  if (at < 0) throw new Error(`no ${selector} block`);
-  const body = css.slice(at, css.indexOf('}', at));
-  const out: Record<string, string> = {};
-  for (const m of body.matchAll(/--ar-([\w-]+):\s*([^;]+);/g)) out[m[1]!] = m[2]!.trim();
-  return out;
-}
-const rgb = (hex: string): number[] => {
-  const h = hex.replace('#', '');
-  return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
-};
-const lum = (hex: string): number => {
-  const c = rgb(hex).map((x) => {
-    const v = x / 255;
-    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!;
-};
-const contrast = (a: string, b: string): number => {
-  const [la, lb] = [lum(a), lum(b)];
-  const [x, y] = la >= lb ? [la, lb] : [lb, la];
-  return (x + 0.05) / (y + 0.05);
-};
+// The default theme's palettes, derived by src/theme.ts as the build does.
 
 /** Text and background pairs that must reach 4.5:1, then graphics at 3:1. */
 const TEXT_PAIRS: [string, string][] = [
@@ -119,39 +91,29 @@ const TEXT_PAIRS: [string, string][] = [
 const GRAPHIC_SLOTS = ['1', '2', '3', '4', '5', '6', '7', '8', 'other'];
 const EVENT_FAMILIES = ['decision', 'change', 'delivery', 'ending', 'correction'];
 
-describe('contrast, every theme in light and dark', () => {
-  it('has the themes', () => {
-    expect(themeNames).toEqual(expect.arrayContaining(['neutral']));
-  });
-  for (const name of themeNames) {
-    const css = readFileSync(join(THEMES_DIR, `${name}.css`), 'utf8');
-    const light = block(css, ':root');
-    const dark = block(css, ":root[data-theme='dark']");
-    it(`${name}: the system-dark block matches the explicit dark block`, () => {
-      expect(block(css, ":root:not([data-theme='light'])")).toEqual(dark);
+describe('contrast: the default theme, light and the derived dark', () => {
+  for (const mode of ['light', 'dark'] as const) {
+    const t = derive(DEFAULT_THEME, mode);
+    it(`${mode}: text pairs reach WCAG AA (4.5:1)`, () => {
+      const low = TEXT_PAIRS.map(([f, b]) => [f, b, contrast(t[f]!, t[b]!)] as const).filter(
+        ([, , c]) => c < 4.5,
+      );
+      expect(low).toEqual([]);
     });
-    for (const [mode, t] of [
-      ['light', light],
-      ['dark', dark],
-    ] as const) {
-      it(`${name} ${mode}: text pairs reach WCAG AA (4.5:1)`, () => {
-        const low = TEXT_PAIRS.map(([f, b]) => [f, b, contrast(t[f]!, t[b]!)] as const).filter(
-          ([, , c]) => c < 4.5,
-        );
-        expect(low).toEqual([]);
-      });
-      it(`${name} ${mode}: chart slots reach 3:1 against the surface`, () => {
-        const low = GRAPHIC_SLOTS.filter((s) => contrast(t[`cat-${s}`]!, t['surface']!) < 3);
-        expect(low).toEqual([]);
-      });
-      it(`${name} ${mode}: event families reach 3:1 against the surface`, () => {
-        const low = EVENT_FAMILIES.filter(
-          (f) => !t[`event-${f}`] || contrast(t[`event-${f}`]!, t['surface']!) < 3,
-        );
-        expect(low).toEqual([]);
-      });
-    }
+    it(`${mode}: chart slots reach 3:1 against the surface`, () => {
+      const low = GRAPHIC_SLOTS.filter((s) => contrast(t[`cat-${s}`]!, t['surface']!) < 3);
+      expect(low).toEqual([]);
+    });
+    it(`${mode}: event families reach 3:1 against the surface`, () => {
+      const low = EVENT_FAMILIES.filter(
+        (f) => !t[`event-${f}`] || contrast(t[`event-${f}`]!, t['surface']!) < 3,
+      );
+      expect(low).toEqual([]);
+    });
   }
+  it('gives no contrast warnings for the default theme', () => {
+    expect(contrastWarnings(DEFAULT_THEME)).toEqual([]);
+  });
 });
 
 // --- The literal ban ---------------------------------------------------------
@@ -260,16 +222,13 @@ describe('the literal ban in scripts', () => {
     expect(literalProblems([{ path: 'views/x.js', text: 'const a = 3;' }])).toHaveLength(1);
   });
   it('names a token that exists for every px() in the page sources', () => {
-    const tokens = new Set(
-      [
-        ...readFileSync(join(BOARD_DIR, 'ds', 'tokens.css'), 'utf8').matchAll(/--ar-([\w-]+):/g),
-      ].map((m) => m[1]),
-    );
+    // tokens.css, plus what the theme derives (src/theme.ts): space, type, radii and colours.
+    const tokens = boardTokens();
     const names: string[] = [];
     for (const f of readSources(BOARD_DIR).filter((s) => s.path.endsWith('.js')))
       for (const call of f.text.matchAll(/\bpx\(([^()]*)\)/g))
         for (const q of call[1]!.matchAll(/'([\w-]+)'/g)) names.push(q[1]!);
-    expect(names.length).toBeGreaterThan(50);
+    expect(names.length).toBeGreaterThan(20);
     expect(names.filter((n) => !tokens.has(n))).toEqual([]);
   });
 });

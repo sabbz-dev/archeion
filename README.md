@@ -45,10 +45,34 @@ Everything lives in one folder, `.archeion/` by default ([ADR 0002](docs/adr/000
 ```
 .archeion/
   archeion.json   config (title, ADR folder, other source folders, GitHub repo); it also marks the folder
+  theme.json      optional: the page's look, so it matches your own docs
   rules/          the registry and its generated README.md
   state.json      the commit the registry matches the ADRs as of
   web/            the built site (gitignored)
 ```
+
+## Theming
+
+The page should look like the rest of your docs. Put a `theme.json` in the Archeion folder and set only what differs from the default; everything else is derived, including dark mode:
+
+```json
+{
+  "brand": {
+    "accent": "#0a7d5a",
+    "fontSans": "Inter, system-ui, sans-serif",
+    "fontSize": 15,
+    "radius": 8,
+    "density": "compact"
+  }
+}
+```
+
+- **`brand`**: `background`, `surface`, `text`, `muted`, `border`, `accent`, `accentText`, `success`, `warning` and `danger` (hex colours), `fontSans` and `fontMono` (font-family lists), `fontSize` and `radius` (px), and `density` (`compact` or `roomy`).
+- **`dark`**: any of the colours again, for dark mode. Colours you leave out are derived from `brand`.
+- **`modes`**: `["light"]` or `["dark"]` for a page with one mode and no switch.
+- **`tokens`**: any design token by name, such as `"cat-3": "#c2410c"`, when the brand isn't enough.
+
+The page loads no fonts itself, so name fonts your site already serves, with a fallback. `archeion check` fails on a key or value it doesn't know, and `build` and `check` warn when a colour pair falls below WCAG AA contrast.
 
 ## Licence
 

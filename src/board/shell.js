@@ -1,41 +1,48 @@
-// The rules page's shell (ADR 0026, amended 2026-11-28): the data, the shared
-// status filters and search, the tabs (routed by the URL's hash), the theme
-// switch and the rule drawer, all built from the design system's components.
-// Each view registers itself with `Rules.view({...})` from views/, and
-// `Rules.start()` runs last. Views get everything through `ctx`.
-// Shared filters: the statuses, the search, the keywords (a rule must carry
-// every chosen one) and one symbol. Any element with `data-kw="<id>"` toggles a
-// keyword filter and `data-sym="<name>"` picks a symbol, from any view or the drawer.
+// The rules page's shell (ADR 0005 and the redesign): one main column at a time,
+// with a two-row top bar (title, search and colour mode; then the tabs and As
+// of), a filter drawer on the left that minimises to a rail, and one rule panel
+// on the right shared by every tab. Each tab is a view module that registers
+// itself with `Rules.view({...})` from views/; `Rules.start()` runs last.
+// Views get everything through `ctx`.
+//
+// A view is {
+//   id, label, key ('1'–'9', its shortcut), order,
+//   render(ctx) → SafeHtml        the column's body
+//   head?(ctx) → { title?, sub?, controls? }   the column's heading row
+//   fill?: true                   the body doesn't scroll (a chart sizes itself)
+//   mount?(ctx)                   after its HTML is in the page
+//   onClick?(event, ctx) → true when handled
+//   onKey?(event, ctx) → true when handled (chart keyboard paths, `t` for a table)
+//   onSelect?(id, ctx)            the selected rule changed; repaint what shows it
+//   panel?(rule, ctx) → { facts?: [[term, value]], sections?: [{ heading, body }] }
+//                                 added to the rule panel, whichever tab is open
+// }
+// A view that lists rules calls ctx.setOrder(ids) in render(), so j and k step
+// through them in the order they're shown.
 const Rules = (() => {
-  const { html, raw, md, attrs } = AR;
+  const { html, md, attrs } = AR;
   const DATA = /*RULES_DATA*/ null || {
-    config: { title: 'Rules', rulesDir: 'docs/rules' },
+    config: { title: 'Rules', rulesDir: 'docs/rules', modes: ['light', 'dark'] },
     concepts: [],
     rules: [],
     refs: {},
     keywords: [],
-    model: {
-      symbols: {},
-      links: [],
-      tooCommon: [],
-      keywordRules: {},
-      keywordGraph: { width: 1000, height: 600, nodes: [], edges: [] }, // literal-ok: the model's layout space (src/model.ts), scaled by the view
-      keywordNeighbours: {},
-      history: {},
-      points: [],
-    },
+    model: { symbols: {}, links: [], history: {}, points: [], sources: { health: [] } },
   };
   const CONCEPTS = DATA.concepts;
   const RULES = DATA.rules;
   const REFS = DATA.refs;
+  const MODEL = DATA.model;
   const STATUS = {
     active: 'Active',
     decided: 'Decided',
     proposed: 'Proposed',
-    withdrawn: 'Withdrawn',
     rejected: 'Rejected',
     superseded: 'Superseded',
+    withdrawn: 'Withdrawn',
   };
+  const STATUSES = Object.keys(STATUS);
+  const DEFAULT_ON = ['active', 'decided', 'proposed'];
   /** The tone each status and each event type is shown in. */
   const STATUS_TONE = {
     active: 'ok',
@@ -46,26 +53,59 @@ const Rules = (() => {
     superseded: 'gone',
   };
   const EVENT_TONE = {
-    decided: 'ok',
-    shipped: 'ok',
-    built: 'ok',
+    decided: 'info',
     amended: 'info',
     clarified: 'info',
+    corrected: 'info',
+    built: 'off',
+    shipped: 'ok',
     proposed: 'warn',
     reopened: 'warn',
-    corrected: 'gone',
-    removed: 'gone',
-    rejected: 'gone',
-    withdrawn: 'gone',
-    superseded: 'gone',
+    rejected: 'danger',
+    withdrawn: 'danger',
+    removed: 'danger',
+    superseded: 'danger',
   };
   const DIM = ['withdrawn', 'rejected', 'superseded'];
+  /** The kinds of link between rules (src/model.ts), in the order the panel lists them. */
+  const LINK_KINDS = [
+    { id: 'related', label: 'Related' },
+    { id: 'section', label: 'Same ADR section' },
+    { id: 'symbol', label: 'Same symbol' },
+    { id: 'code', label: 'Same code file' },
+  ];
+  /** The most rules the panel lists per kind of link. */
+  const CONNECTED_CAP = 24; // literal-ok: a list length, not a size
+  /** Below these widths the panel, then the drawer too, cover the page (shell.css matches them). */
+  const PANEL_COVERS = '(max-width: 1180px)';
+  const DRAWER_COVERS = '(max-width: 760px)';
+
   const byId = Object.fromEntries(
     RULES.flatMap((r) => [[r.id, r], ...(r.aliases || []).map((a) => [a, r])]),
   );
   const cName = Object.fromEntries(CONCEPTS.map((c) => [c.id, c.name]));
+  const KEYWORDS = DATA.keywords || [];
+  const kwById = Object.fromEntries(KEYWORDS.map((k) => [k.id, k]));
+  const kwLabel = Object.fromEntries(KEYWORDS.map((k) => [k.id, k.label]));
+  const linksOf = {};
+  for (const l of MODEL.links || []) {
+    if (!byId[l.a] || !byId[l.b]) continue;
+    (linksOf[l.a] ||= []).push({ other: l.b, link: l });
+    (linksOf[l.b] ||= []).push({ other: l.a, link: l });
+  }
+  const healthOf = {};
+  for (const h of (MODEL.sources && MODEL.sources.health) || [])
+    for (const id of h.rules || []) (healthOf[id] ||= []).push(h);
+
   const fmtDate = (d) =>
     new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  const fmtLong = (d) =>
+    new Date(d + 'T00:00:00').toLocaleDateString('en-GB', {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    });
   const refLabel = (ref) => (REFS[ref] ? REFS[ref].label : ref);
   const refHtml = (ref) => {
     const r = REFS[ref];
@@ -73,6 +113,8 @@ const Rules = (() => {
       ? html`<a class="ar-shell-ref" href="${r.url}" target="_blank" rel="noopener">${r.label}</a>`
       : html`<span class="ar-shell-ref">${refLabel(ref)}</span>`;
   };
+  /** A ref to a document heading (an ADR, an RFC, a plan), as opposed to a PR, an issue or a tag. */
+  const isDocRef = (ref) => /^[a-z][a-z0-9-]*\/[^#]+#./.test(ref) && !/#\d+$/.test(ref);
   const inForce = (r) => (r.repo ? r.events.find((e) => e.type === 'built') : undefined);
   const currentWhy = (r) => {
     for (let i = r.events.length - 1; i >= 0; i--) {
@@ -81,6 +123,7 @@ const Rules = (() => {
     }
     return undefined;
   };
+  const statusMark = (status, label = false) => AR.Mark({ status, label });
   const statusPill = (r) => AR.Pill({ text: STATUS[r.status], tone: STATUS_TONE[r.status] });
   const eventLabel = (type) =>
     html`<span class="ar-shell-event" ${attrs({ 'data-tone': EVENT_TONE[type] })}>${type}</span>`;
@@ -97,37 +140,39 @@ const Rules = (() => {
     } catch (e) {}
   };
 
-  // Shared state: the status filters, the search, the keywords and the symbol apply to every
-  // view, and "as of" to every view that opts in with `asOf: true`.
-  const KEYWORDS = DATA.keywords || [];
-  const kwLabel = Object.fromEntries(KEYWORDS.map((k) => [k.id, k.label]));
-  const SYMBOLS = [...new Set(Object.values(DATA.model.symbols || {}).flat())].sort((a, b) =>
-    a.localeCompare(b),
-  );
+  // --- State -------------------------------------------------------------------
+  // Every filter applies to every tab: the statuses, the concepts, one keyword and
+  // the search. As of applies to every tab too.
   const state = {
     query: '',
-    on: new Set(['active', 'decided', 'proposed']),
-    keywords: new Set(),
-    symbol: '',
-    asOf: { point: 'today', compare: false, from: null, to: 'today' },
+    on: new Set(DEFAULT_ON),
+    concepts: null,
+    keyword: null,
+    kwQuery: '',
+    selected: null,
   };
-  // --- As of (ADR 0026, amended 2026-11-28) ------------------------------------
-  // Each rule's snapshots come from the build (model.history), so a point in
-  // time is a lookup. Limits accepted for now: a whole day is one step, earlier
-  // wording comes from `prev`, and only the statement and the status have a
-  // history (`since` follows the shipped event that set the status); every
-  // other field shows today's value.
-  const POINTS = DATA.model.points || [];
-  const HISTORY = DATA.model.history || {};
+  const activeFilters = () =>
+    (state.concepts ? state.concepts.size : 0) +
+    (state.keyword ? 1 : 0) +
+    (STATUSES.some((s) => state.on.has(s) !== DEFAULT_ON.includes(s)) ? 1 : 0);
+
+  // --- As of -------------------------------------------------------------------
+  // The slider steps over the days with events (the model's points); the last is
+  // today. Each rule's snapshots come from the build (model.history), so a day is
+  // a lookup: earlier wording comes from `prev`, and only the statement and the
+  // status have a history.
+  const POINTS = MODEL.points || [];
+  const HISTORY = MODEL.history || {};
   const TODAY = POINTS.length ? POINTS[POINTS.length - 1] : { id: 'today', date: '9999-12-31' };
-  const pointById = Object.fromEntries(POINTS.map((p) => [p.id, p]));
-  const pointOf = (id) => pointById[id] || TODAY;
+  let asOfIx = Math.max(0, POINTS.length - 1);
+  const point = () => POINTS[asOfIx] || TODAY;
+  const asOfOn = () => point().id !== 'today';
   const pointLabel = (p) =>
     p.id === 'today'
-      ? `Today · ${fmtDate(p.date)}`
+      ? `today`
       : p.tag
         ? `${p.tag} · ${fmtDate(p.date)}`
-        : fmtDate(p.date);
+        : `${fmtDate(p.date)} ${p.date.slice(0, 4)}`; // literal-ok: the year's four digits
   const snapshotAt = (id, date) => {
     let found;
     for (const s of HISTORY[id] || []) {
@@ -136,77 +181,40 @@ const Rules = (() => {
     }
     return found;
   };
-  /** The rule `r` as it stood at the end of `point`'s day, or undefined if it didn't exist yet. */
-  function ruleAt(r, point) {
-    if (point.id === 'today') return r;
-    const s = snapshotAt(r.id, point.date);
+  /**
+   * The rule `r` as it stood at the end of `p`'s day, or undefined if it didn't exist
+   * yet. `changedSince` is true when its status or statement differs from today's.
+   */
+  function ruleAt(r, p) {
+    if (p.id === 'today') return r;
+    const s = snapshotAt(r.id, p.date);
     if (!s) return undefined;
     const out = Object.assign({}, r, {
       status: s.status,
       statement: s.statement,
-      events: r.events.filter((e) => e.date <= point.date),
-      changedSince: r.events.some((e) => e.date > point.date),
+      events: r.events.filter((e) => e.date <= p.date),
+      changedSince: s.status !== r.status || s.statement !== r.statement,
     });
     if (s.since) out.since = s.since;
     else {
       delete out.since;
-      // Not shipped yet then: the version it later shipped in was its target.
       if (!r.target && r.since && (s.status === 'decided' || s.status === 'proposed'))
         out.target = r.since;
     }
     return out;
   }
   const atCache = new Map();
-  function rulesAt(pointId) {
-    if (!atCache.has(pointId)) {
-      const p = pointOf(pointId);
-      atCache.set(pointId, RULES.map((r) => ruleAt(r, p)).filter(Boolean));
-    }
-    return atCache.get(pointId);
+  function rulesAt(p) {
+    if (!atCache.has(p.id)) atCache.set(p.id, RULES.map((r) => ruleAt(r, p)).filter(Boolean));
+    return atCache.get(p.id);
   }
-  const asOfOn = () => !!(current && current.asOf) && state.asOf.point !== 'today';
-  const visibleRules = () => (asOfOn() ? rulesAt(state.asOf.point) : RULES);
-  /**
-   * What changed between two points: { from, to, items, counts }. Each item is
-   * { rule (today's), before, after (each the rule at that point, or undefined),
-   * kinds: ['added' | 'status' | 'wording' | 'removed'], events (between them) }.
-   */
-  function diff(fromId, toId) {
-    let from = pointOf(fromId);
-    let to = pointOf(toId);
-    if (from.date > to.date) [from, to] = [to, from];
-    const items = [];
-    const counts = { added: 0, status: 0, wording: 0, removed: 0 };
-    for (const r of RULES) {
-      const before = ruleAt(r, from);
-      const after = ruleAt(r, to);
-      const kinds = [];
-      if (!before && after) kinds.push('added');
-      else if (before && !after) kinds.push('removed');
-      else if (before && after) {
-        if (before.status !== after.status) kinds.push('status');
-        if (before.statement !== after.statement) kinds.push('wording');
-      }
-      if (!kinds.length) continue;
-      kinds.forEach((k) => counts[k]++);
-      items.push({
-        rule: r,
-        before,
-        after,
-        kinds,
-        events: r.events.filter((e) => e.date > from.date && e.date <= to.date),
-      });
-    }
-    return { from, to, items, counts };
-  }
-  /** Whether a rule passes the shared filters; `ignoreKeywords` skips the keyword and symbol filters. */
-  function matches(r, opts = {}) {
+  const rulesNow = () => (asOfOn() ? rulesAt(point()) : RULES);
+
+  /** Whether a rule passes the filters and the search. */
+  function matches(r) {
     if (!state.on.has(r.status)) return false;
-    if (!opts.ignoreKeywords) {
-      for (const k of state.keywords) if (!(r.keywords || []).includes(k)) return false;
-      if (state.symbol && !((DATA.model.symbols || {})[r.id] || []).includes(state.symbol))
-        return false;
-    }
+    if (state.concepts && !state.concepts.has(r.concept)) return false;
+    if (state.keyword && !(r.keywords || []).includes(state.keyword)) return false;
     if (!state.query) return true;
     const hay = [
       r.id,
@@ -216,22 +224,21 @@ const Rules = (() => {
       ...(r.errors || []),
       ...(r.values || []),
       ...(r.aliases || []),
-      ...((DATA.model.symbols || {})[r.id] || []),
+      ...(r.keywords || []).map((k) => kwLabel[k] || k),
+      ...((MODEL.symbols || {})[r.id] || []),
       ...r.events.map((e) => e.ref + ' ' + refLabel(e.ref) + ' ' + e.why),
     ]
       .filter(Boolean)
       .join(' ')
       .toLowerCase();
-    return hay.includes(state.query);
+    return state.query.split(/\s+/).every((w) => hay.includes(w));
   }
+  const visible = () => rulesNow().filter(matches);
 
-  // Views, sorted by `order`. A view is { id, label, order, render(ctx) → SafeHtml,
-  // controls?(ctx) → SafeHtml for the header, onClick?(event, ctx) → true when
-  // handled, mount?(ctx) after its HTML is in the page, drawer?(rule, ctx) →
-  // { facts?: [[term, value]], sections?: [{ heading, body }] } added to every
-  // rule's drawer, whichever tab is open }.
+  // --- Views -------------------------------------------------------------------
   const views = [];
   let current = null;
+  let order = [];
   function view(def) {
     if (!def || !def.id || !def.label || typeof def.render !== 'function')
       throw new Error('Rules.view needs an id, a label and render()');
@@ -242,44 +249,49 @@ const Rules = (() => {
   }
 
   /**
-   * What views read. `rules` follows "as of": in a view registered with
-   * `asOf: true`, while a point other than today is chosen, it holds each rule
-   * as it stood then (status, statement, `since`, the events up to that day,
-   * and `changedSince`), and leaves out rules that didn't exist yet.
-   * `allRules` is always today's registry. `asOf` is the API:
-   *   asOf.on            true while a past point is shown in this view
-   *   asOf.point         the point shown: { id, date, tag? }
-   *   asOf.points        every point, oldest first; the last is today
-   *   asOf.label(point)  "v0.1.0 · 23 Nov", "Today · 28 Nov" or "5 Nov"
-   *   asOf.ruleAt(id, pointId?)  a rule at a point (the shown one by default)
-   *   asOf.changedSince(id)      true if the rule has events after the point
-   *   asOf.diff(fromId, toId)    { from, to, items, counts }, see diff()
-   *   asOf.set(pointId)          show another point and re-render
+   * What views read. `rules` is every rule that passes the filters, as it stood at
+   * the As of day (status, statement, `since`, the events up to then and
+   * `changedSince`), leaving out rules that didn't exist yet. `allRules` is
+   * today's registry, unfiltered. `asOf` is the API:
+   *   asOf.on            true while a day other than today is shown
+   *   asOf.point         the day shown: { id, date, tag? }
+   *   asOf.points        every day, oldest first; the last is today
+   *   asOf.label(point)  "v0.1.0 · 23 Nov", "today" or "5 Nov 2026"
+   *   asOf.ruleAt(id)    a rule as it stood on the shown day
+   *   asOf.set(index)    show another day and re-render
    */
   const ctx = {
     data: DATA,
     config: DATA.config,
     concepts: CONCEPTS,
     get rules() {
-      return visibleRules();
+      return visible();
+    },
+    get rulesUnfiltered() {
+      return rulesNow();
     },
     allRules: RULES,
     refs: REFS,
     keywords: KEYWORDS,
     kwLabel,
-    symbols: SYMBOLS,
-    model: DATA.model,
+    model: MODEL,
+    links: MODEL.links || [],
+    linksOf: (id) => linksOf[id] || [],
+    LINK_KINDS,
     STATUS,
+    STATUSES,
     STATUS_TONE,
     EVENT_TONE,
     DIM,
     byId,
     cName,
     fmtDate,
+    fmtLong,
     refLabel,
     refHtml,
     inForce,
     currentWhy,
+    statusMark,
     statusPill,
     eventLabel,
     load,
@@ -287,285 +299,577 @@ const Rules = (() => {
     state,
     matches,
     render: () => render(),
-    openRule: (id) => openRule(id),
+    select: (id) => select(id),
+    get selected() {
+      return state.selected;
+    },
+    setOrder: (ids) => (order = ids),
+    announce: (t) => announce(t),
     asOf: {
       get on() {
         return asOfOn();
       },
       get point() {
-        return asOfOn() ? pointOf(state.asOf.point) : TODAY;
+        return point();
       },
       points: POINTS,
       label: pointLabel,
-      ruleAt: (id, pointId) => {
+      ruleAt: (id) => {
         const r = byId[id];
-        return r && ruleAt(r, pointOf(pointId || (asOfOn() ? state.asOf.point : 'today')));
+        return r && ruleAt(r, point());
       },
-      changedSince: (id) => {
-        const r = byId[id];
-        return !!r && asOfOn() && r.events.some((e) => e.date > pointOf(state.asOf.point).date);
-      },
-      diff,
-      set: (pointId) => setPoint(pointId),
+      set: (i) => setAsOf(i),
     },
     show: (id) => show(id, true),
-    /** Filters every view to one keyword and shows the Board. */
+    /** Filters every tab to one keyword. */
     filterKeyword: (id) => {
-      state.keywords = new Set([id]);
-      closeRule();
-      show('board', true);
+      state.keyword = id;
+      render();
     },
   };
 
+  // --- The frame ---------------------------------------------------------------
   const $ = (id) => document.getElementById(id);
+  const singleMode = () => {
+    const m = DATA.config.modes;
+    return Array.isArray(m) && m.length === 1 ? m[0] : null;
+  };
   function frame() {
+    const keys = [
+      [
+        views
+          .map((v) => v.key)
+          .filter(Boolean)
+          .join(' '),
+        views.map((v) => v.label).join(', '),
+      ],
+      ['/', 'Search'],
+      ['j k', 'Next and previous rule; opens it in the panel'],
+      ['f', 'Open or minimise the filters'],
+      ['t', 'On a chart: show it as a table'],
+      ['← → ↑ ↓', 'On a focused chart: move between rules or cells'],
+      ['Enter', 'On a chart: open what the cursor is on'],
+      ['[ ]', 'As of: the day before or after'],
+      ['Esc', 'Close the panel, a dialog, or the search'],
+      ['?', 'This list'],
+    ];
     $('ar-app').innerHTML = String(
-      html`<div class="ar-shell ar-stack" style="--ar-gap: var(--ar-space-7)">
-        <header
-          class="ar-cluster ar-shell-head"
-          style="--ar-gap: var(--ar-space-5) var(--ar-space-8)"
-        >
-          ${AR.Stack({
-            gap: '1',
-            children: html`<h1 class="ar-shell-title" id="title">${DATA.config.title}</h1>
-              <p class="ar-shell-sub">
-                What holds today, one fact per card. Open a card for its values, where it lives in
-                the code, and every decision that touched it.
-              </p>`,
-          })}
-          ${AR.Toolbar({
-            label: 'Page',
-            children: html`<div id="tabs"></div>
-              <div class="ar-toolbar" id="view-controls"></div>
-              ${AR.Tabs({
-                items: [
-                  { id: 'system', label: 'System' },
-                  { id: 'light', label: 'Light' },
-                  { id: 'dark', label: 'Dark' },
-                ],
-                selected: 'system',
-                role: 'radio',
-                key: 't',
-                label: 'Theme',
-              })}`,
-          })}
-        </header>
-        ${AR.Toolbar({
-          label: 'Filters',
-          children: html`${AR.Field({ id: 'q', type: 'search', label: 'Search', hideLabel: true, placeholder: 'Search rules, values, knobs, refs…' })}
-            <div class="ar-cluster" id="filters"></div>
-            ${
-              SYMBOLS.length
-                ? html`${AR.Field({ id: 'sym', type: 'search', label: 'Symbol', hideLabel: true, placeholder: 'Pick a symbol…', list: 'sym-list' })}
-                    <datalist id="sym-list">
-                      ${SYMBOLS.map((x) => html`<option value="${x}"></option>`)}
-                    </datalist>`
-                : ''
-            }`,
-        })}
-        ${
-          KEYWORDS.some((k) => (DATA.model.keywordRules[k.id] || []).length)
-            ? html`<details class="ar-shell-kw" id="kw-filter">
-                <summary class="ar-shell-kw-summary">Keywords</summary>
-                <div class="ar-cluster" id="kw-chips"></div>
-              </details>`
-            : ''
-        }
-        <div class="ar-cluster" id="active-filters" hidden></div>
-        <section class="ar-stack ar-shell-asof" id="as-of" aria-label="As of" hidden></section>
-        <main id="view"></main>
-        <p class="ar-shell-note" id="note"></p>
-      </div>`,
+      html`<div class="ar-shell">
+          <header class="ar-shell-top">
+            <div class="ar-shell-row">
+              <div class="ar-shell-brand">
+                <b id="title">${DATA.config.title}</b>
+                <span id="subtitle">${RULES.length} rules · ${CONCEPTS.length} concepts</span>
+              </div>
+              <div class="ar-shell-search">
+                <span class="ar-shell-slash" aria-hidden="true">/</span>
+                <input
+                  id="q"
+                  type="search"
+                  placeholder="Search ids, statements, values, keywords"
+                  autocomplete="off"
+                  aria-label="Search rules"
+                />
+              </div>
+              <div class="ar-shell-tools">
+                ${AR.Button({
+                  label: html`Filters <span class="ar-shell-count" data-count></span>`,
+                  attrs: { id: 'filters-btn', 'aria-label': 'Filters' },
+                })}
+                ${
+                  singleMode()
+                    ? ''
+                    : AR.Tabs({
+                        items: [
+                          { id: 'auto', label: 'Auto', title: 'Follow the system' },
+                          { id: 'light', label: 'Light' },
+                          { id: 'dark', label: 'Dark' },
+                        ],
+                        selected: 'auto',
+                        role: 'radio',
+                        key: 'mode',
+                        label: 'Colour mode',
+                      })
+                }
+                ${AR.Button({
+                  label: '?',
+                  icon: true,
+                  attrs: {
+                    id: 'keys-btn',
+                    'aria-label': 'Keyboard shortcuts',
+                    'aria-expanded': 'false',
+                    'aria-controls': 'keys',
+                    title: 'Keyboard shortcuts (?)',
+                  },
+                })}
+              </div>
+            </div>
+            <div class="ar-shell-row" data-row="2">
+              <nav id="tabs" aria-label="Views"></nav>
+              ${
+                POINTS.length
+                  ? html`<div class="ar-shell-asof" role="group" aria-label="As of">
+                      <label for="asof">As of</label>
+                      <input id="asof" type="range" min="0" step="1" aria-describedby="asof-v" />
+                      <output id="asof-v" for="asof"></output>
+                      ${AR.Button({ label: 'Back to today', attrs: { id: 'asof-today', hidden: true } })}
+                    </div>`
+                  : ''
+              }
+            </div>
+          </header>
+          <div class="ar-shell-body" id="body" data-drawer="open">
+            <aside class="ar-shell-drawer" id="drawer" aria-label="Filters">
+              <div class="ar-shell-drawer-full">
+                <div class="ar-shell-bar">
+                  <h2 class="ar-shell-label">Filters</h2>
+                  <span class="ar-shell-shown" id="shown"></span>
+                  ${AR.Button({ label: '«', icon: true, variant: 'quiet', attrs: { id: 'drawer-min', 'aria-label': 'Minimise filters', title: 'Minimise filters (f)' } })}
+                </div>
+                <div class="ar-shell-scroll"><div class="ar-shell-filters" id="filters"></div></div>
+              </div>
+              <div class="ar-shell-rail">
+                <button type="button" id="drawer-open" title="Open filters (f)">
+                  <svg class="ar-shell-icon" viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M2 3h12M4.5 8h7M7 13h2" />
+                  </svg>
+                  <span class="ar-shell-count" data-count></span>
+                  <span class="ar-shell-vertical">Filters</span>
+                </button>
+              </div>
+            </aside>
+            <main class="ar-shell-col" id="col" role="tabpanel">
+              <div class="ar-shell-bar" id="col-head"></div>
+              <div class="ar-shell-col-body" id="view"></div>
+            </main>
+            <aside class="ar-shell-panel" id="panel" hidden aria-label="Selected rule">
+              <div class="ar-shell-bar">
+                <h2 class="ar-shell-label">Rule</h2>
+                ${AR.Button({ label: 'Close', attrs: { id: 'panel-close', title: 'Close (Esc)' } })}
+              </div>
+              <div class="ar-shell-scroll" id="detail"></div>
+            </aside>
+          </div>
+          <p class="ar-sr" id="announce" aria-live="polite"></p>
+        </div>
+        <div class="ar-shell-scrim" id="scrim" hidden></div>
+        <div class="ar-shell-dialog" id="keys" hidden role="dialog" aria-label="Keyboard shortcuts">
+          <h2>Keyboard</h2>
+          <dl class="ar-shell-keys">
+            ${keys.map(
+              ([k, what]) =>
+                html`<dt>
+                    ${AR.join(
+                      k.split(' ').map((x) => AR.Kbd({ key: x })),
+                      ' ',
+                    )}
+                  </dt>
+                  <dd>${what}</dd>`,
+            )}
+          </dl>
+        </div>`,
     );
-    $('ar-app').querySelector('[role="radiogroup"][aria-label="Theme"]').id = 'theme';
   }
 
-  function renderFilters() {
-    const counts = {};
-    visibleRules().forEach((r) => (counts[r.status] = (counts[r.status] || 0) + 1));
+  // --- Rendering ----------------------------------------------------------------
+  function renderFilters(shown) {
+    const base = rulesNow();
+    const count = (pred) => base.filter(pred).length;
+    const inScope = (r) =>
+      (!state.concepts || state.concepts.has(r.concept)) &&
+      (!state.keyword || (r.keywords || []).includes(state.keyword));
+    const kwCount = {};
+    for (const r of base)
+      if (state.on.has(r.status) && (!state.concepts || state.concepts.has(r.concept)))
+        for (const k of r.keywords || []) kwCount[k] = (kwCount[k] || 0) + 1;
+    const kq = state.kwQuery.toLowerCase();
+    const kws = KEYWORDS.filter(
+      (k) =>
+        (kwCount[k.id] || state.keyword === k.id) && (!kq || k.label.toLowerCase().includes(kq)),
+    ).sort((a, b) => (kwCount[b.id] || 0) - (kwCount[a.id] || 0));
+    const item = (a, pressed, mark, label, n, title) =>
+      html`<button
+        type="button"
+        class="ar-shell-fitem"
+        ${attrs({ ...a, 'aria-pressed': String(pressed), title: title || null })}
+      >
+        ${mark}<span>${label}</span><span class="ar-shell-n">${n}</span>
+      </button>`;
+    const group = (heading, action, body) =>
+      html`<section class="ar-shell-fgroup">
+        <h3>${heading}${action}</h3>
+        ${body}
+      </section>`;
+    const link = (label, act) => AR.Button({ label, variant: 'quiet', attrs: { 'data-act': act } });
     $('filters').innerHTML = String(
-      html`${Object.keys(STATUS).map((s) =>
-        AR.Chip({
-          label: STATUS[s],
-          pressed: state.on.has(s),
-          count: counts[s] || 0,
-          tone: STATUS_TONE[s],
-          attrs: { 'data-s': s },
-        }),
-      )}`,
+      html`${group(
+        'Status',
+        link(state.on.size === STATUSES.length ? 'default' : 'all', 'all-status'),
+        STATUSES.map((s) =>
+          item(
+            { 'data-status': s },
+            state.on.has(s),
+            statusMark(s),
+            s,
+            count((r) => r.status === s && inScope(r)),
+          ),
+        ),
+      )}
+      ${group(
+        'Concepts',
+        state.concepts ? link('all', 'all-concepts') : '',
+        CONCEPTS.map((c) =>
+          item(
+            { 'data-concept': c.id },
+            !!(state.concepts && state.concepts.has(c.id)),
+            html`<span class="ar-shell-box" aria-hidden="true"></span>`,
+            c.name,
+            count((r) => r.concept === c.id && state.on.has(r.status)),
+            c.description,
+          ),
+        ),
+      )}
+      ${
+        KEYWORDS.length
+          ? group(
+              'Keywords',
+              state.keyword ? link('clear', 'kw-clear') : '',
+              html`<input
+                  class="ar-shell-kwq"
+                  id="kwq"
+                  type="search"
+                  placeholder="Find a keyword"
+                  aria-label="Find a keyword"
+                  value="${state.kwQuery}"
+                />
+                <div class="ar-cluster ar-shell-kws">
+                  ${
+                    kws.length
+                      ? kws.map((k) =>
+                          AR.Chip({
+                            label: k.label,
+                            pressed: state.keyword === k.id,
+                            count: kwCount[k.id] || 0,
+                            attrs: { 'data-kw': k.id, title: k.definition },
+                          }),
+                        )
+                      : html`<span class="ar-shell-muted">No keyword matches.</span>`
+                  }
+                </div>`,
+            )
+          : ''
+      }
+      ${activeFilters() ? AR.Button({ label: 'Clear every filter', attrs: { 'data-act': 'clear-all' } }) : ''}`,
     );
+    $('shown').textContent = `${shown.length} of ${base.length}`;
+    const n = activeFilters();
+    for (const el of document.querySelectorAll('[data-count]')) {
+      el.textContent = String(n);
+      el.toggleAttribute('data-zero', n === 0);
+    }
+    $('drawer-open').setAttribute('aria-label', `Open filters, ${n} active`);
   }
-  function renderKeywordFilters() {
-    const chips = $('kw-chips');
-    if (chips)
-      chips.innerHTML = String(
-        html`${KEYWORDS.filter((k) => (DATA.model.keywordRules[k.id] || []).length).map((k) =>
-          AR.Chip({
-            label: k.label,
-            pressed: state.keywords.has(k.id),
-            count: DATA.model.keywordRules[k.id].length,
-            attrs: { 'data-kw': k.id, title: k.definition },
-          }),
-        )}`,
-      );
-    const active = $('active-filters');
-    const parts = [
-      ...[...state.keywords].map((k) =>
-        AR.Chip({
-          label: html`Keyword: ${kwLabel[k] || k} ×`,
-          pressed: true,
-          attrs: { 'data-kw': k },
-        }),
-      ),
-      ...(state.symbol
-        ? [
-            AR.Chip({
-              label: html`Symbol: <code>${state.symbol}</code> ×`,
-              pressed: true,
-              attrs: { 'data-sym-clear': '' },
-            }),
-          ]
-        : []),
-    ];
-    active.innerHTML = String(html`${parts}`);
-    active.hidden = parts.length === 0;
-  }
-  function render() {
-    if (!current) return;
+
+  function renderTabs() {
     $('tabs').innerHTML = String(
       AR.Tabs({
-        items: views.map((v) => ({ id: v.id, label: v.label })),
+        items: views.map((v) => ({ id: v.id, label: v.label, key: v.key, controls: 'col' })),
         selected: current.id,
         label: 'Views',
         idPrefix: 'tab-',
+        variant: 'line',
       }),
     );
-    const controls = $('view-controls');
-    const c = current.controls ? String(current.controls(ctx)) : '';
-    controls.innerHTML = c;
-    controls.hidden = !c;
-    renderFilters();
-    renderKeywordFilters();
-    renderAsOf();
-    $('view').innerHTML = String(current.render(ctx));
-    if (current.mount) current.mount(ctx);
+    $('col').setAttribute('aria-labelledby', 'tab-' + current.id);
   }
-  const KIND_LABEL = {
-    added: 'Added',
-    status: 'Status changed',
-    wording: 'Wording changed',
-    removed: 'Removed',
-  };
-  const KIND_TONE = { added: 'ok', status: 'info', wording: 'warn', removed: 'gone' };
-  function renderChanges() {
-    const pointItems = POINTS.map((p) => ({ id: p.id, label: pointLabel(p) }));
-    const from =
-      state.asOf.from || (state.asOf.point !== 'today' ? state.asOf.point : POINTS[0]?.id);
-    const d = diff(from, state.asOf.to);
-    const shown = d.items.filter((it) => matches(it.after || it.before));
-    const groups = CONCEPTS.map((c) => ({
-      c,
-      items: shown.filter((it) => it.rule.concept === c.id),
-    })).filter((g) => g.items.length);
-    const item = (it) => {
-      const a = it.before;
-      const b = it.after || it.before;
-      return html`<li class="ar-stack ar-shell-change" style="--ar-gap: var(--ar-space-3)">
-        ${AR.Cluster({
-          gap: '3',
-          children: html`<button class="ar-shell-change-id" data-id="${it.rule.id}">
-              ${it.rule.id}
-            </button>
-            ${it.kinds.map((k) => AR.Pill({ text: KIND_LABEL[k], tone: KIND_TONE[k] }))}
-            ${
-              it.kinds.includes('status')
-                ? html`${statusPill(a)}<span class="ar-shell-change-arrow">→</span>${statusPill(b)}`
-                : statusPill(b)
-            }`,
-        })}
+
+  function renderAsOf() {
+    const a = $('asof');
+    if (!a) return;
+    a.max = String(POINTS.length - 1);
+    a.value = String(asOfIx);
+    const p = point();
+    $('asof-v').textContent = pointLabel(p);
+    a.setAttribute('aria-valuetext', p.id === 'today' ? 'today' : fmtLong(p.date));
+    $('asof-today').hidden = !asOfOn();
+  }
+
+  const emptyState = () =>
+    html`<div class="ar-shell-empty">
+      <b>No rules match.</b>
+      <span>Clear the search, turn a status back on, or move As of later.</span>
+      ${AR.Button({ label: 'Clear every filter', attrs: { 'data-act': 'clear-all' } })}
+    </div>`;
+
+  let lastView = null;
+  function render() {
+    if (!current) return;
+    const shown = visible();
+    renderTabs();
+    renderFilters(shown);
+    renderAsOf();
+    const body = $('view');
+    const keep = lastView === current.id ? body.scrollTop : 0;
+    order = shown.map((r) => r.id);
+    const h = current.head ? current.head(ctx) || {} : {};
+    const sub =
+      h.sub ??
+      (asOfOn()
+        ? `${shown.length} rules as of ${fmtLong(point().date)}`
+        : `${shown.length} rules in ${new Set(shown.map((r) => r.concept)).size} concepts`);
+    $('col-head').innerHTML = String(
+      html`<h1 class="ar-shell-h1">${h.title || current.label}</h1>
+        <span class="ar-shell-muted">${sub}</span>
+        <span class="ar-shell-grow"></span>
+        ${h.controls || ''}`,
+    );
+    body.toggleAttribute('data-fill', !!current.fill);
+    body.innerHTML = String(
+      shown.length || current.allowEmpty ? current.render(ctx) : emptyState(),
+    );
+    if (keep) body.scrollTop = keep;
+    lastView = current.id;
+    if (current.mount) current.mount(ctx);
+    markSelected();
+    renderPanel();
+  }
+
+  function markSelected() {
+    for (const el of $('view').querySelectorAll('[aria-current="true"]'))
+      el.setAttribute('aria-current', 'false');
+    if (!state.selected) return;
+    for (const el of $('view').querySelectorAll(`[data-id="${CSS.escape(state.selected)}"]`))
+      if (el.hasAttribute('aria-current')) el.setAttribute('aria-current', 'true');
+  }
+
+  // --- The rule panel -----------------------------------------------------------
+  function sources(r) {
+    const docs = new Map();
+    for (const e of r.events) {
+      if (!isDocRef(e.ref)) continue;
+      const doc = e.ref.split('#')[0];
+      if (!docs.has(doc)) docs.set(doc, new Set());
+      docs.get(doc).add(e.ref);
+    }
+    const decided = [...docs].map(([doc, refs]) => {
+      const first = REFS[[...refs][0]] || { label: doc };
+      const [name] = first.label.split(' · ');
+      const url = first.url ? first.url.split('#')[0] : null;
+      const parts = [...refs].map((ref) => {
+        const lab = refLabel(ref).split(' · ').slice(1).join(' · ') || ref;
+        const r2 = REFS[ref];
+        return r2 && r2.url
+          ? html`<a href="${r2.url}" target="_blank" rel="noopener">${lab}</a>`
+          : html`${lab}`;
+      });
+      return html`<li>
+        ${url ? html`<a href="${url}" target="_blank" rel="noopener">${name}</a>` : name}:
+        ${AR.join(parts, '; ')}
+      </li>`;
+    });
+    const health = healthOf[r.id] || [];
+    return html`<div class="ar-shell-sources">
+      ${
+        decided.length
+          ? html`<div>
+              <b>Decided in</b>
+              <ul>
+                ${decided}
+              </ul>
+            </div>`
+          : ''
+      }
+      <div>
+        <b>Code</b>
         ${
-          it.kinds.includes('wording')
-            ? AR.BeforeAfter({ before: md(a.statement), after: md(b.statement) })
-            : html`<p class="ar-shell-change-text">${md(b.statement)}</p>`
+          r.code && r.code.length
+            ? html`<ul>
+                ${r.code.map((c) => html`<li><code>${c}</code></li>`)}
+              </ul>`
+            : html` <span class="ar-shell-muted">none named</span>`
         }
+      </div>
+      <div>
+        <b>Health</b>
         ${
-          it.events.length
-            ? html`<p class="ar-shell-change-events">
-                ${AR.join(
-                  it.events.map((e) => html`${eventLabel(e.type)} ${fmtDate(e.date)}`),
-                  ' · ',
+          health.length
+            ? html`<ul>
+                ${health.map(
+                  (h) => html`<li class="ar-shell-health" title="${h.hint}">${h.title}</li>`,
                 )}
+              </ul>`
+            : html` <span class="ar-shell-muted">no warnings</span>`
+        }
+      </div>
+    </div>`;
+  }
+
+  function renderPanel() {
+    const r = state.selected && byId[state.selected];
+    const panel = $('panel');
+    panel.hidden = !r;
+    const narrowDrawer =
+      window.matchMedia(DRAWER_COVERS).matches && $('body').dataset.drawer === 'open';
+    $('scrim').hidden = !(r && window.matchMedia(PANEL_COVERS).matches) && !narrowDrawer;
+    if (!r) return;
+    const then = asOfOn() ? ruleAt(r, point()) : r;
+    const status = then ? then.status : r.status;
+    const statement = then ? then.statement : r.statement;
+    const cut = point().date;
+    const code = (list) =>
+      AR.join(
+        list.map((x) => html`<code>${typeof x === 'string' ? x : JSON.stringify(x)}</code>`),
+        ', ',
+      );
+    const relBtn = (id) =>
+      html`<button
+        type="button"
+        class="ar-shell-link"
+        data-id="${id}"
+        title="${byId[id] ? byId[id].statement : ''}"
+      >
+        ${id}
+      </button>`;
+    const facts = [
+      [
+        'Status',
+        html`${statusMark(status, true)}${r.experimental ? html` ${AR.Pill({ text: 'experimental', tone: 'warn', variant: 'outline' })}` : ''}${r.repo ? html` ${AR.Pill({ text: 'repo', variant: 'code' })}` : ''}`,
+      ],
+      ['Concept', cName[r.concept] || r.concept],
+      inForce(r) && ['In force since', refHtml(inForce(r).ref)],
+      r.since && ['Since', html`<code>${r.since}</code>`],
+      r.target && ['Target', html`<code>${r.target}</code>`],
+      r.values && r.values.length && ['Values', code(r.values)],
+      r.knob && ['Change it', md(typeof r.knob === 'string' ? r.knob : JSON.stringify(r.knob))],
+      r.errors && r.errors.length && ['Errors and events', code(r.errors)],
+      r.supersededBy && ['Superseded by', relBtn(r.supersededBy)],
+      r.aliases && r.aliases.length && ['Old ids', code(r.aliases)],
+    ].filter(Boolean);
+    const extra = views.map((v) => (v.panel ? v.panel(r, ctx) || {} : {}));
+    facts.push(...extra.flatMap((x) => x.facts || []));
+    const history = html`<ol class="ar-shell-history">
+      ${r.events.map(
+        (e) =>
+          html`<li
+            class="ar-shell-history-item"
+            ${attrs({ 'data-tone': EVENT_TONE[e.type], 'data-later': e.date > cut })}
+          >
+            <div class="ar-shell-history-head">
+              <b>${e.type}</b><span class="ar-shell-date">${fmtLong(e.date)}</span>${refHtml(e.ref)}
+            </div>
+            <p>${md(e.why)}</p>
+            ${e.prev ? html`<p class="ar-shell-prev"><b>Before:</b> ${md(e.prev)}</p>` : ''}
+          </li>`,
+      )}
+    </ol>`;
+    const related = (r.related || []).filter((id) => byId[id]);
+    const connected = {};
+    for (const { other, link } of linksOf[r.id] || [])
+      if (link.kind !== 'related') (connected[link.kind] ||= new Set()).add(other);
+    const section = (heading, body) =>
+      html`<section class="ar-shell-section">
+        <h3 class="ar-shell-label">${heading}</h3>
+        ${body}
+      </section>`;
+    const kw = (r.keywords || []).map((k) =>
+      AR.Chip({
+        label: kwById[k] ? kwById[k].label : k,
+        pressed: state.keyword === k,
+        attrs: { 'data-kw': k, title: kwById[k] ? kwById[k].definition : null },
+      }),
+    );
+    $('detail').innerHTML = String(
+      html`<div class="ar-shell-detail">
+        <h1 class="ar-shell-rule-id">${r.id}</h1>
+        ${
+          asOfOn()
+            ? html`<p class="ar-shell-asof-note">
+                As it stood on
+                ${fmtLong(cut)}${then && then.changedSince ? '. It has changed since: later events are faded below.' : '.'}
               </p>`
             : ''
         }
-      </li>`;
-    };
-    return html`<div class="ar-stack ar-shell-changes" style="--ar-gap: var(--ar-space-6)">
-      ${AR.Toolbar({
-        label: 'Compare',
-        children: html`${AR.Select({ id: 'as-of-from', label: 'From', options: pointItems, selected: d.from.id })}
-        ${AR.Select({ id: 'as-of-to', label: 'To', options: pointItems, selected: d.to.id })}`,
-      })}
-      ${AR.Cluster({
-        gap: '3',
-        children: Object.keys(KIND_LABEL)
-          .filter((k) => d.counts[k])
-          .map((k) => AR.Pill({ text: `${KIND_LABEL[k]} ${d.counts[k]}`, tone: KIND_TONE[k] })),
-      })}
-      ${
-        groups.length
-          ? groups.map(
-              (g) =>
-                html`<section class="ar-stack" style="--ar-gap: var(--ar-space-4)">
-                  <h2 class="ar-shell-change-concept">${g.c.name} · ${g.items.length}</h2>
-                  <ul class="ar-stack ar-shell-change-list" style="--ar-gap: var(--ar-space-5)">
-                    ${g.items.map(item)}
-                  </ul>
-                </section>`,
-            )
-          : AR.EmptyState({
-              text: `Nothing changed between ${pointLabel(d.from)} and ${pointLabel(d.to)}.`,
-            })
-      }
-    </div>`;
-  }
-  function renderAsOf() {
-    const box = $('as-of');
-    if (!current || !current.asOf || !POINTS.length) {
-      box.hidden = true;
-      box.innerHTML = '';
-      return;
-    }
-    box.hidden = false;
-    const p = pointOf(state.asOf.point);
-    const on = asOfOn();
-    const existed = on ? rulesAt(p.id) : RULES;
-    const changed = on ? existed.filter((r) => r.changedSince).length : 0;
-    const summary = on
-      ? `${existed.length} rules existed on ${pointLabel(p)}. ${changed} changed since · ${RULES.length - existed.length} added later.`
-      : `Showing today: ${RULES.length} rules. Step back to see the registry as it stood on an earlier day or release.`;
-    box.innerHTML = String(
-      html`${AR.Toolbar({
-          label: 'As of',
-          children: html`<span class="ar-shell-asof-label">As of</span> ${AR.Stepper({
-              id: 'as-of-point',
-              label: 'As of',
-              items: POINTS.map((x) => ({ id: x.id, label: pointLabel(x) })),
-              selected: p.id,
-            })}
-            ${on ? AR.Chip({ label: 'Back to today', attrs: { 'data-asof': 'today' } }) : ''}
-            ${AR.Chip({ label: 'Compare', pressed: state.asOf.compare, attrs: { 'data-compare': '' } })}`,
-        })}
-        <p class="ar-shell-asof-summary">${summary}</p>
-        ${state.asOf.compare ? renderChanges() : ''}`,
+        <p class="ar-shell-lead">${md(statement)}</p>
+        <dl class="ar-shell-facts">
+          ${facts.map(
+            ([t, v]) =>
+              html`<dt>${t}</dt>
+                <dd>${v}</dd>`,
+          )}
+        </dl>
+        ${section(`History · ${r.events.length}`, history)}
+        ${related.length ? section(`Related · ${related.length}`, html`<div class="ar-cluster ar-shell-links">${related.map(relBtn)}</div>`) : ''}
+        ${
+          Object.keys(connected).length
+            ? section(
+                'Connected',
+                LINK_KINDS.filter((k) => connected[k.id]).map((k) => {
+                  const ids = [...connected[k.id]];
+                  return html`<p class="ar-shell-kind">${k.label} · ${ids.length}</p>
+                    <div class="ar-cluster ar-shell-links">
+                      ${ids.slice(0, CONNECTED_CAP).map(relBtn)}${ids.length > CONNECTED_CAP ? html`<span class="ar-shell-muted">+${ids.length - CONNECTED_CAP}</span>` : ''}
+                    </div>`;
+                }),
+              )
+            : ''
+        }
+        ${kw.length ? section('Keywords', html`<div class="ar-cluster ar-shell-links">${kw}</div>`) : ''}
+        ${section('Sources', sources(r))}
+        ${extra.flatMap((x) => x.sections || []).map((s) => section(s.heading, s.body))}
+      </div>`,
     );
   }
-  function setPoint(id) {
-    state.asOf.point = pointById[id] ? id : 'today';
-    state.asOf.from = null;
-    render();
+
+  function announce(t) {
+    const a = $('announce');
+    if (a) a.textContent = t;
   }
 
+  function select(id, from) {
+    state.selected = id && byId[id] ? byId[id].id : null;
+    markSelected();
+    renderPanel();
+    if (current && current.onSelect) current.onSelect(state.selected, ctx);
+    if (state.selected && from === 'key') {
+      const el = $('view').querySelector(`[data-id="${CSS.escape(state.selected)}"]`);
+      if (el) el.scrollIntoView({ block: 'nearest' });
+    }
+    if (state.selected) announce(`${state.selected} opened in the panel`);
+  }
+  function closePanel() {
+    const id = state.selected;
+    select(null);
+    if (id)
+      $('view')
+        .querySelector(`[data-id="${CSS.escape(id)}"]`)
+        ?.focus();
+  }
+
+  function setAsOf(i) {
+    asOfIx = Math.max(0, Math.min(POINTS.length - 1, i));
+    render();
+  }
+  function setDrawer(open) {
+    $('body').dataset.drawer = open ? 'open' : 'min';
+    save('ar-drawer', open ? 'open' : 'min');
+    renderPanel();
+    if (open) setTimeout(() => $('filters').querySelector('button')?.focus());
+    if (current && current.onResize) setTimeout(() => current.onResize(ctx));
+  }
+  function setMode(m) {
+    const root = document.documentElement;
+    const only = singleMode();
+    if (only) {
+      root.setAttribute('data-theme', only);
+      return;
+    }
+    if (m === 'auto') root.removeAttribute('data-theme');
+    else root.setAttribute('data-theme', m);
+    document
+      .querySelectorAll('[data-mode]')
+      .forEach((b) => b.setAttribute('aria-selected', String(b.dataset.mode === m)));
+    save('ar-mode', m);
+  }
   function show(id, remember) {
     const v = views.find((x) => x.id === id) || views[0];
     if (!v) return;
@@ -576,207 +880,144 @@ const Rules = (() => {
     } catch (e) {}
     render();
   }
-
-  function openRule(id) {
-    const r = byId[id];
-    if (!r) return;
-    const undone = r.status === 'decided' || r.status === 'proposed';
-    const code = (list, sep) =>
-      AR.join(
-        list.map((f) => html`<code>${f}</code>`),
-        sep,
-      );
-    const facts = [
-      [
-        'Status',
-        html`${statusPill(r)}${r.experimental ? html` ${AR.Pill({ text: 'experimental', tone: 'warn', variant: 'outline' })}` : ''}`,
-      ],
-      inForce(r) && ['In force since', refHtml(inForce(r).ref)],
-      r.repo && ['Scope', 'How this repo works, not the published packages'],
-      r.since && ['Since', html`<code>${r.since}</code>`],
-      r.target && ['Target', html`<code>${r.target}</code>${undone ? ' (not released yet)' : ''}`],
-      r.values && r.values.length && ['Values', code(r.values, ' · ')],
-      r.knob && ['Change it', md(r.knob)],
-      r.errors && r.errors.length && ['Errors / events', code(r.errors, ' · ')],
-      r.code && r.code.length && ['Code', code(r.code, raw('<br>'))],
-      r.supersededBy && ['Superseded by', html`<code>${r.supersededBy}</code>`],
-      r.aliases && r.aliases.length && ['Old ids', code(r.aliases, ' · ')],
-      ['Concept', cName[r.concept] || r.concept],
-    ].filter(Boolean);
-    const then = asOfOn() ? ruleAt(r, pointOf(state.asOf.point)) : undefined;
-    if (then && (then.status !== r.status || then.statement !== r.statement))
-      facts.unshift([
-        `As of ${pointLabel(pointOf(state.asOf.point))}`,
-        html`${statusPill(then)} ${md(then.statement)}`,
-      ]);
-    const why = currentWhy(r);
-    const links = [...(r.related || []), ...(r.supersededBy ? [r.supersededBy] : [])];
-    // Views may add facts and sections to the drawer through `drawer(rule, ctx)`.
-    const extra = views.map((v) => (v.drawer ? v.drawer(r, ctx) || {} : {}));
-    facts.push(...extra.flatMap((x) => x.facts || []));
-    const history = html`<ol class="ar-shell-history">
-      ${[...r.events].reverse().map(
-        (e) =>
-          html`<li class="ar-shell-history-item">
-            <div class="ar-shell-rail"><i></i><span></span></div>
-            <div class="ar-shell-history-body ar-stack" style="--ar-gap: var(--ar-space-1)">
-              ${AR.Cluster({ gap: '3', children: html`${eventLabel(e.type)}<span class="ar-shell-date">${e.date}</span>${refHtml(e.ref)}` })}
-              <p>${md(e.why)}</p>
-              ${e.prev ? html`<p class="ar-shell-prev">Before: ${md(e.prev)}</p>` : ''}
-            </div>
-          </li>`,
-      )}
-    </ol>`;
-    $('drawer-root').innerHTML = String(
-      AR.Drawer({
-        labelId: 'd-id',
-        title: html`<span class="ar-shell-id">${r.id}</span>
-          <p class="ar-shell-statement">${md(r.statement)}</p>`,
-        lead: why ? html`<p class="ar-shell-why"><b>Why:</b> ${md(why.why)}</p>` : '',
-        facts,
-        sections: [
-          { heading: 'History · newest first', body: history },
-          ...(links.length
-            ? [
-                {
-                  heading: 'Related rules',
-                  body: AR.Cluster({
-                    gap: '3',
-                    children: links.map(
-                      (x) => html`<button class="ar-shell-related" data-id="${x}">${x}</button>`,
-                    ),
-                  }),
-                },
-              ]
-            : []),
-          ...extra.flatMap((x) => x.sections || []),
-        ],
-      }),
-    );
-    document.querySelector('.ar-drawer-close').focus();
-  }
-  function closeRule() {
-    $('drawer-root').innerHTML = '';
+  const dialogOpen = () => !$('keys').hidden;
+  function toggleKeys(open = $('keys').hidden) {
+    $('keys').hidden = !open;
+    $('keys-btn').setAttribute('aria-expanded', String(open));
   }
 
-  function setSymbol(x) {
-    state.symbol = SYMBOLS.includes(x) ? x : '';
-    const f = $('sym');
-    if (f) f.value = state.symbol;
-    render();
+  // --- Events -------------------------------------------------------------------
+  function onClick(e) {
+    const t = e.target;
+    if (t.closest('a')) return;
+    const tab = t.closest('[data-view]');
+    if (tab) return show(tab.dataset.view, true);
+    const mode = t.closest('[data-mode]');
+    if (mode) return setMode(mode.dataset.mode);
+    const st = t.closest('[data-status]');
+    if (st) {
+      const s = st.dataset.status;
+      state.on.has(s) ? state.on.delete(s) : state.on.add(s);
+      return render();
+    }
+    const cc = t.closest('[data-concept]');
+    if (cc) {
+      const id = cc.dataset.concept;
+      if (!state.concepts) state.concepts = new Set([id]);
+      else if (state.concepts.has(id)) {
+        state.concepts.delete(id);
+        if (!state.concepts.size) state.concepts = null;
+      } else state.concepts.add(id);
+      return render();
+    }
+    const kw = t.closest('[data-kw]');
+    if (kw) {
+      state.keyword = state.keyword === kw.dataset.kw ? null : kw.dataset.kw;
+      return render();
+    }
+    const act = t.closest('[data-act]');
+    if (act) {
+      const a = act.dataset.act;
+      if (a === 'all-status')
+        state.on = new Set(state.on.size === STATUSES.length ? DEFAULT_ON : STATUSES);
+      else if (a === 'all-concepts') state.concepts = null;
+      else if (a === 'kw-clear') state.keyword = null;
+      else if (a === 'clear-all') {
+        state.concepts = null;
+        state.keyword = null;
+        state.on = new Set(DEFAULT_ON);
+        state.query = '';
+        $('q').value = '';
+      } else if (!(current && current.onClick && current.onClick(e, ctx))) return;
+      return render();
+    }
+    if (t.closest('#panel-close')) return closePanel();
+    if (t.closest('#scrim')) {
+      if (window.matchMedia(DRAWER_COVERS).matches && $('body').dataset.drawer === 'open')
+        return setDrawer(false);
+      return closePanel();
+    }
+    if (t.closest('#drawer-min')) return setDrawer(false);
+    if (t.closest('#drawer-open')) return setDrawer(true);
+    if (t.closest('#filters-btn')) return setDrawer($('body').dataset.drawer !== 'open');
+    if (t.closest('#keys-btn')) return toggleKeys();
+    if (t.closest('#asof-today')) return setAsOf(POINTS.length - 1);
+    if (current && current.onClick && current.onClick(e, ctx)) return;
+    const id = t.closest('[data-id]');
+    if (id) select(id.dataset.id, 'click');
   }
 
-  function setTheme(t) {
-    const root = document.documentElement;
-    if (t === 'system') root.removeAttribute('data-theme');
-    else root.setAttribute('data-theme', t);
-    document
-      .querySelectorAll('#theme [data-t]')
-      .forEach((b) => b.setAttribute('aria-selected', String(b.dataset.t === t)));
-    save('ar-theme', t);
+  function onKey(e) {
+    const inField = e.target.matches('input:not([type="range"]), textarea, select');
+    if (e.key === 'Escape') {
+      if (dialogOpen()) return toggleKeys(false);
+      if (inField && e.target.id === 'q' && e.target.value) {
+        e.target.value = '';
+        state.query = '';
+        return render();
+      }
+      if (inField) return e.target.blur();
+      if (state.selected) return closePanel();
+      if (window.matchMedia(DRAWER_COVERS).matches && $('body').dataset.drawer === 'open')
+        return setDrawer(false);
+      return;
+    }
+    if (inField || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.target.id === 'asof' && e.key.startsWith('Arrow')) return;
+    if (current && current.onKey && current.onKey(e, ctx)) {
+      e.preventDefault();
+      return;
+    }
+    if (e.key === '/') {
+      e.preventDefault();
+      return $('q').focus();
+    }
+    if (e.key === '?') return toggleKeys();
+    const v = views.find((x) => x.key === e.key);
+    if (v) return show(v.id, true);
+    if (e.key === 'f') return setDrawer($('body').dataset.drawer !== 'open');
+    if (e.key === '[') return setAsOf(asOfIx - 1);
+    if (e.key === ']') return setAsOf(asOfIx + 1);
+    if (e.key === 'j' || e.key === 'k') {
+      if (!order.length) return;
+      const i = order.indexOf(state.selected);
+      const n = i < 0 ? 0 : e.key === 'j' ? Math.min(order.length - 1, i + 1) : Math.max(0, i - 1);
+      select(order[n], 'key');
+    }
   }
 
   function start() {
     document.title = DATA.config.title;
     frame();
+    let qt;
     $('q').addEventListener('input', (e) => {
-      state.query = e.target.value.trim().toLowerCase();
-      render();
+      clearTimeout(qt);
+      qt = setTimeout(() => {
+        state.query = e.target.value.trim().toLowerCase();
+        render();
+      }, 90); // literal-ok: a pause in typing, in ms
     });
-    // "As of": while the range is dragged only its label follows; letting go
-    // (or a key) shows the point. The selects pick the compared points.
     document.addEventListener('input', (e) => {
-      if (e.target.id !== 'as-of-point') return;
-      const p = POINTS[+e.target.value];
-      const out = document.querySelector('output[for="as-of-point"]');
-      if (p && out) out.textContent = pointLabel(p);
-    });
-    document.addEventListener('change', (e) => {
-      if (e.target.id === 'as-of-point' && POINTS[+e.target.value]) {
-        setPoint(POINTS[+e.target.value].id);
-        document.getElementById('as-of-point')?.focus();
-        return;
-      }
-      if (e.target.id === 'as-of-from' || e.target.id === 'as-of-to') {
-        state.asOf[e.target.id === 'as-of-from' ? 'from' : 'to'] = e.target.value;
-        render();
+      if (e.target.id === 'asof') return setAsOf(+e.target.value);
+      if (e.target.id === 'kwq') {
+        state.kwQuery = e.target.value;
+        const pos = e.target.selectionStart;
+        renderFilters(visible());
+        const f = $('kwq');
+        f.focus();
+        f.setSelectionRange(pos, pos);
       }
     });
-    const symField = $('sym');
-    if (symField)
-      symField.addEventListener('change', (e) => {
-        if (SYMBOLS.includes(e.target.value) || e.target.value === '') setSymbol(e.target.value);
-      });
-    document.addEventListener('click', (e) => {
-      if (e.target.closest('a')) return;
-      const th = e.target.closest('[data-t]');
-      if (th) {
-        setTheme(th.dataset.t);
-        return;
-      }
-      const tab = e.target.closest('[data-view]');
-      if (tab) {
-        show(tab.dataset.view, true);
-        return;
-      }
-      const step = e.target.closest('[data-stepper="as-of-point"]');
-      if (step) {
-        const i = POINTS.findIndex((x) => x.id === pointOf(state.asOf.point).id);
-        const next = POINTS[i + Number(step.dataset.step)];
-        if (next) setPoint(next.id);
-        return;
-      }
-      if (e.target.closest('[data-asof="today"]')) {
-        setPoint('today');
-        return;
-      }
-      if (e.target.closest('[data-compare]')) {
-        state.asOf.compare = !state.asOf.compare;
-        render();
-        return;
-      }
-      const f = e.target.closest('[data-s]');
-      if (f) {
-        const s = f.dataset.s;
-        state.on.has(s) ? state.on.delete(s) : state.on.add(s);
-        render();
-        return;
-      }
-      if (e.target.closest('[data-close]')) {
-        closeRule();
-        return;
-      }
-      if (current && current.onClick && current.onClick(e, ctx)) return;
-      const kw = e.target.closest('[data-kw]');
-      if (kw) {
-        const k = kw.dataset.kw;
-        if (kw.closest('.ar-drawer')) {
-          closeRule();
-          state.keywords = new Set([k]);
-        } else state.keywords.has(k) ? state.keywords.delete(k) : state.keywords.add(k);
-        render();
-        return;
-      }
-      const sym = e.target.closest('[data-sym]');
-      if (sym) {
-        setSymbol(sym.dataset.sym);
-        closeRule();
-        return;
-      }
-      if (e.target.closest('[data-sym-clear]')) {
-        setSymbol('');
-        return;
-      }
-      const t = e.target.closest('[data-id]');
-      if (t) openRule(t.dataset.id);
-    });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeRule();
-    });
+    document.addEventListener('click', onClick);
+    document.addEventListener('keydown', onKey);
     window.addEventListener('hashchange', () => show(location.hash.slice(1), true));
-    setTheme(load('ar-theme') || 'system');
-    $('note').textContent =
-      `${RULES.length} rules in ${CONCEPTS.length} concepts, built from ${DATA.config.rulesDir} by pnpm rules:board.`;
+    window.addEventListener('resize', () => {
+      renderPanel();
+      if (current && current.onResize) current.onResize(ctx);
+    });
+    setMode(load('ar-mode') || 'auto');
+    if (load('ar-drawer') === 'min' || window.matchMedia(DRAWER_COVERS).matches)
+      $('body').dataset.drawer = 'min';
     show(location.hash.slice(1) || load('ar-view') || '', false);
   }
 

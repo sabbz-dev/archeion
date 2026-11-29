@@ -35,8 +35,6 @@ export interface Config {
   github: { owner: string; repo: string };
   /** Where published packages live, relative to the repo root, to read a shared version; empty when there are none. */
   packagesDir: string;
-  /** A built-in theme name (`neutral`), or a `.css` file relative to the Archeion folder. */
-  theme: string;
   /** Derived links between rules. */
   links: { cap: number };
   /** Backticked names that aren't symbols worth linking or searching by. */
@@ -52,7 +50,6 @@ export const DEFAULTS: Config = {
   sources: {},
   github: { owner: '', repo: '' },
   packagesDir: '',
-  theme: 'neutral',
   links: { cap: 12 },
   symbolsIgnore: [],
 };
@@ -78,6 +75,10 @@ export function parseConfig(raw: unknown): Config {
   };
   for (const [k, v] of Object.entries(raw)) {
     if (k === '$schema') continue;
+    if (k === 'theme')
+      throw new Error(
+        `${CONFIG_FILE}: "theme" is gone; the page's look comes from theme.json in the Archeion folder`,
+      );
     if (!(k in DEFAULTS)) throw new Error(`${CONFIG_FILE}: unknown field "${k}"`);
     const want: unknown = Reflect.get(DEFAULTS, k);
     if (k === 'sources') {
