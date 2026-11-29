@@ -46,11 +46,11 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.ship` | `archeion ship <version>` makes every rule whose `target` is that version `active`, with `since`, a `shipped` event dated by the tag, and no `target`. |  | decided | target `0.1.0` |
 | `cmd.strict-flags` | Every `archeion` command rejects a flag it doesn't know, with exit code 2. |  | decided | target `0.1.0` |
 | `cmd.ship-dry` | `archeion ship --dry` lists the rules it would ship and writes nothing. |  | decided | target `0.1.0` |
-| `cmd.check` | `archeion check` fails on a malformed registry, an unknown or repeated id, a broken ADR ref, a status that doesn't match its fields and events, a `Rules:` line naming an unknown rule, a missing `prev`, a `code` path that doesn't exist, an unknown keyword, and a README out of date. |  | decided | target `0.1.0` |
+| `cmd.check` | `archeion check` fails on a malformed registry, an unknown or repeated id, a broken ADR or source ref, a status that doesn't match its fields and events, a `Rules:` line naming an unknown rule, a missing `prev`, a `code` path that doesn't exist, an unknown keyword, and a README out of date. |  | decided | target `0.1.0` |
 | `cmd.ship-due` | `archeion check` fails when a `decided` or `proposed` rule's `target` is at or below the version the repo's packages are at. Previews never trigger it. |  | decided | target `0.1.0` |
 | `cmd.readme` | `archeion build` writes `rules/README.md`, which is committed: per concept, a table of rules, then each rule's history. |  | decided | target `0.1.0` |
 | `cmd.page` | `archeion build` writes one self-contained page with the registry inlined to `web/index.html` in the Archeion folder, which is gitignored; `archeion serve` serves the same page. |  | decided | target `0.1.0` |
-| `cmd.config` | `archeion.json` holds what's particular to a repo: the title, the ADR folder, the ADR number from which `Rules:` lines are required, the GitHub owner and repo for links, the theme and the link cap. |  | decided | target `0.1.0` |
+| `cmd.config` | `archeion.json` holds what's particular to a repo: the title, the ADR folder, the ADR number from which `Rules:` lines are required, the other source folders refs can open, the GitHub owner and repo for links, the theme and the link cap. |  | decided | target `0.1.0` |
 | `cmd.pair` | `archeion check` also pairs ADR changes with registry changes since a base commit; there's no separate command. |  | decided | target `0.1.0` |
 | `cmd.pair-base` | The pairing's base is `state.commit` in `state.json`: the commit as of which the registry matches the ADRs. |  | decided | target `0.1.0` |
 | `cmd.pair-date-fallback` | When `state.commit` no longer exists, the pairing compares the changes since that commit's date and says so in its output. |  | decided | target `0.1.0` |
@@ -169,7 +169,7 @@ History:
 
 - **Change it:** `pnpm rules:check`
 - **Code:** `src/check.ts`
-- **Why:** Moved from isoloop into Archeion, worded for any repo.
+- **Why:** A source ref has to open, like an ADR ref.
 
 History:
 
@@ -177,6 +177,7 @@ History:
 - 2026-11-27 · amended · [ADR 0004 · 1. archeion check](../../docs/adr/0004-checks-and-generated-files.md#1-archeion-check) · Repo rules have their own fields and events to check. Before: `pnpm rules:check` runs in CI. It fails on a malformed registry, an unknown or repeated id, a broken ADR ref, a status that doesn't match its fields and events, a missing `code` path or an out-of-date README.
 - 2026-11-27 · built · [isoloop/isoloop#483](https://github.com/isoloop/isoloop/issues/483) · In force from the PR that built the rules registry.
 - 2026-11-28 · clarified · [ADR 0004 · 1. archeion check](../../docs/adr/0004-checks-and-generated-files.md#1-archeion-check) · Moved from isoloop into Archeion, worded for any repo. Before: `pnpm rules:check` runs in CI. It fails on a malformed registry, an unknown or repeated id, a broken ADR ref, a status that doesn't match its fields and events, a repo rule with a version or a shipped event, a missing `code` path or an out-of-date README.
+- 2026-11-29 · amended · [ADR 0004 · Amended 2026-11-29: source documents](../../docs/adr/0004-checks-and-generated-files.md#amended-2026-11-29-source-documents) · A source ref has to open, like an ADR ref. Before: `archeion check` fails on a malformed registry, an unknown or repeated id, a broken ADR ref, a status that doesn't match its fields and events, a `Rules:` line naming an unknown rule, a missing `prev`, a `code` path that doesn't exist, an unknown keyword, and a README out of date.
 
 ### `cmd.ship-due`
 
@@ -221,13 +222,14 @@ History:
 
 - **Code:** `src/config.ts`
 - **Related:** `view.modules`
-- **Why:** Moved from isoloop into Archeion, worded for any repo.
+- **Why:** Where a repo keeps its RFCs and plans is particular to it.
 
 History:
 
 - 2026-11-28 · decided · [ADR 0004 · 5. The config](../../docs/adr/0004-checks-and-generated-files.md#5-the-config) · The scripts hold nothing about Isoloop, so the tooling can move to another repo unchanged.
 - 2026-11-28 · built · [isoloop/isoloop#510](https://github.com/isoloop/isoloop/issues/510) · In force from the PR that built Archeion's design system, the page shell and the build-time model.
 - 2026-11-28 · clarified · [ADR 0004 · 5. The config](../../docs/adr/0004-checks-and-generated-files.md#5-the-config) · Moved from isoloop into Archeion, worded for any repo. Before: One config file holds what's particular to a repo: the title, the rules and ADR folders, the ADR number from which `Rules:` lines are required, the GitHub owner and repo for links, and where the page is written.
+- 2026-11-29 · amended · [ADR 0004 · Amended 2026-11-29: source documents](../../docs/adr/0004-checks-and-generated-files.md#amended-2026-11-29-source-documents) · Where a repo keeps its RFCs and plans is particular to it. Before: `archeion.json` holds what's particular to a repo: the title, the ADR folder, the ADR number from which `Rules:` lines are required, the GitHub owner and repo for links, the theme and the link cap.
 
 ### `cmd.pair`
 
@@ -353,7 +355,12 @@ The registry format: rules, events, refs, concepts and keywords. Prefix `fmt`.
 | `fmt.rejected` | An alternative becomes a `rejected` rule only when it answers a real "why don't you just…?" question, and its `why` names that question. |  | decided | target `0.1.0` |
 | `fmt.events` | An event has a `type`, a `date`, a `ref` and a one-line `why`. The type is one of twelve: `proposed`, `decided`, `clarified`, `amended`, `built`, `shipped`, `corrected`, `reopened`, `removed`, `rejected`, `withdrawn` and `superseded`. | `12 event types` | decided | target `0.1.0` |
 | `fmt.prev` | A `clarified` or `amended` event carries `prev`, the wording or behaviour before it. |  | decided | target `0.1.0` |
-| `fmt.refs` | An event's `ref` is something a reader can open: `adr/NNNN#anchor` for an ADR heading (the anchor is required), `#N`, `repo#N` or `owner/repo#N` for a PR or issue, and `vX.Y.Z` for a release tag. |  | decided | target `0.1.0` |
+| `fmt.refs` | An event's `ref` is something a reader can open: `adr/NNNN#anchor` for an ADR heading, `<kind>/<name>#anchor` for a heading in a source document (the anchor is required for both), `#N`, `repo#N` or `owner/repo#N` for a PR or issue, and `vX.Y.Z` for a release tag. |  | decided | target `0.1.0` |
+| `fmt.target` | A `decided` rule has a `target`, the version it's planned for. A `proposed` rule may have one, and gains one in the change that decides it. |  | decided | target `0.1.0` |
+| `fmt.sources` | `archeion.json` may name folders of other decision documents under `sources`, each with a kind, such as `rfc` or `plan`. A source ref names a file by its leading number when it has one, otherwise by its file name without `.md`. |  | decided | target `0.1.0` |
+| `fmt.source-ref-events` | A source ref is accepted by every event type that accepts an ADR ref. |  | decided | target `0.1.0` |
+| `fmt.sources-no-rules-lines` | Source documents take no `Rules:` lines and are not paired with rule changes; only ADRs are. |  | decided | target `0.1.0` |
+| `fmt.source-links` | On the page and in the README, a source ref links to its heading on GitHub through `github.owner` and `github.repo`, as an ADR ref does, labelled with its kind. |  | decided | target `0.1.0` |
 | `fmt.concepts` | Concepts are a fixed list in `rules/concepts.json`, each with an id, a prefix, a name, a description and an order. Each rule belongs to exactly one. | `17 concepts` | decided | target `0.1.0` |
 | `fmt.json` | The registry is JSON, one file per concept in `rules/`, validated by `archeion check` with no library. |  | decided | target `0.1.0` |
 | `fmt.source-of-truth` | The registry is the source of truth for what holds today. ADRs keep the story of why. |  | decided | target `0.1.0` |
@@ -464,7 +471,7 @@ History:
 
 ### `fmt.refs`
 
-- **Why:** Moved from isoloop into Archeion, worded for any repo.
+- **Why:** Facts decided in an RFC or a plan can cite where they were decided.
 
 History:
 
@@ -472,6 +479,52 @@ History:
 - 2026-11-27 · amended · [ADR 0003 · 7. Refs](../../docs/adr/0003-the-registry-format.md#7-refs) · A ref opens at the decision it means. Before: An event's `ref` is something a reader can open on GitHub: an ADR section, a PR, an issue or a release tag. Grilling notes and agent memory are never a source.
 - 2026-11-27 · built · [isoloop/isoloop#483](https://github.com/isoloop/isoloop/issues/483) · In force from the PR that built the rules registry.
 - 2026-11-28 · clarified · [ADR 0003 · 7. Refs](../../docs/adr/0003-the-registry-format.md#7-refs) · Moved from isoloop into Archeion, worded for any repo. Before: An event's `ref` is something a reader can open on GitHub: `adr/NNNN#anchor` for an ADR heading (the anchor is required), `#N` or `repo#N` for a PR or an issue, or `vX.Y.Z` for a release tag. Each event type takes only the ref kinds in decision 6's table, and grilling notes and agent memory are never a source.
+- 2026-11-29 · amended · [ADR 0003 · Amended 2026-11-29: proposals without a target, and refs to RFCs and plans](../../docs/adr/0003-the-registry-format.md#amended-2026-11-29-proposals-without-a-target-and-refs-to-rfcs-and-plans) · Facts decided in an RFC or a plan can cite where they were decided. Before: An event's `ref` is something a reader can open: `adr/NNNN#anchor` for an ADR heading (the anchor is required), `#N`, `repo#N` or `owner/repo#N` for a PR or issue, and `vX.Y.Z` for a release tag.
+
+### `fmt.target`
+
+- **Related:** `fmt.statuses`, `cmd.ship-due`
+- **Why:** A proposal often has no version yet, and a made-up one records a date nobody chose.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0003 · Amended 2026-11-29: proposals without a target, and refs to RFCs and plans](../../docs/adr/0003-the-registry-format.md#amended-2026-11-29-proposals-without-a-target-and-refs-to-rfcs-and-plans) · A proposal often has no version yet, and a made-up one records a date nobody chose.
+
+### `fmt.sources`
+
+- **Related:** `fmt.refs`, `cmd.config`
+- **Why:** Folder names are the repo's own words, and moving a folder is one line of config.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0003 · Amended 2026-11-29: proposals without a target, and refs to RFCs and plans](../../docs/adr/0003-the-registry-format.md#amended-2026-11-29-proposals-without-a-target-and-refs-to-rfcs-and-plans) · Folder names are the repo's own words, and moving a folder is one line of config.
+
+### `fmt.source-ref-events`
+
+- **Related:** `fmt.refs`
+- **Why:** Some facts are decided only in a plan, so `decided` has to accept one; narrowing later is easier than widening.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0003 · Amended 2026-11-29: proposals without a target, and refs to RFCs and plans](../../docs/adr/0003-the-registry-format.md#amended-2026-11-29-proposals-without-a-target-and-refs-to-rfcs-and-plans) · Some facts are decided only in a plan, so `decided` has to accept one; narrowing later is easier than widening.
+
+### `fmt.sources-no-rules-lines`
+
+- **Related:** `fmt.rules-lines-sections`, `fmt.sources`
+- **Why:** Plans record intent and change often; pairing them would label nearly every plan edit.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0003 · Amended 2026-11-29: proposals without a target, and refs to RFCs and plans](../../docs/adr/0003-the-registry-format.md#amended-2026-11-29-proposals-without-a-target-and-refs-to-rfcs-and-plans) · Plans record intent and change often; pairing them would label nearly every plan edit.
+
+### `fmt.source-links`
+
+- **Related:** `fmt.refs`, `fmt.sources`
+- **Why:** A reader opens a source ref the same way as an ADR ref.
+
+History:
+
+- 2026-11-29 · decided · [ADR 0003 · Amended 2026-11-29: proposals without a target, and refs to RFCs and plans](../../docs/adr/0003-the-registry-format.md#amended-2026-11-29-proposals-without-a-target-and-refs-to-rfcs-and-plans) · A reader opens a source ref the same way as an ADR ref.
 
 ### `fmt.concepts`
 

@@ -199,7 +199,7 @@
   },
   {
     "id": "cmd.check",
-    "statement": "`archeion check` fails on a malformed registry, an unknown or repeated id, a broken ADR ref, a status that doesn't match its fields and events, a `Rules:` line naming an unknown rule, a missing `prev`, a `code` path that doesn't exist, an unknown keyword, and a README out of date.",
+    "statement": "`archeion check` fails on a malformed registry, an unknown or repeated id, a broken ADR or source ref, a status that doesn't match its fields and events, a `Rules:` line naming an unknown rule, a missing `prev`, a `code` path that doesn't exist, an unknown keyword, and a README out of date.",
     "status": "decided",
     "knob": "`pnpm rules:check`",
     "code": ["src/check.ts"],
@@ -230,6 +230,13 @@
         "ref": "adr/0004#1-archeion-check",
         "why": "Moved from isoloop into Archeion, worded for any repo.",
         "prev": "`pnpm rules:check` runs in CI. It fails on a malformed registry, an unknown or repeated id, a broken ADR ref, a status that doesn't match its fields and events, a repo rule with a version or a shipped event, a missing `code` path or an out-of-date README."
+      },
+      {
+        "type": "amended",
+        "date": "2026-11-29",
+        "ref": "adr/0004#amended-2026-11-29-source-documents",
+        "why": "A source ref has to open, like an ADR ref.",
+        "prev": "`archeion check` fails on a malformed registry, an unknown or repeated id, a broken ADR ref, a status that doesn't match its fields and events, a `Rules:` line naming an unknown rule, a missing `prev`, a `code` path that doesn't exist, an unknown keyword, and a README out of date."
       }
     ]
   },
@@ -347,7 +354,7 @@
   },
   {
     "id": "cmd.config",
-    "statement": "`archeion.json` holds what's particular to a repo: the title, the ADR folder, the ADR number from which `Rules:` lines are required, the GitHub owner and repo for links, the theme and the link cap.",
+    "statement": "`archeion.json` holds what's particular to a repo: the title, the ADR folder, the ADR number from which `Rules:` lines are required, the other source folders refs can open, the GitHub owner and repo for links, the theme and the link cap.",
     "status": "decided",
     "code": ["src/config.ts"],
     "target": "0.1.0",
@@ -371,6 +378,13 @@
         "ref": "adr/0004#5-the-config",
         "why": "Moved from isoloop into Archeion, worded for any repo.",
         "prev": "One config file holds what's particular to a repo: the title, the rules and ADR folders, the ADR number from which `Rules:` lines are required, the GitHub owner and repo for links, and where the page is written."
+      },
+      {
+        "type": "amended",
+        "date": "2026-11-29",
+        "ref": "adr/0004#amended-2026-11-29-source-documents",
+        "why": "Where a repo keeps its RFCs and plans is particular to it.",
+        "prev": "`archeion.json` holds what's particular to a repo: the title, the ADR folder, the ADR number from which `Rules:` lines are required, the GitHub owner and repo for links, the theme and the link cap."
       }
     ]
   },

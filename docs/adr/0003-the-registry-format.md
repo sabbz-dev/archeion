@@ -1,6 +1,6 @@
 # ADR 0003: The registry format
 
-- **Status:** Accepted 2026-11-28 (#6)
+- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (proposed)
 - **Date:** 2026-11-28
 - **From:** isoloop's [ADR 0026](https://github.com/isoloop/isoloop/blob/main/docs/adr/0026-rules-registry.md) (decisions 1–9 and its amendments of 2026-11-27 and 2026-11-28), where the format was grilled and accepted. Their history continues here; isoloop keeps only how it uses Archeion.
 
@@ -83,6 +83,27 @@ Rules: `fmt.rules-lines-sections`
 Keywords are a fixed vocabulary in `rules/keywords.json`, each with an id, a label, a one-line definition and aliases; a rule names its keywords in `keywords`, and the check fails on an unknown one. Symbols are derived from backticked names in statements, knobs and errors; they feed search and links, and are never written by hand.
 
 Rules: `fmt.keywords`, `fmt.symbols`
+
+### Amended 2026-11-29: proposals without a target, and refs to RFCs and plans
+
+Proposed 2026-11-29, waiting for review.
+
+Two kinds of fact had no place in the registry. A proposal with no version yet can't be recorded, because `archeion check` fails a `proposed` rule without a `target`. A fact decided in an RFC or a plan can't cite it, because a ref can only open an ADR, a PR or a tag. In isoloop, six rules on supervision defaults cite RFC 0001 only in their `why` and point their ref at ADR 0001, and the M4b devtools decisions live only in a plan.
+
+- **Target:** a `decided` rule has a `target`, the version it's planned for. A `proposed` rule may have one. A proposal without a target gains one in the same change that decides it.
+- **Sources:** `archeion.json` may name other folders of decision documents under `sources`, each with a kind, for example `"sources": { "rfc": "docs/rfcs", "plan": "docs/plans" }`.
+- **Source refs:** `<kind>/<name>#anchor` opens a heading in a source document, such as `rfc/0001#kernel-config` or `plan/m4-devtools-release#scope`. The name is the file's leading number when it has one, as with ADRs, and otherwise its file name without `.md`. The anchor is required. The check fails when the file or the heading doesn't exist.
+- **Event types:** a source ref is accepted by every event type that accepts an ADR ref.
+- **No `Rules:` lines:** source documents take no `Rules:` lines and no pairing, for now. They record intent and change often; ADRs stay the place where a fact is settled.
+- **Links:** on the page and in the README, a source ref links to its heading on GitHub through `github.owner` and `github.repo`, as an ADR ref does, labelled with its kind.
+
+Alternatives considered:
+
+- **A generic `doc/<path>#anchor` ref with no config:** simpler, but every ref carries a long path, and moving a folder breaks every ref to it. With named sources, a move is one line of config.
+- **A hard-coded `rfc` kind:** covers isoloop's RFCs but not its plans, and puts one repo's folder names into Archeion's code.
+- **A placeholder target on every proposal:** keeps the check simple, but records a version nobody chose, and the target-reached check would then fire on it.
+
+Rules: `fmt.target`, `fmt.sources`, `fmt.refs`, `fmt.source-ref-events`, `fmt.sources-no-rules-lines`, `fmt.source-links`
 
 ## Consequences
 
