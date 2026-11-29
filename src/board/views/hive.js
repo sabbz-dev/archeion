@@ -353,6 +353,16 @@
       }
     });
     const hot = (el) => el && el.setAttribute('data-hot', '');
+    // The info box only grows while the pointer is over the plot. When the
+    // side panel sets the page's height, a box that shrinks makes the browser
+    // clamp the scroll, the plot moves under a still pointer and another dot
+    // takes the hover. Its height is released when the pointer leaves the plot.
+    const hold = () => {
+      if (info) info.style.minHeight = `${info.getBoundingClientRect().height}px`;
+    };
+    const release = () => {
+      if (info) info.style.minHeight = '';
+    };
     const clear = () => {
       svg.removeAttribute('data-focus');
       svg.querySelectorAll('[data-hot]').forEach((el) => el.removeAttribute('data-hot'));
@@ -398,6 +408,7 @@
     const target = (el) =>
       el && el.closest && (el.closest('.ar-hive-dot') || el.closest('.ar-hive-axis-g'));
     svg.addEventListener('pointerover', (e) => {
+      hold();
       const d = e.target.closest('.ar-hive-dot');
       if (d) return focusRule(d.dataset.id);
       const g = e.target.closest('.ar-hive-axis-g');
@@ -406,5 +417,6 @@
     svg.addEventListener('pointerout', (e) => {
       if (target(e.target) && !target(e.relatedTarget)) clear();
     });
+    svg.addEventListener('pointerleave', release);
   }
 })();

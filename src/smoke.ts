@@ -7,7 +7,7 @@
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { chromium } from 'playwright';
+import { chromium, type Page } from 'playwright';
 import { boardData, readBoardSources, renderBoard } from './build.ts';
 import { loadConfig, useWorkspace } from './config.ts';
 import { readAdrs, readRegistry } from './registry.ts';
@@ -61,7 +61,12 @@ async function main(): Promise<void> {
             runs++;
           }
           if (!page.specimen) {
-            // From the Board, whose cards stay put; a hive dot can move under the pointer on hover.
+            const moved = await hiveMoves(tab);
+            if (moved > 0)
+              failures.push(
+                `${page.name} #hive at ${width}px, ${theme}: the plot moved ${moved}px under the pointer on hover`,
+              );
+            // From the Board, whose cards stay put.
             await tab.click('[data-view="board"]');
             const card = tab.locator('.ar-card[data-id]').first();
             if ((await card.count()) > 0) {
@@ -84,6 +89,36 @@ async function main(): Promise<void> {
       : `rules:smoke: ${failures.length} problem(s)`,
   );
   if (failures.length > 0) process.exitCode = 1;
+}
+
+/** A window short enough that the demo's Hive plot sits below the fold. */
+const HIVE_HEIGHT = 700;
+
+/**
+ * The most the Hive plot moves while the pointer hovers its dots in turn, with
+ * the plot scrolled into the middle of a short window, below the fold. A plot
+ * that moves makes another dot take the hover, and the side panel flickers.
+ */
+async function hiveMoves(tab: Page): Promise<number> {
+  await tab.click('[data-view="hive"]');
+  if ((await tab.locator('.ar-hive-dot').count()) === 0) return 0;
+  const size = tab.viewportSize();
+  if (size) await tab.setViewportSize({ width: size.width, height: HIVE_HEIGHT });
+  await tab.evaluate(() => {
+    document.getElementById('ar-hive-plot')?.scrollIntoView({ block: 'center' });
+  });
+  const top = () => tab.$eval('#ar-hive-plot', (el) => Math.round(el.getBoundingClientRect().top));
+  const start = await top();
+  let most = 0;
+  for (const dot of await tab.$$('.ar-hive-dot')) {
+    const box = await dot.boundingBox();
+    if (!box) continue;
+    await tab.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    most = Math.max(most, Math.abs((await top()) - start));
+  }
+  await tab.mouse.move(0, 0);
+  if (size) await tab.setViewportSize(size);
+  return most;
 }
 
 if (import.meta.main) await main();
