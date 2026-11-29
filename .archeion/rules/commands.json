@@ -1,7 +1,7 @@
 [
   {
     "id": "cmd.skill",
-    "statement": "A skill provides the `/archeion` slash command and does the judgement work: `init` and `update`.",
+    "statement": "A skill provides the `/archeion` slash command and does the judgement work: `init` and `update`. It ships in the npm package, and `archeion skill` installs it into the repo.",
     "status": "decided",
     "target": "0.1.0",
     "events": [
@@ -10,12 +10,124 @@
         "date": "2026-11-28",
         "ref": "adr/0002#two-parts",
         "why": "Reading ADRs and deciding what the rules are needs an agent."
+      },
+      {
+        "type": "amended",
+        "date": "2026-11-29",
+        "ref": "adr/0002#amended-2026-11-29-distributing-the-skill",
+        "why": "The package published only `bin/` and `dist/`, so a user had no way to get the skill.",
+        "prev": "A skill provides the `/archeion` slash command and does the judgement work: `init` and `update`."
+      }
+    ]
+  },
+  {
+    "id": "cmd.skill-install",
+    "statement": "`skill/` is in the package's `files`, and `archeion skill` writes the skill into the repo; running it again updates it.",
+    "status": "decided",
+    "target": "0.1.0",
+    "related": ["cmd.skill"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0002#amended-2026-11-29-distributing-the-skill",
+        "why": "The skill and the CLI come from one package, so their versions always match."
+      }
+    ]
+  },
+  {
+    "id": "cmd.skill-folders",
+    "statement": "`archeion skill` always writes `.agents/skills/archeion/`, also writes `.claude/skills/archeion/` when the repo root has `.claude/` or `CLAUDE.md`, and writes nothing else; `--dir <path>` writes that one folder instead. It reports each folder it wrote and why.",
+    "status": "decided",
+    "target": "0.1.0",
+    "related": ["cmd.skill"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0002#amended-2026-11-29-distributing-the-skill",
+        "why": "Codex, Gemini CLI, Copilot and Cursor read `.agents/skills/`; Claude Code reads only `.claude/skills/`."
+      }
+    ]
+  },
+  {
+    "id": "cmd.skill-overwrite",
+    "statement": "`archeion skill` writes nothing over an identical copy, replaces a copy still matching the fingerprint in its frontmatter, and refuses an edited copy, naming the file, unless given `--force`.",
+    "status": "decided",
+    "target": "0.1.0",
+    "related": ["cmd.skill"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0002#amended-2026-11-29-distributing-the-skill",
+        "why": "Upgrades replace unedited copies; a team's own edits are never lost without warning."
+      }
+    ]
+  },
+  {
+    "id": "cmd.skill-committed",
+    "statement": "The installed skill folders are committed, so a team shares one version; an upgrade is one PR: bump the version, run `archeion skill`, commit.",
+    "status": "decided",
+    "target": "0.1.0",
+    "related": ["cmd.skill"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0002#amended-2026-11-29-distributing-the-skill",
+        "why": "A per-user install lets each person run a different version of the skill."
+      }
+    ]
+  },
+  {
+    "id": "cmd.skill-version-notice",
+    "statement": "`archeion check` prints a notice, without failing, when a skill copy in `.agents/skills/archeion/` or `.claude/skills/archeion/` names a different version from the CLI's.",
+    "status": "decided",
+    "target": "0.1.0",
+    "related": ["cmd.skill"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0002#amended-2026-11-29-distributing-the-skill",
+        "why": "An outdated skill isn't a registry error, so it mustn't block CI."
+      }
+    ]
+  },
+  {
+    "id": "cmd.skill-runs-cli",
+    "statement": "The skill runs the repo's own `node_modules/.bin/archeion` when there is one, and otherwise `npx @sabbz/archeion@<version>` at its own exact version, adding nothing to the repo; without Node 22.12 or later it stops and says so.",
+    "status": "decided",
+    "target": "0.1.0",
+    "related": ["cmd.skill"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0002#amended-2026-11-29-how-the-skill-runs-the-cli",
+        "why": "The skill and the CLI must agree, and the CLI's work done by hand would differ from CI's."
+      }
+    ]
+  },
+  {
+    "id": "cmd.skill-links",
+    "statement": "The package build rewrites the skill's relative ADR links to GitHub at the release's tag, `https://github.com/sabbz-dev/archeion/blob/v<version>/docs/adr/…`.",
+    "status": "decided",
+    "target": "0.1.0",
+    "related": ["cmd.skill"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0002#amended-2026-11-29-the-skill-links-to-tagged-adrs",
+        "why": "Relative links break once the skill is copied into another repo, and the tag matches the installed version."
       }
     ]
   },
   {
     "id": "cmd.cli",
-    "statement": "The `archeion` command, from `@sabbz/archeion`, does the exact work: `serve`, `build`, `check` and `ship`. `/archeion run` and `/archeion build` call it.",
+    "statement": "The `archeion` command, from `@sabbz/archeion`, does the exact work: `serve`, `build`, `check`, `ship` and `skill`. `/archeion run` and `/archeion build` call it.",
     "status": "decided",
     "code": ["src/cli.ts", "bin/archeion.js"],
     "target": "0.1.0",
@@ -31,12 +143,19 @@
         "date": "2026-11-28",
         "ref": "#4",
         "why": "Built in the @sabbz/archeion package."
+      },
+      {
+        "type": "amended",
+        "date": "2026-11-29",
+        "ref": "adr/0002#amended-2026-11-29-distributing-the-skill",
+        "why": "Installing the skill is exact work, so it is a CLI command.",
+        "prev": "The `archeion` command, from `@sabbz/archeion`, does the exact work: `serve`, `build`, `check` and `ship`. `/archeion run` and `/archeion build` call it."
       }
     ]
   },
   {
     "id": "cmd.init",
-    "statement": "`/archeion init` runs once: it finds the ADRs, proposes concepts, extracts the rules and records the current commit and its date in `state.json` with `archeion check --record`. With `archeion.json` already there it stops and points to `update`; `--force` starts over.",
+    "statement": "`/archeion init` runs once: it finds the ADRs, proposes concepts, extracts the rules and records the current commit and its date in `state.json` with `archeion check --record`. With `archeion.json` already there it stops and points to `update`; `--force` starts over. In a repo with a `package.json`, it asks once whether to install `@sabbz/archeion` as a devDependency pinned to its exact version or to keep using `npx`.",
     "status": "decided",
     "target": "0.1.0",
     "events": [
@@ -52,6 +171,13 @@
         "ref": "adr/0002#amended-2026-11-29-the-state-file",
         "why": "`check --record` is the one writer of `state.json`, and it stores the date the fallback needs.",
         "prev": "`/archeion init` runs once: it finds the ADRs, proposes concepts, extracts the rules and records the current commit in `state.json`. With `archeion.json` already there it stops and points to `update`; `--force` starts over."
+      },
+      {
+        "type": "amended",
+        "date": "2026-11-29",
+        "ref": "adr/0002#amended-2026-11-29-how-the-skill-runs-the-cli",
+        "why": "Installing is faster and works offline, but many repos with ADRs aren't Node projects, so it is offered, never required.",
+        "prev": "`/archeion init` runs once: it finds the ADRs, proposes concepts, extracts the rules and records the current commit and its date in `state.json` with `archeion check --record`. With `archeion.json` already there it stops and points to `update`; `--force` starts over."
       }
     ]
   },
