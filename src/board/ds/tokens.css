@@ -74,6 +74,8 @@
     --ar-search-max: 36rem;
     --ar-asof-min: 8rem;
     --ar-asof-max: 18rem;
+    /* At phone width: what's left of the line after "As of" and the longest dates. */
+    --ar-asof-phone: 40vw;
     --ar-dialog-w: 32rem;
     --ar-dialog-wide: 40rem;
     /* The What changed list's widest line length. */

@@ -524,12 +524,7 @@ const Rules = (() => {
                         ${AR.Button({ label: 'Back to today', attrs: { id: 'asof-today', hidden: true } })}
                       </div>
                       <label for="asof">As of</label>
-                      <span class="ar-shell-asof-v">
-                        <output id="asof-v" for="asof"></output>
-                        <span class="ar-shell-asof-sizer" aria-hidden="true"
-                          >${POINTS.map(pointLabel).reduce((a, b) => (b.length > a.length ? b : a), '')}</span
-                        >
-                      </span>
+                      <output id="asof-v" for="asof"></output>
                       <input id="asof" type="range" min="0" step="1" aria-describedby="asof-v" />
                     </div>`
                   : ''

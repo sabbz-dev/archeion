@@ -149,10 +149,10 @@
     margin-inline: 0;
     accent-color: var(--ar-accent);
   }
-  /* "As of", then the date, then the slider. The date takes the width of the longest date
-     it can show (a hidden copy of it under the output), left-aligned so the spare space sits
-     before the slider; the buttons that appear once As of leaves today sit in front of it
-     all. So the slider never moves while it is dragged. */
+  /* The row is right-aligned: "As of" and the date sit just before the slider, one gap from
+     it, and the buttons that appear once As of leaves today sit in front of them. The slider
+     has a fixed width and ends the row, so a longer date moves what's on its left, never the
+     slider itself. */
   .ar-shell-asof-acts {
     display: flex;
     gap: var(--ar-space-2);
@@ -161,17 +161,10 @@
   .ar-shell-asof-acts:not(:has(> :not([hidden]))) {
     display: none;
   }
-  .ar-shell-asof-v {
-    display: grid;
+  .ar-shell-asof output {
     font-family: var(--ar-font-mono);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
-  }
-  .ar-shell-asof-v > * {
-    grid-area: 1 / 1;
-  }
-  .ar-shell-asof-sizer {
-    visibility: hidden;
   }
 
   /* ---- The body: drawer | column | panel ---- */
@@ -827,14 +820,16 @@
       min-height: var(--ar-bar-row2);
       border-bottom: var(--ar-hairline) solid var(--ar-border);
     }
+    /* As on a wide screen, the slider has a fixed width and ends the line, "As of" and the
+       date right-aligned against it, so the date's width never resizes the slider. */
     .ar-shell-asof {
       margin-left: 0;
       flex-basis: 100%;
+      justify-content: flex-end;
       padding-block: var(--ar-space-2) var(--ar-space-4);
     }
     .ar-shell-asof input[type='range'] {
-      flex: 1;
-      width: auto;
+      width: var(--ar-asof-phone);
     }
     #filters-btn {
       display: inline-flex;
