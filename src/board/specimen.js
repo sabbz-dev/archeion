@@ -423,6 +423,20 @@ Rules.view({
           }),
         ),
         section(
+          'Zoom controls',
+          AR.Cluster({
+            gap: '6',
+            children: [
+              html`<div class="ar-specimen-zoom">
+                ${AR.ZoomControls({ label: 'Sample zoom' })}
+              </div>`,
+              html`<div class="ar-specimen-zoom">
+                ${AR.ZoomControls({ label: 'Sample zoom, a rule selected', centre: true })}
+              </div>`,
+            ],
+          }),
+        ),
+        section(
           'Pills and dots',
           AR.Cluster({
             gap: '3',

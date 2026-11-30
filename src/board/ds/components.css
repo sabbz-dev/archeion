@@ -947,6 +947,31 @@
     background: var(--ar-surface);
   }
 
+  /* ZoomControls: icon Buttons floating in a chart's top-left corner (the rule panel opens
+     on the right), stacked like a map's controls. The chart's box is the containing block. */
+  .ar-zoom {
+    position: absolute;
+    top: var(--ar-zoom-inset);
+    left: var(--ar-zoom-inset);
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ar-space-2);
+  }
+  .ar-zoom-button[hidden] {
+    display: none;
+  }
+  .ar-zoom-icon {
+    width: 1lh;
+    height: 1lh;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--ar-chevron-stroke);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
   /* Chevron: a stroked line chevron, in the current colour. */
   .ar-chevron {
     width: var(--ar-chevron);

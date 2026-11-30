@@ -1,15 +1,21 @@
 /* The Hive tab (owner: hive). Sizes, colours and opacities come from tokens; the
-   SVG is drawn at its box's size, so strokes and text are real pixels. Nothing
-   outside the SVG changes on hover, so the plot never moves under the pointer. */
+   SVG fills its box and is drawn at its size, so at zoom 1 strokes and text are real
+   pixels. The zoom moves the world group: strokes don't scale, dots take their radius
+   from --ar-hive-r (on screen, per axis) over --ar-hive-k (the zoom), and the labels
+   sit outside the world. Nothing outside the SVG changes on hover, so the plot never
+   moves under the pointer. */
 @layer views {
-  .ar-hive-plot {
+  .ar-hive-wrap {
+    position: relative;
     flex: 1;
     min-height: 0;
     min-width: 0;
     display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    padding: var(--ar-space-4) var(--ar-space-6);
+  }
+  .ar-hive-plot {
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
     overflow: hidden;
     overflow-anchor: none;
   }
@@ -19,8 +25,18 @@
   }
   .ar-hive-plot svg {
     display: block;
-    max-width: 100%;
-    height: auto;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    --ar-hive-k: 1;
+  }
+  .ar-hive-plot svg[data-dragging] {
+    cursor: grabbing;
+  }
+  .ar-hive-world :is(line, path, circle) {
+    vector-effect: non-scaling-stroke;
   }
   .ar-hive-note {
     flex: none;
@@ -94,6 +110,7 @@
   .ar-hive-dot {
     cursor: pointer;
     stroke-width: var(--ar-hairline);
+    r: calc(var(--ar-hive-r) / var(--ar-hive-k));
   }
   .ar-hive-dot[data-mark='solid'] {
     fill: var(--ar-ok);
@@ -132,6 +149,7 @@
 
   /* "Changed since" while As of shows an earlier day: a ring around the dot. */
   .ar-hive-changed {
+    r: calc((var(--ar-hive-r) + var(--ar-space-1)) / var(--ar-hive-k));
     fill: none;
     stroke: var(--ar-chart-changed);
     stroke-width: var(--ar-hairline);
@@ -140,6 +158,7 @@
 
   /* The keyboard cursor. */
   .ar-hive-cursor {
+    r: calc((var(--ar-hive-r) + var(--ar-space-2)) / var(--ar-hive-k));
     fill: none;
     stroke: var(--ar-focus);
     stroke-width: var(--ar-rule);

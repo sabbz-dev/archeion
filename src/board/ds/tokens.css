@@ -121,6 +121,13 @@
     --ar-chevron: var(--ar-icon-m);
     --ar-chevron-stroke: var(--ar-symbol-stroke);
     --ar-agenda-max: 56rem;
+    /* Pan and zoom (the Hive and the Map): how far a press moves before it pans, how near an
+       edge a rule may come before the chart pans to it, and where the controls float. */
+    --ar-zoom-drag: 4px;
+    --ar-zoom-keep: var(--ar-space-9);
+    --ar-zoom-inset: var(--ar-space-4);
+    /* The Hive: the gap between dots at which an axis reads well, which sets how far it zooms in. */
+    --ar-hive-min-gap: 7px;
     /* The Map: lengths in px at zoom 1 (the dot pitch, a region's padding, the gap between
        regions and the band above one for its name), the zoom below which the map starts on
        its largest region instead of fitting everything, and how points and lines are drawn. */
@@ -130,11 +137,9 @@
     --ar-map-label-band: 16px;
     --ar-map-label-gap: 5px;
     --ar-map-fit-pad: var(--ar-space-7);
-    --ar-map-keep: var(--ar-space-9);
     --ar-map-min-gap: 7px;
     --ar-map-dot-min: 2.6px;
     --ar-map-dot-max: 4.7px;
-    --ar-map-drag: 4px;
     --ar-map-ring: 1.4px;
     --ar-map-ring-on: 2.4px;
     --ar-map-dash: 2px 1.5px;

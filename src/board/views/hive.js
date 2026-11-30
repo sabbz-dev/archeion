@@ -5,8 +5,11 @@
 // Hovering a dot or an axis traces its links; the selected rule's links stay
 // traced. Clicking a dot, or Enter on the keyboard cursor, opens the rule panel.
 // `t` shows the same links as a table. The plot is drawn in mount() at its box's
-// size, so one SVG unit is one pixel; nothing outside the SVG changes on hover,
-// so the plot never moves under the pointer.
+// size, so at zoom 1 (everything fitted) one SVG unit is one pixel; nothing outside
+// the SVG changes on hover, so the plot never moves under the pointer. Pan and zoom
+// are the design system's (AR.zoom): the world group moves, and the marks keep their
+// size (non-scaling strokes, dots sized by CSS from the zoom, labels placed outside
+// the world), so zooming in spreads a crowded axis out rather than enlarging it.
 (() => {
   /** The link kinds, in the shell's order, each with its chart slot. */
   const kindsList = (ctx) => ctx.LINK_KINDS.map((k, i) => ({ ...k, slot: i + 1 }));
@@ -25,9 +28,28 @@
   let kinds = null;
   let table = false;
   let cursor = null;
-  /** The drawn plot, for hover, selection and the keyboard: set by mount(). */
+  /** The drawn plot, for hover, selection, the keyboard and the zoom: set by mount(). */
   let drawn = null;
   let observer = null;
+  /** The axes the view was fitted to: when a filter changes them, the view fits again. */
+  let fittedAxes = null;
+  /** The box size and outer radius the view was last drawn at, to carry it over a resize. */
+  let frame = null;
+  /** A rule to bring into view once a pending redraw (the box changed size) is done. */
+  let pendingKeep = null;
+
+  /** A dot's radius on screen at zoom k: it grows back to its full size as its axis spreads out. */
+  const dotAt = (g, c, k) => Math.max(g.dotMin, Math.min(g.dotMax, g.slot[c] * k * 0.42)); // literal-ok: a dot's share of its slot
+  /** The pan and zoom, for the whole time the page is open; zoom 1 is the fitted plot. */
+  const Z = AR.zoom({
+    fit: (w, h) => ({ k: 1, tx: w / 2, ty: h / 2 }),
+    read: () => {
+      if (!drawn) return 1;
+      const slots = Object.values(drawn.g.slot);
+      return slots.length ? AR.chart.px('hive-min-gap') / Math.min(...slots) : 1;
+    },
+    apply: (view) => drawn && place(view),
+  });
 
   const kindsOf = (ctx) => {
     if (kinds) return kinds;
@@ -77,17 +99,19 @@
     const angle = {};
     m.axes.forEach((c, i) => (angle[c.id] = -Math.PI / 2 + (2 * Math.PI * i) / m.axes.length));
     const pos = {};
+    const slot = {};
     const dotMax = px('dot') / 2 + px('space-1');
     const dotMin = px('hairline') * 1.5; // literal-ok: a share of the hairline
     for (const c of m.axes) {
       const list = m.onAxis[c.id];
-      const dot = Math.max(dotMin, Math.min(dotMax, ((r1 - r0) / list.length) * 0.42)); // literal-ok: a dot's share of its slot
+      slot[c.id] = (r1 - r0) / list.length;
+      const dot = Math.max(dotMin, Math.min(dotMax, slot[c.id] * 0.42)); // literal-ok: a dot's share of its slot
       list.forEach((id, k) => {
         const rad = r0 + ((k + 0.5) / list.length) * (r1 - r0); // literal-ok: the middle of a slot
         pos[id] = { r: rad, a: angle[c.id], xy: polar(rad, angle[c.id]), size: dot, c: c.id, k };
       });
     }
-    return { width, height: size, r0, r1, angle, pos, narrow, line, gap };
+    return { width, height, r0, r1, angle, pos, slot, dotMin, dotMax, narrow, line, gap };
   }
 
   /** A curve from p to q that bends around the centre. */
@@ -101,8 +125,21 @@
     return `M${p.xy[0]},${p.xy[1]}C${c1[0]},${c1[1]} ${c2[0]},${c2[1]} ${q.xy[0]},${q.xy[1]}`;
   }
 
-  /** The SVG for model `m` at geometry `g`. */
-  function plot(ctx, m, g) {
+  /** Where an axis's label goes: past its end, in screen px from the world's centre at zoom 1. */
+  function labelPlace(g, a) {
+    const cos = Math.cos(a);
+    const sin = Math.sin(a);
+    const anchor = cos > 0.25 ? 'start' : cos < -0.25 ? 'end' : 'middle'; // literal-ok: angle thresholds
+    const dy = sin > 0.6 ? g.line * 0.7 : sin < -0.6 ? 0 : g.line * 0.3; // literal-ok: angle thresholds and shares of a line
+    return { anchor, dy };
+  }
+
+  /**
+   * The SVG for model `m` at geometry `g`, in a box `w` by `h`: the world (links, axes,
+   * dots and the cursor), which the zoom moves, and the axis labels over it, which it
+   * places. Dots sit in one group per axis, which carries their radius on screen.
+   */
+  function plot(ctx, m, g, w, h) {
     const { html } = AR;
     const ch = AR.chart;
     const slot = Object.fromEntries(kindsList(ctx).map((k) => [k.id, k.slot]));
@@ -110,25 +147,23 @@
       const a = g.angle[c.id];
       const [x0, y0] = ch.polar(g.r0 - g.gap, a);
       const [x1, y1] = ch.polar(g.r1 + g.gap / 2, a);
-      const [lx, ly] = ch.polar(g.r1 + g.gap * 1.5, a); // literal-ok: a share of the gap
-      const cos = Math.cos(a);
-      const sin = Math.sin(a);
-      const anchor = cos > 0.25 ? 'start' : cos < -0.25 ? 'end' : 'middle'; // literal-ok: angle thresholds
-      const dy = sin > 0.6 ? g.line * 0.7 : sin < -0.6 ? 0 : g.line * 0.3; // literal-ok: angle thresholds and shares of a line
       return html`<g class="ar-hive-axis-g" data-c="${c.id}">
         ${ch.line({ x1: x0, y1: y0, x2: x1, y2: y1, cls: 'ar-hive-axis' })}
         ${ch.line({ x1: x0, y1: y0, x2: x1, y2: y1, cls: 'ar-hive-axis-hit' })}
-        ${ch.text({
-          x: lx,
-          y: ly + dy,
-          anchor,
-          cls: 'ar-hive-label',
-          value: g.narrow
-            ? html`${c.prefix}<title>${c.name}</title>`
-            : html`${c.name} <tspan class="ar-hive-count">${m.onAxis[c.id].length}</tspan>`,
-          attrs: { 'data-c': c.id },
-        })}
       </g>`;
+    });
+    const labels = m.axes.map((c) => {
+      const { anchor } = labelPlace(g, g.angle[c.id]);
+      return ch.text({
+        x: 0,
+        y: 0,
+        anchor,
+        cls: 'ar-hive-label',
+        value: g.narrow
+          ? html`${c.prefix}<title>${c.name}</title>`
+          : html`${c.name} <tspan class="ar-hive-count">${m.onAxis[c.id].length}</tspan>`,
+        attrs: { 'data-c': c.id },
+      });
     });
     const links = m.links.map((l, k) =>
       ch.path({
@@ -138,7 +173,7 @@
         attrs: { 'data-k': k },
       }),
     );
-    const dots = m.visible.map((r) => {
+    const dot = (r) => {
       const p = g.pos[r.id];
       const changed = ctx.range.changed(r.id)
         ? ch.circle({
@@ -157,18 +192,54 @@
         >
           <title>${r.id} (${r.status}): ${r.statement}</title>
         </circle>`;
-    });
+    };
+    const dots = m.axes.map(
+      (c) =>
+        html`<g class="ar-hive-dots" data-c="${c.id}">
+          ${m.onAxis[c.id].map((id) => dot(ctx.byId[id]))}
+        </g>`,
+    );
     return ch.svg({
-      width: g.width,
-      height: g.height,
-      label: `Hive plot: ${m.axes.length} concepts as axes, ${m.visible.length} rules as dots, ${m.links.length} links across concepts. Arrow keys move a cursor, Enter opens the rule, t shows a table.`,
-      body: html`<g transform="translate(${g.width / 2} ${g.height / 2})">
-        <g>${links}</g>
-        <g>${axes}</g>
-        <g>${dots}</g>
-        <circle class="ar-hive-cursor" r="0" hidden></circle>
-      </g>`,
+      width: w,
+      height: h,
+      label: `Hive plot: ${m.axes.length} concepts as axes, ${m.visible.length} rules as dots, ${m.links.length} links across concepts. Arrow keys move a cursor, Enter opens the rule, plus and minus zoom, 0 fits, t shows a table.`,
+      body: html`<g class="ar-hive-world">
+          <g>${links}</g>
+          <g>${axes}</g>
+          ${dots}
+          <circle class="ar-hive-cursor" r="0" hidden></circle>
+        </g>
+        <g class="ar-hive-labels">${labels}</g>`,
     });
+  }
+
+  /**
+   * Writes view { k, tx, ty } to the drawn plot: the world's transform, the zoom and each
+   * axis's dot radius for CSS, the cursor's radius, and each label just past its axis's end.
+   */
+  function place(view) {
+    const { svg, g, m, axisDots, labels, ring } = drawn;
+    const { k, tx, ty } = view;
+    const n = (v) => v.toFixed(2);
+    svg
+      .querySelector('.ar-hive-world')
+      .setAttribute('transform', `translate(${n(tx)} ${n(ty)}) scale(${k.toFixed(4)})`); // literal-ok: decimal places
+    svg.style.setProperty('--ar-hive-k', k.toFixed(4)); // literal-ok: decimal places
+    drawn.r = {};
+    for (const c of m.axes) {
+      drawn.r[c.id] = dotAt(g, c.id, k);
+      axisDots.get(c.id)?.style.setProperty('--ar-hive-r', `${n(drawn.r[c.id])}px`);
+    }
+    if (cursor && g.pos[cursor])
+      ring.style.setProperty('--ar-hive-r', `${n(drawn.r[g.pos[cursor].c])}px`);
+    for (const t of labels) {
+      const a = g.angle[t.dataset.c];
+      const { dy } = labelPlace(g, a);
+      const [ex, ey] = AR.chart.polar(g.r1 + g.gap / 2, a);
+      const [ox, oy] = AR.chart.polar(g.gap, a);
+      t.setAttribute('x', n(ex * k + tx + ox));
+      t.setAttribute('y', n(ey * k + ty + oy + dy));
+    }
   }
 
   /** The same links as a table: the selected rule's, or the counts between concepts. */
@@ -269,6 +340,31 @@
     ring.setAttribute('cx', String(p.xy[0]));
     ring.setAttribute('cy', String(p.xy[1]));
     ring.setAttribute('r', String(p.size + AR.chart.px('space-2')));
+    if (drawn.r) ring.style.setProperty('--ar-hive-r', `${drawn.r[p.c].toFixed(2)}px`);
+  }
+
+  /**
+   * Pans the plot so rule `id`'s dot is in view, if it is near or past an edge. When the
+   * box has just changed size (the panel opened or closed), the plot is about to be redrawn
+   * for it, so this waits for that.
+   */
+  function keepInView(id) {
+    const p = drawn && drawn.g.pos[id];
+    if (!p) return;
+    const box = drawn.svg.parentElement;
+    if (
+      !frame ||
+      Math.floor(box.clientWidth) !== frame.w ||
+      Math.floor(box.clientHeight) !== frame.h
+    )
+      pendingKeep = id;
+    else Z.keep(p.xy[0], p.xy[1]);
+  }
+  /** Shows the centre button only while a rule on the plot is selected. */
+  function centreButton(ctx) {
+    document
+      .querySelector('.ar-hive-wrap [data-zoom="centre"]')
+      ?.toggleAttribute('hidden', !(ctx.selected && drawn && drawn.g.pos[ctx.selected]));
   }
 
   /** The keyboard path: Up and Down along an axis, Left and Right to the next axis, Enter opens. */
@@ -301,6 +397,7 @@
     }
     cursor = id;
     placeCursor(id);
+    keepInView(id);
     trace(ctx, { rule: id });
     const r = ctx.asOf.ruleAt(id) || ctx.byId[id];
     ctx.announce(`${id}, ${r.status}, ${ctx.cName[r.concept]}. ${r.statement}`);
@@ -350,13 +447,16 @@
       );
       const cap = (ctx.config.links && ctx.config.links.cap) || 12; // literal-ok: the config's default links.cap
       const label = Object.fromEntries(ctx.LINK_KINDS.map((k) => [k.id, k.label]));
-      return html`<div
-          class="ar-hive-plot"
-          id="ar-hive-plot"
-          tabindex="0"
-          role="application"
-          aria-label="Hive plot. Arrow keys move a cursor between rules, Enter opens the rule, t shows a table."
-        ></div>
+      return html`<div class="ar-hive-wrap">
+          ${AR.ZoomControls({ label: 'Hive zoom', centre: !!(ctx.selected && m.onAxis[ctx.byId[ctx.selected]?.concept]?.includes(ctx.selected)) })}
+          <div
+            class="ar-hive-plot"
+            id="ar-hive-plot"
+            tabindex="0"
+            role="application"
+            aria-label="Hive plot. Arrow keys move a cursor between rules, Enter opens the rule, plus and minus zoom, 0 fits, t shows a table."
+          ></div>
+        </div>
         ${
           tooCommon.length
             ? html`<details class="ar-hive-note">
@@ -382,15 +482,25 @@
       const box = document.getElementById('ar-hive-plot');
       if (!box) return;
       const m = model(ctx);
+      const axesKey = m.axes.map((c) => c.id).join();
+      if (axesKey !== fittedAxes) {
+        fittedAxes = axesKey;
+        if (Z.view) Z.set({ ...Z.view, user: false });
+      }
       let size = '';
       const draw = () => {
         const width = Math.floor(box.clientWidth);
         const height = Math.floor(box.clientHeight);
         if (!width || !height || `${width}x${height}` === size) return;
         size = `${width}x${height}`;
-        const g = layout(m, width, height);
-        box.innerHTML = String(plot(ctx, m, g));
+        const padX = AR.chart.px('space-6');
+        const padY = AR.chart.px('space-4');
+        const g = layout(m, Math.max(1, width - 2 * padX), Math.max(1, height - 2 * padY));
+        box.innerHTML = String(plot(ctx, m, g, width, height));
         const svg = box.querySelector('svg');
+        // No viewBox: one SVG unit stays one pixel at any box size, so the view's numbers
+        // always mean the same thing.
+        svg.removeAttribute('viewBox');
         const adj = new Map();
         m.links.forEach((l, k) => {
           for (const [x, y] of [
@@ -409,14 +519,38 @@
           paths: svg.querySelectorAll('.ar-hive-link'),
           dots: new Map([...svg.querySelectorAll('.ar-hive-dot')].map((d) => [d.dataset.id, d])),
           labels: svg.querySelectorAll('.ar-hive-label'),
+          axisDots: new Map(
+            [...svg.querySelectorAll('.ar-hive-dots')].map((d) => [d.dataset.c, d]),
+          ),
+          ring: svg.querySelector('.ar-hive-cursor'),
         };
+        Z.attach(svg);
+        const v = Z.view;
+        if (!v || !v.user || !frame) Z.reset();
+        else {
+          // A new size scales the plot: keep the zoom, and the offset from the centre in proportion.
+          const f = g.r1 / frame.r1;
+          Z.set({
+            ...v,
+            tx: width / 2 + (v.tx - frame.w / 2) * f,
+            ty: height / 2 + (v.ty - frame.h / 2) * f,
+          });
+        }
+        frame = { w: width, h: height, r1: g.r1 };
+        if (pendingKeep) {
+          const id = pendingKeep;
+          pendingKeep = null;
+          keepInView(id);
+        }
         if (cursor && !g.pos[cursor]) cursor = null;
         placeCursor(box.contains(document.activeElement) ? cursor : null);
         trace(ctx);
+        centreButton(ctx);
         svg.addEventListener('pointerover', (e) => {
+          if (svg.hasAttribute('data-dragging')) return;
           const d = e.target.closest('.ar-hive-dot');
           if (d) return trace(ctx, { rule: d.dataset.id });
-          const a = e.target.closest('.ar-hive-axis-g');
+          const a = e.target.closest('.ar-hive-axis-g, .ar-hive-label');
           if (a) trace(ctx, { concept: a.dataset.c });
         });
         svg.addEventListener('pointerleave', () => trace(ctx));
@@ -432,6 +566,8 @@
     onSelect(id, ctx) {
       if (table) return ctx.render();
       trace(ctx);
+      centreButton(ctx);
+      if (id) keepInView(id);
     },
     onClick(e, ctx) {
       const k = e.target.closest('[data-hive-kind]');
@@ -448,6 +584,14 @@
         ctx.render();
         return true;
       }
+      if (
+        drawn &&
+        AR.zoomPress(e, Z, () => {
+          const p = ctx.selected && drawn.g.pos[ctx.selected];
+          if (p) Z.centre(p.xy[0], p.xy[1]);
+        })
+      )
+        return true;
       return false;
     },
     onKey(e, ctx) {
@@ -457,6 +601,7 @@
         if (!table) document.getElementById('ar-hive-plot')?.focus();
         return true;
       }
+      if (!table && drawn && AR.zoomKey(e, Z)) return true;
       const inPlot = e.target.closest && e.target.closest('#ar-hive-plot');
       if (!inPlot || !drawn) return false;
       if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter'].includes(e.key))
