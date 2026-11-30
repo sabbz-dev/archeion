@@ -193,7 +193,7 @@
   },
   {
     "id": "view.as-of",
-    "statement": "As of sits in the top bar and every tab follows it: a slider rebuilds each rule as it stood on a chosen day, and a diff lists what changed between two points.",
+    "statement": "As of is one slider with two handles, a start and an end, and every tab follows the range; by default it runs from the earliest event to the latest and hides nothing.",
     "status": "decided",
     "code": ["src/model.ts", "src/board/shell.js"],
     "target": "0.1.0",
@@ -217,6 +217,13 @@
         "ref": "adr/0008#12-as-of",
         "why": "A reader looking at a past day sees it on every tab, not only Board, Agenda and Hive.",
         "prev": "Board, Agenda and Hive have an \"as of\" option that rebuilds each rule as it stood on a chosen date or release, and a diff that lists what changed between two points."
+      },
+      {
+        "type": "amended",
+        "date": "2026-11-30",
+        "ref": "adr/0008#amended-2026-11-30-as-of-is-a-range",
+        "why": "A reader asks what happened in a span, a week or a release, not only what held on one day.",
+        "prev": "As of sits in the top bar and every tab follows it: a slider rebuilds each rule as it stood on a chosen day, and a diff lists what changed between two points."
       }
     ]
   },
@@ -508,7 +515,7 @@
   },
   {
     "id": "view.agenda",
-    "statement": "The Agenda lists events newest first, grouped by day or by the first release dated on or after them, 200 to a page, and stops at the As of date when it's in the past.",
+    "statement": "The Agenda lists the events in the range newest first, grouped by day or by the first release dated on or after them, 200 to a page; grouped by release it lists only the releases in the range, and a release that straddles the start shows only its events in the range, marked \"partly in range\".",
     "status": "decided",
     "target": "0.1.0",
     "events": [
@@ -524,6 +531,13 @@
         "ref": "adr/0008#clarified-2026-11-29-agenda-as-built",
         "why": "The page size and how events fall into releases, settled while building it.",
         "prev": "The Agenda lists events newest first, grouped by day or by release, in pages, and stops at the As of date when it's in the past."
+      },
+      {
+        "type": "amended",
+        "date": "2026-11-30",
+        "ref": "adr/0008#amended-2026-11-30-as-of-is-a-range",
+        "why": "The Agenda follows the range like every other tab, and a release cut by the start says so.",
+        "prev": "The Agenda lists events newest first, grouped by day or by the first release dated on or after them, 200 to a page, and stops at the As of date when it's in the past."
       }
     ]
   },
@@ -572,16 +586,22 @@
   {
     "id": "view.as-of-steps",
     "statement": "The As of slider steps over the days that have events; `[` and `]` step it, and \"Back to today\" shows whenever it isn't today.",
-    "status": "decided",
-    "target": "0.1.0",
+    "status": "superseded",
     "events": [
       {
         "type": "decided",
         "date": "2026-11-29",
         "ref": "adr/0008#12-as-of",
         "why": "Days without events change nothing, so stepping over them saves the reader's time."
+      },
+      {
+        "type": "superseded",
+        "date": "2026-11-30",
+        "ref": "adr/0008#amended-2026-11-30-as-of-is-a-range",
+        "why": "The slider has two handles now, each with its own keys."
       }
-    ]
+    ],
+    "supersededBy": "view.as-of-keys"
   },
   {
     "id": "view.keys",
@@ -724,16 +744,22 @@
     "id": "view.as-of-changes",
     "statement": "With As of in the past, the As of control shows how many rules changed since that day and opens, also with `c`, a list grouped as Added since, Ended since, Status changed and Wording changed, which ignores the status filter.",
     "related": ["view.as-of", "view.changed-since"],
-    "status": "decided",
-    "target": "0.1.0",
+    "status": "superseded",
     "events": [
       {
         "type": "decided",
         "date": "2026-11-29",
         "ref": "adr/0008#amended-2026-11-29-link-kinds-as-ofs-changes-and-the-theme-dialog",
         "why": "Marks show changes one rule at a time; \"what is different since 0.1.0\" needs one list."
+      },
+      {
+        "type": "superseded",
+        "date": "2026-11-30",
+        "ref": "adr/0008#amended-2026-11-30-as-of-is-a-range",
+        "why": "What changed compares the start of the range with its end, not a day with today."
       }
-    ]
+    ],
+    "supersededBy": "view.range-changes"
   },
   {
     "id": "view.search",
@@ -811,7 +837,7 @@
   },
   {
     "id": "view.facet-counts",
-    "statement": "A concept's count in the drawer is the number of rules choosing it would show, given every other filter, the search and As of, and a status's count is the same given the other filters; a concept no rule would match stays listed, faded.",
+    "statement": "A concept's count in the drawer is the number of rules choosing it would show, given every other filter, the search and the As of range, and a status's count is the same given the other filters; a concept no rule would match stays listed, faded.",
     "related": ["view.drawer", "view.status-filter"],
     "status": "decided",
     "target": "0.1.0",
@@ -821,6 +847,13 @@
         "date": "2026-11-30",
         "ref": "adr/0008#amended-2026-11-30-the-filter-drawer",
         "why": "A concept's full total said nothing about what picking it would show once a keyword or a search was set."
+      },
+      {
+        "type": "clarified",
+        "date": "2026-11-30",
+        "ref": "adr/0008#amended-2026-11-30-as-of-is-a-range",
+        "why": "As of is a range now; the counts follow it as they followed the single day.",
+        "prev": "A concept's count in the drawer is the number of rules choosing it would show, given every other filter, the search and As of, and a status's count is the same given the other filters; a concept no rule would match stays listed, faded."
       }
     ]
   },
@@ -886,7 +919,7 @@
   },
   {
     "id": "view.as-of-row",
-    "statement": "In the As of row, \"N changed\" and \"Back to today\" sit on the left and \"As of\" and the date are right-aligned against the slider, which has a fixed width and ends the row, so it never moves; on a phone it has a fixed width of its own.",
+    "statement": "The As of row ends with the slider, a fixed width that never moves, and its readout right-aligned against it, \"17 Nov 2026 → today\" or \"All time\" at the default; Reset and \"N changed\" sit to their left, and on a phone the slider and the readout take a full-width row under the tabs with Reset and \"N changed\" below and touch targets of at least 24 pixels.",
     "related": ["view.as-of", "view.as-of-changes"],
     "status": "decided",
     "target": "0.1.0",
@@ -896,6 +929,148 @@
         "date": "2026-11-30",
         "ref": "adr/0008#amended-2026-11-30-the-top-bars-name-tabs-and-as-of-row",
         "why": "The slider jumped under the pointer while dragging, as the date and the buttons beside it changed width."
+      },
+      {
+        "type": "amended",
+        "date": "2026-11-30",
+        "ref": "adr/0008#amended-2026-11-30-as-of-is-a-range",
+        "why": "The readout says the range in words, so the \"As of\" label goes; Reset replaces \"Back to today\", since a range has two ends.",
+        "prev": "In the As of row, \"N changed\" and \"Back to today\" sit on the left and \"As of\" and the date are right-aligned against the slider, which has a fixed width and ends the row, so it never moves; on a phone it has a fixed width of its own."
+      }
+    ]
+  },
+  {
+    "id": "view.as-of-range",
+    "statement": "The As of track is in buckets that follow the data's span, days up to 92 days, weeks from Monday up to two years and months beyond, each inclusive; the handles may meet but not cross, a handle released within half a bucket of a release tick snaps to the release's date, the other handle fades while one is dragged, and a faint histogram under the track shows the events per bucket.",
+    "related": ["view.as-of", "view.as-of-keys"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-30",
+        "ref": "adr/0008#amended-2026-11-30-as-of-is-a-range",
+        "why": "Buckets keep a long registry and a short one equally easy to drag, and releases are the dates readers most often want."
+      }
+    ]
+  },
+  {
+    "id": "view.as-of-keys",
+    "statement": "Each As of handle is a slider of its own, named by its `aria-valuetext` such as \"Start, 17 Nov 2026\"; the arrow keys move it one bucket, Shift with an arrow to the next release tick, Home and End to the earliest and the latest date, and `[` and `]` step the end handle one bucket.",
+    "related": ["view.as-of-range", "view.keys"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-30",
+        "ref": "adr/0008#amended-2026-11-30-as-of-is-a-range",
+        "why": "Both ends of the range are reachable and named for the keyboard and screen readers."
+      }
+    ]
+  },
+  {
+    "id": "view.range-url",
+    "statement": "The range lives in the URL as `?from=YYYY-MM-DD&to=YYYY-MM-DD`, each left out at its default, not in the browser's storage; a dated `to` stays fixed, and without one the end is the latest event.",
+    "related": ["view.as-of"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-30",
+        "ref": "adr/0008#amended-2026-11-30-as-of-is-a-range",
+        "why": "A link to a range shows the reader the same span, and an untouched page has a clean URL."
+      }
+    ]
+  },
+  {
+    "id": "view.range-scope",
+    "statement": "The range hides rules as a filter does: the Board, Hive, Map and Sources show the rules as they stood at the end date with at least one event in the range, links join only rules both shown, and the drawer's shown count, the column summaries and the facet counts follow it, but it isn't counted in the filter badges or on the rail, and \"Clear every filter\" leaves it alone.",
+    "related": ["view.as-of", "view.drawer", "view.facet-counts"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-30",
+        "ref": "adr/0008#amended-2026-11-30-as-of-is-a-range",
+        "why": "A range of one week shows what that week touched; it has its own Reset, so the filter count stays about the filters."
+      }
+    ]
+  },
+  {
+    "id": "view.range-summaries",
+    "statement": "A column's summary names the range when it isn't the default, such as \"38 rules with events 17–23 Nov · 12 concepts\", and a range with no events shows each tab's empty state, \"Nothing happened between 17 and 18 Nov\", with a Reset link.",
+    "related": ["view.range-scope"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-30",
+        "ref": "adr/0008#amended-2026-11-30-as-of-is-a-range",
+        "why": "The reader always knows the range is narrowing what they see, and how to undo it."
+      }
+    ]
+  },
+  {
+    "id": "view.range-changes",
+    "statement": "\"N changed\" and its list are the net difference between the state at the start of the range and at its end, grouped as new, status changed, superseded, removed and amended; a rule changed and changed back doesn't count, and the count is hidden at the default range.",
+    "related": ["view.as-of", "view.agenda"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-30",
+        "ref": "adr/0008#amended-2026-11-30-as-of-is-a-range",
+        "why": "What changed answers what a span changed in facts; the Agenda already lists its events."
+      }
+    ]
+  },
+  {
+    "id": "view.range-panel",
+    "statement": "The rule panel's History shows every event and fades those outside the range, and a rule with no event in the range still opens, from search, `/` or a link, with a quiet note that it has none in the range.",
+    "related": ["view.panel-sections", "view.range-scope"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-30",
+        "ref": "adr/0008#amended-2026-11-30-as-of-is-a-range",
+        "why": "A rule's whole story stays in reach, with the range's part of it standing out."
+      }
+    ]
+  },
+  {
+    "id": "view.range-search",
+    "statement": "Search lists the rules in the range first, then \"N more outside the range\", faded.",
+    "related": ["view.search", "view.range-scope"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-30",
+        "ref": "adr/0008#amended-2026-11-30-as-of-is-a-range",
+        "why": "Search still finds every rule, without pretending the ones outside the range are in it."
+      }
+    ]
+  },
+  {
+    "id": "view.timeline-range",
+    "statement": "The Timeline's grid spans exactly the range; its presets set both handles, 14 or 7 days back from the end, from the release before vX to the release after it, or all of it, the preset that matches the range shows as selected, and a range dragged by hand selects none.",
+    "related": ["view.timeline", "view.as-of-range"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-30",
+        "ref": "adr/0008#amended-2026-11-30-as-of-is-a-range",
+        "why": "The Timeline's own ranges and the page's range were two controls for one question; now the presets are shortcuts for the page's range."
       }
     ]
   }
