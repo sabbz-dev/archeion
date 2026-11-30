@@ -3,7 +3,7 @@ import { boardData, readBoardSources, renderBoard, renderReadme } from './build.
 import { cpSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { parseConfig, useWorkspace } from './config.ts';
+import { pageName, parseConfig, useWorkspace } from './config.ts';
 import {
   buildModel,
   buildSources,
@@ -1175,8 +1175,9 @@ describe('keywords in rules:check', () => {
 
 describe('the config', () => {
   it('merges over the defaults', () => {
-    const c = parseConfig({ title: 'X rules', github: { owner: 'o' }, links: { cap: 20 } });
-    expect(c.title).toBe('X rules');
+    const c = parseConfig({ project: 'X', github: { owner: 'o' }, links: { cap: 20 } });
+    expect(pageName(c)).toBe('X Archeion');
+    expect(pageName(parseConfig({}))).toBe('Archeion');
     expect(c.github).toEqual({ owner: 'o', repo: '' });
     expect(c.links.cap).toBe(20);
     expect(c.adrDir).toBe('docs/adr');
@@ -1184,7 +1185,10 @@ describe('the config', () => {
 
   it('refuses unknown fields and wrong types', () => {
     expect(() => parseConfig({ nope: 1 })).toThrow(/unknown field "nope"/);
-    expect(() => parseConfig({ title: 3 })).toThrow(/"title" must be a string/);
+    expect(() => parseConfig({ project: 3 })).toThrow(/"project" must be a string/);
+    expect(() => parseConfig({ title: 'X rules' })).toThrow(
+      /"title" was replaced by "project" \(the project's name\); the page is called '<project> Archeion'/,
+    );
     expect(() => parseConfig({ github: { owner: 1 } })).toThrow(/"github.owner" must be a string/);
     expect(() => parseConfig({ github: { x: 'y' } })).toThrow(/unknown field "github.x"/);
     expect(() => parseConfig({ symbolsIgnore: [1] })).toThrow(/array of strings/);
@@ -1198,7 +1202,7 @@ const withSources = () =>
     repoRoot: '/repo',
     home: '/repo/docs',
     config: parseConfig({
-      title: 'Test rules',
+      project: 'Test',
       rulesLinesFrom: '0026',
       github: { owner: 'acme', repo: 'repo' },
       sources: { rfc: 'docs/rfcs', plan: 'docs/plans' },

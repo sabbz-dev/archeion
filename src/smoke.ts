@@ -142,12 +142,42 @@ async function shellRuns(tab: Page, width: number, fail: (f: string) => void): P
     if ((await drawer()) !== 'min') fail("Escape didn't close the drawer");
   }
 
+  // A tab names its shortcut in its tooltip and aria-keyshortcuts, not beside its label.
+  const first = tab.locator('#tabs [role="tab"]').first();
+  if ((await first.getAttribute('aria-keyshortcuts')) !== '1')
+    fail("the first tab doesn't declare its shortcut, 1");
+  if (!(await first.getAttribute('title'))?.endsWith('(1)'))
+    fail("the first tab's tooltip doesn't name its shortcut");
+  if (/\d/.test((await first.innerText()).trim()))
+    fail('a tab still shows its key beside its label');
+
+  // The tab strip scrolls, so a rounded corner on it would clip the end tabs' underlines.
+  if ((await tab.$eval('#tabs .ar-tabs', (el) => getComputedStyle(el).borderRadius)) !== '0px')
+    fail("the tab strip has rounded corners, which clip the end tabs' underlines");
+
   if ((await tab.locator('#asof').count()) === 1) {
+    // The slider stays put while As of moves: the buttons that appear sit in front of it.
+    const sliderBox = async () => {
+      const r = await tab.locator('#asof').boundingBox();
+      return r ? `${Math.round(r.x)},${Math.round(r.width)}` : '';
+    };
+    const atToday = await sliderBox();
+    // On a wide screen the slider ends the row flush with the top row's last control.
+    const ragged = await tab.evaluate(() => {
+      if (window.innerWidth <= 760) return 0; // literal-ok: the phone breakpoint
+      const s = document.querySelector('#asof')?.getBoundingClientRect();
+      const last = document
+        .querySelector('.ar-shell-row')
+        ?.lastElementChild?.getBoundingClientRect();
+      return s && last ? Math.abs(s.right - last.right) : 0;
+    });
+    if (ragged > 1) fail(`the As of slider's right edge is ${ragged}px off the top row's`);
     await tab.$eval('#asof', (el) => {
       if (!(el instanceof HTMLInputElement)) return;
       el.value = '0';
       el.dispatchEvent(new Event('input', { bubbles: true }));
     });
+    if ((await sliderBox()) !== atToday) fail('the As of slider moved when As of left today');
     if (await tab.locator('#asof-today').isHidden()) fail('As of shows no way back to today');
     if ((await tab.$eval('#view', (el) => el.childElementCount)) === 0)
       fail('the Board is empty with As of moved back');

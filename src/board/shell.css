@@ -59,6 +59,7 @@
     white-space: nowrap;
   }
   .ar-shell-brand b {
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     font-weight: var(--ar-weight-bold);
@@ -142,13 +143,27 @@
     color: var(--ar-muted);
     white-space: nowrap;
   }
+  /* The slider ends the row, flush with the top row's last control. */
   .ar-shell-asof input[type='range'] {
     width: clamp(var(--ar-asof-min), 22vw, var(--ar-asof-max));
+    margin-inline: 0;
     accent-color: var(--ar-accent);
+  }
+  /* The row is right-aligned: "As of" and the date sit just before the slider, one gap from
+     it, and the buttons that appear once As of leaves today sit in front of them. The slider
+     has a fixed width and ends the row, so a longer date moves what's on its left, never the
+     slider itself. */
+  .ar-shell-asof-acts {
+    display: flex;
+    gap: var(--ar-space-2);
+    align-items: center;
+  }
+  .ar-shell-asof-acts:not(:has(> :not([hidden]))) {
+    display: none;
   }
   .ar-shell-asof output {
     font-family: var(--ar-font-mono);
-    min-width: var(--ar-asof-label);
+    font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
 
@@ -779,15 +794,15 @@
     .ar-shell-brand span {
       display: none;
     }
+    /* The page's name takes a line of its own, so the tools beside it can't squeeze it
+       away; it is cut short only when it is wider than the screen. */
     .ar-shell-brand {
-      flex: 1;
+      flex: 1 0 100%;
       min-width: 0;
     }
     .ar-shell-tools {
       gap: var(--ar-space-2);
-    }
-    .ar-tabs[data-variant='line'] .ar-tabs-key {
-      display: none;
+      margin-left: 0;
     }
     .ar-shell-search {
       order: 3;
@@ -798,18 +813,23 @@
       gap: 0 var(--ar-space-5);
       padding-block: 0;
     }
+    /* The tabs sit on a rule of their own, as they do on the top bar's edge on a wide
+       screen, so the selected tab's underline doesn't touch the As of row below. */
     #tabs {
       flex-basis: 100%;
       min-height: var(--ar-bar-row2);
+      border-bottom: var(--ar-hairline) solid var(--ar-border);
     }
+    /* As on a wide screen, the slider has a fixed width and ends the line, "As of" and the
+       date right-aligned against it, so the date's width never resizes the slider. */
     .ar-shell-asof {
       margin-left: 0;
       flex-basis: 100%;
-      padding-bottom: var(--ar-space-4);
+      justify-content: flex-end;
+      padding-block: var(--ar-space-2) var(--ar-space-4);
     }
     .ar-shell-asof input[type='range'] {
-      flex: 1;
-      width: auto;
+      width: var(--ar-asof-phone);
     }
     #filters-btn {
       display: inline-flex;
@@ -820,6 +840,11 @@
     .ar-shell-asof {
       flex-wrap: wrap;
       row-gap: var(--ar-space-2);
+    }
+    /* On a phone the slider fills its own line; the buttons take the line below it. */
+    .ar-shell-asof-acts {
+      order: 1;
+      flex-basis: 100%;
     }
     .ar-shell-body,
     .ar-shell-body[data-drawer='min'] {

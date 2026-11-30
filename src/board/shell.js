@@ -22,7 +22,7 @@
 const Rules = (() => {
   const { html, md, attrs } = AR;
   const DATA = /*RULES_DATA*/ null || {
-    config: { title: 'Rules', rulesDir: 'docs/rules', modes: ['light', 'dark'] },
+    config: { title: 'Archeion', rulesDir: 'docs/rules', modes: ['light', 'dark'] },
     concepts: [],
     rules: [],
     refs: {},
@@ -511,19 +511,21 @@ const Rules = (() => {
               ${
                 POINTS.length
                   ? html`<div class="ar-shell-asof" role="group" aria-label="As of">
+                      <div class="ar-shell-asof-acts">
+                        ${AR.Button({
+                          label: html`<span id="asof-n"></span> changed`,
+                          attrs: {
+                            id: 'asof-changes',
+                            hidden: true,
+                            'aria-pressed': 'false',
+                            title: 'What changed between this day and today (c)',
+                          },
+                        })}
+                        ${AR.Button({ label: 'Back to today', attrs: { id: 'asof-today', hidden: true } })}
+                      </div>
                       <label for="asof">As of</label>
-                      <input id="asof" type="range" min="0" step="1" aria-describedby="asof-v" />
                       <output id="asof-v" for="asof"></output>
-                      ${AR.Button({
-                        label: html`<span id="asof-n"></span> changed`,
-                        attrs: {
-                          id: 'asof-changes',
-                          hidden: true,
-                          'aria-pressed': 'false',
-                          title: 'What changed between this day and today (c)',
-                        },
-                      })}
-                      ${AR.Button({ label: 'Back to today', attrs: { id: 'asof-today', hidden: true } })}
+                      <input id="asof" type="range" min="0" step="1" aria-describedby="asof-v" />
                     </div>`
                   : ''
               }

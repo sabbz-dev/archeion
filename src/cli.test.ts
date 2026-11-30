@@ -112,7 +112,7 @@ describe('the command line', () => {
     expect(await run(['build'])).toBe(0);
     expect(existsSync(join(root, '.archeion/web/index.html'))).toBe(true);
     const data: unknown = JSON.parse(readFileSync(join(root, '.archeion/web/rules.json'), 'utf8'));
-    expect(data).toMatchObject({ config: { title: 'Demo rules' } });
+    expect(data).toMatchObject({ config: { title: 'Demo Archeion', project: 'Demo' } });
     expect(await run(['check'])).toBe(0);
   });
 

@@ -5,7 +5,7 @@
 // registry and the derived model inlined.
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
-import { cfg, readText, type Workspace } from './config.ts';
+import { cfg, pageName, readText, type Workspace } from './config.ts';
 import { buildModel, buildSources } from './model.ts';
 import {
   type Adr,
@@ -72,7 +72,7 @@ export function renderReadme(
   sources: Sources = new Map(),
 ): string {
   const all = rulesOf(reg);
-  const out: string[] = [`# ${cfg().title}`, '', cfg().readmeIntro, ''];
+  const out: string[] = [`# ${pageName(cfg())}`, '', cfg().readmeIntro, ''];
   const concepts = conceptsOf(reg);
   for (const c of concepts) {
     const rules = all.filter((x) => x.concept === c.id).map((x) => x.rule);
@@ -148,7 +148,12 @@ export function boardData(
     hasRules: a.rulesIds.length > 0,
   }));
   return {
-    config: { title: cfg().title, rulesDir: rulesDir(), adrDir: cfg().adrDir },
+    config: {
+      title: pageName(cfg()),
+      project: cfg().project,
+      rulesDir: rulesDir(),
+      adrDir: cfg().adrDir,
+    },
     concepts: conceptsOf(reg),
     rules: all.map(({ concept, rule }) => Object.assign({}, rule, { concept })),
     refs,
@@ -239,7 +244,11 @@ const escHtml = (s: string) =>
   s.replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[m]!);
 
 /** The page with the title, styles, data and scripts inlined; `</` escaped so no value can close a script. */
-export function renderBoard(src: BoardSources, data: unknown, title: string = cfg().title): string {
+export function renderBoard(
+  src: BoardSources,
+  data: unknown,
+  title: string = pageName(cfg()),
+): string {
   const js = src.js.join('\n') + '\nRules.start();\n';
   if (!DATA_MARK.test(js)) throw new Error('board/shell.js: no /*RULES_DATA*/ null placeholder');
   for (const mark of [TITLE_MARK, STYLES_MARK, SCRIPTS_MARK])
@@ -291,7 +300,7 @@ export function renderSite(
   const { theme } = workspaceTheme(ws, dir);
   withTheme(data, theme, existsSync(join(ws.home, THEME_FILE)));
   const src = readBoardSources({ dir, theme, specimen: opts.specimen ?? false });
-  const title = opts.specimen ? `${cfg().title} · specimen` : cfg().title;
+  const title = opts.specimen ? `${pageName(cfg())} · specimen` : pageName(cfg());
   return { html: renderBoard(src, data, title), data };
 }
 
