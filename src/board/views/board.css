@@ -32,21 +32,19 @@
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto auto;
     gap: var(--ar-space-2) var(--ar-space-4);
-    align-items: center;
+    align-items: baseline;
     background: none;
     border: 0;
     cursor: pointer;
     text-align: left;
     padding: var(--ar-space-2) var(--ar-space-4) var(--ar-space-4);
   }
-  /* The chevron (the drawer's minimise drawing, single) sits in a box the height of the
-     title's line, so it centres on the title open or closed; it turns down when open. */
+  /* The title, the breakdown and the badge share the title's baseline. The chevron's bottom
+     sits on it too, lifted so its centre lands on the middle of the title's capitals
+     (--ar-cap resolves in the title's font here); it turns down when open. */
   .ar-board-chev {
     color: var(--ar-accent);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    height: calc(var(--ar-text-m) * var(--ar-leading));
+    translate: 0 calc((var(--ar-chevron) - var(--ar-cap)) / 2);
   }
   .ar-board-chev .ar-chevron {
     display: block;
@@ -82,6 +80,7 @@
   }
   .ar-board-counts {
     display: inline-flex;
+    align-items: baseline;
     flex-wrap: wrap;
     justify-content: flex-end;
     gap: var(--ar-space-1) var(--ar-space-4);
@@ -89,10 +88,16 @@
     font-size: var(--ar-text-s);
     color: var(--ar-muted);
   }
+  /* Each mark sits on the digits' baseline, lifted so its centre meets the middle of the
+     digits (their cap height), not the middle of the line box. */
   .ar-board-count {
     display: inline-flex;
-    align-items: center;
+    align-items: baseline;
     gap: var(--ar-space-2);
+  }
+  .ar-board-count .ar-mark {
+    vertical-align: baseline;
+    translate: 0 calc((var(--ar-mark) - var(--ar-cap)) / 2);
   }
   .ar-board-desc {
     grid-column: 2 / -1;

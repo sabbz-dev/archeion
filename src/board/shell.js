@@ -742,10 +742,12 @@ const Rules = (() => {
     const ch = changes();
     order = CHANGE_GROUPS.flatMap((g) => ch[g.id].map((x) => x.r.id));
     $('col-head').innerHTML = String(
-      html`<h1 class="ar-shell-h1">What changed</h1>
-        <span class="ar-shell-muted"
-          >${ch.total} rules between ${fmtLong(point().date)} and today</span
-        >
+      html`<div class="ar-shell-title">
+          <h1 class="ar-shell-h1">What changed</h1>
+          <span class="ar-shell-muted"
+            >${ch.total} rules between ${fmtLong(point().date)} and today</span
+          >
+        </div>
         <span class="ar-shell-grow"></span>
         ${AR.Button({
           label: `Back to ${current.label}`,
@@ -922,8 +924,10 @@ const Rules = (() => {
         ? `${shown.length} rules as of ${fmtLong(point().date)}`
         : `${shown.length} rules in ${new Set(shown.map((r) => r.concept)).size} concepts`);
     $('col-head').innerHTML = String(
-      html`<h1 class="ar-shell-h1">${h.title || current.label}</h1>
-        <span class="ar-shell-muted">${sub}</span>
+      html`<div class="ar-shell-title">
+          <h1 class="ar-shell-h1">${h.title || current.label}</h1>
+          <span class="ar-shell-muted">${sub}</span>
+        </div>
         <span class="ar-shell-grow"></span>
         ${h.controls || ''}`,
     );

@@ -361,6 +361,15 @@
   .ar-shell-col .ar-shell-bar {
     background: var(--ar-bg);
   }
+  /* A column's title and its summary sit on one baseline; the pair is centred in the bar
+     with the controls. */
+  .ar-shell-title {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--ar-space-2) var(--ar-space-5);
+    min-width: 0;
+  }
   .ar-shell-h1 {
     font-size: var(--ar-text-l);
     font-weight: var(--ar-weight-bold);

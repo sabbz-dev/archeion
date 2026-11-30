@@ -108,6 +108,9 @@
     --ar-map-k: 1;
     /* Status marks: shape and colour both carry a rule's status. */
     --ar-mark: 0.72em;
+    /* The cap height of the font where it's used (unresolved here, so it resolves in place):
+       a symbol beside text is centred on the text's capitals, not on its line box. */
+    --ar-cap: 1cap;
     --ar-mark-ring: var(--ar-rule);
     --ar-kbd-radius: var(--ar-radius-s);
     --ar-later-opacity: 0.55;
