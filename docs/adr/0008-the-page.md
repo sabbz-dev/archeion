@@ -1,6 +1,6 @@
 # ADR 0008: The page
 
-- **Status:** Accepted 2026-11-29 (#29); amended 2026-11-29 (#37); amended 2026-11-30 (#42); amended 2026-11-30 (#44); amended 2026-11-30 (proposed)
+- **Status:** Accepted 2026-11-29 (#29); amended 2026-11-29 (#37); amended 2026-11-30 (#42); amended 2026-11-30 (#44); amended 2026-11-30 (#45); amended 2026-11-30 (proposed)
 - **Date:** 2026-11-29
 - **Supersedes:** [ADR 0005](0005-views.md) (views), except its decisions 6 and 7 on As of's limits and on links, which still hold.
 
@@ -267,7 +267,7 @@ Rules: `view.top-bar`, `view.keys`, `view.tab-strip`, `view.as-of-row`
 
 ### Amended 2026-11-30: As of is a range
 
-Proposed 2026-11-30, waiting for review. Grilled in two rounds (questions 1 to 19) after the maintainer asked for a range in place of a single day, and accepted in full, with three questions on the draft after (20 to 22); it's built in its own PR into `redesign` (#46). This changes decisions 3, 7, 11 and 12, the What changed of the 2026-11-29 amendment, the shell clarification's "changed since", the Agenda, Hive and Timeline clarifications, the drawer amendment's counts, the panel amendment's "Show in timeline" and the frame amendment's As of row. It supersedes [ADR 0005](0005-views.md)'s decision 6 except its limits: a whole day at a time, earlier wording from `prev`, and a history for the statement and the status only.
+Accepted 2026-11-30 (#45). Grilled in two rounds (questions 1 to 19) after the maintainer asked for a range in place of a single day, and accepted in full, with three questions on the draft after (20 to 22); it's built in its own PR into `redesign` (#46). This changes decisions 3, 7, 11 and 12, the What changed of the 2026-11-29 amendment, the shell clarification's "changed since", the Agenda, Hive and Timeline clarifications, the drawer amendment's counts, the panel amendment's "Show in timeline" and the frame amendment's As of row. It supersedes [ADR 0005](0005-views.md)'s decision 6 except its limits: a whole day at a time, earlier wording from `prev`, and a history for the statement and the status only.
 
 **The control.**
 
@@ -319,6 +319,68 @@ Proposed 2026-11-30, waiting for review. Grilled in two rounds (questions 1 to 1
 - The top bar's first row is a three-column grid with the search centred, at most `--ar-search-max` wide.
 
 Rules: `view.as-of`, `view.as-of-range`, `view.as-of-keys`, `view.range-url`, `view.range-scope`, `view.range-summaries`, `view.range-changes`, `view.range-panel`, `view.range-search`, `view.timeline-range`, `view.agenda`, `view.as-of-row`, `view.facet-counts`, `view.show-in-timeline`, `view.changed-since`, `view.top-bar`, `view.as-of-steps`, `view.as-of-changes`
+
+### Amended 2026-11-30: the Agenda's groups, pages and pagers
+
+Proposed 2026-11-30, waiting for review. The maintainer's walk-through of the Agenda and four rounds of feedback on it, built in #47. This changes decision 7 and the Agenda clarification: a page is no longer 200 events with "Show more", and a row no longer marks its type with a square in its family colour. The pager and the one control size are the design system's ([ADR 0006](0006-design-system.md), amended 2026-11-30).
+
+**The list and its groups.**
+
+- The list fills its column, as the Board does; it used to stop at 56rem, out of line with its toolbar. Only an event's text keeps a reading width, `--ar-measure`.
+- Each day or release is an accordion with the Board's header: the chevron, the day or the release (with its date and "partly in range"), the group's events counted by type with the Timeline's marks, and a count badge. Every group starts collapsed. A group's header stays in view while the group is open.
+- The open groups are remembered when the browser allows, separately for By day and By release, as the Board's open concepts are.
+- "Expand all" and "Collapse all" sit in the column's heading. "Expand all" opens the groups on the page shown; "Collapse all" closes every group.
+- A row shows its event type with the Timeline's mark, the design system's event icon.
+
+**Pages.**
+
+- By day, a page is one calendar month, so it holds at most 31 days. Only months with events in the range, the filters and the search are pages, and the newest is shown first. The page shown is kept while it still exists; when the range, a filter or the search removes it, the newest page takes its place. Switching the grouping scrolls back to the top.
+- By release, a page holds at most 31 releases, newest first. Its label is the span of releases it holds, such as "Not released yet – v0.1.0", or the one release when it holds one, and its tooltip gives the page's number, such as "Page 2 of 3": the span says what the page holds.
+- The pager sits in the column's heading, between By day / By release and "Expand all": ‹, the page's label, ›. ‹ steps to older pages and › to newer ones, with the past on the left as in a calendar; at either end the step is disabled.
+- `,` steps to the older page and `.` to the newer one; `[` and `]` stay with As of. `?` lists both.
+
+**A group's own pages.**
+
+- An open group with more than 10 events shows them a page at a time, with a pager under its events: numbered pages on the left, then a page size, "1–25 of 844", ‹ and ›. A group of 10 events or fewer has no pager.
+- The page size is 10, 25, 50 or 100 events, 25 by default, in a native select named "Events per page", with "per page" beside it except below 760 pixels. One size holds for the whole Agenda and is remembered when the browser allows. Changing it takes each group to the page that holds the first event it was showing, and scrolls only when that event would be off screen.
+- The numbered pages always fill the same number of slots, so the pager never changes width while paging: 9 slots, and 5 below 760 pixels; a group with fewer pages than slots lists every page. A "…" fills a slot and always hides at least two pages. The first and the last page always show, and the current page with two neighbours on each side (none below 760 pixels): "1 2 3 4 5 6 7 … 36" near the start, "1 … 8 9 10 11 12 … 36" in the middle and "1 … 30 31 32 33 34 35 36" near the end; below 760 pixels "1 2 3 … 36", "1 … 10 … 36" and "1 … 34 35 36". Every slot is one width, sized for the group's largest page number.
+- The current page is marked with `aria-current="page"` and looks like a toggle's selected item. A group with one page shows the page size and "1–23 of 23" with no numbers and no steps, since there's nowhere to go.
+- A group's page is kept in memory only, and goes back to the first when the grouping, the range, the search or the filtered events change. Stepping keeps the group's header in view, and focus stays on the control pressed without scrolling to it.
+
+**Keys.** `j` and `k` step through the rules of the events shown: the current page of each open group. They don't open a group or change a page.
+
+**Build decisions.** Settled while building (#47):
+
+- Every toolbar control on every tab is one height, the size of the top bar's colour mode selector, and the smoke test checks it.
+- The shell passes a select's `change` to the tab, as it passes clicks and keys, so the page size works through the same view interface.
+
+Rules: `view.agenda`, `view.agenda-groups`, `view.agenda-pages`, `view.agenda-keys`, `view.agenda-group-pages`, `view.agenda-page-size`
+
+### Amended 2026-11-30: supported widths and testing at scale
+
+Proposed 2026-11-30, waiting for review. Grilled on 2026-11-30 (questions 1 and 3 to 6, with 6b) after the Agenda's toolbar took two rows on a phone. This changes decision 14, and ADR 0006's decision 9 on the smoke test's widths ([ADR 0006](0006-design-system.md), amended 2026-11-30).
+
+**Who reads the page, and where.** Most readers are maintainers and contributors at a desk. Now and then someone opens a linked rule from a chat, an issue or a PR, perhaps on a phone. WCAG AA also asks that someone who zooms a desktop browser is served.
+
+**Three tiers of width.**
+
+- **1180 pixels and wider:** the designed layout, polished.
+- **760 to 1180 pixels:** fully usable, with nothing hidden; some parts may stack.
+- **Below 760 pixels, down to a floor of 400 pixels:** the page reads and works. Nothing scrolls sideways, every function can be reached, and a linked rule opens and reads well. Toolbars may wrap, and a graph may simplify or fall back to its table. No polish is done at this tier.
+
+The Agenda's toolbar taking two rows at 400 pixels is accepted under the third tier. The phone pass planned across the tabs shrinks to fixing what breaks the third tier.
+
+**What AA means here.** Decision 14's "WCAG AA" is made precise: the colours meet WCAG AA in every theme and mode Archeion ships, and the layout reflows down to 400 pixels, which is a 1280-pixel screen at 320% zoom. It isn't WCAG 1.4.10's 320 pixels.
+
+**Testing.**
+
+- The smoke test runs at 1280, 1024 and 400 pixels, one width per tier.
+- It also runs on a large repo generated when the test runs, by `pnpm fixture:large <dir>`, with fixed numbers: about 2,000 rules, at least 33 releases, one release with about 900 events, and at least 3 months, one of them with an event on every day. The large repo gets the full pass at 1280 and 400 pixels in one colour mode. The maintainer can run `pnpm dev` on it.
+- The demo fixture stays small and written by hand.
+
+The large repo and the third width are being built in their own PR into `redesign`.
+
+Rules: `view.widths`, `view.scale`, `view.scale-repo`
 
 ## Consequences
 

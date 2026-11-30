@@ -1,6 +1,6 @@
 # ADR 0006: Design system
 
-- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#19); amended 2026-11-29 (#29); amended 2026-11-29 (#37); amended 2026-11-30 (#42); amended 2026-11-30 (proposed)
+- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#19); amended 2026-11-29 (#29); amended 2026-11-29 (#37); amended 2026-11-30 (#42); amended 2026-11-30 (#45); amended 2026-11-30 (proposed)
 - **Date:** 2026-11-28
 - **From:** isoloop's [ADR 0026](https://github.com/isoloop/isoloop/blob/main/docs/adr/0026-rules-registry.md) (amended 2026-11-28: design system), grilled before any view was built.
 
@@ -126,7 +126,7 @@ Rules: `ds.disclosure`, `ds.count-pill`
 
 ### Amended 2026-11-30: a range slider
 
-Proposed 2026-11-30, waiting for review. Added for As of as a range ([ADR 0008](0008-the-page.md), amended 2026-11-30), built in #46.
+Accepted 2026-11-30 (#45). Added for As of as a range ([ADR 0008](0008-the-page.md), amended 2026-11-30), built in #46.
 
 - **`AR.range`** is the range's date arithmetic, with no DOM: the axis from the first event day to the last in day, week or month buckets by the span, picking a date from a point on the track (a whole bucket, snapped to a release within half a bucket), stepping a bucket or a release at a time, the readout's labels, and the URL's `from` and `to`. It's tested on its own.
 - **`AR.RangeSlider`** draws the slider: a track, two handles, release ticks and the histogram. `AR.range.update` moves its handles and `AR.range.attach` drives it with the pointer and the keyboard. Positions are fractions of the track, set as custom properties.
@@ -135,6 +135,25 @@ Proposed 2026-11-30, waiting for review. Added for As of as a range ([ADR 0008](
 - A histogram bar's height is the square root of its bucket's share of the busiest bucket, so quiet buckets still show.
 
 Rules: `ds.range-slider`
+
+### Amended 2026-11-30: one control size and a pager
+
+Proposed 2026-11-30, waiting for review. Added for the Agenda's pages ([ADR 0008](0008-the-page.md), amended 2026-11-30), built in #47.
+
+- **One control size.** A toolbar's controls are one height: Button, Chip, Tabs, the Pager's steps and its page size select. Tabs take the size the top bar's colour mode selector had: a `--ar-space-1` inset and items of `--ar-text-s` with `--ar-space-1` by `--ar-space-4` padding, which matches a Button's height. Before, Tabs were 49 pixels tall outside the top bar and a Button about 30. The tab bar, Tabs' `line` variant, keeps its own size. The smoke test checks that every tab's toolbar controls match the top bar's.
+- **`AR.Pager`** steps through pages: a ‹ and a › icon Button around the page's label, a step disabled at its end, with optional keys named in its tooltips and `aria-keyshortcuts`. Its `pages` option lists numbered page buttons at its start, as a segmented group like Tabs with the current page marked `aria-current="page"`; with a single page it drops the numbers and the steps. Its `sizes` option adds a native select of page sizes, boxed like a Button, with a unit such as "per page" beside it except below 760 pixels.
+- **`AR.pageList`** chooses the numbers: every page when they fit in the slots, else always 9 slots, or 5 when compact, with the first and the last page, the current page with two neighbours on each side (none when compact), and "…" for a gap of at least two pages. It's tested on its own: for several totals, every current page gives the same number of slots.
+- **Tokens:** `--ar-digit` is one figure's width (`1ch`), so a page slot is sized by the digits of the largest page number, set on the group as `--ar-pager-digits`, and every slot, a number or "…", is one width. `--ar-disabled-opacity` (0.4) fades a control that does nothing where it is, such as a step at the last page.
+
+Rules: `ds.control-size`, `ds.pager`
+
+### Amended 2026-11-30: what the smoke test covers
+
+Proposed 2026-11-30, waiting for review. Set with the page's supported widths ([ADR 0008](0008-the-page.md), amended 2026-11-30). This changes decision 9.
+
+The smoke test runs every view and the specimen at 1280, 1024 and 400 pixels in both themes, in place of 2 widths. It also runs on a large repo generated when the test runs, at 1280 and 400 pixels in one theme. Contrast, the literal ban and the unit tests are unchanged, and there are still no pixel snapshots.
+
+Rules: `ds.tests`
 
 ### Alternatives considered for themes
 

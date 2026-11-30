@@ -522,7 +522,7 @@
   },
   {
     "id": "view.agenda",
-    "statement": "The Agenda lists the events in the range newest first, grouped by day or by the first release dated on or after them, 200 to a page; grouped by release it lists only the releases in the range, and a release that straddles the start shows only its events in the range, marked \"partly in range\".",
+    "statement": "The Agenda lists the events in the range newest first, grouped by day or by the first release dated on or after them, in a list that fills its column; grouped by release it lists only the releases in the range, and a release that straddles the start shows only its events in the range, marked \"partly in range\"; a row marks its event type with the Timeline's mark.",
     "status": "decided",
     "target": "0.1.0",
     "events": [
@@ -545,6 +545,88 @@
         "ref": "adr/0008#amended-2026-11-30-as-of-is-a-range",
         "why": "The Agenda follows the range like every other tab, and a release cut by the start says so.",
         "prev": "The Agenda lists events newest first, grouped by day or by the first release dated on or after them, 200 to a page, and stops at the As of date when it's in the past."
+      },
+      {
+        "type": "amended",
+        "date": "2026-11-30",
+        "ref": "adr/0008#amended-2026-11-30-the-agendas-groups-pages-and-pagers",
+        "why": "Pages a reader can name replace 200 events and \"Show more\", in a list as wide as the Board.",
+        "prev": "The Agenda lists the events in the range newest first, grouped by day or by the first release dated on or after them, 200 to a page; grouped by release it lists only the releases in the range, and a release that straddles the start shows only its events in the range, marked \"partly in range\"."
+      }
+    ]
+  },
+  {
+    "id": "view.agenda-groups",
+    "statement": "Each Agenda day or release is an accordion with the Board's header (the chevron, the title, its events counted by type with the Timeline's marks and a count badge), all collapsed at first and remembered for each grouping when the browser allows; \"Expand all\" opens the groups on the page shown and \"Collapse all\" closes every group.",
+    "related": ["view.agenda", "view.board-headers"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-30",
+        "ref": "adr/0008#amended-2026-11-30-the-agendas-groups-pages-and-pagers",
+        "why": "A month or a release reads at a glance, and a reader opens only what they need."
+      }
+    ]
+  },
+  {
+    "id": "view.agenda-pages",
+    "statement": "By day an Agenda page is one calendar month with events, so at most 31 days; by release it holds at most 31 releases and is labelled by their span, its number in the tooltip. The newest page shows first and stays while it exists, and a pager in the column's heading steps to older pages with ‹ and newer ones with ›.",
+    "related": ["view.agenda"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-30",
+        "ref": "adr/0008#amended-2026-11-30-the-agendas-groups-pages-and-pagers",
+        "why": "A page a reader can name, and never more than 31 groups, however long the history."
+      }
+    ]
+  },
+  {
+    "id": "view.agenda-keys",
+    "statement": "`,` steps the Agenda to its older page and `.` to its newer one, and `j` and `k` step through the rules of the events shown, the current page of each open group, without opening a group or changing a page.",
+    "related": ["view.keys", "view.agenda-pages"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-30",
+        "ref": "adr/0008#amended-2026-11-30-the-agendas-groups-pages-and-pagers",
+        "why": "`[` and `]` belong to As of, so the pages take the keys beside them."
+      }
+    ]
+  },
+  {
+    "id": "view.agenda-group-pages",
+    "statement": "An open Agenda group with more than 10 events shows them a page at a time, with a pager under them: numbered pages, always in 9 slots of one width (5 below 760 pixels) so the pager never changes width, then the page size, the span such as \"1–25 of 844\", and ‹ and ›; a group with one page has no numbers and no steps, and a group's page is kept in memory only.",
+    "related": ["view.agenda-pages", "ds.pager"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-30",
+        "ref": "adr/0008#amended-2026-11-30-the-agendas-groups-pages-and-pagers",
+        "why": "One release can hold hundreds of events; a fixed pager keeps its controls under the pointer."
+      }
+    ]
+  },
+  {
+    "id": "view.agenda-page-size",
+    "statement": "The Agenda's page size is 10, 25, 50 or 100 events, 25 by default, one for the whole Agenda and remembered when the browser allows; changing it takes each group to the page that holds the first event it was showing.",
+    "related": ["view.agenda-group-pages"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-30",
+        "ref": "adr/0008#amended-2026-11-30-the-agendas-groups-pages-and-pagers",
+        "why": "Readers scan or read; the size is theirs, and changing it keeps their place."
       }
     ]
   },
@@ -668,7 +750,7 @@
   },
   {
     "id": "view.scale",
-    "statement": "The page stays responsive at 2,000 rules, and its colours meet WCAG AA in every theme and mode Archeion ships.",
+    "statement": "The page stays responsive at 2,000 rules; its colours meet WCAG AA in every theme and mode Archeion ships, and its layout reflows down to 400 pixels, a 1280-pixel screen at 320% zoom.",
     "status": "decided",
     "target": "0.1.0",
     "events": [
@@ -677,6 +759,43 @@
         "date": "2026-11-29",
         "ref": "adr/0008#14-narrow-screens-and-size",
         "why": "Planned for 0.4.0 and brought into the redesign, since adding them later means reworking it."
+      },
+      {
+        "type": "clarified",
+        "date": "2026-11-30",
+        "ref": "adr/0008#amended-2026-11-30-supported-widths-and-testing-at-scale",
+        "why": "AA is made precise: the layout's floor is 400 pixels, not WCAG 1.4.10's 320.",
+        "prev": "The page stays responsive at 2,000 rules, and its colours meet WCAG AA in every theme and mode Archeion ships."
+      }
+    ]
+  },
+  {
+    "id": "view.widths",
+    "statement": "The page has three tiers of width: from 1180 pixels, the designed layout, polished; from 760 to 1180, fully usable with nothing hidden; below 760, down to a floor of 400 pixels, it reads and works, with no sideways scroll and every function reachable, while toolbars may wrap and a graph may fall back to its table.",
+    "related": ["view.breakpoints", "view.scale"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-30",
+        "ref": "adr/0008#amended-2026-11-30-supported-widths-and-testing-at-scale",
+        "why": "Most readers sit at a desk; a linked rule opened on a phone, and a zoomed desktop, must still work."
+      }
+    ]
+  },
+  {
+    "id": "view.scale-repo",
+    "statement": "The smoke test also runs, at 1280 and 400 pixels in one colour mode, on a large repo that `pnpm fixture:large <dir>` generates when it runs: about 2,000 rules, at least 33 releases, one release with about 900 events, and at least 3 months, one with an event on every day; the demo fixture stays small and written by hand.",
+    "related": ["view.scale", "ds.tests"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-30",
+        "ref": "adr/0008#amended-2026-11-30-supported-widths-and-testing-at-scale",
+        "why": "The demo fixture is too small to show paging, crowding or slowness; fixed numbers keep the runs comparable."
       }
     ]
   },
