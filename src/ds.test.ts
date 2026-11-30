@@ -276,6 +276,9 @@ describe('layout primitives', () => {
   });
 });
 
+/** AR.pageList(current, total, compact), 0-based. */
+const list = (c: number, n: number, compact = false): unknown => fn('pageList')(c, n, compact);
+
 describe('components', () => {
   it('Tabs marks the selected item and carries ids in a data attribute', () => {
     const h = str(
@@ -298,18 +301,45 @@ describe('components', () => {
     expect(r).toContain('role="radiogroup"');
     expect(r).toContain('role="radio" data-t="x"');
   });
-  it('pageList keeps the ends and the current page, with gaps of more than one page', () => {
-    const list = fn('pageList');
-    // 0-based; null is a gap. 21 pages, on page 10: 1 2 … 9 10 11 … 20 21.
-    expect(list(9, 21)).toEqual([0, 1, null, 8, 9, 10, null, 19, 20]);
-    // A gap of one page shows that page: on page 5, 1 2 3 4 5 6 … 20 21.
-    expect(list(4, 21)).toEqual([0, 1, 2, 3, 4, 5, null, 19, 20]);
-    expect(list(0, 21)).toEqual([0, 1, null, 19, 20]);
-    expect(list(0, 3)).toEqual([0, 1, 2]);
+  it('pageList always fills the same slots: 9, or 5 when compact', () => {
+    // 0-based; null is a gap. 34 pages: near the start, the middle and the end.
+    expect(list(0, 34)).toEqual([0, 1, 2, 3, 4, 5, 6, null, 33]);
+    expect(list(4, 34)).toEqual([0, 1, 2, 3, 4, 5, 6, null, 33]);
+    expect(list(5, 34)).toEqual([0, null, 3, 4, 5, 6, 7, null, 33]);
+    expect(list(9, 34)).toEqual([0, null, 7, 8, 9, 10, 11, null, 33]);
+    expect(list(28, 34)).toEqual([0, null, 26, 27, 28, 29, 30, null, 33]);
+    expect(list(29, 34)).toEqual([0, null, 27, 28, 29, 30, 31, 32, 33]);
+    expect(list(33, 34)).toEqual([0, null, 27, 28, 29, 30, 31, 32, 33]);
+    // Compact: 1 2 3 … N, 1 … c … N, 1 … N-2 N-1 N.
+    expect(list(2, 34, true)).toEqual([0, 1, 2, null, 33]);
+    expect(list(9, 34, true)).toEqual([0, null, 9, null, 33]);
+    expect(list(31, 34, true)).toEqual([0, null, 31, 32, 33]);
+    // As many pages as slots or fewer: every page, no gap.
     expect(list(0, 1)).toEqual([0]);
-    // Compact: the first, the current and the last.
-    expect(list(9, 21, true)).toEqual([0, null, 9, null, 20]);
-    expect(list(1, 21, true)).toEqual([0, 1, null, 20]);
+    expect(list(4, 9)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(list(2, 5, true)).toEqual([0, 1, 2, 3, 4]);
+    // The slot count never changes while paging, every page shows, and so does the current one.
+    for (const [slots, compact] of [
+      [9, false],
+      [5, true],
+    ] as const)
+      for (const n of [6, 9, 10, 11, 12, 20, 36, 100]) {
+        const want = Math.min(slots, n);
+        for (let c = 0; c < n; c++) {
+          const got = list(c, n, compact);
+          if (!Array.isArray(got)) throw new Error('not a list');
+          expect(got, `page ${c + 1} of ${n}`).toHaveLength(want);
+          expect(got).toContain(c);
+          expect(got[0]).toBe(0);
+          expect(got[got.length - 1]).toBe(n - 1);
+          const ns = got.filter((x): x is number => typeof x === 'number');
+          expect(ns).toEqual(ns.toSorted((a, b) => a - b));
+          // A gap hides at least two pages; never a gap of one.
+          got.forEach((x, i) => {
+            if (x === null) expect(Number(got[i + 1]) - Number(got[i - 1])).toBeGreaterThan(2);
+          });
+        }
+      }
   });
   it('Pager marks the current numbered page and disables a missing step', () => {
     const h = str(

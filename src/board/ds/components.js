@@ -159,26 +159,26 @@
    */
   const Disclose = () => html`<span class="ar-disclose" aria-hidden="true">${Chevron()}</span>`;
 
+  /** The slots a pager's numbers take: wide, and `compact` (narrow screens). */
+  const PAGE_SLOTS = 9; // literal-ok: a count of slots, not a size
+  const PAGE_SLOTS_COMPACT = 5; // literal-ok: a count of slots, not a size
+
   /**
-   * The page numbers a pager lists, 0-based, with null for a gap ("…"): the first two
-   * and last two pages and the current page with a neighbour each side; `compact` keeps
-   * only the first, the current and the last. A gap of one page shows that page instead.
+   * The page numbers a pager lists, 0-based, with null for a gap ("…"), always in the same
+   * number of slots so the pager never changes width: every page when they fit, else the
+   * first and the last page, the current page with its neighbours (two each side; none
+   * when `compact`), and a gap on each side that hides pages. Near either end the run
+   * of pages reaches that end, so only one gap shows ("1 2 3 4 5 6 7 … 34").
    */
   const pageList = (current, total, compact = false) => {
-    const keep = new Set(
-      compact
-        ? [0, current, total - 1]
-        : [0, 1, current - 1, current, current + 1, total - 2, total - 1],
-    );
-    const ns = [...keep].filter((n) => n >= 0 && n < total).sort((a, b) => a - b);
-    const out = [];
-    for (const n of ns) {
-      const last = out.length ? out[out.length - 1] : null;
-      if (last !== null && n - last === 2) out.push(last + 1);
-      else if (last !== null && n - last > 2) out.push(null);
-      out.push(n);
-    }
-    return out;
+    const slots = compact ? PAGE_SLOTS_COMPACT : PAGE_SLOTS;
+    const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+    if (total <= slots) return range(0, total - 1);
+    const side = (slots - PAGE_SLOTS_COMPACT) / 2; // neighbours each side of the current page
+    const run = slots - 2; // pages in the run beside one end, after the gap and the far end
+    if (current <= run - 1 - side) return [...range(0, run - 1), null, total - 1];
+    if (current >= total - run + side) return [0, null, ...range(total - run, total - 1)];
+    return [0, null, ...range(current - side, current + side), null, total - 1];
   };
 
   /**
@@ -212,7 +212,10 @@
         ${Chevron()}
       </button>`;
     const numbers = (fit, compact) =>
-      html`<span class="ar-tabs ar-pager-pages" data-fit="${fit}"
+      html`<span
+        class="ar-tabs ar-pager-pages"
+        data-fit="${fit}"
+        style="--ar-pager-digits: ${String(pages.total).length}"
         >${pageList(pages.current, pages.total, compact).map((n) =>
           n === null
             ? html`<span class="ar-pager-gap" aria-hidden="true">…</span>`

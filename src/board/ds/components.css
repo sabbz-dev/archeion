@@ -859,19 +859,23 @@
     text-align: center;
   }
   /* Numbered pages: a segmented group like Tabs, the current page marked as a Tabs item
-     is selected. Wide screens list the first two, the last two and the current page
-     with its neighbours; narrow ones the first, the current and the last. */
+     is selected. Always the same slots (9 wide, 5 narrow), and every slot, number or
+     "…", is one width, sized for the pager's widest number (its digits, set on the
+     group as --ar-pager-digits), so the pager keeps its width while paging. */
   .ar-pager-grow {
     flex: 1;
   }
   .ar-pager-pages {
     flex-wrap: nowrap;
     align-items: center;
-  }
-  .ar-pager-num {
-    min-width: var(--ar-pager-num);
-    padding-inline: var(--ar-space-2);
     font-variant-numeric: tabular-nums;
+  }
+  .ar-pager-num,
+  .ar-pager-gap {
+    flex: none;
+    width: calc(var(--ar-pager-digits) * var(--ar-digit) + 2 * var(--ar-space-2));
+    padding-inline: 0;
+    text-align: center;
   }
   .ar-pager-num[aria-current='page'] {
     background: var(--ar-tab-on-bg);
@@ -882,7 +886,6 @@
     color: var(--ar-fg);
   }
   .ar-pager-gap {
-    padding-inline: var(--ar-space-1);
     color: var(--ar-muted);
     font-size: var(--ar-text-s);
   }

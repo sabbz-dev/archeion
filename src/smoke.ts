@@ -562,6 +562,7 @@ async function agendaPages(tab: Page, fail: (f: string) => void): Promise<void> 
           .locator(`.ar-pager-num[data-agenda-page="${key}"][aria-current="page"]:visible`)
           .innerText();
         if (now !== to) fail(`page ${to} of an Agenda group by ${g} showed page ${now}`);
+        await pagerSteady(tab, key, g, fail);
       }
     }
     // A pager bar exactly when a group has more events than the smallest page size.
@@ -589,6 +590,37 @@ async function agendaPages(tab: Page, fail: (f: string) => void): Promise<void> 
   }
   await tab.click('[data-g="day"]');
   await agendaSizes(tab, fail);
+}
+
+/**
+ * A group's numbered pages keep their slot count and width while paging: from the
+ * first page, step forward up to 8 pages, then jump to the last; every page shows the
+ * same slots ("…" included) at the same width.
+ */
+async function pagerSteady(
+  tab: Page,
+  key: string,
+  g: string,
+  fail: (f: string) => void,
+): Promise<void> {
+  const pages = tab.locator(`.ar-pager-pages:visible:has([data-agenda-page="${key}"])`);
+  const measure = (): Promise<string> =>
+    pages.evaluate(
+      (el) => `${el.children.length} slots, ${Math.round(el.getBoundingClientRect().width)}px`,
+    );
+  await pages.locator('.ar-pager-num').first().click();
+  const want = await measure();
+  const seen = [want];
+  for (let i = 0; i < 8; i++) {
+    const forward = tab.locator(`[data-agenda-page="${key}"][data-dir="next"]:not(:disabled)`);
+    if ((await forward.count()) === 0) break;
+    await forward.click();
+    seen.push(await measure());
+  }
+  await pages.locator('.ar-pager-num').last().click();
+  seen.push(await measure());
+  const odd = seen.filter((s) => s !== want);
+  if (odd.length) fail(`an Agenda group's pager by ${g} changed from ${want} to ${odd[0]}`);
 }
 
 /**

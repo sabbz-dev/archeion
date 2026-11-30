@@ -153,8 +153,8 @@
     --ar-dim-opacity: 0.72;
     /* A control that does nothing here (a pager at its first or last page). */
     --ar-disabled-opacity: 0.4;
-    /* A numbered page button's least width, so one- and two-digit pages match. */
-    --ar-pager-num: 2.25em;
+    /* One figure's width (figures are tabular where counted), to size a slot by digits. */
+    --ar-digit: 1ch;
     --ar-gutter: max(var(--ar-space-6), env(safe-area-inset-left, 0px));
     --ar-gutter-end: max(var(--ar-space-6), env(safe-area-inset-right, 0px));
 
