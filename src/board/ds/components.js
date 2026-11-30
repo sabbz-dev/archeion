@@ -150,6 +150,13 @@
       <path d="${double ? 'M8 3.5 3.5 8 8 12.5M12.5 3.5 8 8l4.5 4.5' : 'M6 3.5 10.5 8 6 12.5'}" />
     </svg>`;
 
+  /**
+   * Disclose: the chevron of a disclosure header, placed as the first child of a button
+   * with aria-expanded. It points right when closed and down when open, sits on the
+   * header's baseline centred on its capitals, and turns when the button has data-turned.
+   */
+  const Disclose = () => html`<span class="ar-disclose" aria-hidden="true">${Chevron()}</span>`;
+
   /** Kbd: a key, as shown in shortcut lists. */
   const Kbd = ({ key }) => html`<kbd class="ar-kbd">${key}</kbd>`;
 
@@ -443,6 +450,7 @@
     Mark,
     Button,
     Chevron,
+    Disclose,
     Kbd,
     Chip,
     Card,

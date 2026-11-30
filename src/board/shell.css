@@ -198,8 +198,8 @@
     min-height: var(--ar-control);
   }
   .ar-shell-shown {
-    font-family: var(--ar-font-mono);
     font-size: var(--ar-text-s);
+    font-variant-numeric: tabular-nums;
     color: var(--ar-muted);
   }
   .ar-shell-drawer-full {
@@ -255,17 +255,35 @@
     gap: var(--ar-space-6);
     align-content: start;
   }
-  .ar-shell-fgroup h3 {
-    margin-bottom: var(--ar-space-2);
-    font-size: var(--ar-text-s);
-    font-weight: var(--ar-weight-bold);
-    color: var(--ar-muted);
+  /* A section's header: the Board's pattern (chevron, name, count badge on one baseline),
+     with the section's action link at the far end. */
+  .ar-shell-fhead {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
+    gap: var(--ar-space-4);
   }
-  .ar-shell-fgroup h3 .ar-button {
+  .ar-shell-fhead h3 {
+    min-width: 0;
+  }
+  .ar-shell-ftoggle {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--ar-space-4);
+    background: none;
+    border: 0;
+    padding: var(--ar-space-2) 0;
+    cursor: pointer;
+    text-align: left;
+    font-size: var(--ar-text-m);
+    font-weight: var(--ar-weight-bold);
+    color: var(--ar-fg);
+  }
+  .ar-shell-fhead .ar-button {
     padding: 0;
+  }
+  .ar-shell-fbody {
+    margin-top: var(--ar-space-2);
   }
   .ar-shell-fitem {
     display: grid;

@@ -39,42 +39,8 @@
     text-align: left;
     padding: var(--ar-space-2) var(--ar-space-4) var(--ar-space-4);
   }
-  /* The title, the breakdown and the badge share the title's baseline. The chevron's bottom
-     sits on it too, lifted so its centre lands on the middle of the title's capitals
-     (--ar-cap resolves in the title's font here); it turns down when open. */
-  .ar-board-chev {
-    color: var(--ar-accent);
-    translate: 0 calc((var(--ar-chevron) - var(--ar-cap)) / 2);
-  }
-  .ar-board-chev .ar-chevron {
-    display: block;
-  }
-  .ar-board-head[aria-expanded='true'] .ar-chevron {
-    transform: rotate(90deg);
-  }
-  /* The Board re-renders on a toggle, so the turn plays as an animation on the header just
-     toggled (data-turned), not as a transition. */
-  @media (prefers-reduced-motion: no-preference) {
-    .ar-board-head[data-turned][aria-expanded='true'] .ar-chevron {
-      animation: ar-board-open var(--ar-duration) ease-out;
-    }
-    .ar-board-head[data-turned][aria-expanded='false'] .ar-chevron {
-      animation: ar-board-shut var(--ar-duration) ease-out;
-    }
-    @keyframes ar-board-open {
-      from {
-        transform: none;
-      }
-    }
-    @keyframes ar-board-shut {
-      from {
-        transform: rotate(90deg);
-      }
-    }
-  }
-  .ar-board-head:hover .ar-board-chev {
-    color: var(--ar-fg);
-  }
+  /* The title, the breakdown and the badge share the title's baseline; the chevron is the
+     design system's Disclose. */
   .ar-board-name {
     line-height: var(--ar-leading);
   }
@@ -84,8 +50,8 @@
     flex-wrap: wrap;
     justify-content: flex-end;
     gap: var(--ar-space-1) var(--ar-space-4);
-    font-family: var(--ar-font-mono);
     font-size: var(--ar-text-s);
+    font-variant-numeric: tabular-nums;
     color: var(--ar-muted);
   }
   /* Each mark sits on the digits' baseline, lifted so its centre meets the middle of the

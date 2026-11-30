@@ -435,6 +435,22 @@ async function sourcesRuns(tab: Page, width: number, fail: (f: string) => void):
 
   const covers = width <= DRAWER_COVERS;
   if (covers) await tab.click('#filters-btn');
+  const sections = await tab.$$eval('[data-fsec]', (els) =>
+    els.map((e) => `${e.getAttribute('data-fsec')}:${e.getAttribute('aria-expanded')}`).join(','),
+  );
+  if (!/status:true/.test(sections) || !/concepts:true/.test(sections))
+    fail(`Status and Concepts don't start open: ${sections}`);
+  if (/keywords:true|health:true/.test(sections))
+    fail(`Keywords or Health starts open: ${sections}`);
+  const badge = await tab.locator('[data-fsec="status"] .ar-pill').textContent();
+  if (badge !== '3') fail(`the Status section's badge shows ${badge}, not 3`);
+  const health = tab.locator('[data-fsec="health"]');
+  if ((await health.count()) === 0) {
+    if (covers) await tab.keyboard.press('Escape');
+    return;
+  }
+  await health.click();
+  if ((await health.getAttribute('aria-expanded')) !== 'true') fail("Health didn't open");
   const check = tab.locator('[data-health]:not([disabled])').first();
   if ((await check.count()) === 0) {
     if (covers) await tab.keyboard.press('Escape');
@@ -448,6 +464,8 @@ async function sourcesRuns(tab: Page, width: number, fail: (f: string) => void):
   if ((await shown()) === before) fail("a Health check didn't narrow the shown rules");
   const count = await tab.locator('[data-count]').first().textContent();
   if (count !== '1') fail(`a Health check counts as ${count} filters, not 1`);
+  if ((await tab.locator('[data-fsec="health"] .ar-pill').textContent()) !== '1')
+    fail("Health's badge doesn't show its one filter");
   await tab.locator('[data-health][aria-pressed="true"]').click();
   if ((await shown()) !== before) fail("turning a Health check off didn't restore the rules");
   if (covers) await tab.keyboard.press('Escape');

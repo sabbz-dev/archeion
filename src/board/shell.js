@@ -145,6 +145,16 @@ const Rules = (() => {
     } catch (e) {}
   };
 
+  /** The drawer's open sections: Status and Concepts until the reader changes them, then remembered. */
+  const SECTIONS_OPEN = ['status', 'concepts'];
+  let openSections = null;
+  const sectionsOpen = () => {
+    if (openSections) return openSections;
+    const saved = load('ar-filters-open');
+    openSections = new Set(saved === null ? SECTIONS_OPEN : saved.split(',').filter(Boolean));
+    return openSections;
+  };
+
   // --- State -------------------------------------------------------------------
   // Every filter applies to every tab: the statuses, the concepts, one keyword, one
   // health check and the search. As of applies to every tab too.
@@ -504,8 +514,10 @@ const Rules = (() => {
             <aside class="ar-shell-drawer" id="drawer" aria-label="Filters">
               <div class="ar-shell-drawer-full">
                 <div class="ar-shell-bar">
-                  <h2 class="ar-shell-label">Filters</h2>
-                  <span class="ar-shell-shown" id="shown"></span>
+                  <div class="ar-shell-title">
+                    <h2 class="ar-shell-label">Filters</h2>
+                    <span class="ar-shell-shown" id="shown"></span>
+                  </div>
                   ${AR.Button({ label: AR.Chevron({ double: true }), icon: true, variant: 'quiet', attrs: { id: 'drawer-min', 'aria-label': 'Minimise filters', title: 'Minimise filters (f)' } })}
                 </div>
                 <div class="ar-shell-scroll"><div class="ar-shell-filters" id="filters"></div></div>
@@ -626,15 +638,38 @@ const Rules = (() => {
       >
         ${mark}<span>${label}</span><span class="ar-shell-n">${n}</span>
       </button>`;
-    const group = (heading, action, body) =>
-      html`<section class="ar-shell-fgroup">
-        <h3>${heading}${action}</h3>
-        ${body}
+    // Each section is an accordion with the Board's header pattern: the chevron, the name and
+    // a count badge of the section's active filters (hidden at 0); its action link sits
+    // outside the toggle button.
+    const open = sectionsOpen();
+    const group = (id, heading, active, action, body) => {
+      const on = open.has(id);
+      return html`<section class="ar-shell-fgroup">
+        <div class="ar-shell-fhead">
+          <h3>
+            <button
+              type="button"
+              class="ar-shell-ftoggle"
+              data-fsec="${id}"
+              aria-expanded="${String(on)}"
+              aria-controls="fsec-${id}"
+            >
+              ${AR.Disclose()}<span>${heading}</span>${
+                active ? AR.Pill({ text: String(active), tone: 'accent', variant: 'count' }) : ''
+              }
+            </button>
+          </h3>
+          ${action}
+        </div>
+        <div class="ar-shell-fbody" id="fsec-${id}" ${on ? '' : 'hidden'}>${body}</div>
       </section>`;
+    };
     const link = (label, act) => AR.Button({ label, variant: 'quiet', attrs: { 'data-act': act } });
     $('filters').innerHTML = String(
       html`${group(
+        'status',
         'Status',
+        state.on.size,
         link(state.on.size === STATUSES.length ? 'default' : 'all', 'all-status'),
         STATUSES.map((s) =>
           item(
@@ -647,7 +682,9 @@ const Rules = (() => {
         ),
       )}
       ${group(
+        'concepts',
         'Concepts',
+        state.concepts ? state.concepts.size : 0,
         state.concepts ? link('all', 'all-concepts') : '',
         CONCEPTS.map((c) =>
           item(
@@ -663,7 +700,9 @@ const Rules = (() => {
       ${
         KEYWORDS.length
           ? group(
+              'keywords',
               'Keywords',
+              state.keyword ? 1 : 0,
               state.keyword ? link('clear', 'kw-clear') : '',
               html`<input
                   class="ar-shell-kwq"
@@ -690,7 +729,7 @@ const Rules = (() => {
             )
           : ''
       }
-      ${HEALTH.length ? group('Health', state.health ? link('clear', 'health-clear') : '', healthItems(item, inScope, base)) : ''}
+      ${HEALTH.length ? group('health', 'Health', state.health ? 1 : 0, state.health ? link('clear', 'health-clear') : '', healthItems(item, inScope, base)) : ''}
       ${activeFilters() ? AR.Button({ label: 'Clear every filter', attrs: { 'data-act': 'clear-all' } }) : ''}`,
     );
     $('shown').textContent = `${shown.length} of ${base.length}`;
@@ -1217,6 +1256,18 @@ const Rules = (() => {
   function onClick(e) {
     const t = e.target;
     if (t.closest('a')) return;
+    const sec = t.closest('[data-fsec]');
+    if (sec) {
+      const id = sec.dataset.fsec;
+      const set = sectionsOpen();
+      set.has(id) ? set.delete(id) : set.add(id);
+      save('ar-filters-open', [...set].join(','));
+      renderFilters(visible());
+      const head = document.querySelector(`[data-fsec="${CSS.escape(id)}"]`);
+      head?.setAttribute('data-turned', '');
+      head?.focus();
+      return;
+    }
     const tab = t.closest('[data-view]');
     if (tab) {
       state.changes = false;

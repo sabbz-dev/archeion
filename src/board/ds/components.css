@@ -48,6 +48,7 @@
   }
   /* A count: a number that stands out, in the tone's soft fill, with figures of one width. */
   .ar-pill[data-variant='count'] {
+    font-family: var(--ar-font-sans);
     font-size: var(--ar-text-s);
     font-variant-numeric: tabular-nums;
     text-transform: none;
@@ -848,6 +849,43 @@
     stroke-width: var(--ar-chevron-stroke);
     stroke-linecap: round;
     stroke-linejoin: round;
+  }
+
+  /* Disclose: a disclosure header's chevron, the first child of a button with aria-expanded.
+     Its bottom sits on the header's baseline, lifted so its centre lands on the middle of
+     the header's capitals (--ar-cap resolves in the header's font); it turns down when open.
+     A header re-rendered on a toggle sets data-turned so the turn plays as an animation. */
+  .ar-disclose {
+    flex: none;
+    color: var(--ar-accent);
+    translate: 0 calc((var(--ar-chevron) - var(--ar-cap)) / 2);
+  }
+  .ar-disclose .ar-chevron {
+    display: block;
+  }
+  [aria-expanded='true'] > .ar-disclose .ar-chevron {
+    transform: rotate(90deg);
+  }
+  [aria-expanded]:hover > .ar-disclose {
+    color: var(--ar-fg);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-turned][aria-expanded='true'] > .ar-disclose .ar-chevron {
+      animation: ar-disclose-open var(--ar-duration) ease-out;
+    }
+    [data-turned][aria-expanded='false'] > .ar-disclose .ar-chevron {
+      animation: ar-disclose-shut var(--ar-duration) ease-out;
+    }
+    @keyframes ar-disclose-open {
+      from {
+        transform: none;
+      }
+    }
+    @keyframes ar-disclose-shut {
+      from {
+        transform: rotate(90deg);
+      }
+    }
   }
 
   /* Kbd: a key. */
