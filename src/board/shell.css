@@ -146,10 +146,28 @@
     width: clamp(var(--ar-asof-min), 22vw, var(--ar-asof-max));
     accent-color: var(--ar-accent);
   }
-  .ar-shell-asof output {
+  /* The buttons that appear once As of leaves today sit in front of the slider, and the
+     date takes the width of the longest date it can show (a hidden copy of it under the
+     output), so the slider never moves while it is dragged. */
+  .ar-shell-asof-acts {
+    display: flex;
+    gap: var(--ar-space-2);
+    align-items: center;
+  }
+  .ar-shell-asof-acts:not(:has(> :not([hidden]))) {
+    display: none;
+  }
+  .ar-shell-asof-v {
+    display: grid;
     font-family: var(--ar-font-mono);
-    min-width: var(--ar-asof-label);
+    font-variant-numeric: tabular-nums;
     white-space: nowrap;
+  }
+  .ar-shell-asof-v > * {
+    grid-area: 1 / 1;
+  }
+  .ar-shell-asof-sizer {
+    visibility: hidden;
   }
 
   /* ---- The body: drawer | column | panel ---- */
@@ -820,6 +838,11 @@
     .ar-shell-asof {
       flex-wrap: wrap;
       row-gap: var(--ar-space-2);
+    }
+    /* On a phone the slider fills its own line; the buttons take the line below it. */
+    .ar-shell-asof-acts {
+      order: 1;
+      flex-basis: 100%;
     }
     .ar-shell-body,
     .ar-shell-body[data-drawer='min'] {

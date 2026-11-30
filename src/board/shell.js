@@ -511,19 +511,26 @@ const Rules = (() => {
               ${
                 POINTS.length
                   ? html`<div class="ar-shell-asof" role="group" aria-label="As of">
+                      <div class="ar-shell-asof-acts">
+                        ${AR.Button({
+                          label: html`<span id="asof-n"></span> changed`,
+                          attrs: {
+                            id: 'asof-changes',
+                            hidden: true,
+                            'aria-pressed': 'false',
+                            title: 'What changed between this day and today (c)',
+                          },
+                        })}
+                        ${AR.Button({ label: 'Back to today', attrs: { id: 'asof-today', hidden: true } })}
+                      </div>
                       <label for="asof">As of</label>
                       <input id="asof" type="range" min="0" step="1" aria-describedby="asof-v" />
-                      <output id="asof-v" for="asof"></output>
-                      ${AR.Button({
-                        label: html`<span id="asof-n"></span> changed`,
-                        attrs: {
-                          id: 'asof-changes',
-                          hidden: true,
-                          'aria-pressed': 'false',
-                          title: 'What changed between this day and today (c)',
-                        },
-                      })}
-                      ${AR.Button({ label: 'Back to today', attrs: { id: 'asof-today', hidden: true } })}
+                      <span class="ar-shell-asof-v">
+                        <output id="asof-v" for="asof"></output>
+                        <span class="ar-shell-asof-sizer" aria-hidden="true"
+                          >${POINTS.map(pointLabel).reduce((a, b) => (b.length > a.length ? b : a), '')}</span
+                        >
+                      </span>
                     </div>`
                   : ''
               }

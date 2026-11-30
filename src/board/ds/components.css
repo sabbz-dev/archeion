@@ -729,7 +729,7 @@
     background: none;
     border: 0;
     padding: 0;
-    gap: var(--ar-space-1);
+    gap: var(--ar-space-7);
     align-self: stretch;
     overflow-x: auto;
     scrollbar-width: none;
@@ -737,7 +737,7 @@
   .ar-tabs[data-variant='line'] .ar-tabs-item {
     border-radius: 0;
     border-bottom: var(--ar-rule) solid transparent;
-    padding: 0 var(--ar-space-4);
+    padding: 0;
     display: inline-flex;
     align-items: center;
     gap: var(--ar-space-4);

@@ -143,11 +143,18 @@ async function shellRuns(tab: Page, width: number, fail: (f: string) => void): P
   }
 
   if ((await tab.locator('#asof').count()) === 1) {
+    // The slider stays put while As of moves: the buttons that appear sit in front of it.
+    const sliderBox = async () => {
+      const r = await tab.locator('#asof').boundingBox();
+      return r ? `${Math.round(r.x)},${Math.round(r.width)}` : '';
+    };
+    const atToday = await sliderBox();
     await tab.$eval('#asof', (el) => {
       if (!(el instanceof HTMLInputElement)) return;
       el.value = '0';
       el.dispatchEvent(new Event('input', { bubbles: true }));
     });
+    if ((await sliderBox()) !== atToday) fail('the As of slider moved when As of left today');
     if (await tab.locator('#asof-today').isHidden()) fail('As of shows no way back to today');
     if ((await tab.$eval('#view', (el) => el.childElementCount)) === 0)
       fail('the Board is empty with As of moved back');
