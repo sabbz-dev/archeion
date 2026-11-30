@@ -1,6 +1,6 @@
 # ADR 0008: The page
 
-- **Status:** Proposed
+- **Status:** Accepted 2026-11-29 (#29); amended 2026-11-29 (proposed)
 - **Date:** 2026-11-29
 - **Supersedes:** [ADR 0005](0005-views.md) (views), except its decisions 6 and 7 on As of's limits and on links, which still hold.
 
@@ -107,6 +107,111 @@ Rules: `view.breakpoints`, `view.scale`
 The page has a theme dialog that shows the theme in use as `theme.json` ([ADR 0006](0006-design-system.md), amended 2026-11-29), lets a reader try changes live with a table of contrast results, and rejects unknown keys. Nothing it changes is saved.
 
 Rules: `view.theme-dialog`
+
+### Amended 2026-11-29: a sixth tab, and Health as a filter
+
+Proposed 2026-11-29, waiting for review. Grilled after the redesign was built (questions 29 to 33), because four views of ADR 0005 had no place and decision 1 says nothing is lost. This changes decisions 2, 4 and 13, and the second consequence.
+
+The page has six tabs: Board, Agenda, Hive, Map, Timeline and Sources, and `1` to `6` choose them. Sources holds the views of the whole registry: the keyword map, which ADRs feed which concepts, and the treemap of `code` paths.
+
+Health is a section at the bottom of the filter drawer. It lists each kind of health warning with its count, such as rules without keywords, and choosing one filters every tab to the rules it names. It counts as one active filter.
+
+As built (#38):
+
+- The Sources tab has three views, Keywords, ADRs and Code, switched in the column's heading; Keywords opens first, and the choice is remembered when the browser allows. Keywords is the keyword map; ADRs is a Sankey of the rules each ADR gives each concept; Code is a treemap of the cited paths, grouped by folder.
+- **The old keyword Glossary is gone,** and so is the treemap's "Most cited" table: each view's table, the keyword table and the table of every code path, takes their place. This drops a view the old page had, against decision 1's promise that nothing is lost, so it's marked for the maintainer's review.
+- The keyword map lays out every keyword whatever the keyword filter says, and follows every other filter, the search and As of. Picking a keyword shows its definition, its ties as chips, its rules and a button that filters every tab by it.
+- All three charts share one keyboard path: the arrow keys move to the nearest mark in that direction, counting distance off the arrow's line double, and Enter picks it as a click would. Switching view, or between a chart and its table, starts at the top of the column.
+- Below 760 pixels the keyword map labels only the picked keyword, its ties and the cursor, and the Sankey shows ADR numbers without counts.
+- A Health check that names rules is a filter that holds one check at a time, counted over the rules the statuses, concepts and keyword leave; a check with none is disabled. A check that names ADR files or concepts opens a list instead, and a listed concept toggles the concept filter.
+
+Rules: `view.six-tabs`, `view.sources-tab`, `view.health-filter`
+
+### Amended 2026-11-29: link kinds, As of's changes and the theme dialog
+
+Proposed 2026-11-29, waiting for review. Grilled with the sixth tab. This changes decisions 10, 12 and 15.
+
+**Hive's link kinds.** The Hive starts with `related`, same-ADR-section and shared-symbol links on, and shared-`code` links off. The Map keeps decision 10's defaults. In isoloop's registry every `related` link stays inside one concept, so with decision 10's defaults the Hive drew 39 links; with shared symbols it draws 157. The choice is remembered under a new key, so a reader's old choice doesn't hide the new default.
+
+**What changed.** With As of in the past, the As of control shows how many rules changed since that day. Choosing the count, or pressing `c`, opens a list in the main column of the rules added, removed, and changed in status or wording between that day and today, grouped by kind; each rule opens in the panel. It replaces the old page's Compare view, which the first build removed. As built (#39):
+
+- The groups are Added since (the rule didn't exist then), Ended since (its status became withdrawn, rejected or superseded), Status changed and Wording changed, in that order of precedence; a rule appears once, and a status change that also reworded shows both, with the earlier status or wording.
+- The list ignores the status filter, which would hide every rule that ended, and follows the concepts, the keyword and the search; the count follows the same set.
+- `c` opens and closes the list while As of is in the past, and choosing a tab closes it. Escape closes, in order, a dialog, the search field, the panel, the drawer at phone width, then the list.
+
+**The theme dialog** shows the theme in use, where each brand token comes from (the shipped default or `.archeion/theme.json`), and the contrast results in each mode. It's read-only: a static page can't save a file, so a theme is changed in the file. As built (#39), it opens from a Theme button in the top bar, an icon below 760 pixels, and lists each brand token with its value and source, the dark colours as derived or set, the names of any token overrides without their values, and the 13 contrast pairs per mode as pass or below the ratio needed.
+
+Rules: `view.link-defaults`, `view.as-of-changes`, `view.theme-dialog`
+
+### Clarified 2026-11-29: the shell, search and the Board, as built
+
+Proposed 2026-11-29, waiting for review. Settled while building the shell (#30).
+
+- Search matches the statement, id, knob, `code`, errors, aliases, symbols, event refs and whys, and keyword labels; every word must match. There's no separate symbol filter.
+- The keyword facet holds one keyword at a time.
+- "Changed since" marks a rule whose status or statement differs from today, not one that only has later events.
+- The panel's Sources section treats an event ref of the form `kind/name#anchor` as a source when its anchor isn't only digits, and groups sources by document.
+- Each tab handles `t` and its own chart keys; the shell lists every key.
+- Board columns stay collapsed while the page is open, and are remembered when the browser allows.
+- Below 760 pixels the tab key hints are hidden and the title is shortened, so the top bar fits.
+- The selected tab is kept in view in the tab row, which scrolls sideways at narrow widths (#38).
+- A filter count of 0 isn't shown, on the rail or on the phone's Filters button (#39).
+- The panel's "Decided in" shows the ADR section's title, or its anchor when the build has no title for it, never the raw ref (#39).
+- The panel's "No keywords" note says the keyword filter and the keyword map can't find such rules (#38, #39).
+
+Rules: `view.search`, `view.changed-since`, `view.board`, `view.keys`
+
+### Clarified 2026-11-29: Agenda, as built
+
+Proposed 2026-11-29, waiting for review. Settled while building the Agenda (#31).
+
+- A page holds 200 events. Changing the grouping, search, filters or As of returns to the first page and the top; "Show more" keeps the scroll.
+- When grouped by release, an event belongs to the first release dated on or after it, and later events are "Not released yet"; each release heading shows its date.
+- A row shows the event's type in its family colour, the rule id, its concept and source, and the why clamped to two lines. Below 760 pixels the type sits above the rest of the row.
+- `j` and `k` step through rules in the order their first event appears, not through events; a selected rule highlights all its rows.
+- The grouping is remembered when the browser allows.
+
+Rules: `view.agenda`
+
+### Clarified 2026-11-29: Hive, as built
+
+Proposed 2026-11-29, waiting for review. Settled while building the Hive (#34).
+
+- The plot is drawn at the smaller of its box's width and height, up to the plot's maximum size, centred, without scrolling the page.
+- The link-kind choices sit in the column's heading, count only links across concepts, and are remembered under a key of their own.
+- The table lists link counts per pair of concepts, or with a rule selected, that rule's links across concepts; a row opens its rule.
+- The first arrow key puts the cursor on the selected rule, or on the first rule of the first axis; Left and Right keep the cursor's place along the axis.
+- A rule changed since the As of day has a ring around its dot. Hovering an axis traces every link of its concept.
+- Keys shared by too many rules to draw are listed in a collapsed note under the plot. In a narrow plot, axes are labelled with the concept's prefix.
+
+Rules: `view.hive`
+
+### Clarified 2026-11-29: Map, as built
+
+Proposed 2026-11-29, waiting for review. Settled while building the Map (#33).
+
+- The layout is computed once from every rule and is the same for the same registry, so filters and As of hide points without moving the rest; a region with no rule shown fades.
+- Regions are placed largest first, then the one that links most to those already placed, each on a spiral from the weighted centre of its links.
+- A dot grows with its link count, up to 30 links. A superseded rule is a small square; other statuses use the status shapes of decision 6.
+- Links inside a concept are straight; links across concepts bow out.
+- When fitting everything would crowd the points, the Map starts on its largest region at a readable zoom, with Fit all as a button. Region names keep their size as it zooms, and zoom is limited to between half the smaller and 8 times the larger of the fitted and readable zooms.
+- The table puts each statement under its rule's id, so it fits a phone.
+
+Rules: `view.map`
+
+### Clarified 2026-11-29: Timeline, as built
+
+Proposed 2026-11-29, waiting for review. Settled while building the Timeline (#32) and in the maintainer's first two rounds of feedback on the live page (#35, #36).
+
+- The grid runs from the first event to today, whatever As of shows; As of hatches the later days. It fills its column: the label column has a fixed width and the days share the rest, each at least a set minimum, and the grid scrolls sideways when they don't fit.
+- Events uses the design system's 5 event families. A cell shows at most 3 rows of marks, as many per row as its width holds, and a 4th row "+n" for the rest; a lane grows when it needs that row.
+- Each mark opens its own rule. A mark is a 12-pixel square, below WCAG 2.2's 24-pixel target size, under its exception for targets also reachable another way: every event is also in the cell's full-width list. Only the listed cell's marks are in the tab order.
+- While a rule is selected its marks stay at full strength and every other mark fades; with nothing selected, hovering or focusing a mark does the same for its rule, and selection wins over hover. A selected rule's mark moves to the front of its cell so it's never hidden behind "+n".
+- Churn's heat step is a cell's count over the busiest cell shown, in 5 steps.
+- The range is All, 14 days, 7 days, or the 7 days around the latest release. The mode is remembered when the browser allows; the range and the table are not.
+- A listed cell's events sit under the grid and take at most 38% of the column, and `j` and `k` step through that cell's rules. The listed cell clears when the mode changes or its day or concept is no longer shown.
+
+Rules: `view.timeline`, `view.timeline-cells`
 
 ## Consequences
 

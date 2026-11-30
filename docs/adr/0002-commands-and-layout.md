@@ -1,6 +1,6 @@
 # ADR 0002: Commands and layout
 
-- **Status:** Accepted 2026-11-28 (#1); amended 2026-11-29 (#19); amended 2026-11-29 (#21); amended 2026-11-29 (#23)
+- **Status:** Accepted 2026-11-28 (#1); amended 2026-11-29 (#19); amended 2026-11-29 (#21); amended 2026-11-29 (#23); clarified 2026-11-29 (proposed)
 - **Date:** 2026-11-28
 
 ## Context
@@ -72,6 +72,14 @@ Archeion has two kinds of work. Reading ADRs and deciding what the rules are nee
 10. **`archeion ship <version>`** marks rules that were planned for a release as shipped. It's for repos that version releases.
 
    Rules: `cmd.ship`
+
+### Clarified 2026-11-29: the root folder decides the repo
+
+Proposed 2026-11-29, waiting for review. Found while building the redesign (#39).
+
+Decision 4 says `--root <dir>` always wins. It decides the repo too: the repo root is the git top level of the `--root` folder, not of the folder the command runs from. Before #39, `pnpm dev --root <another repo>/.archeion` read the ADRs of the checkout it ran from, so every ADR ref lost its section title.
+
+Rules: `layout.marker`
 
 ### Amended 2026-11-29: the state file
 

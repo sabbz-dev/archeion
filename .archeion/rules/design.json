@@ -387,7 +387,7 @@
   },
   {
     "id": "ds.default-theme",
-    "statement": "The default theme uses Geist and Geist Mono, a blue accent, a 14-pixel base size, a 6-pixel radius and roomy density, which spaces the page 1.3 times as wide as compact.",
+    "statement": "The default theme embeds Geist and Geist Mono as variable fonts, each only while the theme keeps it, and uses a blue accent, a 14-pixel base size, a 6-pixel radius and roomy density, which spaces the page 1.3 times as wide as compact.",
     "status": "decided",
     "target": "0.1.0",
     "events": [
@@ -396,6 +396,13 @@
         "date": "2026-11-29",
         "ref": "adr/0006#amended-2026-11-29-themes-and-brand-tokens",
         "why": "The Workbench look, one step roomier, since the first build felt packed."
+      },
+      {
+        "type": "amended",
+        "date": "2026-11-29",
+        "ref": "adr/0006#amended-2026-11-29-the-default-font-and-themes-as-built",
+        "why": "The page works offline and looks the same on every machine.",
+        "prev": "The default theme uses Geist and Geist Mono, a blue accent, a 14-pixel base size, a 6-pixel radius and roomy density, which spaces the page 1.3 times as wide as compact."
       }
     ]
   },
@@ -410,6 +417,36 @@
         "date": "2026-11-29",
         "ref": "adr/0006#amended-2026-11-29-themes-and-brand-tokens",
         "why": "Theming the standalone page gets most of the way; an embed brings CSS isolation and routing inside someone else's page."
+      }
+    ]
+  },
+  {
+    "id": "ds.theme-derived",
+    "statement": "`archeion build` derives every token from the brand tokens and writes plain values into the page, so the browser computes no colours.",
+    "related": ["ds.brand-tokens"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0006#amended-2026-11-29-the-default-font-and-themes-as-built",
+        "why": "The contrast check is exact, and older browsers show the same page."
+      }
+    ]
+  },
+  {
+    "id": "ds.theme-valid",
+    "statement": "A theme's colours are hex, its base size is 10 to 24 pixels and its radius 0 to 24, its `tokens` keys name tokens that exist, and no value contains `;`, `{`, `}`, `<` or `>`.",
+    "related": ["ds.theme-file"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0006#amended-2026-11-29-the-default-font-and-themes-as-built",
+        "why": "What a theme file may set must be safe to write into the page."
       }
     ]
   }
