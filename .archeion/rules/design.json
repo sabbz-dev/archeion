@@ -1,7 +1,7 @@
 [
   {
     "id": "ds.tokens",
-    "statement": "Design tokens come in three layers: primitives, semantic tokens and component tokens. Components read only semantic and component tokens, and a theme changes only the semantic layer.",
+    "statement": "Design tokens come in three layers: primitives, semantic tokens and component tokens. Components read only semantic and component tokens; a theme sets brand tokens, from which the rest are derived, and may override any semantic or component token.",
     "status": "decided",
     "values": ["3 layers"],
     "code": ["src/board/ds/tokens.css"],
@@ -26,12 +26,19 @@
         "ref": "adr/0006#1-three-layers-of-tokens",
         "why": "Moved from isoloop into Archeion, worded for any repo.",
         "prev": "Design tokens come in three layers: primitives, semantic tokens and component tokens. Components read only semantic and component tokens, and themes change only the semantic layer."
+      },
+      {
+        "type": "amended",
+        "date": "2026-11-29",
+        "ref": "adr/0006#amended-2026-11-29-themes-and-brand-tokens",
+        "why": "So a repo can match its own site by setting a few values.",
+        "prev": "Design tokens come in three layers: primitives, semantic tokens and component tokens. Components read only semantic and component tokens, and a theme changes only the semantic layer."
       }
     ]
   },
   {
     "id": "ds.chart-slots",
-    "statement": "Charts have 8 categorical colour slots, and a chart with more than 8 categories groups the rest.",
+    "statement": "Charts have 8 categorical colour slots, by default 8 hues 45° apart around the accent at a fixed OKLCH lightness per mode (0.55 light, 0.76 dark), overridable as a set; a chart with more than 8 categories groups the rest.",
     "status": "decided",
     "values": ["8 slots"],
     "code": ["src/board/ds/chart.js"],
@@ -49,6 +56,13 @@
         "date": "2026-11-28",
         "ref": "isoloop/isoloop#510",
         "why": "In force from the PR that built Archeion's design system, the page shell and the build-time model."
+      },
+      {
+        "type": "amended",
+        "date": "2026-11-29",
+        "ref": "adr/0006#amended-2026-11-29-themes-and-brand-tokens",
+        "why": "Slots derived from the accent work against whatever background a theme sets.",
+        "prev": "Charts have 8 categorical colour slots, and a chart with more than 8 categories groups the rest."
       }
     ]
   },
@@ -163,7 +177,7 @@
   },
   {
     "id": "ds.type-scale",
-    "statement": "Type has a 5-step scale (xs, s, m, l, xl) with tabular numbers where digits line up; data views stay at the m step or below. The default font is the system stack, and a theme may swap in a webfont.",
+    "statement": "Type has a 5-step scale (xs, s, m, l, xl) with tabular numbers where digits line up; data views stay at the m step or below. The fonts are brand tokens; the default is Geist and Geist Mono with a system-font fallback.",
     "status": "decided",
     "values": ["5 steps"],
     "code": ["src/board/ds/tokens.css"],
@@ -180,6 +194,13 @@
         "date": "2026-11-28",
         "ref": "isoloop/isoloop#510",
         "why": "In force from the PR that built Archeion's design system, the page shell and the build-time model."
+      },
+      {
+        "type": "amended",
+        "date": "2026-11-29",
+        "ref": "adr/0006#amended-2026-11-29-themes-and-brand-tokens",
+        "why": "The default theme is the Workbench look the maintainer chose.",
+        "prev": "Type has a 5-step scale (xs, s, m, l, xl) with tabular numbers where digits line up; data views stay at the m step or below. The default font is the system stack, and a theme may swap in a webfont."
       }
     ]
   },
@@ -305,6 +326,127 @@
         "date": "2026-11-28",
         "ref": "isoloop/isoloop#510",
         "why": "In force from the PR that built Archeion's design system, the page shell and the build-time model."
+      }
+    ]
+  },
+  {
+    "id": "ds.theme-file",
+    "statement": "A repo's theme is `.archeion/theme.json`, JSON only and optional, merged key by key over the default theme shipped in the package; CSS theme files and the `theme` key in `archeion.json` are removed.",
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0006#amended-2026-11-29-themes-and-brand-tokens",
+        "why": "JSON runs no code and can be checked without a library, and a partial file keeps up with improvements to the default."
+      }
+    ]
+  },
+  {
+    "id": "ds.theme-sections",
+    "statement": "`theme.json` has four sections: `brand` (light brand tokens), `dark` (optional dark brand tokens), `modes` (the modes it supports) and `tokens` (any semantic or component token by name); `archeion check` fails on an unknown key or an invalid value.",
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0006#amended-2026-11-29-themes-and-brand-tokens",
+        "why": "A small, checked shape covers the common case and the escape hatch."
+      }
+    ]
+  },
+  {
+    "id": "ds.brand-tokens",
+    "statement": "A theme sets 15 brand tokens: background, surface, text, muted text, border, accent, accent text, success, warning, danger, sans font, mono font, base font size, radius and density; every other token is derived from them.",
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0006#amended-2026-11-29-themes-and-brand-tokens",
+        "why": "Matching a site by setting 140 tokens means nobody does it; 15 takes minutes with the site open beside it."
+      }
+    ]
+  },
+  {
+    "id": "ds.modes",
+    "statement": "Light is required; without `dark` the page derives dark from the light tokens, and a theme whose `modes` names one mode shows only that mode, with the theme switch hidden.",
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0006#amended-2026-11-29-themes-and-brand-tokens",
+        "why": "Many docs sites are light-only, and a page that turns dark there looks foreign."
+      }
+    ]
+  },
+  {
+    "id": "ds.default-theme",
+    "statement": "The default theme embeds Geist and Geist Mono as variable fonts, each only while the theme keeps it, and uses a blue accent, a 14-pixel base size, a 6-pixel radius and roomy density, which spaces the page 1.3 times as wide as compact.",
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0006#amended-2026-11-29-themes-and-brand-tokens",
+        "why": "The Workbench look, one step roomier, since the first build felt packed."
+      },
+      {
+        "type": "amended",
+        "date": "2026-11-29",
+        "ref": "adr/0006#amended-2026-11-29-the-default-font-and-themes-as-built",
+        "why": "The page works offline and looks the same on every machine.",
+        "prev": "The default theme uses Geist and Geist Mono, a blue accent, a 14-pixel base size, a 6-pixel radius and roomy density, which spaces the page 1.3 times as wide as compact."
+      }
+    ]
+  },
+  {
+    "id": "ds.host-look",
+    "statement": "The page fits a host site as a standalone file, themed to match and served under the host's path with `build --base`; mounting it inside a host page is left to a later decision.",
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0006#amended-2026-11-29-themes-and-brand-tokens",
+        "why": "Theming the standalone page gets most of the way; an embed brings CSS isolation and routing inside someone else's page."
+      }
+    ]
+  },
+  {
+    "id": "ds.theme-derived",
+    "statement": "`archeion build` derives every token from the brand tokens and writes plain values into the page, so the browser computes no colours.",
+    "related": ["ds.brand-tokens"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0006#amended-2026-11-29-the-default-font-and-themes-as-built",
+        "why": "The contrast check is exact, and older browsers show the same page."
+      }
+    ]
+  },
+  {
+    "id": "ds.theme-valid",
+    "statement": "A theme's colours are hex, its base size is 10 to 24 pixels and its radius 0 to 24, its `tokens` keys name tokens that exist, and no value contains `;`, `{`, `}`, `<` or `>`.",
+    "related": ["ds.theme-file"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0006#amended-2026-11-29-the-default-font-and-themes-as-built",
+        "why": "What a theme file may set must be safe to write into the page."
       }
     ]
   }
