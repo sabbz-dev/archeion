@@ -1,6 +1,6 @@
 # ADR 0008: The page
 
-- **Status:** Accepted 2026-11-29 (#29); amended 2026-11-29 (#37); amended 2026-11-30 (#42); amended 2026-11-30 (proposed)
+- **Status:** Accepted 2026-11-29 (#29); amended 2026-11-29 (#37); amended 2026-11-30 (#42); amended 2026-11-30 (#44); amended 2026-11-30 (proposed)
 - **Date:** 2026-11-29
 - **Supersedes:** [ADR 0005](0005-views.md) (views), except its decisions 6 and 7 on As of's limits and on links, which still hold.
 
@@ -256,7 +256,7 @@ Rules: `view.no-page-scroll`
 
 ### Amended 2026-11-30: the top bar's name, tabs and As of row
 
-Proposed 2026-11-30, waiting for review. Settled in the maintainer's walk-through of the page's frame, built in #43. This changes decisions 3 and 13, and the shell clarification's line on narrow screens.
+Accepted 2026-11-30 (#44). Settled in the maintainer's walk-through of the page's frame, built in #43. This changes decisions 3 and 13, and the shell clarification's line on narrow screens.
 
 - The top bar's first row holds the page's name, "<project> Archeion" ([ADR 0004](0004-checks-and-generated-files.md), amended 2026-11-30). At phone width the name has a line of its own, and it's cut short only when it's wider than the screen.
 - No key hints are drawn beside the tabs, at any width: on this page a number beside a label reads as a count. Each tab names its key in its tooltip, such as "Board (1)", and in `aria-keyshortcuts`, and `?` lists every key. This replaces the shell clarification's line that hides the hints below 760 pixels. Decision 13's `1` to `5` has read `1` to `6` since the sixth tab (amended 2026-11-29).
