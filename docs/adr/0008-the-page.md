@@ -313,10 +313,12 @@ Proposed 2026-11-30, waiting for review. Grilled in two rounds (questions 1 to 1
 - The readout names a date as "v0.1.0 · 23 Nov" on a release day, as "Week of 16 Nov 2026" or "Nov 2026" when a handle sits on a whole bucket's edge, and as "17 Nov 2026" otherwise.
 - A press on the track moves the nearer handle.
 - On a phone the readout and the slider share their row: the slider has a fixed width (`--ar-asof-phone`, 48% of the screen's width), and the readout is cut short with an ellipsis, its full text in a tooltip.
-- The Board's badge reads "changed in the range". What changed's groups are "New in the range", "Ended in the range", "Status changed" and "Wording changed", and Reset replaces "Back to today". **Four groups, not question 2's five:** superseded and removed rules are both under "Ended in the range", and amended ones under "Wording changed". This is marked for the maintainer's review.
-- The slider is the design system's (ADR 0006, amended 2026-11-30), with tokens of its own.
+- The Board's badge reads "changed in the range". What changed's groups are "New in the range", "Ended in the range", "Status changed" and "Wording changed", and Reset replaces "Back to today". The maintainer settled these four groups in place of question 2's five: superseded and removed rules are both under "Ended in the range", and amended ones under "Wording changed".
+- The slider is the design system's (ADR 0006, amended 2026-11-30), with tokens of its own. Its width comes from the window alone, so its box changes only when the window is resized.
+- Over 1180 pixels the tabs keep their width and the readout gives way, cut short with an ellipsis and its full text in a tooltip. At 1180 pixels and below the range takes a line of its own under the tabs. The phone layout above is unchanged.
+- The top bar's first row is a three-column grid with the search centred, at most `--ar-search-max` wide.
 
-Rules: `view.as-of`, `view.as-of-range`, `view.as-of-keys`, `view.range-url`, `view.range-scope`, `view.range-summaries`, `view.range-changes`, `view.range-panel`, `view.range-search`, `view.timeline-range`, `view.agenda`, `view.as-of-row`, `view.facet-counts`, `view.show-in-timeline`, `view.changed-since`, `view.as-of-steps`, `view.as-of-changes`
+Rules: `view.as-of`, `view.as-of-range`, `view.as-of-keys`, `view.range-url`, `view.range-scope`, `view.range-summaries`, `view.range-changes`, `view.range-panel`, `view.range-search`, `view.timeline-range`, `view.agenda`, `view.as-of-row`, `view.facet-counts`, `view.show-in-timeline`, `view.changed-since`, `view.top-bar`, `view.as-of-steps`, `view.as-of-changes`
 
 ## Consequences
 

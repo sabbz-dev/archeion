@@ -354,7 +354,7 @@
   },
   {
     "id": "view.top-bar",
-    "statement": "The top bar has two rows: the page's name, \"<project> Archeion\", search and the theme controls, then the tabs with As of at the right; search is always visible, at phone width the name has a line of its own, and the filters open from a button there.",
+    "statement": "The top bar has two rows: the page's name, \"<project> Archeion\", the search, centred in a three-column grid, and the theme controls, then the tabs with As of at the right; search is always visible, at phone width the name has a line of its own, and the filters open from a button there.",
     "status": "decided",
     "target": "0.1.0",
     "events": [
@@ -370,6 +370,13 @@
         "ref": "adr/0008#amended-2026-11-30-the-top-bars-name-tabs-and-as-of-row",
         "why": "The page's name is the project's name and the product's; on a phone it was squeezed away by the tools beside it.",
         "prev": "The top bar has two rows: the title, search and the theme controls, then the tabs with As of at the right; search is always visible, and at phone width the filters open from a button there."
+      },
+      {
+        "type": "amended",
+        "date": "2026-11-30",
+        "ref": "adr/0008#amended-2026-11-30-as-of-is-a-range",
+        "why": "The search sits in the middle of the first row, clear of the name and the tools, at every width but a phone's.",
+        "prev": "The top bar has two rows: the page's name, \"<project> Archeion\", search and the theme controls, then the tabs with As of at the right; search is always visible, at phone width the name has a line of its own, and the filters open from a button there."
       }
     ]
   },
@@ -933,7 +940,7 @@
   },
   {
     "id": "view.as-of-row",
-    "statement": "The As of row ends with the slider, a fixed width that never moves, and its readout right-aligned against it: \"All time\" at the default, otherwise the two dates, each \"v0.1.0 · 23 Nov\" on a release day, \"Week of 16 Nov 2026\" or \"Nov 2026\" on a whole bucket's edge, or \"17 Nov 2026\"; Reset and \"N changed\" sit to their left, and on a phone the slider (a fixed width) and the readout (cut short, its full text in a tooltip) share a row under the tabs, with Reset and \"N changed\" below and touch targets of at least 24 pixels.",
+    "statement": "The As of row ends with the slider, its width from the window alone, and its readout right-aligned against it: \"All time\" at the default, otherwise the two dates, each \"v0.1.0 · 23 Nov\" on a release day, \"Week of 16 Nov 2026\" or \"Nov 2026\" on a whole bucket's edge, or \"17 Nov 2026\"; Reset and \"N changed\" sit to their left. Over 1180 pixels the readout gives way to the tabs, cut short with its full text in a tooltip; at 1180 pixels and below the range has a line of its own under the tabs; on a phone the slider (a fixed width) and the readout share that line, with Reset and \"N changed\" below and touch targets of at least 24 pixels.",
     "related": ["view.as-of", "view.as-of-changes"],
     "status": "decided",
     "target": "0.1.0",
