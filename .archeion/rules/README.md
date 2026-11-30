@@ -854,13 +854,13 @@ The tabs of the page and the links between rules. Prefix `view`.
 | `view.page-stays` | The page stays one self-contained HTML file with the registry inlined, with no UI framework or chart library and colours and sizes only from tokens; the build-time model and `rules.json` don't change. |  | decided | target `0.1.0` |
 | `view.five-tabs` | The page has five tabs, routed by the URL's hash: Board, Agenda, Hive, Map and Timeline, and one tab fills the main column at a time. |  | superseded |  |
 | `view.top-bar` | The top bar has two rows: the title, search and the theme controls, then the tabs with As of at the right; search is always visible, and at phone width the filters open from a button there. |  | decided | target `0.1.0` |
-| `view.drawer` | Filters sit in a drawer on the left that minimises to a rail showing how many filters are active: one per chosen concept, one for a keyword, and one when the status set isn't the default. |  | decided | target `0.1.0` |
+| `view.drawer` | Filters sit in a drawer on the left that minimises to a rail showing how many filter items are active: the total of the drawer's section badges, each status turned on, each concept chosen, a keyword and a Health check. |  | decided | target `0.1.0` |
 | `view.status-filter` | The default status set is active, decided and proposed, and a hidden status is filtered out rather than shown dimmed. |  | decided | target `0.1.0` |
 | `view.keywords-facet` | Keywords are a facet in the filter drawer, with their definitions and a find box, listing only keywords that tag a visible rule; choosing one narrows every tab. |  | decided | target `0.1.0` |
 | `view.panel` | Choosing a rule on any tab opens it in one panel on the right, beside the main column on a wide screen and over the page below 1180 pixels; Escape closes it, and every rule has a link of its own. |  | decided | target `0.1.0` |
-| `view.panel-sections` | The rule panel shows, in order: History (each event with its why and source, and the wording before each amendment), Related, Connected (by link kind, at most 24 per kind), Keywords and Sources. |  | decided | target `0.1.0` |
+| `view.panel-sections` | The rule panel shows the rule's facts in a card of their own, then, in order: History (each event with the Timeline's mark for its type, its why and source, and the wording before each amendment, then "Show in timeline"), Related, Connected (by link kind, at most 24 per kind), Keywords and Sources. |  | decided | target `0.1.0` |
 | `view.panel-sources` | The rule panel's Sources section lists the ADR sections the rule was decided in, its `code` paths, and the health checks that name it, or "no warnings". |  | decided | target `0.1.0` |
-| `view.board` | The Board shows concepts as collapsible columns, remembered where the browser allows, and rules as cards, each card with its status, its values as code and a "changed since" mark. |  | decided | target `0.1.0` |
+| `view.board` | The Board shows concepts as collapsible columns, every one collapsed at first and the open ones remembered where the browser allows, laid out as masonry in columns at least 22rem wide; rules are cards, each with its status, its values as code and a "changed since" mark. |  | decided | target `0.1.0` |
 | `view.status-shapes` | Status shows by shape as well as colour: a solid dot for active, a ring for decided, a dashed ring for proposed, a struck mark for rejected or withdrawn, and a square for superseded. |  | decided | target `0.1.0` |
 | `view.agenda` | The Agenda lists events newest first, grouped by day or by the first release dated on or after them, 200 to a page, and stops at the As of date when it's in the past. |  | decided | target `0.1.0` |
 | `view.map` | The Map draws every rule as a point and each concept as a region placed near the concepts it links to most, with its most connected rules at its centre, laid out once from every rule so filters never move a point; it pans, zooms, goes to a region by name, and arrow keys move to the nearest rule. |  | decided | target `0.1.0` |
@@ -878,6 +878,12 @@ The tabs of the page and the links between rules. Prefix `view`.
 | `view.search` | Search matches the statement, id, knob, `code`, errors, aliases, symbols, event refs and whys, and keyword labels, and every word must match. |  | decided | target `0.1.0` |
 | `view.changed-since` | "Changed since" marks a rule whose status or statement differs from today. |  | decided | target `0.1.0` |
 | `view.timeline-cells` | A Timeline cell shows at most 3 rows of marks and a 4th row "+n" for the rest; each mark opens its own rule, and a selected rule's marks stay at full strength while the others fade. |  | decided | target `0.1.0` |
+| `view.board-headers` | A Board concept's header shows its shown rules by status, each status's mark and count for the statuses present, then its total as a count badge, with a chevron that points right when closed and down when open. |  | decided | target `0.1.0` |
+| `view.drawer-sections` | The drawer's sections are accordions with the Board's header and a badge of each section's active filters, hidden at 0; Status and Concepts start open, Keywords and Health closed, and each section's state is remembered where the browser allows. |  | decided | target `0.1.0` |
+| `view.facet-counts` | A concept's count in the drawer is the number of rules choosing it would show, given every other filter, the search and As of, and a status's count is the same given the other filters; a concept no rule would match stays listed, faded. |  | decided | target `0.1.0` |
+| `view.show-in-timeline` | "Show in timeline", under the last event in the rule panel, opens the Timeline grid in Events mode with the rule selected and the panel kept on it, switches the range to All when it shows none of the rule's events, and scrolls every event into view, or the most recent when they don't fit. |  | decided | target `0.1.0` |
+| `view.timeline-band` | While a rule is selected on the Timeline, its concept's row carries a faint band of the accent, and the row's day dividers take the same tint so they keep their contrast. |  | decided | target `0.1.0` |
+| `view.no-page-scroll` | The shell fills the window and only its panes scroll; each pane is the containing block of anything placed absolutely inside it, and the smoke test checks that the page itself never scrolls. |  | decided | target `0.1.0` |
 
 ### `view.tabs`
 
@@ -1040,11 +1046,12 @@ History:
 
 ### `view.drawer`
 
-- **Why:** Filters stay one click away without taking the main column's width.
+- **Why:** The rail ignored the default statuses, so it disagreed with the drawer's own badges; one count for both can't drift.
 
 History:
 
 - 2026-11-29 · decided · [ADR 0008 · 4. The filter drawer](../../docs/adr/0008-the-page.md#4-the-filter-drawer) · Filters stay one click away without taking the main column's width.
+- 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: the filter drawer](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-filter-drawer) · The rail ignored the default statuses, so it disagreed with the drawer's own badges; one count for both can't drift. Before: Filters sit in a drawer on the left that minimises to a rail showing how many filters are active: one per chosen concept, one for a keyword, and one when the status set isn't the default.
 
 ### `view.status-filter`
 
@@ -1072,11 +1079,12 @@ History:
 
 ### `view.panel-sections`
 
-- **Why:** Everything known about one rule in one place, with its story first.
+- **Why:** The facts ran into the statement and the History; the History's marks now match the Timeline's, so one event looks the same wherever it's shown.
 
 History:
 
 - 2026-11-29 · decided · [ADR 0008 · 5. The rule panel](../../docs/adr/0008-the-page.md#5-the-rule-panel) · Everything known about one rule in one place, with its story first.
+- 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: the rule panel and the Timeline](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-rule-panel-and-the-timeline) · The facts ran into the statement and the History; the History's marks now match the Timeline's, so one event looks the same wherever it's shown. Before: The rule panel shows, in order: History (each event with its why and source, and the wording before each amendment), Related, Connected (by link kind, at most 24 per kind), Keywords and Sources.
 
 ### `view.panel-sources`
 
@@ -1088,12 +1096,13 @@ History:
 
 ### `view.board`
 
-- **Why:** Collapsed columns stay so while the page is open, and across visits where the browser allows.
+- **Why:** Opened all at once the Board was a wall of cards; collapsed, a first visit shows the whole registry at a glance.
 
 History:
 
 - 2026-11-29 · decided · [ADR 0008 · 6. Board](../../docs/adr/0008-the-page.md#6-board) · The maintainer wanted the Board kept as it was, restyled.
 - 2026-11-29 · clarified · [ADR 0008 · Clarified 2026-11-29: the shell, search and the Board, as built](../../docs/adr/0008-the-page.md#clarified-2026-11-29-the-shell-search-and-the-board-as-built) · Collapsed columns stay so while the page is open, and across visits where the browser allows. Before: The Board shows concepts as collapsible columns and rules as cards, each card with its status, its values as code and a "changed since" mark.
+- 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: the Board's headers and layout](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-boards-headers-and-layout) · Opened all at once the Board was a wall of cards; collapsed, a first visit shows the whole registry at a glance. Before: The Board shows concepts as collapsible columns, remembered where the browser allows, and rules as cards, each card with its status, its values as code and a "changed since" mark.
 
 ### `view.status-shapes`
 
@@ -1242,6 +1251,60 @@ History:
 
 - 2026-11-29 · decided · [ADR 0008 · Clarified 2026-11-29: Timeline, as built](../../docs/adr/0008-the-page.md#clarified-2026-11-29-timeline-as-built) · The maintainer's feedback on the live page: one rule at a time, and a counter that never crowds the marks.
 
+### `view.board-headers`
+
+- **Related:** `view.board`, `ds.count-pill`, `ds.disclosure`
+- **Why:** A collapsed concept still tells the reader what's in it, and the total stands out from the breakdown.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the Board's headers and layout](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-boards-headers-and-layout) · A collapsed concept still tells the reader what's in it, and the total stands out from the breakdown.
+
+### `view.drawer-sections`
+
+- **Related:** `view.drawer`, `view.board-headers`
+- **Why:** The sections used most stay open, the long ones fold away, and each says how much it filters while folded.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the filter drawer](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-filter-drawer) · The sections used most stay open, the long ones fold away, and each says how much it filters while folded.
+
+### `view.facet-counts`
+
+- **Related:** `view.drawer`, `view.status-filter`
+- **Why:** A concept's full total said nothing about what picking it would show once a keyword or a search was set.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the filter drawer](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-filter-drawer) · A concept's full total said nothing about what picking it would show once a keyword or a search was set.
+
+### `view.show-in-timeline`
+
+- **Related:** `view.panel-sections`, `view.timeline`
+- **Why:** A rule's history reads as a list in the panel and as a pattern on the Timeline; one step takes the reader from one to the other.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the rule panel and the Timeline](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-rule-panel-and-the-timeline) · A rule's history reads as a list in the panel and as a pattern on the Timeline; one step takes the reader from one to the other.
+
+### `view.timeline-band`
+
+- **Related:** `view.timeline-cells`
+- **Why:** With the other marks faded, the band shows at a glance which row the selected rule lives in.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the rule panel and the Timeline](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-rule-panel-and-the-timeline) · With the other marks faded, the band shows at a glance which row the selected rule lives in.
+
+### `view.no-page-scroll`
+
+- **Related:** `view.page-stays`
+- **Why:** Labels placed against the page made a long open Board scroll the whole shell away; the shell was always meant to fill the window.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Clarified 2026-11-30: the page never scrolls as a whole](../../docs/adr/0008-the-page.md#clarified-2026-11-30-the-page-never-scrolls-as-a-whole) · Labels placed against the page made a long open Board scroll the whole shell away; the shell was always meant to fill the window.
+
 ## Design system
 
 Tokens, components, layout, type and charts behind the page. Prefix `ds`.
@@ -1268,6 +1331,8 @@ Tokens, components, layout, type and charts behind the page. Prefix `ds`.
 | `ds.host-look` | The page fits a host site as a standalone file, themed to match and served under the host's path with `build --base`; mounting it inside a host page is left to a later decision. |  | decided | target `0.1.0` |
 | `ds.theme-derived` | `archeion build` derives every token from the brand tokens and writes plain values into the page, so the browser computes no colours. |  | decided | target `0.1.0` |
 | `ds.theme-valid` | A theme's colours are hex, its base size is 10 to 24 pixels and its radius 0 to 24, its `tokens` keys name tokens that exist, and no value contains `;`, `{`, `}`, `<` or `>`. |  | decided | target `0.1.0` |
+| `ds.disclosure` | `Chevron` is the one stroked line chevron for every disclosure and collapse control, and `Disclose` places it in a button with `aria-expanded`, pointing right when closed and down when open, centred on the header's capitals; its size is `--ar-icon-m`, 20 pixels. |  | decided | target `0.1.0` |
+| `ds.count-pill` | Pill's `count` variant shows a number in its tone's fill with a fine border of the same tone, in the UI font with figures of one width; its fill and border are tokens set on the pill, so they follow its tone. |  | decided | target `0.1.0` |
 
 ### `ds.tokens`
 
@@ -1475,3 +1540,23 @@ History:
 History:
 
 - 2026-11-29 · decided · [ADR 0006 · Amended 2026-11-29: the default font, and themes as built](../../docs/adr/0006-design-system.md#amended-2026-11-29-the-default-font-and-themes-as-built) · What a theme file may set must be safe to write into the page.
+
+### `ds.disclosure`
+
+- **Code:** `src/board/ds/components.js`, `src/board/ds/components.css`
+- **Related:** `ds.components`
+- **Why:** The Board and the drawer drew their chevrons differently; one drawing keeps them the same.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0006 · Amended 2026-11-30: a disclosure chevron, a count pill and icon sizes](../../docs/adr/0006-design-system.md#amended-2026-11-30-a-disclosure-chevron-a-count-pill-and-icon-sizes) · The Board and the drawer drew their chevrons differently; one drawing keeps them the same.
+
+### `ds.count-pill`
+
+- **Code:** `src/board/ds/components.css`, `src/board/ds/tokens.css`
+- **Related:** `ds.components`
+- **Why:** Every count that stands out, on the Board, in the drawer and on the rail, looks the same.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0006 · Amended 2026-11-30: a disclosure chevron, a count pill and icon sizes](../../docs/adr/0006-design-system.md#amended-2026-11-30-a-disclosure-chevron-a-count-pill-and-icon-sizes) · Every count that stands out, on the Board, in the drawer and on the rail, looks the same.

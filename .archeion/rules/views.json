@@ -361,7 +361,7 @@
   },
   {
     "id": "view.drawer",
-    "statement": "Filters sit in a drawer on the left that minimises to a rail showing how many filters are active: one per chosen concept, one for a keyword, and one when the status set isn't the default.",
+    "statement": "Filters sit in a drawer on the left that minimises to a rail showing how many filter items are active: the total of the drawer's section badges, each status turned on, each concept chosen, a keyword and a Health check.",
     "status": "decided",
     "target": "0.1.0",
     "events": [
@@ -370,6 +370,13 @@
         "date": "2026-11-29",
         "ref": "adr/0008#4-the-filter-drawer",
         "why": "Filters stay one click away without taking the main column's width."
+      },
+      {
+        "type": "amended",
+        "date": "2026-11-30",
+        "ref": "adr/0008#amended-2026-11-30-the-filter-drawer",
+        "why": "The rail ignored the default statuses, so it disagreed with the drawer's own badges; one count for both can't drift.",
+        "prev": "Filters sit in a drawer on the left that minimises to a rail showing how many filters are active: one per chosen concept, one for a keyword, and one when the status set isn't the default."
       }
     ]
   },
@@ -417,7 +424,7 @@
   },
   {
     "id": "view.panel-sections",
-    "statement": "The rule panel shows, in order: History (each event with its why and source, and the wording before each amendment), Related, Connected (by link kind, at most 24 per kind), Keywords and Sources.",
+    "statement": "The rule panel shows the rule's facts in a card of their own, then, in order: History (each event with the Timeline's mark for its type, its why and source, and the wording before each amendment, then \"Show in timeline\"), Related, Connected (by link kind, at most 24 per kind), Keywords and Sources.",
     "status": "decided",
     "target": "0.1.0",
     "events": [
@@ -426,6 +433,13 @@
         "date": "2026-11-29",
         "ref": "adr/0008#5-the-rule-panel",
         "why": "Everything known about one rule in one place, with its story first."
+      },
+      {
+        "type": "amended",
+        "date": "2026-11-30",
+        "ref": "adr/0008#amended-2026-11-30-the-rule-panel-and-the-timeline",
+        "why": "The facts ran into the statement and the History; the History's marks now match the Timeline's, so one event looks the same wherever it's shown.",
+        "prev": "The rule panel shows, in order: History (each event with its why and source, and the wording before each amendment), Related, Connected (by link kind, at most 24 per kind), Keywords and Sources."
       }
     ]
   },
@@ -445,7 +459,7 @@
   },
   {
     "id": "view.board",
-    "statement": "The Board shows concepts as collapsible columns, remembered where the browser allows, and rules as cards, each card with its status, its values as code and a \"changed since\" mark.",
+    "statement": "The Board shows concepts as collapsible columns, every one collapsed at first and the open ones remembered where the browser allows, laid out as masonry in columns at least 22rem wide; rules are cards, each with its status, its values as code and a \"changed since\" mark.",
     "status": "decided",
     "target": "0.1.0",
     "events": [
@@ -461,6 +475,13 @@
         "ref": "adr/0008#clarified-2026-11-29-the-shell-search-and-the-board-as-built",
         "why": "Collapsed columns stay so while the page is open, and across visits where the browser allows.",
         "prev": "The Board shows concepts as collapsible columns and rules as cards, each card with its status, its values as code and a \"changed since\" mark."
+      },
+      {
+        "type": "amended",
+        "date": "2026-11-30",
+        "ref": "adr/0008#amended-2026-11-30-the-boards-headers-and-layout",
+        "why": "Opened all at once the Board was a wall of cards; collapsed, a first visit shows the whole registry at a glance.",
+        "prev": "The Board shows concepts as collapsible columns, remembered where the browser allows, and rules as cards, each card with its status, its values as code and a \"changed since\" mark."
       }
     ]
   },
@@ -741,6 +762,96 @@
         "date": "2026-11-29",
         "ref": "adr/0008#clarified-2026-11-29-timeline-as-built",
         "why": "The maintainer's feedback on the live page: one rule at a time, and a counter that never crowds the marks."
+      }
+    ]
+  },
+  {
+    "id": "view.board-headers",
+    "statement": "A Board concept's header shows its shown rules by status, each status's mark and count for the statuses present, then its total as a count badge, with a chevron that points right when closed and down when open.",
+    "related": ["view.board", "ds.count-pill", "ds.disclosure"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-30",
+        "ref": "adr/0008#amended-2026-11-30-the-boards-headers-and-layout",
+        "why": "A collapsed concept still tells the reader what's in it, and the total stands out from the breakdown."
+      }
+    ]
+  },
+  {
+    "id": "view.drawer-sections",
+    "statement": "The drawer's sections are accordions with the Board's header and a badge of each section's active filters, hidden at 0; Status and Concepts start open, Keywords and Health closed, and each section's state is remembered where the browser allows.",
+    "related": ["view.drawer", "view.board-headers"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-30",
+        "ref": "adr/0008#amended-2026-11-30-the-filter-drawer",
+        "why": "The sections used most stay open, the long ones fold away, and each says how much it filters while folded."
+      }
+    ]
+  },
+  {
+    "id": "view.facet-counts",
+    "statement": "A concept's count in the drawer is the number of rules choosing it would show, given every other filter, the search and As of, and a status's count is the same given the other filters; a concept no rule would match stays listed, faded.",
+    "related": ["view.drawer", "view.status-filter"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-30",
+        "ref": "adr/0008#amended-2026-11-30-the-filter-drawer",
+        "why": "A concept's full total said nothing about what picking it would show once a keyword or a search was set."
+      }
+    ]
+  },
+  {
+    "id": "view.show-in-timeline",
+    "statement": "\"Show in timeline\", under the last event in the rule panel, opens the Timeline grid in Events mode with the rule selected and the panel kept on it, switches the range to All when it shows none of the rule's events, and scrolls every event into view, or the most recent when they don't fit.",
+    "related": ["view.panel-sections", "view.timeline"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-30",
+        "ref": "adr/0008#amended-2026-11-30-the-rule-panel-and-the-timeline",
+        "why": "A rule's history reads as a list in the panel and as a pattern on the Timeline; one step takes the reader from one to the other."
+      }
+    ]
+  },
+  {
+    "id": "view.timeline-band",
+    "statement": "While a rule is selected on the Timeline, its concept's row carries a faint band of the accent, and the row's day dividers take the same tint so they keep their contrast.",
+    "related": ["view.timeline-cells"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-30",
+        "ref": "adr/0008#amended-2026-11-30-the-rule-panel-and-the-timeline",
+        "why": "With the other marks faded, the band shows at a glance which row the selected rule lives in."
+      }
+    ]
+  },
+  {
+    "id": "view.no-page-scroll",
+    "statement": "The shell fills the window and only its panes scroll; each pane is the containing block of anything placed absolutely inside it, and the smoke test checks that the page itself never scrolls.",
+    "related": ["view.page-stays"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-30",
+        "ref": "adr/0008#clarified-2026-11-30-the-page-never-scrolls-as-a-whole",
+        "why": "Labels placed against the page made a long open Board scroll the whole shell away; the shell was always meant to fill the window."
       }
     ]
   }

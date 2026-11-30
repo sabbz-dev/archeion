@@ -449,5 +449,37 @@
         "why": "What a theme file may set must be safe to write into the page."
       }
     ]
+  },
+  {
+    "id": "ds.disclosure",
+    "statement": "`Chevron` is the one stroked line chevron for every disclosure and collapse control, and `Disclose` places it in a button with `aria-expanded`, pointing right when closed and down when open, centred on the header's capitals; its size is `--ar-icon-m`, 20 pixels.",
+    "code": ["src/board/ds/components.js", "src/board/ds/components.css"],
+    "related": ["ds.components"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-30",
+        "ref": "adr/0006#amended-2026-11-30-a-disclosure-chevron-a-count-pill-and-icon-sizes",
+        "why": "The Board and the drawer drew their chevrons differently; one drawing keeps them the same."
+      }
+    ]
+  },
+  {
+    "id": "ds.count-pill",
+    "statement": "Pill's `count` variant shows a number in its tone's fill with a fine border of the same tone, in the UI font with figures of one width; its fill and border are tokens set on the pill, so they follow its tone.",
+    "code": ["src/board/ds/components.css", "src/board/ds/tokens.css"],
+    "related": ["ds.components"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-30",
+        "ref": "adr/0006#amended-2026-11-30-a-disclosure-chevron-a-count-pill-and-icon-sizes",
+        "why": "Every count that stands out, on the Board, in the drawer and on the rail, looks the same."
+      }
+    ]
   }
 ]
