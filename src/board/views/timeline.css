@@ -80,6 +80,14 @@
   .ar-timeline-grid tbody tr:has(.ar-timeline-mark[aria-current='true']) > th {
     background: linear-gradient(var(--ar-timeline-band), var(--ar-timeline-band)), var(--ar-bg);
   }
+  /* The row's dividers take the band's tint too, so they keep their contrast; a release
+     day's line keeps its own colour. */
+  .ar-timeline-grid tbody tr:has(.ar-timeline-mark[aria-current='true']) > td {
+    border-bottom-color: var(--ar-timeline-band-line);
+  }
+  .ar-timeline-grid tbody tr:has(.ar-timeline-mark[aria-current='true']) > td:not([data-release]) {
+    border-left-color: var(--ar-timeline-band-line);
+  }
   /* A cell is at least a lane high and grows when its marks need a "+n" row. */
   .ar-timeline-grid td {
     position: relative;

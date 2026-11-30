@@ -81,9 +81,21 @@
     --ar-changes-max: 56rem;
     --ar-concept-radius: var(--ar-radius-l);
     --ar-board-col: 22rem;
-    /* The Timeline's band across the selected rule's concept row: a translucent tint, so
-       the hatching of later days shows through it. Tune or remove it here. */
-    --ar-timeline-band: color-mix(in srgb, var(--ar-accent) 8%, transparent);
+    /* The Timeline's band across the selected rule's concept row: a translucent tint of the
+       accent, so the hatching of later days shows through it. Its strength is the one knob:
+       the row's day dividers take the same tint, so they keep their contrast with the
+       banded cells (an untinted divider all but vanished on the light band). */
+    --ar-timeline-band-mix: 8%;
+    --ar-timeline-band: color-mix(
+      in srgb,
+      var(--ar-accent) var(--ar-timeline-band-mix),
+      transparent
+    );
+    --ar-timeline-band-line: color-mix(
+      in srgb,
+      var(--ar-accent) var(--ar-timeline-band-mix),
+      var(--ar-line)
+    );
     /* A disclosure chevron: a column's open/close and the filter drawer's minimise. */
     --ar-chevron: var(--ar-icon-m);
     --ar-chevron-stroke: var(--ar-symbol-stroke);
