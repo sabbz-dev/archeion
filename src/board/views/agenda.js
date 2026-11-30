@@ -2,18 +2,26 @@
 // that pass the filters, newest first, grouped by day or by release, in pages. By
 // release lists only the releases with events in the range, and marks one whose
 // events run past either end of the range "partly in range".
-// Each group is an accordion, collapsed by default; its header counts its events by
-// type and in all. The open groups are remembered, per grouping, like the Board's
-// open concepts. Each row opens its rule in the panel; j and k step through the rules
-// of the open groups in the order their first event is listed.
+// Pages: By day shows one calendar month at a time (the newest by default); By release
+// shows up to MAX_GROUPS releases at a time. A pager in the head steps through them
+// (`,` and `.` too). Each group is an accordion, collapsed by default; its header counts
+// its events by type and in all, and an open group shows its events GROUP_PAGE at a time
+// with a pager of its own. The open groups are remembered, per grouping, like the
+// Board's open concepts. Each row opens its rule in the panel; j and k step through the
+// rules of the events shown, in the order their first event is listed.
 (() => {
-  /** Groups shown before "Show more", and how many each press adds. */
-  const PAGE = 60; // literal-ok: a list length, not a size
+  /** The most groups a page holds: a month's days, or as many releases. */
+  const MAX_GROUPS = 31; // literal-ok: a list length, not a size
+  /** The events an open group shows at a time. */
+  const GROUP_PAGE = 25; // literal-ok: a list length, not a size
   let group = null;
-  let limit = PAGE;
-  /** What the list was last drawn for; a change starts again at the first page. */
+  /** The page shown: a month ('2026-11') by day, a page index by release. */
+  const page = { day: null, release: 0 };
+  /** Each open group's own page of events, by group key; forgotten when the list changes. */
+  let groupPage = new Map();
+  /** What the list was last drawn for; a change forgets the groups' own pages. */
   let drawnFor = '';
-  /** Set when the list starts again at its first page, so mount() scrolls back to the top. */
+  /** Set when the page changes, so mount() scrolls back to the top. */
   let restarted = false;
   /** The open groups, by grouping; kept in memory, and remembered where the browser allows. */
   const opened = {};
@@ -36,6 +44,9 @@
   const groupOf = (ctx) =>
     (group ??= ctx.load('ar-agenda-group') === 'release' ? 'release' : 'day');
   const UNRELEASED = 'unreleased';
+  const monthOf = (day) => day.slice(0, 7); // literal-ok: 'YYYY-MM' of an ISO date
+  const monthName = (m) =>
+    new Date(m + '-01T00:00:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
 
   /** Every event of the filtered rules, newest first. */
   function eventsOf(ctx) {
@@ -68,14 +79,66 @@
     return groups;
   }
 
+  /**
+   * The pages of the grouped events, newest first: [{ id, groups }]. By day, one per
+   * month with events; by release, MAX_GROUPS releases each.
+   */
+  function pagesOf(g, groups) {
+    const pages = [];
+    if (g === 'day') {
+      for (const x of groups) {
+        const id = monthOf(x.k);
+        if (!pages.length || pages[pages.length - 1].id !== id) pages.push({ id, groups: [] });
+        pages[pages.length - 1].groups.push(x);
+      }
+    } else
+      for (let i = 0; i < groups.length; i += MAX_GROUPS)
+        pages.push({ id: pages.length, groups: groups.slice(i, i + MAX_GROUPS) });
+    return pages;
+  }
+
+  /** The page shown, falling back to the newest when the one shown has gone. */
+  function current(ctx) {
+    const g = groupOf(ctx);
+    const pages = pagesOf(g, groupsOf(ctx, g, eventsOf(ctx)));
+    let i = pages.findIndex((p) => p.id === page[g]);
+    if (i < 0) {
+      i = 0;
+      page[g] = pages.length ? pages[0].id : null;
+    }
+    return { g, pages, i };
+  }
+
+  /** Moves to the page `by` steps older (1) or newer (-1); false at either end. */
+  function step(ctx, by) {
+    const { g, pages, i } = current(ctx);
+    const to = pages[i + by];
+    if (!to) return false;
+    page[g] = to.id;
+    restarted = true;
+    return true;
+  }
+
+  const groupName = (ctx, g, k) =>
+    g === 'day' ? ctx.fmtLong(k) : k === UNRELEASED ? 'Not released yet' : ctx.refLabel(k);
+
   Rules.view({
     id: 'agenda',
     label: 'Agenda',
     key: '2',
     order: 20, // literal-ok: tab order
     head(ctx) {
-      const g = groupOf(ctx);
+      const { g, pages, i } = current(ctx);
       const n = eventsOf(ctx).length;
+      const p = pages[i];
+      // Newest pages come first, so "previous" (older) goes forward through the list.
+      const text = !p
+        ? 'No events'
+        : g === 'day'
+          ? monthName(p.id)
+          : p.groups.length === 1
+            ? groupName(ctx, g, p.groups[0].k)
+            : `${groupName(ctx, g, p.groups[0].k)} – ${groupName(ctx, g, p.groups[p.groups.length - 1].k)}`;
       return {
         sub: `${n} event${n === 1 ? '' : 's'}`,
         controls: AR.html`${AR.Tabs({
@@ -87,6 +150,13 @@
           role: 'radio',
           key: 'g',
           label: 'Group the events',
+        })}${AR.Pager({
+          label: g === 'day' ? 'Month' : 'Releases',
+          text,
+          title: pages.length ? `Page ${i + 1} of ${pages.length}` : null,
+          prev: pages[i + 1] ? { 'data-act': 'agenda-older' } : null,
+          next: i > 0 ? { 'data-act': 'agenda-newer' } : null,
+          keys: ', .',
         })}${AR.Button({
           label: openSet(ctx, g).size ? 'Collapse all' : 'Expand all',
           attrs: { 'data-act': 'agenda-collapse-all' },
@@ -95,14 +165,13 @@
     },
     render(ctx) {
       const { html, md } = AR;
-      const g = groupOf(ctx);
+      const { g, pages, i } = current(ctx);
       const opens = openSet(ctx, g);
       const evs = eventsOf(ctx);
       const key = [g, ctx.state.query, ctx.range.from, ctx.range.to, evs.length].join('|');
       if (key !== drawnFor) {
-        restarted = drawnFor !== '';
         drawnFor = key;
-        limit = PAGE;
+        groupPage = new Map();
       }
       if (!evs.length) {
         ctx.setOrder([]);
@@ -111,13 +180,16 @@
         </div>`;
       }
       const RELEASES = releasesOf(ctx.allRules);
-      const all = groupsOf(ctx, g, evs);
-      const shown = all.slice(0, limit);
+      const shown = pages[i].groups.map(({ k, rows }) => {
+        const last = Math.max(0, Math.ceil(rows.length / GROUP_PAGE) - 1);
+        const at = Math.min(groupPage.get(k) || 0, last);
+        return { k, rows, at, last, visible: rows.slice(at * GROUP_PAGE, (at + 1) * GROUP_PAGE) };
+      });
       const order = [];
       const seen = new Set();
-      for (const { k, rows } of shown)
+      for (const { k, visible } of shown)
         if (opens.has(k))
-          for (const { r } of rows)
+          for (const { r } of visible)
             if (!seen.has(r.id)) {
               seen.add(r.id);
               order.push(r.id);
@@ -127,9 +199,9 @@
       // when that stretch reaches past either end of the range, the group is partly in it.
       const partly = (k) => {
         if (g === 'day' || !ctx.range.on) return false;
-        const i = k === UNRELEASED ? RELEASES.length : RELEASES.findIndex((x) => x.tag === k);
-        const lo = i > 0 ? AR.range.addDays(RELEASES[i - 1].date, 1) : ctx.range.first;
-        const hi = i < RELEASES.length ? RELEASES[i].date : ctx.range.last;
+        const j = k === UNRELEASED ? RELEASES.length : RELEASES.findIndex((x) => x.tag === k);
+        const lo = j > 0 ? AR.range.addDays(RELEASES[j - 1].date, 1) : ctx.range.first;
+        const hi = j < RELEASES.length ? RELEASES[j].date : ctx.range.last;
         return lo < ctx.range.from || hi > ctx.range.to;
       };
       const title = (k) => {
@@ -178,38 +250,40 @@
             <span class="ar-agenda-why">${md(e.why)}</span>
           </span>
         </button>`;
-      const left = all.length - shown.length;
-      const unit = g === 'day' ? 'days' : 'releases';
+      /** An open group's own pager, under its events, when they run past one page. */
+      const groupPager = ({ k, rows, at, last }) =>
+        last
+          ? html`<div class="ar-agenda-pager">
+              ${AR.Pager({
+                label: `Events of ${groupName(ctx, g, k)}`,
+                text: `${at * GROUP_PAGE + 1}–${Math.min(rows.length, (at + 1) * GROUP_PAGE)} of ${rows.length}`,
+                prev: at > 0 ? { 'data-agenda-page': k, 'data-to': at - 1 } : null,
+                next: at < last ? { 'data-agenda-page': k, 'data-to': at + 1 } : null,
+              })}
+            </div>`
+          : '';
       return html`<div class="ar-agenda">
-        ${shown.map(({ k, rows }) => {
-          const open = opens.has(k);
-          const name = g === 'day' ? ctx.fmtLong(k) : k === UNRELEASED ? 'Not released yet' : k;
-          return html`<section class="ar-agenda-group" aria-label="${name}">
+        ${shown.map((x) => {
+          const open = opens.has(x.k);
+          return html`<section class="ar-agenda-group" aria-label="${groupName(ctx, g, x.k)}">
             <h3 class="ar-agenda-head">
               <button
                 type="button"
                 class="ar-agenda-toggle"
-                data-agenda-open="${k}"
+                data-agenda-open="${x.k}"
                 aria-expanded="${String(open)}"
               >
-                ${AR.Disclose()}<span class="ar-agenda-name">${title(k)}</span
-                >${byType(rows)}${AR.Pill({
-                  text: String(rows.length),
+                ${AR.Disclose()}<span class="ar-agenda-name">${title(x.k)}</span
+                >${byType(x.rows)}${AR.Pill({
+                  text: String(x.rows.length),
                   tone: 'accent',
                   variant: 'count',
                 })}
               </button>
             </h3>
-            ${open ? rows.map(row) : ''}
+            ${open ? html`${x.visible.map(row)}${groupPager(x)}` : ''}
           </section>`;
         })}
-        ${
-          left > 0
-            ? html`<button type="button" class="ar-agenda-more" data-act="agenda-more">
-                Show ${Math.min(PAGE, left)} more of ${left} ${unit}
-              </button>`
-            : ''
-        }
       </div>`;
     },
     mount() {
@@ -218,11 +292,17 @@
       const body = document.getElementById('view');
       if (body) body.scrollTop = 0;
     },
+    onKey(e, ctx) {
+      if (e.key !== ',' && e.key !== '.') return false;
+      if (step(ctx, e.key === ',' ? 1 : -1)) ctx.render();
+      return true;
+    },
     onClick(e, ctx) {
       const b = e.target.closest('[data-g]');
       if (b) {
         group = b.dataset.g;
         ctx.save('ar-agenda-group', group);
+        restarted = true;
         ctx.render();
         return true;
       }
@@ -239,19 +319,32 @@
         again?.focus();
         return true;
       }
+      const gp = e.target.closest('[data-agenda-page]');
+      if (gp) {
+        const k = gp.dataset.agendaPage;
+        groupPage.set(k, Number(gp.dataset.to));
+        ctx.render();
+        // Keep the group's header in view, so its next page starts where the reader is.
+        const again = document.querySelector(`[data-agenda-open="${CSS.escape(k)}"]`);
+        again?.scrollIntoView({ block: 'nearest' });
+        const btn = document.querySelector(
+          `[data-agenda-page="${CSS.escape(k)}"][data-dir="${gp.dataset.dir}"]:not(:disabled)`,
+        );
+        (btn || again)?.focus();
+        return true;
+      }
       if (e.target.closest('[data-act="agenda-collapse-all"]')) {
-        const g = groupOf(ctx);
+        // Expand all opens the groups on the page shown; Collapse all closes every group.
+        const { g, pages, i } = current(ctx);
         const set = openSet(ctx, g);
-        const keys = set.size ? [] : groupsOf(ctx, g, eventsOf(ctx)).map((x) => x.k);
+        const keys = set.size || !pages[i] ? [] : pages[i].groups.map((x) => x.k);
         set.clear();
         for (const k of keys) set.add(k);
         remember(ctx, g);
         return true;
       }
-      if (e.target.closest('[data-act="agenda-more"]')) {
-        limit += PAGE;
-        return true;
-      }
+      if (e.target.closest('[data-act="agenda-older"]')) return step(ctx, 1);
+      if (e.target.closest('[data-act="agenda-newer"]')) return step(ctx, -1);
       return false;
     },
   });

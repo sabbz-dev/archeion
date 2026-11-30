@@ -159,6 +159,40 @@
    */
   const Disclose = () => html`<span class="ar-disclose" aria-hidden="true">${Chevron()}</span>`;
 
+  /**
+   * Pager: steps through pages. { label (the group's name), text (what the page shows,
+   * e.g. "November 2026" or "1–25 of 844"), title?, prev and next: the attributes of each
+   * button (null for none, which disables it), keys? (its shortcuts, e.g. ', .') }. Two
+   * icon Buttons around the page's name, at the one control size.
+   */
+  const Pager = ({ label, text, title, prev, next, keys }) => {
+    const [kp, kn] = (keys || '').split(' ');
+    const step = (dir, a, name, key) =>
+      html`<button
+        type="button"
+        class="ar-button ar-pager-step"
+        data-icon
+        data-dir="${dir}"
+        ${attrs({
+          ...(a || {}),
+          disabled: !a,
+          'aria-label': name,
+          title: key ? `${name} (${key})` : name,
+          'aria-keyshortcuts': key || null,
+        })}
+      >
+        ${Chevron()}
+      </button>`;
+    return html`<div class="ar-pager" role="group" aria-label="${label}">
+      ${step('prev', prev, 'Previous page', kp)}<span
+        class="ar-pager-text"
+        aria-live="polite"
+        ${attrs({ title: title || null })}
+        >${text}</span
+      >${step('next', next, 'Next page', kn)}
+    </div>`;
+  };
+
   /** Kbd: a key, as shown in shortcut lists. */
   const Kbd = ({ key }) => html`<kbd class="ar-kbd">${key}</kbd>`;
 
@@ -453,6 +487,7 @@
     Button,
     Chevron,
     Disclose,
+    Pager,
     Kbd,
     Chip,
     Card,

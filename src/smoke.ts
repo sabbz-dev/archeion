@@ -502,6 +502,62 @@ async function agendaRuns(tab: Page, fail: (f: string) => void): Promise<void> {
   await tab.keyboard.press('Escape');
   await heads.first().click();
   if ((await rows.count()) !== 0) fail("an Agenda group's header didn't close it");
+  await agendaPages(tab, fail);
+}
+
+/** The most groups an Agenda page holds, and the events an open group shows at a time. */
+const AGENDA_GROUPS = 31;
+const AGENDA_GROUP_PAGE = 25;
+
+/**
+ * The Agenda's pages: by day a page is one month (at most 31 days), by release at most 31
+ * releases; with every group open, none shows more than a page of events, and a group's
+ * own pager steps to its next events; `,` and `.` step the head's pager.
+ */
+async function agendaPages(tab: Page, fail: (f: string) => void): Promise<void> {
+  const groups = tab.locator('.ar-agenda-group');
+  for (const g of ['day', 'release']) {
+    await tab.click(`[data-g="${g}"]`);
+    const n = await groups.count();
+    if (n > AGENDA_GROUPS) fail(`an Agenda page by ${g} has ${n} groups`);
+    if (g === 'day') {
+      const months = await tab.$$eval('[data-agenda-open]', (els) => [
+        ...new Set(els.map((e) => e.getAttribute('data-agenda-open')?.slice(0, 7))),
+      ]);
+      if (months.length !== 1) fail(`an Agenda page by day spans ${months.join(', ')}`);
+    }
+    await tab.click('[data-act="agenda-collapse-all"]');
+    const per = await tab.$$eval('.ar-agenda-group', (els) =>
+      els.map((e) => e.querySelectorAll('.ar-agenda-row').length),
+    );
+    if (per.some((x) => x === 0)) fail(`Expand all left an Agenda group by ${g} closed`);
+    if (per.some((x) => x > AGENDA_GROUP_PAGE))
+      fail(`an open Agenda group by ${g} shows ${Math.max(...per)} events`);
+    const step = tab.locator('.ar-agenda-pager [data-dir="next"]:not(:disabled)').first();
+    if (await step.count()) {
+      const key = (await step.getAttribute('data-agenda-page')) ?? '';
+      const text = tab
+        .locator('.ar-agenda-pager', { has: tab.locator(`[data-agenda-page="${key}"]`) })
+        .locator('.ar-pager-text');
+      const before = await text.innerText();
+      await step.click();
+      if ((await text.innerText()) === before) fail(`an Agenda group's pager by ${g} didn't move`);
+      const rowsNow = await tab.$$eval('.ar-agenda-group', (els) =>
+        Math.max(...els.map((e) => e.querySelectorAll('.ar-agenda-row').length)),
+      );
+      if (rowsNow > AGENDA_GROUP_PAGE) fail(`an Agenda group's next page shows ${rowsNow} events`);
+    }
+    const label = () => tab.locator('#col-head .ar-pager-text').innerText();
+    const was = await label();
+    const older = await tab.locator('#col-head [data-act="agenda-older"]').count();
+    await tab.locator('#col-head').click({ position: { x: 1, y: 1 } });
+    await tab.keyboard.press(',');
+    if (older && (await label()) === was) fail(`, didn't step the Agenda by ${g} to an older page`);
+    if (older) await tab.keyboard.press('.');
+    if ((await label()) !== was) fail(`. didn't step the Agenda by ${g} back`);
+    await tab.click('[data-act="agenda-collapse-all"]');
+  }
+  await tab.click('[data-g="day"]');
 }
 
 /**

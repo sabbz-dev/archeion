@@ -841,6 +841,39 @@
     padding-inline: 0;
   }
 
+  /* Pager: previous and next icon Buttons around the page's name, at the control size. */
+  .ar-pager {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ar-space-2);
+    min-width: 0;
+  }
+  .ar-pager-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--ar-text-s);
+    font-weight: var(--ar-weight-medium);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+  /* The chevron takes one text line, so a step is as tall as a text Button. */
+  .ar-pager-step .ar-chevron {
+    width: 1lh;
+    height: 1lh;
+  }
+  .ar-pager-step[data-dir='prev'] .ar-chevron {
+    transform: rotate(180deg);
+  }
+  .ar-button:disabled {
+    cursor: default;
+    opacity: var(--ar-disabled-opacity);
+  }
+  .ar-button:disabled:hover {
+    background: var(--ar-surface);
+  }
+
   /* Chevron: a stroked line chevron, in the current colour. */
   .ar-chevron {
     width: var(--ar-chevron);

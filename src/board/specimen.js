@@ -384,6 +384,28 @@ Rules.view({
           }),
         ),
         section(
+          'Pager',
+          AR.Cluster({
+            gap: '6',
+            children: [
+              AR.Pager({
+                label: 'Sample months',
+                text: 'November 2026',
+                title: 'Page 1 of 3',
+                prev: { 'data-specimen-page': 'older' },
+                next: null,
+                keys: ', .',
+              }),
+              AR.Pager({
+                label: 'Sample events',
+                text: '26–50 of 844',
+                prev: { 'data-specimen-page': 'first' },
+                next: { 'data-specimen-page': 'third' },
+              }),
+            ],
+          }),
+        ),
+        section(
           'Pills and dots',
           AR.Cluster({
             gap: '3',

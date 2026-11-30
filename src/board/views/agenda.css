@@ -141,19 +141,16 @@
   .ar-agenda-why p {
     margin: 0;
   }
-  .ar-agenda-more {
-    width: 100%;
-    padding: var(--ar-space-4);
-    font: inherit;
-    color: var(--ar-accent);
+  /* An open group's own pager, under its events, at the row's end. */
+  .ar-agenda-pager {
+    display: flex;
+    justify-content: flex-end;
+    padding: var(--ar-space-3) var(--ar-space-6);
     background: var(--ar-sunk);
-    border: 0;
-    cursor: pointer;
-  }
-  .ar-agenda-more:hover {
-    background: var(--ar-hover);
+    border-bottom: var(--ar-hairline) solid var(--ar-line);
   }
   @media (max-width: 760px) {
+    .ar-agenda-pager,
     .ar-agenda-toggle,
     .ar-agenda-row {
       padding-inline: var(--ar-space-4);

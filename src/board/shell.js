@@ -528,6 +528,7 @@ const Rules = (() => {
       ['← → ↑ ↓', 'On a focused chart: move between rules or cells'],
       ['Enter', 'On a chart: open what the cursor is on'],
       ['[ ]', 'The range: move its end a step earlier or later'],
+      [', .', 'On the Agenda: the earlier or later page (a month, or a set of releases)'],
       [
         '← → Home End',
         'On a range handle: a step, Shift for the next release, the first or last day',

@@ -151,6 +151,8 @@
     --ar-kbd-radius: var(--ar-radius-s);
     --ar-later-opacity: 0.55;
     --ar-dim-opacity: 0.72;
+    /* A control that does nothing here (a pager at its first or last page). */
+    --ar-disabled-opacity: 0.4;
     --ar-gutter: max(var(--ar-space-6), env(safe-area-inset-left, 0px));
     --ar-gutter-end: max(var(--ar-space-6), env(safe-area-inset-right, 0px));
 
