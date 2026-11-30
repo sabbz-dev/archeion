@@ -22,7 +22,7 @@
 const Rules = (() => {
   const { html, md, attrs } = AR;
   const DATA = /*RULES_DATA*/ null || {
-    config: { title: 'Rules', rulesDir: 'docs/rules', modes: ['light', 'dark'] },
+    config: { title: 'Archeion', rulesDir: 'docs/rules', modes: ['light', 'dark'] },
     concepts: [],
     rules: [],
     refs: {},

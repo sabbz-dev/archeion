@@ -44,7 +44,7 @@ Everything lives in one folder, `.archeion/` by default ([ADR 0002](docs/adr/000
 
 ```
 .archeion/
-  archeion.json   config (title, ADR folder, other source folders, GitHub repo); it also marks the folder
+  archeion.json   config (project name, ADR folder, other source folders, GitHub repo); it also marks the folder
   theme.json      optional: the page's look, so it matches your own docs
   rules/          the registry and its generated README.md
   state.json      the commit the registry matches the ADRs as of

@@ -59,6 +59,7 @@
     white-space: nowrap;
   }
   .ar-shell-brand b {
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     font-weight: var(--ar-weight-bold);
@@ -797,15 +798,15 @@
     .ar-shell-brand span {
       display: none;
     }
+    /* The page's name takes a line of its own, so the tools beside it can't squeeze it
+       away; it is cut short only when it is wider than the screen. */
     .ar-shell-brand {
-      flex: 1;
+      flex: 1 0 100%;
       min-width: 0;
     }
     .ar-shell-tools {
       gap: var(--ar-space-2);
-    }
-    .ar-tabs[data-variant='line'] .ar-tabs-key {
-      display: none;
+      margin-left: 0;
     }
     .ar-shell-search {
       order: 3;
@@ -816,14 +817,17 @@
       gap: 0 var(--ar-space-5);
       padding-block: 0;
     }
+    /* The tabs sit on a rule of their own, as they do on the top bar's edge on a wide
+       screen, so the selected tab's underline doesn't touch the As of row below. */
     #tabs {
       flex-basis: 100%;
       min-height: var(--ar-bar-row2);
+      border-bottom: var(--ar-hairline) solid var(--ar-border);
     }
     .ar-shell-asof {
       margin-left: 0;
       flex-basis: 100%;
-      padding-bottom: var(--ar-space-4);
+      padding-block: var(--ar-space-2) var(--ar-space-4);
     }
     .ar-shell-asof input[type='range'] {
       flex: 1;

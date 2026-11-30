@@ -752,11 +752,6 @@
     color: var(--ar-fg);
     border-bottom-color: var(--ar-accent);
   }
-  .ar-tabs-key {
-    font-family: var(--ar-font-mono);
-    font-size: var(--ar-text-xs);
-    color: var(--ar-faint);
-  }
 
   /* Mark: a status by shape and colour together. */
   .ar-mark {

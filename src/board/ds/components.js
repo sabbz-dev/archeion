@@ -67,7 +67,8 @@
    * Tabs: { items: [{ id, label, key?, controls?, title? }], selected, label,
    * role: 'tab' | 'radio', key: the data attribute that carries each id (default
    * 'view'), idPrefix, variant: 'line' for a tab bar underlined like the page's own }.
-   * An item's `key` is the keyboard shortcut shown beside its label.
+   * An item's `key` is its keyboard shortcut: not drawn beside the label, but named in
+   * its tooltip ("Board (1)") and in `aria-keyshortcuts`.
    */
   function Tabs({ items, selected, label, role = 'tab', key = 'view', idPrefix, variant }) {
     return html`<div
@@ -88,10 +89,11 @@
               ['data-' + key]: it.id,
               'aria-selected': String(it.id === selected),
               'aria-controls': it.controls || null,
-              title: it.title || null,
+              title: it.title || (it.key ? `${it.label} (${it.key})` : null),
+              'aria-keyshortcuts': it.key || null,
             })}
           >
-            ${it.label}${it.key ? html`<span class="ar-tabs-key" aria-hidden="true">${it.key}</span>` : ''}
+            ${it.label}
           </button>`,
       )}
     </div>`;

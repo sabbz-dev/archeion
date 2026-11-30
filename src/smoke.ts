@@ -142,6 +142,15 @@ async function shellRuns(tab: Page, width: number, fail: (f: string) => void): P
     if ((await drawer()) !== 'min') fail("Escape didn't close the drawer");
   }
 
+  // A tab names its shortcut in its tooltip and aria-keyshortcuts, not beside its label.
+  const first = tab.locator('#tabs [role="tab"]').first();
+  if ((await first.getAttribute('aria-keyshortcuts')) !== '1')
+    fail("the first tab doesn't declare its shortcut, 1");
+  if (!(await first.getAttribute('title'))?.endsWith('(1)'))
+    fail("the first tab's tooltip doesn't name its shortcut");
+  if (/\d/.test((await first.innerText()).trim()))
+    fail('a tab still shows its key beside its label');
+
   if ((await tab.locator('#asof').count()) === 1) {
     // The slider stays put while As of moves: the buttons that appear sit in front of it.
     const sliderBox = async () => {
