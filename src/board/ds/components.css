@@ -897,6 +897,37 @@
       display: flex;
     }
   }
+  /* Page size: a native select boxed like a Button (one text line, a Button's padding
+     and border), then its unit, which narrow screens drop. */
+  .ar-pager-size {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ar-space-2);
+    margin-inline-end: var(--ar-space-3);
+    color: var(--ar-muted);
+    font-size: var(--ar-text-s);
+    white-space: nowrap;
+  }
+  .ar-pager-select {
+    font: inherit;
+    line-height: var(--ar-leading);
+    height: calc(1lh + 2 * var(--ar-space-2) + 2 * var(--ar-hairline));
+    padding: 0 var(--ar-space-2);
+    color: var(--ar-fg);
+    background: var(--ar-surface);
+    border: var(--ar-hairline) solid var(--ar-border);
+    border-radius: var(--ar-radius-m);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+  .ar-pager-select:hover {
+    background: var(--ar-hover);
+  }
+  @media (max-width: 760px) {
+    .ar-pager-unit {
+      display: none;
+    }
+  }
   /* The chevron takes one text line, so a step is as tall as a text Button. */
   .ar-pager-step .ar-chevron {
     width: 1lh;

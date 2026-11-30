@@ -505,9 +505,13 @@ async function agendaRuns(tab: Page, fail: (f: string) => void): Promise<void> {
   await agendaPages(tab, fail);
 }
 
-/** The most groups an Agenda page holds, and the events an open group shows at a time. */
+/**
+ * The most groups an Agenda page holds, the events an open group shows at a time by
+ * default, and the smallest page size (a group with no more has no pager bar).
+ */
 const AGENDA_GROUPS = 31;
 const AGENDA_GROUP_PAGE = 25;
+const AGENDA_MIN_SIZE = 10;
 
 /**
  * The Agenda's pages: by day a page is one month (at most 31 days), by release at most 31
@@ -560,17 +564,19 @@ async function agendaPages(tab: Page, fail: (f: string) => void): Promise<void> 
         if (now !== to) fail(`page ${to} of an Agenda group by ${g} showed page ${now}`);
       }
     }
-    const lone = await tab.$$eval(
+    // A pager bar exactly when a group has more events than the smallest page size.
+    const wrong = await tab.$$eval(
       '.ar-agenda-group',
-      (els, max) =>
+      (els, min) =>
         els.filter(
           (e) =>
-            Number(e.querySelector('.ar-agenda-toggle .ar-pill')?.textContent) <= max &&
-            e.querySelector('.ar-agenda-pager'),
+            Number(e.querySelector('.ar-agenda-toggle .ar-pill')?.textContent) > min !==
+            Boolean(e.querySelector('.ar-agenda-pager')),
         ).length,
-      AGENDA_GROUP_PAGE,
+      AGENDA_MIN_SIZE,
     );
-    if (lone) fail(`${lone} Agenda group(s) by ${g} with one page show a pager`);
+    if (wrong)
+      fail(`${wrong} Agenda group(s) by ${g} have a pager bar they shouldn't, or lack one`);
     const label = () => tab.locator('#col-head .ar-pager-text').innerText();
     const was = await label();
     const older = await tab.locator('#col-head [data-act="agenda-older"]').count();
@@ -582,6 +588,61 @@ async function agendaPages(tab: Page, fail: (f: string) => void): Promise<void> 
     await tab.click('[data-act="agenda-collapse-all"]');
   }
   await tab.click('[data-g="day"]');
+  await agendaSizes(tab, fail);
+}
+
+/**
+ * The Agenda's page size: in a group with more than two pages of 10, on its second page,
+ * choosing 10 shows 10 events and lands on the page holding the first event shown, which
+ * stays in view; the choice survives a reload. Data without such a group skips it.
+ */
+async function agendaSizes(tab: Page, fail: (f: string) => void): Promise<void> {
+  const pick = async (): Promise<string | null> => {
+    for (const g of ['release', 'day']) {
+      await tab.click(`[data-g="${g}"]`);
+      await tab.click('[data-act="agenda-collapse-all"]');
+      const key = await tab.$$eval(
+        '.ar-agenda-group',
+        (els, need) =>
+          els
+            .find((e) => Number(e.querySelector('.ar-agenda-toggle .ar-pill')?.textContent) > need)
+            ?.getAttribute('data-group') ?? null,
+        AGENDA_GROUP_PAGE + AGENDA_MIN_SIZE,
+      );
+      if (key) return key;
+      await tab.click('[data-act="agenda-collapse-all"]');
+    }
+    return null;
+  };
+  const key = await pick();
+  if (!key) return;
+  const group = tab.locator(`.ar-agenda-group[data-group="${key}"]`);
+  const select = group.locator('[data-agenda-size]');
+  await group.locator('[data-dir="next"]').click();
+  const first = AGENDA_GROUP_PAGE; // the second page of 25 starts at event 25
+  await select.selectOption(String(AGENDA_MIN_SIZE));
+  const rows = await group.locator('.ar-agenda-row').count();
+  if (rows !== AGENDA_MIN_SIZE) fail(`a page size of 10 shows ${rows} events`);
+  const row = group.locator(`.ar-agenda-row[data-n="${first}"]`);
+  if ((await row.count()) === 0) fail('a new page size lost the first event shown');
+  else if (!(await row.isVisible()) || !(await row.evaluate(inView)))
+    fail('a new page size scrolled the first event shown out of view');
+  await tab.reload();
+  await tab.click('[data-view="agenda"]');
+  const kept = await tab.locator('[data-agenda-size]').first().inputValue();
+  if (kept !== String(AGENDA_MIN_SIZE)) fail(`the Agenda's page size came back as ${kept}`);
+  await tab.locator('[data-agenda-size]').first().selectOption(String(AGENDA_GROUP_PAGE));
+  await tab.click('[data-act="agenda-collapse-all"]');
+  await tab.click('[data-g="day"]');
+}
+
+/** Whether an element lies inside the view's scrolled box. */
+function inView(el: Element): boolean {
+  const view = document.getElementById('view');
+  if (!view) return false;
+  const r = el.getBoundingClientRect();
+  const v = view.getBoundingClientRect();
+  return r.bottom > v.top && r.top < v.bottom;
 }
 
 /**

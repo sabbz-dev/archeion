@@ -13,6 +13,7 @@
 //   mount?(ctx)                   after its HTML is in the page
 //   onClick?(event, ctx) → true when handled
 //   onKey?(event, ctx) → true when handled (chart keyboard paths, `t` for a table)
+//   onChange?(event, ctx) → true when handled (a select in the view changed)
 //   onSelect?(id, ctx)            the selected rule changed; repaint what shows it
 //   panel?(rule, ctx) → { facts?: [[term, value]], sections?: [{ heading, body }] }
 //                                 added to the rule panel, whichever tab is open
@@ -1658,6 +1659,9 @@ const Rules = (() => {
         f.focus();
         f.setSelectionRange(pos, pos);
       }
+    });
+    document.addEventListener('change', (e) => {
+      if (!changesOpen() && current && current.onChange) current.onChange(e, ctx);
     });
     document.addEventListener('click', onClick);
     document.addEventListener('keydown', onKey);

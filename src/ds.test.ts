@@ -325,6 +325,29 @@ describe('components', () => {
     expect(h).toContain('data-to="0" aria-current="page" aria-label="Page 1"');
     expect(h).toContain('data-to="3" aria-label="Page 4"');
   });
+  it('Pager offers page sizes, and a single page drops the numbers and steps', () => {
+    const h = str(
+      fn('Pager')({
+        label: 'Events',
+        text: '1–23 of 23',
+        prev: null,
+        next: null,
+        pages: { current: 0, total: 1, attrs: () => ({}) },
+        sizes: {
+          options: [10, 25],
+          current: 25,
+          label: 'Events per page',
+          unit: 'per page',
+          attrs: { 'data-s': 'x' },
+        },
+      }),
+    );
+    expect(h).toContain('<select class="ar-pager-select" aria-label="Events per page" data-s="x">');
+    expect(h).toContain('<option value="25" selected>');
+    expect(h).toContain('<span class="ar-pager-unit">per page</span>');
+    expect(h).not.toContain('ar-pager-step');
+    expect(h).not.toContain('ar-pager-num');
+  });
   it('Pill, Dot and Chip carry tones, variants and state', () => {
     expect(str(fn('Pill')({ text: '<x>', tone: 'ok' }))).toBe(
       '<span class="ar-pill" data-tone="ok">&lt;x&gt;</span>',

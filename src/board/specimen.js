@@ -413,6 +413,13 @@ Rules.view({
             prev: { 'data-specimen-page': 'back' },
             next: { 'data-specimen-page': 'on' },
             pages: { current: 9, total: 34, attrs: (n) => ({ 'data-specimen-page': n }) }, // literal-ok: sample data, page 10 of 34
+            sizes: {
+              options: [10, 25, 50, 100], // literal-ok: sample data, page sizes
+              current: 25, // literal-ok: sample data, a page size
+              label: 'Events per page',
+              unit: 'per page',
+              attrs: { 'data-specimen-size': '' },
+            },
           }),
         ),
         section(

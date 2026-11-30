@@ -186,11 +186,14 @@
    * e.g. "November 2026" or "1–25 of 844"), title?, prev and next: the attributes of each
    * button (null for none, which disables it), keys? (its shortcuts, e.g. ', .'),
    * pages?: { current, total, attrs: (n) => the attributes of page n's button } (0-based),
-   * which lists numbered page buttons at the start, the current one marked }. Two icon
-   * Buttons around the page's name, at the one control size; the numbers are a segmented
-   * group like Tabs, and narrow screens keep only the first, current and last.
+   * which lists numbered page buttons at the start, the current one marked, and with a
+   * single page drops the numbers and the steps; sizes?: { options, current, label, unit?,
+   * attrs } (a native select of page sizes before the page's name, named `label`, with
+   * `unit` ("per page") beside it on wide screens) }. Two icon Buttons around the page's
+   * name, at the one control size; the numbers are a segmented group like Tabs, and
+   * narrow screens keep only the first, current and last.
    */
-  const Pager = ({ label, text, title, prev, next, keys, pages }) => {
+  const Pager = ({ label, text, title, prev, next, keys, pages, sizes }) => {
     const [kp, kn] = (keys || '').split(' ');
     const step = (dir, a, name, key) =>
       html`<button
@@ -226,16 +229,31 @@
               </button>`,
         )}</span
       >`;
+    const single = pages && pages.total <= 1;
     const list = pages
-      ? html`${numbers('wide', false)}${numbers('narrow', true)}<span class="ar-pager-grow"></span>`
+      ? html`${single ? '' : html`${numbers('wide', false)}${numbers('narrow', true)}`}<span
+            class="ar-pager-grow"
+          ></span>`
+      : '';
+    const size = sizes
+      ? html`<span class="ar-pager-size"
+          ><select class="ar-pager-select" ${attrs({ 'aria-label': sizes.label, ...sizes.attrs })}>
+            ${sizes.options.map(
+              (n) =>
+                html`<option ${attrs({ value: String(n), selected: n === sizes.current })}>
+                  ${n}
+                </option>`,
+            )}</select
+          >${sizes.unit ? html`<span class="ar-pager-unit">${sizes.unit}</span>` : ''}</span
+        >`
       : '';
     return html`<div class="ar-pager" role="group" aria-label="${label}">
-      ${list}${step('prev', prev, 'Previous page', kp)}<span
+      ${list}${size}${single ? '' : step('prev', prev, 'Previous page', kp)}<span
         class="ar-pager-text"
         aria-live="polite"
         ${attrs({ title: title || null })}
         >${text}</span
-      >${step('next', next, 'Next page', kn)}
+      >${single ? '' : step('next', next, 'Next page', kn)}
     </div>`;
   };
 

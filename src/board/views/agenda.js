@@ -5,15 +5,26 @@
 // Pages: By day shows one calendar month at a time (the newest by default); By release
 // shows up to MAX_GROUPS releases at a time. A pager in the head steps through them
 // (`,` and `.` too). Each group is an accordion, collapsed by default; its header counts
-// its events by type and in all, and an open group shows its events GROUP_PAGE at a time
-// with a pager of its own. The open groups are remembered, per grouping, like the
+// its events by type and in all, and an open group with more than the smallest page size
+// of events shows them a page at a time with a pager of its own, whose page size (one
+// for the whole Agenda, remembered) can be changed. The open groups are remembered, per grouping, like the
 // Board's open concepts. Each row opens its rule in the panel; j and k step through the
 // rules of the events shown, in the order their first event is listed.
 (() => {
   /** The most groups a page holds: a month's days, or as many releases. */
   const MAX_GROUPS = 31; // literal-ok: a list length, not a size
-  /** The events an open group shows at a time. */
-  const GROUP_PAGE = 25; // literal-ok: a list length, not a size
+  /** The page sizes an open group offers, and the default: list lengths, not sizes. */
+  const SIZES = [10, 25, 50, 100]; // literal-ok: list lengths, not sizes
+  const DEFAULT_SIZE = 25; // literal-ok: a list length, not a size
+  /** The events an open group shows at a time; one for the whole Agenda, remembered. */
+  let size = null;
+  const sizeOf = (ctx) => {
+    if (size === null) {
+      const n = Number(ctx.load('ar-agenda-size'));
+      size = SIZES.includes(n) ? n : DEFAULT_SIZE;
+    }
+    return size;
+  };
   let group = null;
   /** The page shown: a month ('2026-11') by day, a page index by release. */
   const page = { day: null, release: 0 };
@@ -180,10 +191,11 @@
         </div>`;
       }
       const RELEASES = releasesOf(ctx.allRules);
+      const per = sizeOf(ctx);
       const shown = pages[i].groups.map(({ k, rows }) => {
-        const last = Math.max(0, Math.ceil(rows.length / GROUP_PAGE) - 1);
+        const last = Math.max(0, Math.ceil(rows.length / per) - 1);
         const at = Math.min(groupPage.get(k) || 0, last);
-        return { k, rows, at, last, visible: rows.slice(at * GROUP_PAGE, (at + 1) * GROUP_PAGE) };
+        return { k, rows, at, last, visible: rows.slice(at * per, (at + 1) * per) };
       });
       const order = [];
       const seen = new Set();
@@ -229,11 +241,12 @@
           )}</span
         >`;
       };
-      const row = ({ r, e }) =>
+      const row = ({ r, e }, n) =>
         html`<button
           type="button"
           class="ar-agenda-row"
           data-id="${r.id}"
+          data-n="${n}"
           aria-current="${String(ctx.selected === r.id)}"
         >
           <span class="ar-agenda-type"
@@ -250,13 +263,13 @@
             <span class="ar-agenda-why">${md(e.why)}</span>
           </span>
         </button>`;
-      /** An open group's own pager, under its events, when they run past one page. */
+      /** An open group's own pager, under its events, when they run past the smallest page. */
       const groupPager = ({ k, rows, at, last }) =>
-        last
+        rows.length > SIZES[0]
           ? html`<div class="ar-agenda-pager">
               ${AR.Pager({
                 label: `Events of ${groupName(ctx, g, k)}`,
-                text: `${at * GROUP_PAGE + 1}–${Math.min(rows.length, (at + 1) * GROUP_PAGE)} of ${rows.length}`,
+                text: `${at * per + 1}–${Math.min(rows.length, (at + 1) * per)} of ${rows.length}`,
                 prev: at > 0 ? { 'data-agenda-page': k, 'data-to': at - 1 } : null,
                 next: at < last ? { 'data-agenda-page': k, 'data-to': at + 1 } : null,
                 pages: {
@@ -264,13 +277,24 @@
                   total: last + 1,
                   attrs: (n) => ({ 'data-agenda-page': k, 'data-to': n }),
                 },
+                sizes: {
+                  options: SIZES,
+                  current: per,
+                  label: 'Events per page',
+                  unit: 'per page',
+                  attrs: { 'data-agenda-size': k },
+                },
               })}
             </div>`
           : '';
       return html`<div class="ar-agenda">
         ${shown.map((x) => {
           const open = opens.has(x.k);
-          return html`<section class="ar-agenda-group" aria-label="${groupName(ctx, g, x.k)}">
+          return html`<section
+            class="ar-agenda-group"
+            data-group="${x.k}"
+            aria-label="${groupName(ctx, g, x.k)}"
+          >
             <h3 class="ar-agenda-head">
               <button
                 type="button"
@@ -286,7 +310,7 @@
                 })}
               </button>
             </h3>
-            ${open ? html`${x.visible.map(row)}${groupPager(x)}` : ''}
+            ${open ? html`${x.visible.map((v, j) => row(v, x.at * per + j))}${groupPager(x)}` : ''}
           </section>`;
         })}
       </div>`;
@@ -296,6 +320,30 @@
       restarted = false;
       const body = document.getElementById('view');
       if (body) body.scrollTop = 0;
+    },
+    onChange(e, ctx) {
+      const sel = e.target.closest('[data-agenda-size]');
+      if (!sel) return false;
+      const k = sel.dataset.agendaSize;
+      const was = sizeOf(ctx);
+      const to = Number(sel.value);
+      if (!SIZES.includes(to) || to === was) return true;
+      // Each group lands on the page holding the first event it showed.
+      const first = (groupPage.get(k) || 0) * was;
+      for (const [key, at] of groupPage) groupPage.set(key, Math.floor((at * was) / to));
+      size = to;
+      ctx.save('ar-agenda-size', String(to));
+      ctx.render();
+      const box = document.querySelector(`[data-group="${CSS.escape(k)}"]`);
+      const shownRow = box?.querySelector(`.ar-agenda-row[data-n="${first}"]`);
+      const view = document.getElementById('view');
+      if (shownRow && view) {
+        const r = shownRow.getBoundingClientRect();
+        const v = view.getBoundingClientRect();
+        if (r.top < v.top || r.bottom > v.bottom) shownRow.scrollIntoView({ block: 'center' });
+      }
+      box?.querySelector('[data-agenda-size]')?.focus({ preventScroll: true });
+      return true;
     },
     onKey(e, ctx) {
       if (e.key !== ',' && e.key !== '.') return false;
@@ -341,7 +389,7 @@
               : `${mine}[aria-current="page"]`,
           ),
         ].find((b) => b.offsetParent !== null);
-        (btn || again)?.focus();
+        (btn || again)?.focus({ preventScroll: true });
         return true;
       }
       if (e.target.closest('[data-act="agenda-collapse-all"]')) {
