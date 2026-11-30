@@ -72,10 +72,30 @@
     --ar-panel-cover: 92vw;
     --ar-drawer-cover: 88vw;
     --ar-search-max: 36rem;
-    --ar-asof-min: 8rem;
-    --ar-asof-max: 18rem;
-    /* At phone width: what's left of the line after "As of" and the longest dates. */
-    --ar-asof-phone: 40vw;
+    /* The range slider's width on a wide screen: a share of the window, between these two.
+       The smallest is reached only at 960px, below 1181px, the narrowest width with the
+       range on one line beside the tabs (shell.css); at 1181px, with both buttons, the slider
+       (354px) and a readout of 193px fit beside the tabs. */
+    --ar-asof-min: 18rem;
+    --ar-asof-share: 30vw;
+    --ar-asof-max: 40rem;
+    /* At phone width the range slider's fixed width; the readout takes what's left. */
+    --ar-asof-phone: 48vw;
+    /* The range slider: its height is the handles' touch target (at least 24px); the track,
+       the handles, the release ticks (green, as the Timeline's release lines) and the
+       histogram of events per bucket above the track.
+       The handle not being dragged fades to --ar-range-fade. */
+    --ar-range-h: 24px;
+    --ar-range-track: 4px;
+    --ar-range-handle: 14px;
+    --ar-range-tick: 22px;
+    --ar-range-hist: 11px;
+    --ar-range-fade: var(--ar-opacity-dim);
+    /* The histogram is faint: a hint of where the events are, not a chart. */
+    --ar-range-hist-opacity: 0.16;
+    /* The rail's inset at each end: half the touch target, which is more than half a handle
+       plus its focus ring and the ring's offset, so neither reaches past the slider's box. */
+    --ar-range-inset: calc(var(--ar-range-h) / 2);
     --ar-dialog-w: 32rem;
     --ar-dialog-wide: 40rem;
     /* The What changed list's widest line length. */

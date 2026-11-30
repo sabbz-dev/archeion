@@ -186,23 +186,52 @@ const Rules = (() => {
     !!(state.concepts || state.keyword || state.health) ||
     STATUSES.some((s) => state.on.has(s) !== DEFAULT_ON.includes(s));
 
-  // --- As of -------------------------------------------------------------------
-  // The slider steps over the days with events (the model's points); the last is
-  // today. Each rule's snapshots come from the build (model.history), so a day is
-  // a lookup: earlier wording comes from `prev`, and only the statement and the
-  // status have a history.
+  // --- The range (As of, amended 2026-11-30) -------------------------------------
+  // One slider with a start and an end handle over the history, from the first day
+  // with an event to the last (the model's points; the last is "today"). Each tab
+  // shows the rules as they stood at the end, limited to those with an event in the
+  // range; Agenda and Timeline show only the events in it. Each rule's snapshots come
+  // from the build (model.history), so a day is a lookup: earlier wording comes from
+  // `prev`, and only the statement and the status have a history. `range.from` and
+  // `range.to` are null at their defaults (the first and the last day), and live in the
+  // URL's query, never in local storage.
   const POINTS = MODEL.points || [];
   const HISTORY = MODEL.history || {};
   const TODAY = POINTS.length ? POINTS[POINTS.length - 1] : { id: 'today', date: '9999-12-31' };
-  let asOfIx = Math.max(0, POINTS.length - 1);
-  const point = () => POINTS[asOfIx] || TODAY;
-  const asOfOn = () => point().id !== 'today';
-  const pointLabel = (p) =>
-    p.id === 'today'
-      ? `today`
-      : p.tag
-        ? `${p.tag} · ${fmtDate(p.date)}`
-        : `${fmtDate(p.date)} ${p.date.slice(0, 4)}`; // literal-ok: the year's four digits
+  const FIRST = POINTS.length ? POINTS[0].date : TODAY.date;
+  const LAST = TODAY.date;
+  const AXIS = POINTS.length
+    ? AR.range.axis({
+        first: FIRST,
+        last: LAST,
+        dates: RULES.flatMap((r) => r.events.map((e) => e.date)),
+        releases: POINTS.filter((p) => p.tag).map((p) => ({
+          date: p.date,
+          label: refLabel(p.tag),
+        })),
+      })
+    : null;
+  const range = { from: null, to: null };
+  const FROM = () => range.from || FIRST;
+  const TO = () => range.to || LAST;
+  /** Whether either handle is off its default. */
+  const rangeOn = () => !!(range.from || range.to);
+  /** Whether the end is off the last day: the tabs then show the rules as they stood at the end. */
+  const asOfOn = () => !!range.to;
+  const inRange = (d) => d >= FROM() && d <= TO();
+  /** A short name for the range: "17–23 Nov". */
+  const spanText = () => AR.range.span(FROM(), TO());
+  const edgeLabel = (edge, d) => AR.range.label(AXIS, d, edge === 'from' ? 'start' : 'end');
+  /** The readout: "All time" at the default, else "17 Nov 2026 → today". */
+  const rangeText = () =>
+    rangeOn()
+      ? `${edgeLabel('from', FROM())} → ${range.to ? edgeLabel('to', TO()) : 'today'}`
+      : 'All time';
+  const handleText = (edge, d) =>
+    `${edge === 'from' ? 'Start' : 'End'}, ${edge === 'to' && d === LAST ? 'today' : edgeLabel(edge, d)}`;
+  // The As of API views read: the end of the range, as the day the rules stood on.
+  const point = () => (range.to ? { id: range.to, date: range.to } : TODAY);
+  const pointLabel = (p) => (p.id === 'today' ? 'today' : edgeLabel('to', p.date));
   const snapshotAt = (id, date) => {
     let found;
     for (const s of HISTORY[id] || []) {
@@ -212,17 +241,17 @@ const Rules = (() => {
     return found;
   };
   /**
-   * The rule `r` as it stood at the end of `p`'s day, or undefined if it didn't exist
-   * yet. `changedSince` is true when its status or statement differs from today's.
+   * The rule `r` as it stood at the end of `date`, or undefined if it didn't exist yet.
+   * `changedSince` is true when its status or statement differs from today's.
    */
-  function ruleAt(r, p) {
-    if (p.id === 'today') return r;
-    const s = snapshotAt(r.id, p.date);
+  function ruleOn(r, date) {
+    if (date >= LAST) return r;
+    const s = snapshotAt(r.id, date);
     if (!s) return undefined;
     const out = Object.assign({}, r, {
       status: s.status,
       statement: s.statement,
-      events: r.events.filter((e) => e.date <= p.date),
+      events: r.events.filter((e) => e.date <= date),
       changedSince: s.status !== r.status || s.statement !== r.statement,
     });
     if (s.since) out.since = s.since;
@@ -233,12 +262,35 @@ const Rules = (() => {
     }
     return out;
   }
+  const ruleAt = (r, p) => ruleOn(r, p.date);
   const atCache = new Map();
-  function rulesAt(p) {
-    if (!atCache.has(p.id)) atCache.set(p.id, RULES.map((r) => ruleAt(r, p)).filter(Boolean));
-    return atCache.get(p.id);
+  function rulesAt(date) {
+    if (!atCache.has(date)) atCache.set(date, RULES.map((r) => ruleOn(r, date)).filter(Boolean));
+    return atCache.get(date);
   }
-  const rulesNow = () => (asOfOn() ? rulesAt(point()) : RULES);
+  /** Whether a rule has an event in the range. */
+  const touched = (r) => r.events.some((e) => inRange(e.date));
+  let nowCache = { key: '', rules: RULES };
+  /** The rules as they stood at the end of the range, with an event in it; every rule at the default. */
+  function rulesNow() {
+    if (!rangeOn()) return RULES;
+    const key = FROM() + '|' + TO();
+    if (nowCache.key !== key) {
+      const base = range.to ? rulesAt(range.to) : RULES;
+      nowCache = { key, rules: base.filter((r) => touched(byId[r.id] || r)) };
+    }
+    return nowCache.rules;
+  }
+  /**
+   * The search's rules with no event in the range, so a rule asked for by name is never
+   * hidden: each as it stood at the end, or as it is today when it didn't exist yet then.
+   */
+  function outsideRange() {
+    if (!rangeOn() || !state.query) return [];
+    return RULES.filter((r) => !touched(r))
+      .map((r) => (range.to && ruleOn(r, range.to)) || r)
+      .filter((r) => matches(r));
+  }
 
   /**
    * Whether a rule passes the filters and the search. `ignoreKeyword` leaves the
@@ -278,43 +330,59 @@ const Rules = (() => {
   }
   const visible = () => rulesNow().filter((r) => matches(r));
 
-  // --- What changed (As of) -----------------------------------------------------
-  // Between the As of day and today: rules added since, rules that ended since
-  // (withdrawn, rejected or superseded today but not then), other status changes,
-  // and wording changes. Today's rules go through the concept, keyword, health and search
-  // filters but not the status filter, which would hide every rule that ended.
+  // --- What changed --------------------------------------------------------------
+  // The net difference between the rules as they stood before the range and at its
+  // end: rules new in the range, rules that ended in it (withdrawn, rejected or
+  // superseded at the end but not before), other status changes, and wording changes.
+  // A rule changed and changed back counts for nothing. With only the end moved, the
+  // start is the first day itself, as the single As of slider compared before. The
+  // rules at the end go through the concept, keyword, health and search filters but
+  // not the status filter, which would hide every rule that ended. At the default
+  // range there's nothing to compare, so it's hidden.
   const CHANGE_GROUPS = [
-    { id: 'added', label: 'Added since' },
-    { id: 'ended', label: 'Ended since' },
+    { id: 'added', label: 'New in the range' },
+    { id: 'ended', label: 'Ended in the range' },
     { id: 'status', label: 'Status changed' },
     { id: 'wording', label: 'Wording changed' },
   ];
+  /** The day the range's changes are counted from: the day before the start, or the first day. */
+  const baseline = () => (range.from ? AR.range.addDays(range.from, -1) : FIRST);
+  /**
+   * The net difference for each rule between `before` (its state on the baseline, or
+   * undefined) and `after` (its state at the end): the group it falls in, or null.
+   */
+  function changeOf(before, after) {
+    if (!after) return null;
+    if (!before) return 'added';
+    if (before.status !== after.status) return DIM.includes(after.status) ? 'ended' : 'status';
+    if (before.statement !== after.statement) return 'wording';
+    return null;
+  }
   const changesCache = new Map();
   function changes() {
-    const p = point();
     const key =
-      p.id +
+      baseline() +
+      '|' +
+      TO() +
       '|' +
       JSON.stringify([state.query, state.keyword, state.health, [...(state.concepts || [])]]);
     if (changesCache.has(key)) return changesCache.get(key);
     const out = { added: [], ended: [], status: [], wording: [], total: 0 };
-    if (asOfOn())
+    if (rangeOn())
       for (const r of RULES) {
-        if (!matches(r, { anyStatus: true })) continue;
-        const then = ruleAt(r, p);
-        let group = null;
-        if (!then) group = 'added';
-        else if (then.status !== r.status) group = DIM.includes(r.status) ? 'ended' : 'status';
-        else if (then.statement !== r.statement) group = 'wording';
+        const now = ruleOn(r, TO());
+        if (!now || !matches(now, { anyStatus: true })) continue;
+        const then = ruleOn(r, baseline());
+        const group = changeOf(then, now);
         if (!group) continue;
-        out[group].push({ r, then });
+        out[group].push({ r: now, then });
         out.total++;
       }
     changesCache.clear();
     changesCache.set(key, out);
     return out;
   }
-  const changesOpen = () => state.changes && asOfOn();
+  const changesOpen = () => state.changes && rangeOn();
 
   // --- Views -------------------------------------------------------------------
   const views = [];
@@ -399,7 +467,36 @@ const Rules = (() => {
         const r = byId[id];
         return r && ruleAt(r, point());
       },
-      set: (i) => setAsOf(i),
+    },
+    /**
+     * The range: `from` and `to` (the dates in force), `on` (off the default), `has(date)`,
+     * `first` and `last` (the history's span), `span()` ("17–23 Nov"), `set(from, to)` (a
+     * null end is its default) and `reset()`.
+     */
+    range: {
+      get from() {
+        return FROM();
+      },
+      get to() {
+        return TO();
+      },
+      get on() {
+        return rangeOn();
+      },
+      get toSet() {
+        return !!range.to;
+      },
+      first: FIRST,
+      last: LAST,
+      has: (d) => inRange(d),
+      span: () => spanText(),
+      /** Whether a rule differs between the range's start and its end, by What changed's test; never at the default. */
+      changed: (id) => {
+        const r = byId[id];
+        return !!(r && rangeOn() && changeOf(ruleOn(r, baseline()), ruleOn(r, TO())));
+      },
+      set: (from, to) => setRange(from, to, true),
+      reset: () => setRange(null, null, true),
     },
     show: (id) => show(id, true),
     /** Filters every tab to one keyword. */
@@ -430,8 +527,12 @@ const Rules = (() => {
       ['t', 'On a chart: show it as a table'],
       ['← → ↑ ↓', 'On a focused chart: move between rules or cells'],
       ['Enter', 'On a chart: open what the cursor is on'],
-      ['[ ]', 'As of: the day before or after'],
-      ['c', 'As of: open or close the list of what changed since that day'],
+      ['[ ]', 'The range: move its end a step earlier or later'],
+      [
+        '← → Home End',
+        'On a range handle: a step, Shift for the next release, the first or last day',
+      ],
+      ['c', 'The range: open or close the list of what changed in it'],
       ['Esc', 'Close the panel, a dialog, or the search'],
       ['?', 'This list'],
     ];
@@ -509,23 +610,29 @@ const Rules = (() => {
             <div class="ar-shell-row" data-row="2">
               <nav id="tabs" aria-label="Views"></nav>
               ${
-                POINTS.length
-                  ? html`<div class="ar-shell-asof" role="group" aria-label="As of">
+                AXIS
+                  ? html`<div class="ar-shell-asof" role="group" aria-label="Range">
                       <div class="ar-shell-asof-acts">
                         ${AR.Button({
-                          label: html`<span id="asof-n"></span> changed`,
+                          label: html`<span id="range-n"></span> changed`,
                           attrs: {
-                            id: 'asof-changes',
+                            id: 'range-changes',
                             hidden: true,
                             'aria-pressed': 'false',
-                            title: 'What changed between this day and today (c)',
+                            title: 'What changed in the range (c)',
                           },
                         })}
-                        ${AR.Button({ label: 'Back to today', attrs: { id: 'asof-today', hidden: true } })}
+                        ${AR.Button({ label: 'Reset', attrs: { id: 'range-reset', hidden: true, title: 'The whole history' } })}
                       </div>
-                      <label for="asof">As of</label>
-                      <output id="asof-v" for="asof"></output>
-                      <input id="asof" type="range" min="0" step="1" aria-describedby="asof-v" />
+                      <output id="range-v" aria-live="polite"></output>
+                      ${AR.RangeSlider({
+                        id: 'range',
+                        label: 'Range: the start and the end',
+                        ax: AXIS,
+                        from: FROM(),
+                        to: TO(),
+                        text: handleText,
+                      })}
                     </div>`
                   : ''
               }
@@ -560,6 +667,7 @@ const Rules = (() => {
             </aside>
             <main class="ar-shell-col" id="col" role="tabpanel">
               <div class="ar-shell-bar" id="col-head"></div>
+              <div class="ar-shell-outside" id="outside" hidden></div>
               <div class="ar-shell-col-body" id="view"></div>
             </main>
             <aside class="ar-shell-panel" id="panel" hidden aria-label="Selected rule">
@@ -784,23 +892,46 @@ const Rules = (() => {
     if (on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
 
-  function renderAsOf() {
-    const a = $('asof');
-    if (!a) return;
-    a.max = String(POINTS.length - 1);
-    a.value = String(asOfIx);
-    const p = point();
-    $('asof-v').textContent = pointLabel(p);
-    a.setAttribute('aria-valuetext', p.id === 'today' ? 'today' : fmtLong(p.date));
-    $('asof-today').hidden = !asOfOn();
-    const c = $('asof-changes');
-    c.hidden = !asOfOn();
-    if (asOfOn()) {
+  function renderRange() {
+    const el = $('range');
+    if (!el) return;
+    AR.range.update(el, AXIS, FROM(), TO(), handleText);
+    $('range-v').textContent = rangeText();
+    $('range-v').title = rangeText();
+    $('range-reset').hidden = !rangeOn();
+    const c = $('range-changes');
+    c.hidden = !rangeOn();
+    if (rangeOn()) {
       const n = changes().total;
-      $('asof-n').textContent = String(n);
+      $('range-n').textContent = String(n);
       c.setAttribute('aria-pressed', String(changesOpen()));
-      c.setAttribute('aria-label', `${n} rules changed between this day and today`);
+      c.setAttribute('aria-label', `${n} rules changed in ${spanText()}`);
     }
+  }
+
+  /** The search's rules with no event in the range: listed after the tab's, faded (none without a search). */
+  function renderOutside() {
+    const box = $('outside');
+    const out = outsideRange();
+    box.hidden = out.length === 0;
+    box.innerHTML = String(
+      out.length
+        ? html`<span class="ar-shell-muted">${out.length} more outside the range:</span> ${out
+              .slice(0, CONNECTED_CAP)
+              .map(
+                (r) =>
+                  html`<button
+                    type="button"
+                    class="ar-shell-link"
+                    data-id="${r.id}"
+                    aria-current="false"
+                    title="${r.statement}"
+                  >
+                    ${r.id}
+                  </button>`,
+              )}${out.length > CONNECTED_CAP ? html`<span class="ar-shell-muted">+${out.length - CONNECTED_CAP}</span>` : ''}`
+        : '',
+    );
   }
 
   /** The What changed list, in the column in place of the tab. */
@@ -810,9 +941,7 @@ const Rules = (() => {
     $('col-head').innerHTML = String(
       html`<div class="ar-shell-title">
           <h1 class="ar-shell-h1">What changed</h1>
-          <span class="ar-shell-muted"
-            >${ch.total} rules between ${fmtLong(point().date)} and today</span
-          >
+          <span class="ar-shell-muted">${ch.total} rules changed in ${spanText()}</span>
         </div>
         <span class="ar-shell-grow"></span>
         ${AR.Button({
@@ -865,8 +994,8 @@ const Rules = (() => {
         : html`<div class="ar-shell-empty">
             <b>Nothing changed.</b>
             <span
-              >No rule that passes the concept, keyword and search filters changed since this
-              day.</span
+              >No rule that passes the concept, keyword and search filters changed in
+              ${spanText()}.</span
             >
           </div>`,
     );
@@ -965,11 +1094,17 @@ const Rules = (() => {
     );
   }
   const emptyState = () =>
-    html`<div class="ar-shell-empty">
-      <b>No rules match.</b>
-      <span>Clear the search, turn a status back on, or move As of later.</span>
-      ${AR.Button({ label: 'Clear every filter', attrs: { 'data-act': 'clear-all' } })}
-    </div>`;
+    rangeOn() && rulesNow().length === 0
+      ? html`<div class="ar-shell-empty" data-empty="range">
+          <b>Nothing happened between ${fmtDate(FROM())} and ${fmtDate(TO())}.</b>
+          <span>No rule has an event in the range.</span>
+          ${AR.Button({ label: 'Reset the range', attrs: { 'data-act': 'range-reset' } })}
+        </div>`
+      : html`<div class="ar-shell-empty">
+          <b>No rules match.</b>
+          <span>Clear the search, turn a status back on, or widen the range.</span>
+          ${AR.Button({ label: 'Clear every filter', attrs: { 'data-act': 'clear-all' } })}
+        </div>`;
 
   let lastView = null;
   function render() {
@@ -977,22 +1112,26 @@ const Rules = (() => {
     const shown = visible();
     renderTabs();
     renderFilters(shown);
-    renderAsOf();
+    renderRange();
+    renderOutside();
     if (changesOpen()) return renderChanges();
     state.changes = false;
     const body = $('view');
     const keep = lastView === current.id ? body.scrollTop : 0;
     order = shown.map((r) => r.id);
     const h = current.head ? current.head(ctx) || {} : {};
+    const concepts = new Set(shown.map((r) => r.concept)).size;
+    // Off the default, each summary names the range; a tab's own summary gets it after.
     const sub =
       h.sub ??
-      (asOfOn()
-        ? `${shown.length} rules as of ${fmtLong(point().date)}`
-        : `${shown.length} rules in ${new Set(shown.map((r) => r.concept)).size} concepts`);
+      (rangeOn()
+        ? `${shown.length} rules with events ${spanText()} · ${concepts} concepts`
+        : `${shown.length} rules in ${concepts} concepts`);
     $('col-head').innerHTML = String(
       html`<div class="ar-shell-title">
           <h1 class="ar-shell-h1">${h.title || current.label}</h1>
           <span class="ar-shell-muted">${sub}</span>
+          ${h.sub && rangeOn() ? html`<span class="ar-shell-range-note">${spanText()}</span>` : ''}
         </div>
         <span class="ar-shell-grow"></span>
         ${h.controls || ''}`,
@@ -1091,6 +1230,7 @@ const Rules = (() => {
     const status = then ? then.status : r.status;
     const statement = then ? then.statement : r.statement;
     const cut = point().date;
+    const quiet = rangeOn() && !touched(r);
     const code = (list) =>
       AR.join(
         list.map((x) => html`<code>${typeof x === 'string' ? x : JSON.stringify(x)}</code>`),
@@ -1127,7 +1267,10 @@ const Rules = (() => {
     const history = html`<ol class="ar-shell-history">
       ${r.events.map(
         (e) =>
-          html`<li class="ar-shell-history-item" ${attrs({ 'data-later': e.date > cut })}>
+          html`<li
+            class="ar-shell-history-item"
+            ${attrs({ 'data-out': rangeOn() && !inRange(e.date) })}
+          >
             <div class="ar-shell-history-head">
               <span class="ar-shell-history-mark">${AR.EventIcon({ type: e.type })}</span
               ><b>${e.type}</b
@@ -1171,10 +1314,18 @@ const Rules = (() => {
       html`<div class="ar-shell-detail">
         <h1 class="ar-shell-rule-id">${r.id}</h1>
         ${
-          asOfOn()
-            ? html`<p class="ar-shell-asof-note">
-                As it stood on
-                ${fmtLong(cut)}${then && then.changedSince ? '. It has changed since: later events are faded below.' : '.'}
+          quiet || asOfOn()
+            ? html`<p
+                class="ar-shell-asof-note"
+                ${attrs({ 'data-note': quiet ? 'outside' : null })}
+              >
+                ${quiet ? `No events in ${spanText()}. ` : ''}${
+                  !asOfOn()
+                    ? ''
+                    : then
+                      ? `As it stood on ${fmtLong(cut)}${then.changedSince ? '; it has changed since.' : '.'}`
+                      : `It didn't exist yet on ${fmtLong(cut)}.`
+                }
               </p>`
             : ''
         }
@@ -1234,10 +1385,34 @@ const Rules = (() => {
         ?.focus();
   }
 
-  function setAsOf(i) {
-    asOfIx = Math.max(0, Math.min(POINTS.length - 1, i));
-    render();
+  /**
+   * Sets the range (a date on its default becomes null) and re-renders when it changed.
+   * `final` writes the URL; a drag writes it once, when the handle is let go.
+   */
+  function setRange(from, to, final = true) {
+    if (!AXIS) return;
+    const f = from && from > FIRST ? (from > LAST ? LAST : from) : null;
+    let t = to && to < LAST ? (to < FIRST ? FIRST : to) : null;
+    if (f && t && f > t) t = f;
+    const changed = f !== range.from || t !== range.to;
+    range.from = f;
+    range.to = t;
+    if (!rangeOn()) state.changes = false;
+    if (changed) render();
+    if (final) {
+      try {
+        const q = AR.range.serialise(location.search, range);
+        if (q !== location.search)
+          history.replaceState(null, '', location.pathname + q + location.hash);
+      } catch (e) {}
+    }
   }
+  /** `[` and `]`: the end a step earlier or later. */
+  const stepEnd = (dir) => {
+    if (!AXIS) return;
+    const to = AR.range.step(AXIS, TO(), 'end', dir);
+    setRange(range.from, to < FROM() ? FROM() : to);
+  };
   function setDrawer(open) {
     $('body').dataset.drawer = open ? 'open' : 'min';
     save('ar-drawer', open ? 'open' : 'min');
@@ -1269,6 +1444,18 @@ const Rules = (() => {
     if (!tl || !id) return;
     state.changes = false;
     state.selected = id;
+    // A range that holds none of the rule's events widens just enough to cover them, to
+    // whole buckets; one that holds any stays as it is. It never goes back to the default.
+    const r = byId[id];
+    if (AXIS && r && r.events.length && rangeOn() && !touched(r)) {
+      const dates = r.events.map((e) => e.date).sort();
+      const lo = AR.range.bucketStart(dates[0], AXIS.kind);
+      const hi = AR.range.bucketEnd(dates[dates.length - 1], AXIS.kind);
+      setRange(
+        FROM() < lo ? range.from : lo < FIRST ? FIRST : lo,
+        TO() > hi ? range.to : hi > LAST ? LAST : hi,
+      );
+    }
     if (tl.reveal) tl.reveal(id, ctx);
     show('timeline', true);
     announce(`${id} shown on the Timeline`);
@@ -1302,9 +1489,9 @@ const Rules = (() => {
     toggleTheme(false);
   }
   function setChanges(open) {
-    state.changes = open && asOfOn();
+    state.changes = open && rangeOn();
     render();
-    if (!state.changes) $('asof-changes')?.focus();
+    if (!state.changes) $('range-changes')?.focus();
   }
 
   // --- Events -------------------------------------------------------------------
@@ -1365,6 +1552,7 @@ const Rules = (() => {
       else if (a === 'all-concepts') state.concepts = null;
       else if (a === 'kw-clear') state.keyword = null;
       else if (a === 'health-clear') state.health = null;
+      else if (a === 'range-reset') return setRange(null, null);
       else if (a === 'clear-all') {
         state.concepts = null;
         state.keyword = null;
@@ -1386,9 +1574,10 @@ const Rules = (() => {
     if (t.closest('#filters-btn')) return setDrawer($('body').dataset.drawer !== 'open');
     if (t.closest('#keys-btn')) return toggleKeys();
     if (t.closest('#theme-btn')) return toggleTheme();
-    if (t.closest('#asof-changes')) return setChanges(!state.changes);
+    if (t.closest('#range-changes')) return setChanges(!state.changes);
     if (t.closest('#changes-close')) return setChanges(false);
-    if (t.closest('#asof-today')) return setAsOf(POINTS.length - 1);
+    if (t.closest('#range-reset')) return setRange(null, null);
+    if (t.closest('#range')) return;
     if (!changesOpen() && current && current.onClick && current.onClick(e, ctx)) return;
     const id = t.closest('[data-id]');
     if (id) select(id.dataset.id, 'click');
@@ -1411,7 +1600,6 @@ const Rules = (() => {
       return;
     }
     if (inField || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.target.id === 'asof' && e.key.startsWith('Arrow')) return;
     if (!changesOpen() && current && current.onKey && current.onKey(e, ctx)) {
       e.preventDefault();
       return;
@@ -1427,9 +1615,9 @@ const Rules = (() => {
       return show(v.id, true);
     }
     if (e.key === 'f') return setDrawer($('body').dataset.drawer !== 'open');
-    if (e.key === '[') return setAsOf(asOfIx - 1);
-    if (e.key === ']') return setAsOf(asOfIx + 1);
-    if (e.key === 'c' && asOfOn()) return setChanges(!state.changes);
+    if (e.key === '[') return stepEnd(-1);
+    if (e.key === ']') return stepEnd(1);
+    if (e.key === 'c' && rangeOn()) return setChanges(!state.changes);
     if (e.key === 'j' || e.key === 'k') {
       if (!order.length) return;
       const i = order.indexOf(state.selected);
@@ -1449,8 +1637,18 @@ const Rules = (() => {
         render();
       }, 90); // literal-ok: a pause in typing, in ms
     });
+    if (AXIS) {
+      const r = AR.range.parse(location.search, AXIS);
+      range.from = r.from;
+      range.to = r.to;
+      AR.range.attach(
+        $('range'),
+        AXIS,
+        () => ({ from: FROM(), to: TO() }),
+        (from, to, final) => setRange(from, to, final !== false),
+      );
+    }
     document.addEventListener('input', (e) => {
-      if (e.target.id === 'asof') return setAsOf(+e.target.value);
       if (e.target.id === 'kwq') {
         state.kwQuery = e.target.value;
         const pos = e.target.selectionStart;
@@ -1473,5 +1671,5 @@ const Rules = (() => {
     show(location.hash.slice(1) || load('ar-view') || '', false);
   }
 
-  return { view, start, ctx };
+  return { view, start, ctx, changeOf };
 })();

@@ -898,3 +898,102 @@
     color: var(--ar-fg);
   }
 }
+
+/* ---- RangeSlider (AR.RangeSlider): one track, a start and an end handle ----
+   Positions come from the script as fractions of the track (--ar-range-a, --ar-range-b,
+   and per bar or tick --ar-range-l, --ar-range-w, --ar-range-v, --ar-range-at). The box is
+   the handles' touch target; the histogram rises from the track behind it. */
+@layer components {
+  .ar-range {
+    position: relative;
+    height: var(--ar-range-h);
+    touch-action: none;
+    user-select: none;
+    cursor: pointer;
+  }
+  /* Every position is a share of the rail, inset by half a handle and its focus ring, so a
+     handle at either end and its ring stay inside the slider's box. */
+  .ar-range-rail {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: var(--ar-range-inset);
+  }
+  .ar-range-hist {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 50%;
+    height: var(--ar-range-hist);
+    pointer-events: none;
+  }
+  .ar-range-hist i {
+    position: absolute;
+    bottom: 0;
+    left: var(--ar-range-l);
+    width: var(--ar-range-w);
+    height: calc(var(--ar-range-v) * 100%);
+    background: var(--ar-muted);
+    opacity: var(--ar-range-hist-opacity);
+  }
+  .ar-range-track {
+    position: absolute;
+    inset-inline: 0;
+    top: 50%;
+    height: var(--ar-range-track);
+    transform: translateY(-50%);
+    background: var(--ar-line);
+    border-radius: var(--ar-radius-round);
+  }
+  .ar-range-fill {
+    position: absolute;
+    inset-block: 0;
+    left: var(--ar-range-a);
+    right: calc(100% - var(--ar-range-b));
+    background: var(--ar-accent);
+    border-radius: var(--ar-radius-round);
+  }
+  .ar-range-tick {
+    position: absolute;
+    top: 50%;
+    left: var(--ar-range-at);
+    width: var(--ar-rule);
+    height: var(--ar-range-tick);
+    transform: translate(-50%, -50%);
+    background: var(--ar-ok);
+  }
+  .ar-range-handle {
+    position: absolute;
+    top: 50%;
+    width: var(--ar-range-handle);
+    height: var(--ar-range-handle);
+    transform: translate(-50%, -50%);
+    background: var(--ar-accent);
+    border: var(--ar-hairline) solid var(--ar-surface);
+    border-radius: var(--ar-radius-round);
+    transition: opacity var(--ar-duration);
+  }
+  .ar-range-handle[data-h='from'] {
+    left: var(--ar-range-a);
+  }
+  .ar-range-handle[data-h='to'] {
+    left: var(--ar-range-b);
+  }
+  /* The handle's touch target is the slider's full height. */
+  .ar-range-handle::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: var(--ar-range-h);
+    height: var(--ar-range-h);
+    transform: translate(-50%, -50%);
+  }
+  .ar-range-handle:focus-visible {
+    outline: var(--ar-rule) solid var(--ar-focus);
+    outline-offset: var(--ar-rule);
+  }
+  /* While one handle is dragged, the other fades so its place stays readable. */
+  .ar-range[data-drag='from'] .ar-range-handle[data-h='to'],
+  .ar-range[data-drag='to'] .ar-range-handle[data-h='from'] {
+    opacity: var(--ar-range-fade);
+  }
+}
