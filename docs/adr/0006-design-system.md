@@ -1,6 +1,6 @@
 # ADR 0006: Design system
 
-- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#19); amended 2026-11-29 (#29); amended 2026-11-29 (proposed)
+- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#19); amended 2026-11-29 (#29); amended 2026-11-29 (#37); amended 2026-11-30 (proposed)
 - **Date:** 2026-11-28
 - **From:** isoloop's [ADR 0026](https://github.com/isoloop/isoloop/blob/main/docs/adr/0026-rules-registry.md) (amended 2026-11-28: design system), grilled before any view was built.
 
@@ -100,7 +100,7 @@ Rules: `ds.tokens`, `ds.chart-slots`, `ds.type-scale`, `ds.theme-file`, `ds.them
 
 ### Amended 2026-11-29: the default font, and themes as built
 
-Proposed 2026-11-29, waiting for review. The default font was grilled after the redesign was built (question 30); the rest was settled while building it (#30).
+Accepted 2026-11-30 (#37). The default font was grilled after the redesign was built (question 30); the rest was settled while building it (#30).
 
 **The default font.** The default theme embeds Geist and Geist Mono in the page, so it looks the same on every machine and works offline. As built (#39), each is one variable font file covering every weight, which adds about 200 KB to the page, not the 60 KB the grill estimated: the variable files were smaller than separate files for the weights the page uses. Each family is embedded only while the theme's `fontSans` or `fontMono` is still the default, so a theme that names its own font leaves that file out, and its fonts come from the host site or fall back to the system's. The fonts load with `font-display: swap`, so text shows at once in a fallback font. The files are kept in the repo with their OFL licence, and nothing fetches them at build or run time.
 
@@ -113,6 +113,16 @@ Proposed 2026-11-29, waiting for review. The default font was grilled after the 
 **Semantic names.** The existing semantic tokens keep their names and gain `danger`, `danger-soft`, `hover`, `selected` and `faint`. The event families map onto brand colours: decision to the accent, change to warning, delivery to success, ending to muted text and correction to danger. The heat ramp runs to the accent.
 
 Rules: `ds.default-theme`, `ds.theme-derived`, `ds.theme-valid`
+
+### Amended 2026-11-30: a disclosure chevron, a count pill and icon sizes
+
+Proposed 2026-11-30, waiting for review. Added for the page's first round of feedback ([ADR 0008](0008-the-page.md), amended 2026-11-30; #41).
+
+- **Chevron and Disclose.** `Chevron` is a stroked line chevron, single or double, drawn once for every disclosure and collapse control. `Disclose` places it as the first child of a button with `aria-expanded`: it points right when closed and down when open, sits on the header's baseline centred on its capitals, and turns when the header was just toggled. The Board's concepts, the drawer's sections and the drawer's minimise button use it.
+- **The count pill.** Pill has a `count` variant: a number in a tone's fill and a fine border of the same tone, in the UI font with figures of one width. The Board's concept totals, the drawer's section badges and the filter count use it. Its fill and border are tokens set on the pill, so they follow its tone.
+- **Icon sizes and the cap height.** `--ar-icon-m` is 20 pixels, the chevron's square. `--ar-cap` is one cap height of the font where it's used, so a symbol beside text is centred on the text's capitals rather than its line box.
+
+Rules: `ds.disclosure`, `ds.count-pill`
 
 ### Alternatives considered for themes
 

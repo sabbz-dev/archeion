@@ -1,6 +1,6 @@
 # ADR 0002: Commands and layout
 
-- **Status:** Accepted 2026-11-28 (#1); amended 2026-11-29 (#19); amended 2026-11-29 (#21); amended 2026-11-29 (#23); clarified 2026-11-29 (proposed)
+- **Status:** Accepted 2026-11-28 (#1); amended 2026-11-29 (#19); amended 2026-11-29 (#21); amended 2026-11-29 (#23); clarified 2026-11-29 (#37)
 - **Date:** 2026-11-28
 
 ## Context
@@ -75,7 +75,7 @@ Archeion has two kinds of work. Reading ADRs and deciding what the rules are nee
 
 ### Clarified 2026-11-29: the root folder decides the repo
 
-Proposed 2026-11-29, waiting for review. Found while building the redesign (#39).
+Accepted 2026-11-30 (#37). Found while building the redesign (#39).
 
 Decision 4 says `--root <dir>` always wins. It decides the repo too: the repo root is the git top level of the `--root` folder, not of the folder the command runs from. Before #39, `pnpm dev --root <another repo>/.archeion` read the ADRs of the checkout it ran from, so every ADR ref lost its section title.
 

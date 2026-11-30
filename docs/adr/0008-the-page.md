@@ -1,6 +1,6 @@
 # ADR 0008: The page
 
-- **Status:** Accepted 2026-11-29 (#29); amended 2026-11-29 (proposed)
+- **Status:** Accepted 2026-11-29 (#29); amended 2026-11-29 (#37); amended 2026-11-30 (proposed)
 - **Date:** 2026-11-29
 - **Supersedes:** [ADR 0005](0005-views.md) (views), except its decisions 6 and 7 on As of's limits and on links, which still hold.
 
@@ -110,7 +110,7 @@ Rules: `view.theme-dialog`
 
 ### Amended 2026-11-29: a sixth tab, and Health as a filter
 
-Proposed 2026-11-29, waiting for review. Grilled after the redesign was built (questions 29 to 33), because four views of ADR 0005 had no place and decision 1 says nothing is lost. This changes decisions 2, 4 and 13, and the second consequence.
+Accepted 2026-11-30 (#37). Grilled after the redesign was built (questions 29 to 33), because four views of ADR 0005 had no place and decision 1 says nothing is lost. This changes decisions 2, 4 and 13, and the second consequence.
 
 The page has six tabs: Board, Agenda, Hive, Map, Timeline and Sources, and `1` to `6` choose them. Sources holds the views of the whole registry: the keyword map, which ADRs feed which concepts, and the treemap of `code` paths.
 
@@ -129,7 +129,7 @@ Rules: `view.six-tabs`, `view.sources-tab`, `view.health-filter`
 
 ### Amended 2026-11-29: link kinds, As of's changes and the theme dialog
 
-Proposed 2026-11-29, waiting for review. Grilled with the sixth tab. This changes decisions 10, 12 and 15.
+Accepted 2026-11-30 (#37). Grilled with the sixth tab. This changes decisions 10, 12 and 15.
 
 **Hive's link kinds.** The Hive starts with `related`, same-ADR-section and shared-symbol links on, and shared-`code` links off. The Map keeps decision 10's defaults. In isoloop's registry every `related` link stays inside one concept, so with decision 10's defaults the Hive drew 39 links; with shared symbols it draws 157. The choice is remembered under a new key, so a reader's old choice doesn't hide the new default.
 
@@ -145,7 +145,7 @@ Rules: `view.link-defaults`, `view.as-of-changes`, `view.theme-dialog`
 
 ### Clarified 2026-11-29: the shell, search and the Board, as built
 
-Proposed 2026-11-29, waiting for review. Settled while building the shell (#30).
+Accepted 2026-11-30 (#37). Settled while building the shell (#30).
 
 - Search matches the statement, id, knob, `code`, errors, aliases, symbols, event refs and whys, and keyword labels; every word must match. There's no separate symbol filter.
 - The keyword facet holds one keyword at a time.
@@ -163,7 +163,7 @@ Rules: `view.search`, `view.changed-since`, `view.board`, `view.keys`
 
 ### Clarified 2026-11-29: Agenda, as built
 
-Proposed 2026-11-29, waiting for review. Settled while building the Agenda (#31).
+Accepted 2026-11-30 (#37). Settled while building the Agenda (#31).
 
 - A page holds 200 events. Changing the grouping, search, filters or As of returns to the first page and the top; "Show more" keeps the scroll.
 - When grouped by release, an event belongs to the first release dated on or after it, and later events are "Not released yet"; each release heading shows its date.
@@ -175,7 +175,7 @@ Rules: `view.agenda`
 
 ### Clarified 2026-11-29: Hive, as built
 
-Proposed 2026-11-29, waiting for review. Settled while building the Hive (#34).
+Accepted 2026-11-30 (#37). Settled while building the Hive (#34).
 
 - The plot is drawn at the smaller of its box's width and height, up to the plot's maximum size, centred, without scrolling the page.
 - The link-kind choices sit in the column's heading, count only links across concepts, and are remembered under a key of their own.
@@ -188,7 +188,7 @@ Rules: `view.hive`
 
 ### Clarified 2026-11-29: Map, as built
 
-Proposed 2026-11-29, waiting for review. Settled while building the Map (#33).
+Accepted 2026-11-30 (#37). Settled while building the Map (#33).
 
 - The layout is computed once from every rule and is the same for the same registry, so filters and As of hide points without moving the rest; a region with no rule shown fades.
 - Regions are placed largest first, then the one that links most to those already placed, each on a spiral from the weighted centre of its links.
@@ -201,7 +201,7 @@ Rules: `view.map`
 
 ### Clarified 2026-11-29: Timeline, as built
 
-Proposed 2026-11-29, waiting for review. Settled while building the Timeline (#32) and in the maintainer's first two rounds of feedback on the live page (#35, #36).
+Accepted 2026-11-30 (#37). Settled while building the Timeline (#32) and in the maintainer's first two rounds of feedback on the live page (#35, #36).
 
 - The grid runs from the first event to today, whatever As of shows; As of hatches the later days. It fills its column: the label column has a fixed width and the days share the rest, each at least a set minimum, and the grid scrolls sideways when they don't fit.
 - Events uses the design system's 5 event families. A cell shows at most 3 rows of marks, as many per row as its width holds, and a 4th row "+n" for the rest; a lane grows when it needs that row.
@@ -212,6 +212,47 @@ Proposed 2026-11-29, waiting for review. Settled while building the Timeline (#3
 - A listed cell's events sit under the grid and take at most 38% of the column, and `j` and `k` step through that cell's rules. The listed cell clears when the mode changes or its day or concept is no longer shown.
 
 Rules: `view.timeline`, `view.timeline-cells`
+
+### Amended 2026-11-30: the Board's headers and layout
+
+Proposed 2026-11-30, waiting for review. The maintainer's first round of feedback on the live page, built in #41. This changes decision 6, and the shell clarification's line on Board columns.
+
+- Every concept starts collapsed, so a first visit shows the whole registry at a glance. The concepts a reader opens are remembered when the browser allows, in place of the collapsed ones. "Expand all" and "Collapse all" open and close them all.
+- Columns are at least 22rem wide, and as many as fit are laid out as masonry: each concept, in order, goes to the shortest column. CSS columns balanced the page around one open concept and left the other columns empty.
+- A concept's header shows its shown rules by status, as each status's mark and count for the statuses present, then its total as a count badge. The column's own heading keeps only the total of shown rules.
+- The header's chevron points right when closed and down when open, and turns when toggled unless the reader prefers reduced motion. The title, the breakdown and the badge share the title's baseline, and the chevron and the status marks are centred on the capitals of the text beside them.
+
+Rules: `view.board`, `view.board-headers`
+
+### Amended 2026-11-30: the filter drawer
+
+Proposed 2026-11-30, waiting for review. The same round of feedback (#41). This changes decision 4.
+
+- The drawer's sections, Status, Concepts, Keywords and Health, are accordions with the Board's header: a chevron, the section's name and a count badge of its active filters, hidden at 0. Status and Concepts start open and Keywords and Health closed, and each section's state is remembered when the browser allows. A section's reset or clear link sits at the far end of its header.
+- The filter count on the rail and on the phone's Filters button is the total of the active filter items, which is the sum of the section badges: each status turned on, each concept chosen, a keyword and a Health check. With the default statuses it's 3, and it's hidden only at 0. This replaces decision 4's count, which counted the statuses as one filter, and only when they weren't the default. "Clear every filter" still shows only when a filter differs from the defaults.
+- A concept's count is the number of rules choosing it would show, given every other filter, the search and As of; a status's count is the same, given the other filters. A concept no rule would match stays listed, faded.
+- The drawer's head sets "Filters" and the shown count on one baseline, the count in the UI font with figures of one width.
+
+Rules: `view.drawer`, `view.drawer-sections`, `view.facet-counts`
+
+### Amended 2026-11-30: the rule panel and the Timeline
+
+Proposed 2026-11-30, waiting for review. The same round of feedback (#41). This changes decisions 5 and 11.
+
+- The rule's facts, such as its status, concept and version, sit in a card of their own between the statement and the History. In the status row, tags such as "experimental" and "repo" are compact, so every row is one line high.
+- Each History event is drawn with the Timeline's own mark for its type, the design system's event icon, on the line that joins the events and centred on the event's first line.
+- "Show in timeline", under the last event, opens the Timeline with the rule selected and the panel still on it. The Timeline shows its grid in Events mode, where marks are drawn; switches its range to All when the current range shows none of the rule's events; and scrolls so every event is in view, or, when they don't fit, the most recent.
+- While a rule is selected on the Timeline, its concept's row carries a faint band of the accent. The row's day dividers take the same tint so they keep their contrast, and a release day's line keeps its colour.
+
+Rules: `view.panel-sections`, `view.show-in-timeline`, `view.timeline-band`
+
+### Clarified 2026-11-30: the page never scrolls as a whole
+
+Proposed 2026-11-30, waiting for review. Found in the same round of feedback (#41).
+
+The shell fills the window and only its panes scroll: the drawer, the main column and the panel. Each pane is the containing block of anything placed absolutely inside it, such as the screen-reader labels beside status marks. Before, those labels were placed against the page, so a long open Board made the whole page taller than the window and the shell scrolled away. The smoke test checks that the page itself never scrolls, on every tab, with every concept and the panel open. A column's title and its summary sit on one baseline.
+
+Rules: `view.no-page-scroll`
 
 ## Consequences
 
