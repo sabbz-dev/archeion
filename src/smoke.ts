@@ -1,88 +1,72 @@
-// `pnpm smoke`: builds the page and the specimen for a repo (the demo fixture
-// by default, or the repo given as the first argument), then opens every tab
-// in headless Chromium at 2 widths in both colour modes. It fails on a console
-// error, a page error, a sideways scroll or an empty view. On the page it also
-// opens a rule in the panel and closes it with Escape, minimises and opens the
-// filter drawer, drags the range and reads it back from the URL, drives the Hive (hover,
-// keyboard cursor, table), and drives the Sources tab and the drawer's Health
-// filter. No pixel snapshots.
+// `pnpm smoke`: builds the page and the specimen for a repo, then opens every tab in
+// headless Chromium. It fails on a console error, a page error, a sideways scroll or
+// an empty view. On the page it also opens a rule in the panel and closes it with
+// Escape, minimises and opens the filter drawer, drags the range and reads it back
+// from the URL, pages the Agenda, drives the Hive (hover, keyboard cursor, table),
+// and drives the Sources tab and the drawer's Health filter. No pixel snapshots.
+//
+// With no argument it runs two passes: the demo fixture at every width in both colour
+// modes, then the large fixture (src/fixture.ts: 2,000 rules, written to a temp
+// folder) at the widest and narrowest widths in one mode, where the Agenda's paging
+// checks must run rather than skip. With a repo as the first argument it runs only
+// that repo, as the demo pass.
 /* oxlint-disable no-await-in-loop -- one page at a time, so each run sees a fresh browser page and failures read in order */
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { chromium, type Page } from 'playwright';
+import { chromium, type Browser, type Page } from 'playwright';
 import { boardData, readBoardSources, renderBoard, withTheme } from './build.ts';
 import { loadConfig, useWorkspace } from './config.ts';
+import { writeLargeFixture } from './fixture.ts';
 import { readAdrs, readRegistry, readSources } from './registry.ts';
 import { DEFAULT_THEME } from './theme.ts';
 
-export const WIDTHS = [1280, 400] as const;
+/**
+ * The widths the page is checked at (ADR 0008, the supported widths): the designed
+ * layout, a small laptop or split screen, and the 400px floor.
+ */
+export const WIDTHS = [1280, 1024, 400] as const;
 export const THEMES = ['light', 'dark'] as const;
 
-async function main(): Promise<void> {
-  const dir = mkdtempSync(join(tmpdir(), 'rules-smoke-'));
-  const repoRoot = process.argv[2] ?? join(import.meta.dirname, '../fixtures/demo');
-  const home = join(repoRoot, '.archeion');
-  useWorkspace({ repoRoot, home, config: loadConfig(home) });
-  const data = boardData(readRegistry(repoRoot), readAdrs(repoRoot), readSources(repoRoot));
-  withTheme(data, DEFAULT_THEME, false);
-  const pages = [
-    { name: 'board', path: join(dir, 'index.html'), specimen: false },
-    { name: 'specimen', path: join(dir, 'specimen.html'), specimen: true },
-  ];
-  for (const p of pages)
-    writeFileSync(p.path, renderBoard(readBoardSources({ specimen: p.specimen }), data));
+interface Pass {
+  name: string;
+  repoRoot: string;
+  widths: readonly number[];
+  themes: readonly (typeof THEMES)[number][];
+  /** Also open the specimen (it shows the design system, not the repo's data). */
+  specimen: boolean;
+  /** The large fixture: checks that skip on small data must run. */
+  large: boolean;
+}
 
+async function main(): Promise<void> {
+  const demo = process.argv[2] ?? join(import.meta.dirname, '../fixtures/demo');
+  const passes: Pass[] = [
+    { name: 'demo', repoRoot: demo, widths: WIDTHS, themes: THEMES, specimen: true, large: false },
+  ];
+  if (process.argv[2] === undefined) {
+    const large = mkdtempSync(join(tmpdir(), 'rules-smoke-large-'));
+    writeLargeFixture(large);
+    passes.push({
+      name: 'large',
+      repoRoot: large,
+      widths: [WIDTHS[0], WIDTHS[2]],
+      themes: ['light'],
+      specimen: false,
+      large: true,
+    });
+  }
   const failures: string[] = [];
   let runs = 0;
   const browser = await chromium.launch();
   try {
-    for (const page of pages)
-      for (const width of WIDTHS)
-        for (const theme of THEMES) {
-          const tab = await browser.newPage({
-            viewport: { width, height: 900 },
-            colorScheme: theme,
-          });
-          const errors: string[] = [];
-          tab.on('pageerror', (e) => errors.push(String(e)));
-          tab.on('console', (m) => {
-            if (m.type() === 'error') errors.push(m.text());
-          });
-          await tab.goto(`file://${page.path}`);
-          const views = await tab.$$eval('[data-view]', (bs) =>
-            bs.map((b) => (b instanceof HTMLElement ? (b.dataset['view'] ?? '') : '')),
-          );
-          if (views.length === 0) failures.push(`${page.name}: no tabs`);
-          for (const v of views) {
-            const where = `${page.name} #${v} at ${width}px, ${theme}`;
-            await tab.click(`[data-view="${v}"]`);
-            const overflow = await tab.evaluate(
-              () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-            );
-            if (overflow > 0) failures.push(`${where}: scrolls sideways by ${overflow}px`);
-            const children = await tab.$eval('#view', (el) => el.childElementCount);
-            if (children === 0) failures.push(`${where}: the view is empty`);
-            runs++;
-          }
-          if (!page.specimen) {
-            const fail = (f: string) => failures.push(`${page.name} at ${width}px, ${theme}: ${f}`);
-            await shellRuns(tab, width, fail);
-            await controlRuns(tab, fail);
-            await themeRuns(tab, fail);
-            await changesRuns(tab, fail);
-            await rangeRuns(tab, page.path, fail);
-            await agendaRuns(tab, fail);
-            await timelineRuns(tab, fail);
-            await hiveRuns(tab, fail);
-            await mapRuns(tab, fail);
-            await sourcesRuns(tab, width, fail);
-            await jumpRuns(tab, fail);
-            await noPageScroll(tab, fail);
-          }
-          for (const e of errors) failures.push(`${page.name} at ${width}px, ${theme}: ${e}`);
-          await tab.close();
-        }
+    for (const pass of passes) {
+      const started = Date.now();
+      const n = await runPass(browser, pass, (f) => failures.push(f));
+      runs += n;
+      const secs = ((Date.now() - started) / 1000).toFixed(1);
+      console.log(`${pass.name}: ${n} view runs in ${secs}s`);
+    }
   } finally {
     await browser.close();
   }
@@ -93,6 +77,71 @@ async function main(): Promise<void> {
       : `rules:smoke: ${failures.length} problem(s)`,
   );
   if (failures.length > 0) process.exitCode = 1;
+}
+
+/** One repo: build its page (and the specimen), then every tab at each width and mode. */
+async function runPass(browser: Browser, pass: Pass, report: (f: string) => void): Promise<number> {
+  const dir = mkdtempSync(join(tmpdir(), 'rules-smoke-'));
+  const { repoRoot } = pass;
+  const home = join(repoRoot, '.archeion');
+  useWorkspace({ repoRoot, home, config: loadConfig(home) });
+  const data = boardData(readRegistry(repoRoot), readAdrs(repoRoot), readSources(repoRoot));
+  withTheme(data, DEFAULT_THEME, false);
+  const pages = [{ name: 'board', path: join(dir, 'index.html'), specimen: false }];
+  if (pass.specimen)
+    pages.push({ name: 'specimen', path: join(dir, 'specimen.html'), specimen: true });
+  for (const p of pages)
+    writeFileSync(p.path, renderBoard(readBoardSources({ specimen: p.specimen }), data));
+
+  let runs = 0;
+  for (const page of pages)
+    for (const width of pass.widths)
+      for (const theme of pass.themes) {
+        const tab = await browser.newPage({
+          viewport: { width, height: 900 },
+          colorScheme: theme,
+        });
+        const errors: string[] = [];
+        tab.on('pageerror', (e) => errors.push(String(e)));
+        tab.on('console', (m) => {
+          if (m.type() === 'error') errors.push(m.text());
+        });
+        const name = `${pass.name} ${page.name}`;
+        await tab.goto(`file://${page.path}`);
+        const views = await tab.$$eval('[data-view]', (bs) =>
+          bs.map((b) => (b instanceof HTMLElement ? (b.dataset['view'] ?? '') : '')),
+        );
+        if (views.length === 0) report(`${name}: no tabs`);
+        for (const v of views) {
+          const where = `${name} #${v} at ${width}px, ${theme}`;
+          await tab.click(`[data-view="${v}"]`);
+          const overflow = await tab.evaluate(
+            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          );
+          if (overflow > 0) report(`${where}: scrolls sideways by ${overflow}px`);
+          const children = await tab.$eval('#view', (el) => el.childElementCount);
+          if (children === 0) report(`${where}: the view is empty`);
+          runs++;
+        }
+        if (!page.specimen) {
+          const fail = (f: string) => report(`${name} at ${width}px, ${theme}: ${f}`);
+          await shellRuns(tab, width, fail);
+          await controlRuns(tab, fail);
+          await themeRuns(tab, fail);
+          await changesRuns(tab, fail);
+          await rangeRuns(tab, page.path, fail);
+          await agendaRuns(tab, pass.large, fail);
+          await timelineRuns(tab, fail);
+          await hiveRuns(tab, fail);
+          await mapRuns(tab, fail);
+          await sourcesRuns(tab, width, fail);
+          await jumpRuns(tab, fail);
+          await noPageScroll(tab, fail);
+        }
+        for (const e of errors) report(`${name} at ${width}px, ${theme}: ${e}`);
+        await tab.close();
+      }
+  return runs;
 }
 
 /** The shell's own parts: the rule panel, the filter drawer and As of. */
@@ -473,7 +522,7 @@ async function changesRuns(tab: Page, fail: (f: string) => void): Promise<void> 
  * and closes it (remembered across groupings), grouping by release, a row opening the
  * panel, and j stepping to a rule.
  */
-async function agendaRuns(tab: Page, fail: (f: string) => void): Promise<void> {
+async function agendaRuns(tab: Page, large: boolean, fail: (f: string) => void): Promise<void> {
   await tab.click('[data-view="agenda"]');
   const heads = tab.locator('.ar-agenda-toggle');
   const rows = tab.locator('.ar-agenda-row');
@@ -502,7 +551,7 @@ async function agendaRuns(tab: Page, fail: (f: string) => void): Promise<void> {
   await tab.keyboard.press('Escape');
   await heads.first().click();
   if ((await rows.count()) !== 0) fail("an Agenda group's header didn't close it");
-  await agendaPages(tab, fail);
+  await agendaPages(tab, large, fail);
 }
 
 /**
@@ -518,7 +567,7 @@ const AGENDA_MIN_SIZE = 10;
  * releases; with every group open, none shows more than a page of events, and a group's
  * own pager steps to its next events; `,` and `.` step the head's pager.
  */
-async function agendaPages(tab: Page, fail: (f: string) => void): Promise<void> {
+async function agendaPages(tab: Page, large: boolean, fail: (f: string) => void): Promise<void> {
   const groups = tab.locator('.ar-agenda-group');
   for (const g of ['day', 'release']) {
     await tab.click(`[data-g="${g}"]`);
@@ -538,6 +587,7 @@ async function agendaPages(tab: Page, fail: (f: string) => void): Promise<void> 
     if (per.some((x) => x > AGENDA_GROUP_PAGE))
       fail(`an open Agenda group by ${g} shows ${Math.max(...per)} events`);
     const step = tab.locator('.ar-agenda-pager [data-dir="next"]:not(:disabled)').first();
+    if (large && !(await step.count())) fail(`no open Agenda group by ${g} has a second page`);
     if (await step.count()) {
       const key = (await step.getAttribute('data-agenda-page')) ?? '';
       const text = tab
@@ -581,6 +631,8 @@ async function agendaPages(tab: Page, fail: (f: string) => void): Promise<void> 
     const label = () => tab.locator('#col-head .ar-pager-text').innerText();
     const was = await label();
     const older = await tab.locator('#col-head [data-act="agenda-older"]').count();
+    const canStep = await tab.locator('#col-head [data-act="agenda-older"]:not(:disabled)').count();
+    if (large && !canStep) fail(`the Agenda by ${g} has no second page`);
     await tab.locator('#col-head').click({ position: { x: 1, y: 1 } });
     await tab.keyboard.press(',');
     if (older && (await label()) === was) fail(`, didn't step the Agenda by ${g} to an older page`);
@@ -589,7 +641,7 @@ async function agendaPages(tab: Page, fail: (f: string) => void): Promise<void> 
     await tab.click('[data-act="agenda-collapse-all"]');
   }
   await tab.click('[data-g="day"]');
-  await agendaSizes(tab, fail);
+  await agendaSizes(tab, large, fail);
 }
 
 /**
@@ -628,7 +680,7 @@ async function pagerSteady(
  * choosing 10 shows 10 events and lands on the page holding the first event shown, which
  * stays in view; the choice survives a reload. Data without such a group skips it.
  */
-async function agendaSizes(tab: Page, fail: (f: string) => void): Promise<void> {
+async function agendaSizes(tab: Page, large: boolean, fail: (f: string) => void): Promise<void> {
   const pick = async (): Promise<string | null> => {
     for (const g of ['release', 'day']) {
       await tab.click(`[data-g="${g}"]`);
@@ -647,7 +699,10 @@ async function agendaSizes(tab: Page, fail: (f: string) => void): Promise<void> 
     return null;
   };
   const key = await pick();
-  if (!key) return;
+  if (!key) {
+    if (large) fail('no Agenda group is big enough to try the page size');
+    return;
+  }
   const group = tab.locator(`.ar-agenda-group[data-group="${key}"]`);
   const select = group.locator('[data-agenda-size]');
   await group.locator('[data-dir="next"]').click();
