@@ -858,14 +858,14 @@ The tabs of the page and the links between rules. Prefix `view`.
 | `view.keywords` | The Keywords tab holds the keyword glossary, each keyword with its definition and its rules by concept, and the keyword map, which joins keywords that tag the same rules. |  | superseded |  |
 | `view.timeline` | The Timeline tab is a table, one row per concept and one column per day sharing the column's width with release days marked, in two modes: Events, each mark coloured by one of five event families, and Churn, a 5-step heat ramp of `amended`, `clarified` and `corrected` events. |  | decided | target `0.1.0` |
 | `view.sources` | The Sources tab shows which ADRs feed which concepts, a treemap of the `code` paths rules cite, and a Health list of where the registry is weak. |  | superseded |  |
-| `view.as-of` | As of sits in the top bar and every tab follows it: a slider rebuilds each rule as it stood on a chosen day, and a diff lists what changed between two points. |  | decided | target `0.1.0` |
+| `view.as-of` | As of is one slider with two handles, a start and an end, and every tab follows the range; by default it runs from the earliest event to the latest and hides nothing. |  | decided | target `0.1.0` |
 | `view.as-of-limits` | "As of" places a whole day at once, since events have no time; earlier wording comes from `prev`, which is free text; only the statement and the status have a history. |  | decided | target `0.1.0` |
 | `view.links` | Links between rules are derived when the page is built, in four kinds: `related` and `supersededBy`, the same ADR section, a shared symbol, and a shared `code` path. | `4 kinds` | decided | target `0.1.0` |
 | `view.link-cap` | A key shared by more than 12 rules makes no links; the page lists it instead. | `12 rules` | decided | target `0.1.0` |
 | `view.link-weight` | A link from a key shared by n rules weighs 1/(n−1), so a narrow key counts more than a broad one. | `1/(n−1)` | decided | target `0.1.0` |
 | `view.page-stays` | The page stays one self-contained HTML file with the registry inlined, with no UI framework or chart library and colours and sizes only from tokens; the build-time model and `rules.json` don't change. |  | decided | target `0.1.0` |
 | `view.five-tabs` | The page has five tabs, routed by the URL's hash: Board, Agenda, Hive, Map and Timeline, and one tab fills the main column at a time. |  | superseded |  |
-| `view.top-bar` | The top bar has two rows: the page's name, "<project> Archeion", search and the theme controls, then the tabs with As of at the right; search is always visible, at phone width the name has a line of its own, and the filters open from a button there. |  | decided | target `0.1.0` |
+| `view.top-bar` | The top bar has two rows: the page's name, "<project> Archeion", the search, centred in a three-column grid, and the theme controls, then the tabs with As of at the right; search is always visible, at phone width the name has a line of its own, and the filters open from a button there. |  | decided | target `0.1.0` |
 | `view.drawer` | Filters sit in a drawer on the left that minimises to a rail showing how many filter items are active: the total of the drawer's section badges, each status turned on, each concept chosen, a keyword and a Health check. |  | decided | target `0.1.0` |
 | `view.status-filter` | The default status set is active, decided and proposed, and a hidden status is filtered out rather than shown dimmed. |  | decided | target `0.1.0` |
 | `view.keywords-facet` | Keywords are a facet in the filter drawer, with their definitions and a find box, listing only keywords that tag a visible rule; choosing one narrows every tab. |  | decided | target `0.1.0` |
@@ -874,10 +874,10 @@ The tabs of the page and the links between rules. Prefix `view`.
 | `view.panel-sources` | The rule panel's Sources section lists the ADR sections the rule was decided in, its `code` paths, and the health checks that name it, or "no warnings". |  | decided | target `0.1.0` |
 | `view.board` | The Board shows concepts as collapsible columns, every one collapsed at first and the open ones remembered where the browser allows, laid out as masonry in columns at least 22rem wide; rules are cards, each with its status, its values as code and a "changed since" mark. |  | decided | target `0.1.0` |
 | `view.status-shapes` | Status shows by shape as well as colour: a solid dot for active, a ring for decided, a dashed ring for proposed, a struck mark for rejected or withdrawn, and a square for superseded. |  | decided | target `0.1.0` |
-| `view.agenda` | The Agenda lists events newest first, grouped by day or by the first release dated on or after them, 200 to a page, and stops at the As of date when it's in the past. |  | decided | target `0.1.0` |
+| `view.agenda` | The Agenda lists the events in the range newest first, grouped by day or by the first release dated on or after them, 200 to a page; grouped by release it lists only the releases in the range, and a release that straddles the start shows only its events in the range, marked "partly in range". |  | decided | target `0.1.0` |
 | `view.map` | The Map draws every rule as a point and each concept as a region placed near the concepts it links to most, with its most connected rules at its centre, laid out once from every rule so filters never move a point; it pans, zooms, goes to a region by name, and arrow keys move to the nearest rule. |  | decided | target `0.1.0` |
 | `view.link-defaults` | The Hive starts with `related`, same-ADR-section and shared-symbol links on and shared-`code` links off, remembered under a new key; the Map starts with `related` and same-ADR-section links on; the reader turns each kind on and off. |  | decided | target `0.1.0` |
-| `view.as-of-steps` | The As of slider steps over the days that have events; `[` and `]` step it, and "Back to today" shows whenever it isn't today. |  | decided | target `0.1.0` |
+| `view.as-of-steps` | The As of slider steps over the days that have events; `[` and `]` step it, and "Back to today" shows whenever it isn't today. |  | superseded |  |
 | `view.keys` | Keys: `1` to `6` choose a tab, `/` searches, `j` and `k` step through rules, `f` opens or minimises the drawer, `t` switches a chart to its table, Escape closes the panel and `?` lists every key; a tab names its key in its tooltip and `aria-keyshortcuts`, with no hint drawn beside its label. |  | decided | target `0.1.0` |
 | `view.chart-tables` | Every chart, Hive, Map and Timeline, has a keyboard path and a table that shows the same data. |  | decided | target `0.1.0` |
 | `view.breakpoints` | Below 1180 pixels the rule panel covers the page, and below 760 pixels the drawer opens over the page behind a scrim. |  | decided | target `0.1.0` |
@@ -886,18 +886,27 @@ The tabs of the page and the links between rules. Prefix `view`.
 | `view.six-tabs` | The page has six tabs, routed by the URL's hash: Board, Agenda, Hive, Map, Timeline and Sources, and one tab fills the main column at a time. | `6 tabs` | decided | target `0.1.0` |
 | `view.sources-tab` | The Sources tab holds the views of the whole registry, switched in its heading: Keywords, the keyword map; ADRs, a Sankey of the rules each ADR gives each concept; and Code, a treemap of the cited paths; each with a table in place of the old keyword Glossary and "Most cited" table. |  | decided | target `0.1.0` |
 | `view.health-filter` | Health is a section of the filter drawer that lists each health check with its count; a check that names rules filters every tab to them, one check at a time, and a check that names ADR files or concepts opens a list. |  | decided | target `0.1.0` |
-| `view.as-of-changes` | With As of in the past, the As of control shows how many rules changed since that day and opens, also with `c`, a list grouped as Added since, Ended since, Status changed and Wording changed, which ignores the status filter. |  | decided | target `0.1.0` |
+| `view.as-of-changes` | With As of in the past, the As of control shows how many rules changed since that day and opens, also with `c`, a list grouped as Added since, Ended since, Status changed and Wording changed, which ignores the status filter. |  | superseded |  |
 | `view.search` | Search matches the statement, id, knob, `code`, errors, aliases, symbols, event refs and whys, and keyword labels, and every word must match. |  | decided | target `0.1.0` |
-| `view.changed-since` | "Changed since" marks a rule whose status or statement differs from today. |  | decided | target `0.1.0` |
+| `view.changed-since` | The "changed in the range" badge on a Board card and the ring around a Hive dot flag a rule that differs between the As of range's start and its end, by the same net-difference test as What changed; at the default range there's no mark. |  | decided | target `0.1.0` |
 | `view.timeline-cells` | A Timeline cell shows at most 3 rows of marks and a 4th row "+n" for the rest; each mark opens its own rule, and a selected rule's marks stay at full strength while the others fade. |  | decided | target `0.1.0` |
 | `view.board-headers` | A Board concept's header shows its shown rules by status, each status's mark and count for the statuses present, then its total as a count badge, with a chevron that points right when closed and down when open. |  | decided | target `0.1.0` |
 | `view.drawer-sections` | The drawer's sections are accordions with the Board's header and a badge of each section's active filters, hidden at 0; Status and Concepts start open, Keywords and Health closed, and each section's state is remembered where the browser allows. |  | decided | target `0.1.0` |
-| `view.facet-counts` | A concept's count in the drawer is the number of rules choosing it would show, given every other filter, the search and As of, and a status's count is the same given the other filters; a concept no rule would match stays listed, faded. |  | decided | target `0.1.0` |
-| `view.show-in-timeline` | "Show in timeline", under the last event in the rule panel, opens the Timeline grid in Events mode with the rule selected and the panel kept on it, switches the range to All when it shows none of the rule's events, and scrolls every event into view, or the most recent when they don't fit. |  | decided | target `0.1.0` |
+| `view.facet-counts` | A concept's count in the drawer is the number of rules choosing it would show, given every other filter, the search and the As of range, and a status's count is the same given the other filters; a concept no rule would match stays listed, faded. |  | decided | target `0.1.0` |
+| `view.show-in-timeline` | "Show in timeline", under the last event in the rule panel, opens the Timeline grid in Events mode with the rule selected and the panel kept on it; it keeps the As of range when the rule has an event in it, and otherwise widens the range just enough to take in the rule's events, to whole buckets, never back to the default; it scrolls every event into view, or the most recent when they don't fit. |  | decided | target `0.1.0` |
 | `view.timeline-band` | While a rule is selected on the Timeline, its concept's row carries a faint band of the accent, and the row's day dividers take the same tint so they keep their contrast. |  | decided | target `0.1.0` |
 | `view.no-page-scroll` | The shell fills the window and only its panes scroll; each pane is the containing block of anything placed absolutely inside it, and the smoke test checks that the page itself never scrolls. |  | decided | target `0.1.0` |
 | `view.tab-strip` | The tabs have no side padding and a gap between them, on a strip with square corners so the selected tab's underline isn't clipped; on a phone they sit on a rule of their own. |  | decided | target `0.1.0` |
-| `view.as-of-row` | In the As of row, "N changed" and "Back to today" sit on the left and "As of" and the date are right-aligned against the slider, which has a fixed width and ends the row, so it never moves; on a phone it has a fixed width of its own. |  | decided | target `0.1.0` |
+| `view.as-of-row` | The As of row ends with the slider, its width from the window alone, and its readout right-aligned against it: "All time" at the default, otherwise the two dates, each "v0.1.0 · 23 Nov" on a release day, "Week of 16 Nov 2026" or "Nov 2026" on a whole bucket's edge, or "17 Nov 2026"; Reset and "N changed" sit to their left. Over 1180 pixels the readout gives way to the tabs, cut short with its full text in a tooltip; at 1180 pixels and below the range has a line of its own under the tabs; on a phone the slider (a fixed width) and the readout share that line, with Reset and "N changed" below and touch targets of at least 24 pixels. |  | decided | target `0.1.0` |
+| `view.as-of-range` | The As of track is in buckets that follow the data's span, days up to 92 days, weeks from Monday up to two years and months beyond, each inclusive; the handles may meet but not cross, a press on the track moves the nearer handle, a handle released within half a bucket of a release tick snaps to the release's date, the other handle fades while one is dragged, and a faint histogram under the track shows the events per bucket. |  | decided | target `0.1.0` |
+| `view.as-of-keys` | Each As of handle is a slider of its own, named by its `aria-valuetext` such as "Start, 17 Nov 2026"; the arrow keys move it one bucket, Shift with an arrow to the next release tick, Home and End to the earliest and the latest date, and `[` and `]` step the end handle one bucket; the start handle has no shortcut. |  | decided | target `0.1.0` |
+| `view.range-url` | The range lives in the URL as `?from=YYYY-MM-DD&to=YYYY-MM-DD`, each left out at its default, not in the browser's storage; a dated `to` stays fixed, and without one the end is the latest event. |  | decided | target `0.1.0` |
+| `view.range-scope` | The range hides rules as a filter does: the Board, Hive, Map and Sources show the rules as they stood at the end date with at least one event in the range, links join only rules both shown, and the drawer's shown count, the column summaries and the facet counts follow it, but it isn't counted in the filter badges or on the rail, and "Clear every filter" leaves it alone. |  | decided | target `0.1.0` |
+| `view.range-summaries` | A column's summary names the range when it isn't the default, such as "38 rules with events 17–23 Nov · 12 concepts", and a range with no events shows each tab's empty state, "Nothing happened between 17 and 18 Nov", with a Reset link. |  | decided | target `0.1.0` |
+| `view.range-changes` | "N changed" and its list are the net difference between the state at the start of the range and at its end, grouped as "New in the range", "Ended in the range", "Status changed" and "Wording changed"; a rule changed and changed back doesn't count, the count is hidden at the default range, and with only the end moved the start is the state at the end of the first day. |  | decided | target `0.1.0` |
+| `view.range-panel` | The rule panel's History shows every event and fades those outside the range, and a rule with no event in the range still opens, from search, `/` or a link, with "No events in …" and "As it stood on …" as one quiet line. |  | decided | target `0.1.0` |
+| `view.range-search` | Search lists the rules in the range first, then, under the column heading, "N more outside the range", faded, at most 24 ids and then "+n", including rules that didn't exist yet at the end. |  | decided | target `0.1.0` |
+| `view.timeline-range` | The Timeline's grid spans exactly the range and ends at the last event day, not the calendar date; its presets set both handles, the last 14 or 7 days with events, from the release before vX to the release after it, or all of it, the preset that matches the range shows as selected, and a range dragged by hand selects none. |  | decided | target `0.1.0` |
 
 ### `view.tabs`
 
@@ -980,13 +989,14 @@ History:
 
 - **Code:** `src/model.ts`, `src/board/shell.js`
 - **Related:** `view.as-of-limits`
-- **Why:** A reader looking at a past day sees it on every tab, not only Board, Agenda and Hive.
+- **Why:** A reader asks what happened in a span, a week or a release, not only what held on one day.
 
 History:
 
 - 2026-11-28 · decided · [ADR 0005 · 6. As of](../../docs/adr/0005-views.md#6-as-of) · Seeing what held at a release, and what changed since, answers what a release changed in facts rather than commits.
 - 2026-11-28 · built · [isoloop/isoloop#513](https://github.com/isoloop/isoloop/issues/513) · The "as of" option and the Changes panel are built on Board, Agenda and Hive.
 - 2026-11-29 · amended · [ADR 0008 · 12. As of](../../docs/adr/0008-the-page.md#12-as-of) · A reader looking at a past day sees it on every tab, not only Board, Agenda and Hive. Before: Board, Agenda and Hive have an "as of" option that rebuilds each rule as it stood on a chosen date or release, and a diff that lists what changed between two points.
+- 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · A reader asks what happened in a span, a week or a release, not only what held on one day. Before: As of sits in the top bar and every tab follows it: a slider rebuilds each rule as it stood on a chosen day, and a diff lists what changed between two points.
 
 ### `view.as-of-limits`
 
@@ -1052,12 +1062,13 @@ History:
 
 ### `view.top-bar`
 
-- **Why:** The page's name is the project's name and the product's; on a phone it was squeezed away by the tools beside it.
+- **Why:** The search sits in the middle of the first row, clear of the name and the tools, at every width but a phone's.
 
 History:
 
 - 2026-11-29 · decided · [ADR 0008 · 3. The top bar](../../docs/adr/0008-the-page.md#3-the-top-bar) · Search and the time a reader is looking at belong on every tab.
 - 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: the top bar's name, tabs and As of row](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-top-bars-name-tabs-and-as-of-row) · The page's name is the project's name and the product's; on a phone it was squeezed away by the tools beside it. Before: The top bar has two rows: the title, search and the theme controls, then the tabs with As of at the right; search is always visible, and at phone width the filters open from a button there.
+- 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · The search sits in the middle of the first row, clear of the name and the tools, at every width but a phone's. Before: The top bar has two rows: the page's name, "<project> Archeion", search and the theme controls, then the tabs with As of at the right; search is always visible, at phone width the name has a line of its own, and the filters open from a button there.
 
 ### `view.drawer`
 
@@ -1129,12 +1140,13 @@ History:
 
 ### `view.agenda`
 
-- **Why:** The page size and how events fall into releases, settled while building it.
+- **Why:** The Agenda follows the range like every other tab, and a release cut by the start says so.
 
 History:
 
 - 2026-11-29 · decided · [ADR 0008 · 7. Agenda](../../docs/adr/0008-the-page.md#7-agenda) · The Agenda idea is kept: what happened, in order.
 - 2026-11-29 · clarified · [ADR 0008 · Clarified 2026-11-29: Agenda, as built](../../docs/adr/0008-the-page.md#clarified-2026-11-29-agenda-as-built) · The page size and how events fall into releases, settled while building it. Before: The Agenda lists events newest first, grouped by day or by release, in pages, and stops at the As of date when it's in the past.
+- 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · The Agenda follows the range like every other tab, and a release cut by the start says so. Before: The Agenda lists events newest first, grouped by day or by the first release dated on or after them, 200 to a page, and stops at the As of date when it's in the past.
 
 ### `view.map`
 
@@ -1156,11 +1168,13 @@ History:
 
 ### `view.as-of-steps`
 
+- **Superseded by:** `view.as-of-keys`
 - **Why:** Days without events change nothing, so stepping over them saves the reader's time.
 
 History:
 
 - 2026-11-29 · decided · [ADR 0008 · 12. As of](../../docs/adr/0008-the-page.md#12-as-of) · Days without events change nothing, so stepping over them saves the reader's time.
+- 2026-11-30 · superseded · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · The slider has two handles now, each with its own keys.
 
 ### `view.keys`
 
@@ -1234,12 +1248,14 @@ History:
 
 ### `view.as-of-changes`
 
+- **Superseded by:** `view.range-changes`
 - **Related:** `view.as-of`, `view.changed-since`
 - **Why:** Marks show changes one rule at a time; "what is different since 0.1.0" needs one list.
 
 History:
 
 - 2026-11-29 · decided · [ADR 0008 · Amended 2026-11-29: link kinds, As of's changes and the theme dialog](../../docs/adr/0008-the-page.md#amended-2026-11-29-link-kinds-as-ofs-changes-and-the-theme-dialog) · Marks show changes one rule at a time; "what is different since 0.1.0" needs one list.
+- 2026-11-30 · superseded · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · What changed compares the start of the range with its end, not a day with today.
 
 ### `view.search`
 
@@ -1252,11 +1268,12 @@ History:
 ### `view.changed-since`
 
 - **Related:** `view.as-of`
-- **Why:** A later event that changes neither, such as `built`, doesn't change what the reader sees.
+- **Why:** With a range, "changed" means changed within it, as What changed does; comparing with today no longer matched what the page shows.
 
 History:
 
 - 2026-11-29 · decided · [ADR 0008 · Clarified 2026-11-29: the shell, search and the Board, as built](../../docs/adr/0008-the-page.md#clarified-2026-11-29-the-shell-search-and-the-board-as-built) · A later event that changes neither, such as `built`, doesn't change what the reader sees.
+- 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · With a range, "changed" means changed within it, as What changed does; comparing with today no longer matched what the page shows. Before: "Changed since" marks a rule whose status or statement differs from today.
 
 ### `view.timeline-cells`
 
@@ -1288,20 +1305,22 @@ History:
 ### `view.facet-counts`
 
 - **Related:** `view.drawer`, `view.status-filter`
-- **Why:** A concept's full total said nothing about what picking it would show once a keyword or a search was set.
+- **Why:** As of is a range now; the counts follow it as they followed the single day.
 
 History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the filter drawer](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-filter-drawer) · A concept's full total said nothing about what picking it would show once a keyword or a search was set.
+- 2026-11-30 · clarified · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · As of is a range now; the counts follow it as they followed the single day. Before: A concept's count in the drawer is the number of rules choosing it would show, given every other filter, the search and As of, and a status's count is the same given the other filters; a concept no rule would match stays listed, faded.
 
 ### `view.show-in-timeline`
 
 - **Related:** `view.panel-sections`, `view.timeline`
-- **Why:** A rule's history reads as a list in the panel and as a pattern on the Timeline; one step takes the reader from one to the other.
+- **Why:** The Timeline's range is the page's range now; showing one rule shouldn't throw away the span the reader chose.
 
 History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the rule panel and the Timeline](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-rule-panel-and-the-timeline) · A rule's history reads as a list in the panel and as a pattern on the Timeline; one step takes the reader from one to the other.
+- 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · The Timeline's range is the page's range now; showing one rule shouldn't throw away the span the reader chose. Before: "Show in timeline", under the last event in the rule panel, opens the Timeline grid in Events mode with the rule selected and the panel kept on it, switches the range to All when it shows none of the rule's events, and scrolls every event into view, or the most recent when they don't fit.
 
 ### `view.timeline-band`
 
@@ -1333,11 +1352,93 @@ History:
 ### `view.as-of-row`
 
 - **Related:** `view.as-of`, `view.as-of-changes`
-- **Why:** The slider jumped under the pointer while dragging, as the date and the buttons beside it changed width.
+- **Why:** The readout says the range in words, so the "As of" label goes; Reset replaces "Back to today", since a range has two ends.
 
 History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the top bar's name, tabs and As of row](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-top-bars-name-tabs-and-as-of-row) · The slider jumped under the pointer while dragging, as the date and the buttons beside it changed width.
+- 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · The readout says the range in words, so the "As of" label goes; Reset replaces "Back to today", since a range has two ends. Before: In the As of row, "N changed" and "Back to today" sit on the left and "As of" and the date are right-aligned against the slider, which has a fixed width and ends the row, so it never moves; on a phone it has a fixed width of its own.
+
+### `view.as-of-range`
+
+- **Related:** `view.as-of`, `view.as-of-keys`
+- **Why:** Buckets keep a long registry and a short one equally easy to drag, and releases are the dates readers most often want.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · Buckets keep a long registry and a short one equally easy to drag, and releases are the dates readers most often want.
+
+### `view.as-of-keys`
+
+- **Related:** `view.as-of-range`, `view.keys`
+- **Why:** Both ends of the range are reachable and named for the keyboard and screen readers.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · Both ends of the range are reachable and named for the keyboard and screen readers.
+
+### `view.range-url`
+
+- **Related:** `view.as-of`
+- **Why:** A link to a range shows the reader the same span, and an untouched page has a clean URL.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · A link to a range shows the reader the same span, and an untouched page has a clean URL.
+
+### `view.range-scope`
+
+- **Related:** `view.as-of`, `view.drawer`, `view.facet-counts`
+- **Why:** A range of one week shows what that week touched; it has its own Reset, so the filter count stays about the filters.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · A range of one week shows what that week touched; it has its own Reset, so the filter count stays about the filters.
+
+### `view.range-summaries`
+
+- **Related:** `view.range-scope`
+- **Why:** The reader always knows the range is narrowing what they see, and how to undo it.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · The reader always knows the range is narrowing what they see, and how to undo it.
+
+### `view.range-changes`
+
+- **Related:** `view.as-of`, `view.agenda`
+- **Why:** What changed answers what a span changed in facts; the Agenda already lists its events.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · What changed answers what a span changed in facts; the Agenda already lists its events.
+
+### `view.range-panel`
+
+- **Related:** `view.panel-sections`, `view.range-scope`
+- **Why:** A rule's whole story stays in reach, with the range's part of it standing out.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · A rule's whole story stays in reach, with the range's part of it standing out.
+
+### `view.range-search`
+
+- **Related:** `view.search`, `view.range-scope`
+- **Why:** Search still finds every rule, without pretending the ones outside the range are in it.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · Search still finds every rule, without pretending the ones outside the range are in it.
+
+### `view.timeline-range`
+
+- **Related:** `view.timeline`, `view.as-of-range`
+- **Why:** The Timeline's own ranges and the page's range were two controls for one question; now the presets are shortcuts for the page's range.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · The Timeline's own ranges and the page's range were two controls for one question; now the presets are shortcuts for the page's range.
 
 ## Design system
 
@@ -1367,6 +1468,7 @@ Tokens, components, layout, type and charts behind the page. Prefix `ds`.
 | `ds.theme-valid` | A theme's colours are hex, its base size is 10 to 24 pixels and its radius 0 to 24, its `tokens` keys name tokens that exist, and no value contains `;`, `{`, `}`, `<` or `>`. |  | decided | target `0.1.0` |
 | `ds.disclosure` | `Chevron` is the one stroked line chevron for every disclosure and collapse control, and `Disclose` places it in a button with `aria-expanded`, pointing right when closed and down when open, centred on the header's capitals; its size is `--ar-icon-m`, 20 pixels. |  | decided | target `0.1.0` |
 | `ds.count-pill` | Pill's `count` variant shows a number in its tone's fill with a fine border of the same tone, in the UI font with figures of one width; its fill and border are tokens set on the pill, so they follow its tone. |  | decided | target `0.1.0` |
+| `ds.range-slider` | `AR.range` is the range's date arithmetic with no DOM (the bucketed axis, picking and snapping, stepping, the readout's labels and the URL), and `AR.RangeSlider` draws a two-handle slider in a rail inset by half its touch target, with release ticks in the release green and a histogram whose bars are the square root of their share of the busiest bucket, sized by the `--ar-range-*` and `--ar-asof-*` tokens. |  | decided | target `0.1.0` |
 
 ### `ds.tokens`
 
@@ -1594,3 +1696,12 @@ History:
 History:
 
 - 2026-11-30 · decided · [ADR 0006 · Amended 2026-11-30: a disclosure chevron, a count pill and icon sizes](../../docs/adr/0006-design-system.md#amended-2026-11-30-a-disclosure-chevron-a-count-pill-and-icon-sizes) · Every count that stands out, on the Board, in the drawer and on the rail, looks the same.
+
+### `ds.range-slider`
+
+- **Related:** `ds.components`, `view.as-of-range`
+- **Why:** The date arithmetic is tested apart from the page, and the slider is a component like any other, drawn from tokens.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0006 · Amended 2026-11-30: a range slider](../../docs/adr/0006-design-system.md#amended-2026-11-30-a-range-slider) · The date arithmetic is tested apart from the page, and the slider is a component like any other, drawn from tokens.

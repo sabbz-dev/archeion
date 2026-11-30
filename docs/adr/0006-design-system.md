@@ -1,6 +1,6 @@
 # ADR 0006: Design system
 
-- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#19); amended 2026-11-29 (#29); amended 2026-11-29 (#37); amended 2026-11-30 (#42)
+- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#19); amended 2026-11-29 (#29); amended 2026-11-29 (#37); amended 2026-11-30 (#42); amended 2026-11-30 (proposed)
 - **Date:** 2026-11-28
 - **From:** isoloop's [ADR 0026](https://github.com/isoloop/isoloop/blob/main/docs/adr/0026-rules-registry.md) (amended 2026-11-28: design system), grilled before any view was built.
 
@@ -123,6 +123,18 @@ Accepted 2026-11-30 (#42). Added for the page's first round of feedback ([ADR 00
 - **Icon sizes and the cap height.** `--ar-icon-m` is 20 pixels, the chevron's square. `--ar-cap` is one cap height of the font where it's used, so a symbol beside text is centred on the text's capitals rather than its line box.
 
 Rules: `ds.disclosure`, `ds.count-pill`
+
+### Amended 2026-11-30: a range slider
+
+Proposed 2026-11-30, waiting for review. Added for As of as a range ([ADR 0008](0008-the-page.md), amended 2026-11-30), built in #46.
+
+- **`AR.range`** is the range's date arithmetic, with no DOM: the axis from the first event day to the last in day, week or month buckets by the span, picking a date from a point on the track (a whole bucket, snapped to a release within half a bucket), stepping a bucket or a release at a time, the readout's labels, and the URL's `from` and `to`. It's tested on its own.
+- **`AR.RangeSlider`** draws the slider: a track, two handles, release ticks and the histogram. `AR.range.update` moves its handles and `AR.range.attach` drives it with the pointer and the keyboard. Positions are fractions of the track, set as custom properties.
+- **Tokens:** `--ar-range-h` (the slider's height, a 24-pixel touch target), `--ar-range-inset` (half the touch target: the track sits in a rail inset by it, so no handle or focus ring covers the readout or crosses the box's edge), `--ar-range-track`, `--ar-range-handle`, `--ar-range-tick` (22 pixels, taller than a handle), `--ar-range-hist` (the histogram's colour), `--ar-range-hist-opacity` (0.16), `--ar-range-fade` (the handle not being dragged), and the slider's width: `--ar-asof-share` (30% of the window's width) between `--ar-asof-min` (18rem) and `--ar-asof-max` (40rem), and `--ar-asof-phone` on a phone.
+- Release ticks are drawn in the Timeline's release green, `--ar-ok`, at the width of its release lines.
+- A histogram bar's height is the square root of its bucket's share of the busiest bucket, so quiet buckets still show.
+
+Rules: `ds.range-slider`
 
 ### Alternatives considered for themes
 

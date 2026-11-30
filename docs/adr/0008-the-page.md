@@ -1,6 +1,6 @@
 # ADR 0008: The page
 
-- **Status:** Accepted 2026-11-29 (#29); amended 2026-11-29 (#37); amended 2026-11-30 (#42); amended 2026-11-30 (proposed)
+- **Status:** Accepted 2026-11-29 (#29); amended 2026-11-29 (#37); amended 2026-11-30 (#42); amended 2026-11-30 (#44); amended 2026-11-30 (proposed)
 - **Date:** 2026-11-29
 - **Supersedes:** [ADR 0005](0005-views.md) (views), except its decisions 6 and 7 on As of's limits and on links, which still hold.
 
@@ -256,7 +256,7 @@ Rules: `view.no-page-scroll`
 
 ### Amended 2026-11-30: the top bar's name, tabs and As of row
 
-Proposed 2026-11-30, waiting for review. Settled in the maintainer's walk-through of the page's frame, built in #43. This changes decisions 3 and 13, and the shell clarification's line on narrow screens.
+Accepted 2026-11-30 (#44). Settled in the maintainer's walk-through of the page's frame, built in #43. This changes decisions 3 and 13, and the shell clarification's line on narrow screens.
 
 - The top bar's first row holds the page's name, "<project> Archeion" ([ADR 0004](0004-checks-and-generated-files.md), amended 2026-11-30). At phone width the name has a line of its own, and it's cut short only when it's wider than the screen.
 - No key hints are drawn beside the tabs, at any width: on this page a number beside a label reads as a count. Each tab names its key in its tooltip, such as "Board (1)", and in `aria-keyshortcuts`, and `?` lists every key. This replaces the shell clarification's line that hides the hints below 760 pixels. Decision 13's `1` to `5` has read `1` to `6` since the sixth tab (amended 2026-11-29).
@@ -264,6 +264,61 @@ Proposed 2026-11-30, waiting for review. Settled in the maintainer's walk-throug
 - In the As of row, "N changed" and "Back to today" sit on the left, and "As of" and the date are right-aligned against the slider. The slider has a fixed width and ends the row, its right edge in line with the top row's last control, so it never moves when the date changes width or As of leaves today; the smoke test checks this. On a phone the slider has a fixed width of its own and the buttons take the line below it.
 
 Rules: `view.top-bar`, `view.keys`, `view.tab-strip`, `view.as-of-row`
+
+### Amended 2026-11-30: As of is a range
+
+Proposed 2026-11-30, waiting for review. Grilled in two rounds (questions 1 to 19) after the maintainer asked for a range in place of a single day, and accepted in full, with three questions on the draft after (20 to 22); it's built in its own PR into `redesign` (#46). This changes decisions 3, 7, 11 and 12, the What changed of the 2026-11-29 amendment, the shell clarification's "changed since", the Agenda, Hive and Timeline clarifications, the drawer amendment's counts, the panel amendment's "Show in timeline" and the frame amendment's As of row. It supersedes [ADR 0005](0005-views.md)'s decision 6 except its limits: a whole day at a time, earlier wording from `prev`, and a history for the statement and the status only.
+
+**The control.**
+
+- As of is one slider with two handles, a start and an end. By default the start is the earliest event's date and the end the latest's, so the default range hides nothing. While one handle is dragged the other fades, so the reader sees where it's going. The handles may meet, in a range of one bucket, but not cross.
+- The track is in buckets that follow the data's span: days up to 92 days, weeks starting on Monday up to two years, and months beyond. A bucket is inclusive: a start is its bucket's first day and an end its last. Releases are ticks on the track, and a handle released within half a bucket of a tick snaps to the release's own date.
+- Under the track, a faint histogram shows how many events each bucket holds, one bar per bucket in a muted token. It's decoration, not a control.
+- Each handle is a slider of its own (`role="slider"`), named by its `aria-valuetext`, such as "Start, 17 Nov 2026". The arrow keys move a handle one bucket, Shift with an arrow moves it to the next release tick, and Home and End move it to the earliest and the latest date. `[` and `]` step the end handle one bucket; the start handle has no shortcut.
+
+**The readout, Reset and the URL.**
+
+- The readout replaces the "As of" label: "17 Nov 2026 → today", or "All time" at the default. It sits right-aligned against the slider, and the slider's box never moves. Reset, in place of "Back to today", shows when the range isn't the default, and it and "N changed" sit to the readout's left.
+- The range lives in the URL, not in the browser's storage, as `?from=YYYY-MM-DD&to=YYYY-MM-DD`, each left out at its default, so an untouched page has a clean URL. A `to` with a date stays fixed; without one, the end is the latest event.
+- On a phone the slider and the readout take a full-width row of their own under the tabs, with Reset and "N changed" below them, and every touch target is at least 24 pixels.
+
+**What each tab shows.**
+
+- The Board, Hive, Map and Sources show the rules as they stood at the end date, limited to those with at least one event in the range: a range of 17 to 23 Nov shows only the rules decided, changed, built or shipped that week. The Hive and the Map draw links only between rules that are both shown, as with the other filters.
+- The Agenda follows the range; By day and By release are only groupings. Grouped by release, it lists only the releases in the range, and a release group that straddles the start shows only its events in the range, with its heading marked "partly in range".
+- The Timeline's grid spans exactly the range, so dragging a handle zooms it as a preset does; the days after the end are no longer drawn hatched, since they're no longer drawn. Its presets stay in its heading as shortcuts that set both handles: "14 days" and "7 days" run from the end less 14 or 7 days to the end, "Around vX" from the release before vX to the release after it, and "All" from the earliest date to the latest. The preset that matches the range shows as selected, and a range dragged by hand selects none.
+- The rule panel's History shows every event and fades those outside the range. A rule with no event in the range still opens, from search, `/` or a link, with a quiet note: "No events in 17–23 Nov."
+
+**What changed.** "N changed" and its list are the net difference between the state at the start and the state at the end, grouped as new, status changed, superseded, removed and amended. A rule that changed and changed back doesn't count: it isn't a list of events, which the Agenda gives. "N changed" is hidden at the default range. With only the end moved, it compares the earliest date with the end, as the single date did.
+
+**Counts, search and an empty range.**
+
+- The range hides rules as a filter does: the drawer's "38 of 483", the column summaries and the facet counts follow it. It isn't counted in the filter badges or on the rail, and "Clear every filter" leaves it alone, since it has its own Reset.
+- A column's summary names the range when it isn't the default, such as "38 rules with events 17–23 Nov · 12 concepts", and is unchanged at the default.
+- Search lists the rules in the range first, then "N more outside the range", faded.
+- A range with no events shows each tab's empty state, "Nothing happened between 17 and 18 Nov", with a Reset link.
+
+**Settled on the draft (questions 20 to 22).**
+
+- `[` and `]` step the end handle one bucket, keeping decision 12's keys; the start handle has no shortcut.
+- "Show in timeline" keeps the range when the rule has at least one event in it. Otherwise it widens the range just enough to take in the rule's events, to whole buckets, and never resets it to the default. Before, it switched the Timeline's own range to All (amended 2026-11-30).
+- The "changed" mark on a Board card and the ring around a Hive dot flag a rule that differs between the range's start and its end, by the same net-difference test as What changed. At the default range there's no mark. Before, they compared a rule with today.
+
+**Build decisions.** Settled while building (#46):
+
+- The Timeline runs from the first event day to the last, not to the calendar date, so "7 days" means the last 7 days with events.
+- With only the end moved, What changed compares the state at the end of the first day with the state at the end, so the rules that already exist on the first day aren't all counted as new.
+- Search's "N more outside the range" sits under the column heading, lists at most 24 ids and then "+n", and also lists rules that didn't exist yet at the end.
+- The rule panel shows "No events in …" and "As it stood on …" as one line.
+- The readout names a date as "v0.1.0 · 23 Nov" on a release day, as "Week of 16 Nov 2026" or "Nov 2026" when a handle sits on a whole bucket's edge, and as "17 Nov 2026" otherwise.
+- A press on the track moves the nearer handle.
+- On a phone the readout and the slider share their row: the slider has a fixed width (`--ar-asof-phone`, 48% of the screen's width), and the readout is cut short with an ellipsis, its full text in a tooltip.
+- The Board's badge reads "changed in the range". What changed's groups are "New in the range", "Ended in the range", "Status changed" and "Wording changed", and Reset replaces "Back to today". The maintainer settled these four groups in place of question 2's five: superseded and removed rules are both under "Ended in the range", and amended ones under "Wording changed".
+- The slider is the design system's (ADR 0006, amended 2026-11-30), with tokens of its own. Its width comes from the window alone, so its box changes only when the window is resized.
+- Over 1180 pixels the tabs keep their width and the readout gives way, cut short with an ellipsis and its full text in a tooltip. At 1180 pixels and below the range takes a line of its own under the tabs. The phone layout above is unchanged.
+- The top bar's first row is a three-column grid with the search centred, at most `--ar-search-max` wide.
+
+Rules: `view.as-of`, `view.as-of-range`, `view.as-of-keys`, `view.range-url`, `view.range-scope`, `view.range-summaries`, `view.range-changes`, `view.range-panel`, `view.range-search`, `view.timeline-range`, `view.agenda`, `view.as-of-row`, `view.facet-counts`, `view.show-in-timeline`, `view.changed-since`, `view.top-bar`, `view.as-of-steps`, `view.as-of-changes`
 
 ## Consequences
 
