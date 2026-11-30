@@ -206,10 +206,14 @@
       min-height: var(--ar-bar-row2);
       border-bottom: var(--ar-hairline) solid var(--ar-border);
     }
+    /* As tall as a control from the start, so the line doesn't grow, and the slider
+       doesn't move, when Reset and "N changed" appear. */
     .ar-shell-asof {
       margin-left: 0;
       flex-basis: 100%;
+      min-height: var(--ar-control);
       padding-block: var(--ar-space-2);
+      box-sizing: content-box;
     }
   }
 
