@@ -34,6 +34,7 @@
   let focusCell = false; // put the focus back on the selected cell after a render
   let days = null;
   let watch = null; // the ResizeObserver that refits the cells to their width
+  let reveal = null; // a rule to scroll into view after the next render (Jump to timeline)
 
   const addDay = (d, n) => {
     const x = new Date(d + 'T00:00:00Z');
@@ -426,6 +427,28 @@
         }
       }
       focusCell = false;
+      if (reveal) {
+        // Jump to timeline: the rule's most recent mark, and with it its concept's row.
+        const mine = scroll.querySelectorAll(`.ar-timeline-mark[data-id="${CSS.escape(reveal)}"]`);
+        const last = mine[mine.length - 1];
+        if (last) last.scrollIntoView({ block: 'center', inline: 'center' });
+        reveal = null;
+      }
+    },
+    /**
+     * Jump to timeline, from the rule panel: the grid in Events mode (only it draws the
+     * rule's marks), the range widened to All when the current one hides every event of
+     * the rule, and its latest mark scrolled into view once the tab renders.
+     */
+    reveal(id, ctx) {
+      const r = ctx.allRules.find((x) => x.id === id);
+      if (!r) return;
+      mode = 'events';
+      asTable = false;
+      cell = null;
+      const shown = new Set(shownDays(ctx));
+      if (!r.events.some((e) => shown.has(e.date))) range = 'all';
+      reveal = id;
     },
     onSelect(id) {
       const scroll = document.getElementById('timeline-scroll');

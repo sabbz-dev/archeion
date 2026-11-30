@@ -114,14 +114,9 @@
   #filters-btn {
     display: none;
   }
+  /* The filter count (the rail, the phone's Filters button) is the design system's count
+     pill, like the section and concept badges. */
   .ar-shell-count {
-    background: var(--ar-accent);
-    color: var(--ar-on-accent);
-    border-radius: var(--ar-radius-round);
-    font-family: var(--ar-font-mono);
-    font-size: var(--ar-text-xs);
-    font-weight: var(--ar-weight-bold);
-    padding: 0 var(--ar-space-2);
     min-width: var(--ar-space-7);
     text-align: center;
   }
@@ -313,6 +308,10 @@
   .ar-shell-fitem[aria-pressed='false'] .ar-mark {
     opacity: var(--ar-opacity-dim);
   }
+  /* A concept no rule would match given the other filters: still listed, faded. */
+  .ar-shell-fitem[data-empty] {
+    opacity: var(--ar-later-opacity);
+  }
   /* Health: a check that names no rules opens a list instead of filtering. */
   .ar-shell-fitem:disabled,
   .ar-shell-fitem[data-static] {
@@ -473,6 +472,16 @@
     display: grid;
     gap: var(--ar-space-4);
   }
+  /* A section's label, with an action (Jump to timeline) at the far end on its baseline. */
+  .ar-shell-section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--ar-space-4);
+  }
+  .ar-shell-section-head .ar-button {
+    padding: 0;
+  }
   .ar-shell-links {
     --ar-gap: var(--ar-space-2);
   }
@@ -501,24 +510,23 @@
     padding: 0 0 var(--ar-space-5) var(--ar-space-6);
     border-left: var(--ar-hairline) solid var(--ar-border);
     margin-left: var(--ar-space-2);
-    --ar-tone: var(--ar-muted);
   }
   .ar-shell-history-item:last-child {
     border-left-color: transparent;
   }
-  .ar-shell-history-item::before {
-    content: '';
-    position: absolute;
-    left: calc(var(--ar-mark) / -2);
-    top: var(--ar-space-2);
-    width: var(--ar-mark);
-    height: var(--ar-mark);
-    border-radius: var(--ar-radius-round);
-    background: var(--ar-surface);
-    border: var(--ar-rule) solid var(--ar-tone);
+  /* Each event's mark is the Timeline's (AR.EventIcon), on the line: a zero-width first
+     item of the event's first line, its bottom on that line's baseline, moved left onto
+     the line and lifted so its centre meets the middle of the line's capitals. Its
+     surface background keeps the line from crossing it. */
+  .ar-shell-history-mark {
+    width: 0;
+    margin-right: calc(-1 * var(--ar-space-4));
   }
-  .ar-shell-history-item[data-tone='ok']::before {
-    background: var(--ar-tone);
+  .ar-shell-history-mark .ar-symbol-icon {
+    display: block;
+    background: var(--ar-surface);
+    translate: calc(-1 * var(--ar-space-6) - var(--ar-hairline) / 2 - var(--ar-marker) / 2)
+      calc((var(--ar-marker) - var(--ar-cap)) / 2);
   }
   .ar-shell-history-item[data-later] {
     opacity: var(--ar-later-opacity);

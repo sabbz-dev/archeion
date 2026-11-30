@@ -75,6 +75,7 @@ async function main(): Promise<void> {
             await hiveRuns(tab, fail);
             await mapRuns(tab, fail);
             await sourcesRuns(tab, width, fail);
+            await jumpRuns(tab, fail);
             await noPageScroll(tab, fail);
           }
           for (const e of errors) failures.push(`${page.name} at ${width}px, ${theme}: ${e}`);
@@ -153,6 +154,48 @@ async function shellRuns(tab: Page, width: number, fail: (f: string) => void): P
     await tab.click('#asof-today');
     if (await tab.locator('#asof-today').isVisible()) fail("Back to today didn't return to today");
   }
+}
+
+/**
+ * The rule panel's History draws each event with the Timeline's own mark for its type,
+ * and Jump to timeline shows the Timeline tab with the rule selected there.
+ */
+async function jumpRuns(tab: Page, fail: (f: string) => void): Promise<void> {
+  await tab.keyboard.press('Escape');
+  await tab.keyboard.press('1');
+  const head = tab.locator('.ar-board-head[aria-expanded="false"]').first();
+  if ((await head.count()) > 0) await head.click();
+  const card = tab.locator('.ar-card[data-id]').first();
+  if ((await card.count()) === 0) return;
+  const id = await card.getAttribute('data-id');
+  await card.click();
+  const marks = await tab.$$eval('#detail .ar-shell-history-item', (items) =>
+    items.map((li) => {
+      const svg = li.querySelector('.ar-shell-history-mark svg');
+      const type = li.querySelector('.ar-shell-history-head b')?.textContent ?? '';
+      return { type, mark: svg?.getAttribute('data-type') ?? '', html: svg?.innerHTML ?? '' };
+    }),
+  );
+  if (marks.length === 0) fail('the panel has no history');
+  for (const m of marks)
+    if (m.mark !== m.type) fail(`a ${m.type} event in the panel is drawn as "${m.mark}"`);
+  await tab.click('#detail [data-act="jump-timeline"]');
+  const active = await tab.getAttribute('[data-view="timeline"]', 'aria-selected');
+  if (active !== 'true') return fail("Jump to timeline didn't open the Timeline tab");
+  if ((await tab.locator('#detail .ar-shell-rule-id').textContent()) !== id)
+    fail("Jump to timeline didn't keep the panel on the rule");
+  const lit = tab.locator(`.ar-timeline-mark[data-id="${id}"][aria-current="true"]`);
+  if ((await lit.count()) === 0) fail("Jump to timeline didn't select the rule's marks");
+  for (const m of marks) {
+    const legend = await tab
+      .locator(`.ar-timeline-legend svg[data-type="${m.type}"]`)
+      .first()
+      .innerHTML()
+      .catch(() => null);
+    if (legend !== null && legend !== m.html)
+      fail(`the panel's ${m.type} mark differs from the Timeline legend's`);
+  }
+  await tab.keyboard.press('Escape');
 }
 
 /**

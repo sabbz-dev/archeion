@@ -243,11 +243,13 @@ const Rules = (() => {
   /**
    * Whether a rule passes the filters and the search. `ignoreKeyword` leaves the
    * keyword filter out, for a view that lays out every keyword (the keyword map);
-   * `anyStatus` leaves the status filter out, for What changed.
+   * `anyStatus` leaves the status filter out, for What changed and the drawer's status
+   * counts; `anyConcept` leaves the concept filter out, for the drawer's concept counts.
    */
   function matches(r, opts) {
     if (!(opts && opts.anyStatus) && !state.on.has(r.status)) return false;
-    if (state.concepts && !state.concepts.has(r.concept)) return false;
+    if (state.concepts && !(opts && opts.anyConcept) && !state.concepts.has(r.concept))
+      return false;
     if (
       state.keyword &&
       !(opts && opts.ignoreKeyword) &&
@@ -453,7 +455,13 @@ const Rules = (() => {
               </div>
               <div class="ar-shell-tools">
                 ${AR.Button({
-                  label: html`Filters <span class="ar-shell-count" data-count></span>`,
+                  label: html`Filters
+                    <span
+                      class="ar-pill ar-shell-count"
+                      data-variant="count"
+                      data-tone="accent"
+                      data-count
+                    ></span>`,
                   attrs: { id: 'filters-btn', 'aria-label': 'Filters' },
                 })}
                 ${
@@ -538,7 +546,12 @@ const Rules = (() => {
                   <svg class="ar-shell-icon" viewBox="0 0 16 16" aria-hidden="true">
                     <path d="M2 3h12M4.5 8h7M7 13h2" />
                   </svg>
-                  <span class="ar-shell-count" data-count></span>
+                  <span
+                    class="ar-pill ar-shell-count"
+                    data-variant="count"
+                    data-tone="accent"
+                    data-count
+                  ></span>
                   <span class="ar-shell-vertical">Filters</span>
                 </button>
               </div>
@@ -689,7 +702,7 @@ const Rules = (() => {
             state.on.has(s),
             statusMark(s),
             s,
-            count((r) => r.status === s && inScope(r)),
+            count((r) => r.status === s && matches(r, { anyStatus: true })),
           ),
         ),
       )}
@@ -697,16 +710,18 @@ const Rules = (() => {
         'concepts',
         'Concepts',
         state.concepts ? link('all', 'all-concepts') : '',
-        CONCEPTS.map((c) =>
-          item(
-            { 'data-concept': c.id },
+        CONCEPTS.map((c) => {
+          // What picking the concept would give: its rules that pass every other filter.
+          const n = count((r) => r.concept === c.id && matches(r, { anyConcept: true }));
+          return item(
+            { 'data-concept': c.id, 'data-empty': n === 0 },
             !!(state.concepts && state.concepts.has(c.id)),
             html`<span class="ar-shell-box" aria-hidden="true"></span>`,
             c.name,
-            count((r) => r.concept === c.id && state.on.has(r.status)),
+            n,
             c.description,
-          ),
-        ),
+          );
+        }),
       )}
       ${
         KEYWORDS.length
@@ -1108,12 +1123,11 @@ const Rules = (() => {
     const history = html`<ol class="ar-shell-history">
       ${r.events.map(
         (e) =>
-          html`<li
-            class="ar-shell-history-item"
-            ${attrs({ 'data-tone': EVENT_TONE[e.type], 'data-later': e.date > cut })}
-          >
+          html`<li class="ar-shell-history-item" ${attrs({ 'data-later': e.date > cut })}>
             <div class="ar-shell-history-head">
-              <b>${e.type}</b><span class="ar-shell-date">${fmtLong(e.date)}</span>${refHtml(e.ref)}
+              <span class="ar-shell-history-mark">${AR.EventIcon({ type: e.type })}</span
+              ><b>${e.type}</b
+              ><span class="ar-shell-date">${fmtLong(e.date)}</span>${refHtml(e.ref)}
             </div>
             <p>${md(e.why)}</p>
             ${e.prev ? html`<p class="ar-shell-prev"><b>Before:</b> ${md(e.prev)}</p>` : ''}
@@ -1124,11 +1138,21 @@ const Rules = (() => {
     const connected = {};
     for (const { other, link } of linksOf[r.id] || [])
       if (link.kind !== 'related') (connected[link.kind] ||= new Set()).add(other);
-    const section = (heading, body) =>
+    const section = (heading, body, action = '') =>
       html`<section class="ar-shell-section">
-        <h3 class="ar-shell-label">${heading}</h3>
+        <div class="ar-shell-section-head">
+          <h3 class="ar-shell-label">${heading}</h3>
+          ${action}
+        </div>
         ${body}
       </section>`;
+    const jump = views.some((v) => v.id === 'timeline')
+      ? AR.Button({
+          label: 'Jump to timeline',
+          variant: 'quiet',
+          attrs: { 'data-act': 'jump-timeline', title: "Show this rule's events on the Timeline" },
+        })
+      : '';
     const kw = (r.keywords || []).map((k) =>
       AR.Chip({
         label: kwById[k] ? kwById[k].label : k,
@@ -1155,7 +1179,7 @@ const Rules = (() => {
                 <dd>${v}</dd>`,
           )}
         </dl>
-        ${section(`History · ${r.events.length}`, history)}
+        ${section(`History · ${r.events.length}`, history, jump)}
         ${related.length ? section(`Related · ${related.length}`, html`<div class="ar-cluster ar-shell-links">${related.map(relBtn)}</div>`) : ''}
         ${
           Object.keys(connected).length
@@ -1228,6 +1252,20 @@ const Rules = (() => {
       .forEach((b) => b.setAttribute('aria-selected', String(b.dataset.mode === m)));
     save('ar-mode', m);
   }
+  /**
+   * Shows a rule on the Timeline: the tab, the rule selected (its marks lit, the rest
+   * faded) and the panel kept open on it. The Timeline widens its range when the
+   * current one hides every event of the rule, and scrolls its latest mark into view.
+   */
+  function jumpToTimeline(id) {
+    const tl = views.find((v) => v.id === 'timeline');
+    if (!tl || !id) return;
+    state.changes = false;
+    state.selected = id;
+    if (tl.reveal) tl.reveal(id, ctx);
+    show('timeline', true);
+    announce(`${id} shown on the Timeline`);
+  }
   function show(id, remember) {
     const v = views.find((x) => x.id === id) || views[0];
     if (!v) return;
@@ -1266,6 +1304,7 @@ const Rules = (() => {
   function onClick(e) {
     const t = e.target;
     if (t.closest('a')) return;
+    if (t.closest('[data-act="jump-timeline"]')) return jumpToTimeline(state.selected);
     const sec = t.closest('[data-fsec]');
     if (sec) {
       const id = sec.dataset.fsec;
