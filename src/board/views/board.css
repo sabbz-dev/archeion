@@ -39,28 +39,40 @@
     text-align: left;
     padding: var(--ar-space-2) var(--ar-space-4) var(--ar-space-4);
   }
-  /* The chevron's box is the title's line box, and the triangle is drawn centred in it (a text
-     glyph sits low in its em box), so it centres on the title open or closed. */
+  /* The chevron (the drawer's minimise drawing, single) sits in a box the height of the
+     title's line, so it centres on the title open or closed; it turns down when open. */
   .ar-board-chev {
-    color: var(--ar-muted);
-    font-size: var(--ar-chevron);
-    line-height: 1;
+    color: var(--ar-accent);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     height: calc(var(--ar-text-m) * var(--ar-leading));
   }
-  .ar-board-chev svg {
-    width: var(--ar-chevron);
-    height: var(--ar-chevron);
-    fill: currentColor;
-    stroke: currentColor;
-    stroke-width: var(--ar-symbol-stroke);
-    stroke-linejoin: round;
-    transition: transform var(--ar-duration);
+  .ar-board-chev .ar-chevron {
+    display: block;
   }
-  .ar-board-head[aria-expanded='true'] .ar-board-chev {
+  .ar-board-head[aria-expanded='true'] .ar-chevron {
     transform: rotate(90deg);
+  }
+  /* The Board re-renders on a toggle, so the turn plays as an animation on the header just
+     toggled (data-turned), not as a transition. */
+  @media (prefers-reduced-motion: no-preference) {
+    .ar-board-head[data-turned][aria-expanded='true'] .ar-chevron {
+      animation: ar-board-open var(--ar-duration) ease-out;
+    }
+    .ar-board-head[data-turned][aria-expanded='false'] .ar-chevron {
+      animation: ar-board-shut var(--ar-duration) ease-out;
+    }
+    @keyframes ar-board-open {
+      from {
+        transform: none;
+      }
+    }
+    @keyframes ar-board-shut {
+      from {
+        transform: rotate(90deg);
+      }
+    }
   }
   .ar-board-head:hover .ar-board-chev {
     color: var(--ar-fg);

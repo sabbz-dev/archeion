@@ -827,6 +827,18 @@
     padding-inline: 0;
   }
 
+  /* Chevron: a stroked line chevron, in the current colour. */
+  .ar-chevron {
+    width: var(--ar-chevron);
+    height: var(--ar-chevron);
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--ar-chevron-stroke);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
   /* Kbd: a key. */
   .ar-kbd {
     font-family: var(--ar-font-mono);

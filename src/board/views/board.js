@@ -132,8 +132,7 @@
               data-collapse="${c.id}"
               aria-expanded="${String(open)}"
             >
-              <span class="ar-board-chev" aria-hidden="true"
-                ><svg viewBox="0 0 16 16"><path d="M5.5 3.5 12 8l-6.5 4.5z" /></svg></span
+              <span class="ar-board-chev" aria-hidden="true">${AR.Chevron()}</span
               ><b class="ar-board-name">${c.name}</b>${byStatus(rs)}<span class="ar-board-n"
                 >${rs.length}</span
               >
@@ -163,7 +162,9 @@
         set.has(id) ? set.delete(id) : set.add(id);
         remember(ctx);
         ctx.render();
-        document.querySelector(`[data-collapse="${CSS.escape(id)}"]`)?.focus();
+        const head = document.querySelector(`[data-collapse="${CSS.escape(id)}"]`);
+        head?.setAttribute('data-turned', '');
+        head?.focus();
         return true;
       }
       if (e.target.closest('[data-act="board-collapse-all"]')) {

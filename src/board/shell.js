@@ -506,7 +506,7 @@ const Rules = (() => {
                 <div class="ar-shell-bar">
                   <h2 class="ar-shell-label">Filters</h2>
                   <span class="ar-shell-shown" id="shown"></span>
-                  ${AR.Button({ label: '«', icon: true, variant: 'quiet', attrs: { id: 'drawer-min', 'aria-label': 'Minimise filters', title: 'Minimise filters (f)' } })}
+                  ${AR.Button({ label: AR.Chevron({ double: true }), icon: true, variant: 'quiet', attrs: { id: 'drawer-min', 'aria-label': 'Minimise filters', title: 'Minimise filters (f)' } })}
                 </div>
                 <div class="ar-shell-scroll"><div class="ar-shell-filters" id="filters"></div></div>
               </div>

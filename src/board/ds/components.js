@@ -140,6 +140,16 @@
       ${label}
     </button>`;
 
+  /**
+   * Chevron: a stroked line chevron, one drawing for every disclosure and collapse
+   * control. { double: true for two (the drawer's minimise, pointing left) }; a single
+   * one points right, and CSS turns it (down when open).
+   */
+  const Chevron = ({ double = false } = {}) =>
+    html`<svg class="ar-chevron" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="${double ? 'M8 3.5 3.5 8 8 12.5M12.5 3.5 8 8l4.5 4.5' : 'M6 3.5 10.5 8 6 12.5'}" />
+    </svg>`;
+
   /** Kbd: a key, as shown in shortcut lists. */
   const Kbd = ({ key }) => html`<kbd class="ar-kbd">${key}</kbd>`;
 
@@ -432,6 +442,7 @@
     Dot,
     Mark,
     Button,
+    Chevron,
     Kbd,
     Chip,
     Card,

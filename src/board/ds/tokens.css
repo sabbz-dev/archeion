@@ -81,6 +81,7 @@
     --ar-board-col: 22rem;
     /* A disclosure chevron: a column's open/close and the filter drawer's minimise. */
     --ar-chevron: var(--ar-text-xl);
+    --ar-chevron-stroke: var(--ar-symbol-stroke);
     --ar-agenda-max: 56rem;
     /* The Map: lengths in px at zoom 1 (the dot pitch, a region's padding, the gap between
        regions and the band above one for its name), the zoom below which the map starts on
