@@ -259,6 +259,11 @@
                 text: `${at * GROUP_PAGE + 1}–${Math.min(rows.length, (at + 1) * GROUP_PAGE)} of ${rows.length}`,
                 prev: at > 0 ? { 'data-agenda-page': k, 'data-to': at - 1 } : null,
                 next: at < last ? { 'data-agenda-page': k, 'data-to': at + 1 } : null,
+                pages: {
+                  current: at,
+                  total: last + 1,
+                  attrs: (n) => ({ 'data-agenda-page': k, 'data-to': n }),
+                },
               })}
             </div>`
           : '';
@@ -327,9 +332,15 @@
         // Keep the group's header in view, so its next page starts where the reader is.
         const again = document.querySelector(`[data-agenda-open="${CSS.escape(k)}"]`);
         again?.scrollIntoView({ block: 'nearest' });
-        const btn = document.querySelector(
-          `[data-agenda-page="${CSS.escape(k)}"][data-dir="${gp.dataset.dir}"]:not(:disabled)`,
-        );
+        // Focus stays on the step pressed, or on the page's number when a number was.
+        const mine = `[data-agenda-page="${CSS.escape(k)}"]`;
+        const btn = [
+          ...document.querySelectorAll(
+            gp.dataset.dir
+              ? `${mine}[data-dir="${gp.dataset.dir}"]:not(:disabled)`
+              : `${mine}[aria-current="page"]`,
+          ),
+        ].find((b) => b.offsetParent !== null);
         (btn || again)?.focus();
         return true;
       }

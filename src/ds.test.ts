@@ -298,6 +298,33 @@ describe('components', () => {
     expect(r).toContain('role="radiogroup"');
     expect(r).toContain('role="radio" data-t="x"');
   });
+  it('pageList keeps the ends and the current page, with gaps of more than one page', () => {
+    const list = fn('pageList');
+    // 0-based; null is a gap. 21 pages, on page 10: 1 2 … 9 10 11 … 20 21.
+    expect(list(9, 21)).toEqual([0, 1, null, 8, 9, 10, null, 19, 20]);
+    // A gap of one page shows that page: on page 5, 1 2 3 4 5 6 … 20 21.
+    expect(list(4, 21)).toEqual([0, 1, 2, 3, 4, 5, null, 19, 20]);
+    expect(list(0, 21)).toEqual([0, 1, null, 19, 20]);
+    expect(list(0, 3)).toEqual([0, 1, 2]);
+    expect(list(0, 1)).toEqual([0]);
+    // Compact: the first, the current and the last.
+    expect(list(9, 21, true)).toEqual([0, null, 9, null, 20]);
+    expect(list(1, 21, true)).toEqual([0, 1, null, 20]);
+  });
+  it('Pager marks the current numbered page and disables a missing step', () => {
+    const h = str(
+      fn('Pager')({
+        label: 'Events',
+        text: '1–25 of 99',
+        prev: null,
+        next: { 'data-to': 1 },
+        pages: { current: 0, total: 4, attrs: (n: number) => ({ 'data-to': n }) },
+      }),
+    );
+    expect(h).toContain('data-dir="prev" disabled');
+    expect(h).toContain('data-to="0" aria-current="page" aria-label="Page 1"');
+    expect(h).toContain('data-to="3" aria-label="Page 4"');
+  });
   it('Pill, Dot and Chip carry tones, variants and state', () => {
     expect(str(fn('Pill')({ text: '<x>', tone: 'ok' }))).toBe(
       '<span class="ar-pill" data-tone="ok">&lt;x&gt;</span>',

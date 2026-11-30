@@ -149,6 +149,10 @@
     background: var(--ar-sunk);
     border-bottom: var(--ar-hairline) solid var(--ar-line);
   }
+  /* The numbered pages at the start, the span and its steps at the end. */
+  .ar-agenda-pager > .ar-pager {
+    flex: 1;
+  }
   @media (max-width: 760px) {
     .ar-agenda-pager,
     .ar-agenda-toggle,

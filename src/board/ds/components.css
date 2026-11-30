@@ -858,6 +858,45 @@
     font-variant-numeric: tabular-nums;
     text-align: center;
   }
+  /* Numbered pages: a segmented group like Tabs, the current page marked as a Tabs item
+     is selected. Wide screens list the first two, the last two and the current page
+     with its neighbours; narrow ones the first, the current and the last. */
+  .ar-pager-grow {
+    flex: 1;
+  }
+  .ar-pager-pages {
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+  .ar-pager-num {
+    min-width: var(--ar-pager-num);
+    padding-inline: var(--ar-space-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .ar-pager-num[aria-current='page'] {
+    background: var(--ar-tab-on-bg);
+    color: var(--ar-fg);
+    box-shadow: 0 var(--ar-hairline) var(--ar-space-1) var(--ar-scrim);
+  }
+  .ar-pager-num:not([aria-current='page']):hover {
+    color: var(--ar-fg);
+  }
+  .ar-pager-gap {
+    padding-inline: var(--ar-space-1);
+    color: var(--ar-muted);
+    font-size: var(--ar-text-s);
+  }
+  .ar-pager-pages[data-fit='narrow'] {
+    display: none;
+  }
+  @media (max-width: 760px) {
+    .ar-pager-pages[data-fit='wide'] {
+      display: none;
+    }
+    .ar-pager-pages[data-fit='narrow'] {
+      display: flex;
+    }
+  }
   /* The chevron takes one text line, so a step is as tall as a text Button. */
   .ar-pager-step .ar-chevron {
     width: 1lh;

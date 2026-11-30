@@ -406,6 +406,16 @@ Rules.view({
           }),
         ),
         section(
+          'Pager, numbered pages',
+          AR.Pager({
+            label: 'Sample numbered pages',
+            text: '226–250 of 844',
+            prev: { 'data-specimen-page': 'back' },
+            next: { 'data-specimen-page': 'on' },
+            pages: { current: 9, total: 34, attrs: (n) => ({ 'data-specimen-page': n }) }, // literal-ok: sample data, page 10 of 34
+          }),
+        ),
+        section(
           'Pills and dots',
           AR.Cluster({
             gap: '3',

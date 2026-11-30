@@ -160,12 +160,37 @@
   const Disclose = () => html`<span class="ar-disclose" aria-hidden="true">${Chevron()}</span>`;
 
   /**
+   * The page numbers a pager lists, 0-based, with null for a gap ("…"): the first two
+   * and last two pages and the current page with a neighbour each side; `compact` keeps
+   * only the first, the current and the last. A gap of one page shows that page instead.
+   */
+  const pageList = (current, total, compact = false) => {
+    const keep = new Set(
+      compact
+        ? [0, current, total - 1]
+        : [0, 1, current - 1, current, current + 1, total - 2, total - 1],
+    );
+    const ns = [...keep].filter((n) => n >= 0 && n < total).sort((a, b) => a - b);
+    const out = [];
+    for (const n of ns) {
+      const last = out.length ? out[out.length - 1] : null;
+      if (last !== null && n - last === 2) out.push(last + 1);
+      else if (last !== null && n - last > 2) out.push(null);
+      out.push(n);
+    }
+    return out;
+  };
+
+  /**
    * Pager: steps through pages. { label (the group's name), text (what the page shows,
    * e.g. "November 2026" or "1–25 of 844"), title?, prev and next: the attributes of each
-   * button (null for none, which disables it), keys? (its shortcuts, e.g. ', .') }. Two
-   * icon Buttons around the page's name, at the one control size.
+   * button (null for none, which disables it), keys? (its shortcuts, e.g. ', .'),
+   * pages?: { current, total, attrs: (n) => the attributes of page n's button } (0-based),
+   * which lists numbered page buttons at the start, the current one marked }. Two icon
+   * Buttons around the page's name, at the one control size; the numbers are a segmented
+   * group like Tabs, and narrow screens keep only the first, current and last.
    */
-  const Pager = ({ label, text, title, prev, next, keys }) => {
+  const Pager = ({ label, text, title, prev, next, keys, pages }) => {
     const [kp, kn] = (keys || '').split(' ');
     const step = (dir, a, name, key) =>
       html`<button
@@ -183,8 +208,29 @@
       >
         ${Chevron()}
       </button>`;
+    const numbers = (fit, compact) =>
+      html`<span class="ar-tabs ar-pager-pages" data-fit="${fit}"
+        >${pageList(pages.current, pages.total, compact).map((n) =>
+          n === null
+            ? html`<span class="ar-pager-gap" aria-hidden="true">…</span>`
+            : html`<button
+                type="button"
+                class="ar-tabs-item ar-pager-num"
+                ${attrs({
+                  ...pages.attrs(n),
+                  'aria-current': n === pages.current ? 'page' : null,
+                  'aria-label': `Page ${n + 1}`,
+                })}
+              >
+                ${n + 1}
+              </button>`,
+        )}</span
+      >`;
+    const list = pages
+      ? html`${numbers('wide', false)}${numbers('narrow', true)}<span class="ar-pager-grow"></span>`
+      : '';
     return html`<div class="ar-pager" role="group" aria-label="${label}">
-      ${step('prev', prev, 'Previous page', kp)}<span
+      ${list}${step('prev', prev, 'Previous page', kp)}<span
         class="ar-pager-text"
         aria-live="polite"
         ${attrs({ title: title || null })}
@@ -488,6 +534,7 @@
     Chevron,
     Disclose,
     Pager,
+    pageList,
     Kbd,
     Chip,
     Card,

@@ -546,7 +546,31 @@ async function agendaPages(tab: Page, fail: (f: string) => void): Promise<void> 
         Math.max(...els.map((e) => e.querySelectorAll('.ar-agenda-row').length)),
       );
       if (rowsNow > AGENDA_GROUP_PAGE) fail(`an Agenda group's next page shows ${rowsNow} events`);
+      // The numbered pages: the current one is marked, and the last one jumps there.
+      const nums = tab.locator(`.ar-pager-num[data-agenda-page="${key}"]:visible`);
+      if ((await nums.count()) === 0)
+        fail(`an Agenda group by ${g} with pages has no page numbers`);
+      else {
+        const lastNum = nums.last();
+        const to = await lastNum.innerText();
+        await lastNum.click();
+        const now = await tab
+          .locator(`.ar-pager-num[data-agenda-page="${key}"][aria-current="page"]:visible`)
+          .innerText();
+        if (now !== to) fail(`page ${to} of an Agenda group by ${g} showed page ${now}`);
+      }
     }
+    const lone = await tab.$$eval(
+      '.ar-agenda-group',
+      (els, max) =>
+        els.filter(
+          (e) =>
+            Number(e.querySelector('.ar-agenda-toggle .ar-pill')?.textContent) <= max &&
+            e.querySelector('.ar-agenda-pager'),
+        ).length,
+      AGENDA_GROUP_PAGE,
+    );
+    if (lone) fail(`${lone} Agenda group(s) by ${g} with one page show a pager`);
     const label = () => tab.locator('#col-head .ar-pager-text').innerText();
     const was = await label();
     const older = await tab.locator('#col-head [data-act="agenda-older"]').count();
