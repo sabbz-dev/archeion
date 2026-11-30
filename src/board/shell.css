@@ -195,6 +195,9 @@
   }
   .ar-shell-drawer .ar-shell-bar .ar-button {
     margin-left: auto;
+    font-size: var(--ar-chevron);
+    line-height: 1;
+    min-height: var(--ar-control);
   }
   .ar-shell-shown {
     font-family: var(--ar-font-mono);

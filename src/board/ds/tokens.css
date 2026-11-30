@@ -78,7 +78,9 @@
     /* The What changed list's widest line length. */
     --ar-changes-max: 56rem;
     --ar-concept-radius: var(--ar-radius-l);
-    --ar-board-col: 17rem;
+    --ar-board-col: 22rem;
+    /* A disclosure chevron: a column's open/close and the filter drawer's minimise. */
+    --ar-chevron: var(--ar-text-xl);
     --ar-agenda-max: 56rem;
     /* The Map: lengths in px at zoom 1 (the dot pitch, a region's padding, the gap between
        regions and the band above one for its name), the zoom below which the map starts on

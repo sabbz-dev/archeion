@@ -94,6 +94,9 @@ async function main(): Promise<void> {
 /** The shell's own parts: the rule panel, the filter drawer and As of. */
 async function shellRuns(tab: Page, width: number, fail: (f: string) => void): Promise<void> {
   await tab.click('[data-view="board"]');
+  if ((await tab.locator('.ar-card[data-id]').count()) !== 0)
+    fail('the Board starts with a column open');
+  await tab.locator('.ar-board-head').first().click();
   const card = tab.locator('.ar-card[data-id]').first();
   if ((await card.count()) === 0) return fail('the Board has no cards');
   await card.click();

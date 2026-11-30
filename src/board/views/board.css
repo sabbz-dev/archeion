@@ -1,13 +1,27 @@
 /* The Board: concepts as columns, rules as cards. Tokens only. */
 @layer views {
+  /* The script sorts the concepts into lanes (masonry); before it runs they sit in a grid. */
   .ar-board {
     padding: var(--ar-space-6);
-    columns: var(--ar-board-col);
-    column-gap: var(--ar-space-6);
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(var(--ar-board-col), 1fr));
+    align-items: start;
+    gap: var(--ar-space-6);
+  }
+  .ar-board:has(> .ar-board-lane) {
+    display: flex;
+  }
+  .ar-board-lane {
+    flex: 1 1 0;
+    min-width: 0;
+    display: grid;
+    align-content: start;
+    gap: var(--ar-space-6);
+  }
+  .ar-board-probe {
+    width: var(--ar-board-col);
   }
   .ar-board-concept {
-    break-inside: avoid;
-    margin-bottom: var(--ar-space-6);
     background: var(--ar-sunk);
     border: var(--ar-hairline) solid var(--ar-line);
     border-radius: var(--ar-concept-radius);
@@ -27,12 +41,33 @@
   }
   .ar-board-chev {
     color: var(--ar-muted);
-    font-size: var(--ar-text-s);
+    font-size: var(--ar-chevron);
+    line-height: 1;
     display: inline-block;
     transition: transform var(--ar-duration);
   }
   .ar-board-head[aria-expanded='true'] .ar-board-chev {
     transform: rotate(90deg);
+  }
+  .ar-board-head:hover .ar-board-chev {
+    color: var(--ar-fg);
+  }
+  .ar-board-counts {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--ar-space-2) var(--ar-space-5);
+    margin-left: var(--ar-space-5);
+    vertical-align: middle;
+  }
+  .ar-board-count {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ar-space-2);
+  }
+  .ar-board-count b {
+    font-family: var(--ar-font-mono);
+    font-weight: var(--ar-weight-regular);
+    color: var(--ar-fg);
   }
   .ar-board-n {
     font-family: var(--ar-font-mono);
@@ -93,7 +128,7 @@
   }
   @media (max-width: 760px) {
     .ar-board {
-      columns: 1;
+      grid-template-columns: 1fr;
       padding: var(--ar-space-5) var(--ar-gutter-end) var(--ar-space-5) var(--ar-gutter);
     }
   }
