@@ -1106,7 +1106,9 @@ const Rules = (() => {
     const facts = [
       [
         'Status',
-        html`${statusMark(status, true)}${r.experimental ? html` ${AR.Pill({ text: 'experimental', tone: 'warn', variant: 'outline' })}` : ''}${r.repo ? html` ${AR.Pill({ text: 'repo', variant: 'code' })}` : ''}`,
+        html`<span class="ar-shell-status"
+          >${statusMark(status, true)}${r.experimental ? AR.Pill({ text: 'experimental', tone: 'warn', variant: 'outline' }) : ''}${r.repo ? AR.Pill({ text: 'repo', variant: 'code' }) : ''}</span
+        >`,
       ],
       ['Concept', cName[r.concept] || r.concept],
       inForce(r) && ['In force since', refHtml(inForce(r).ref)],

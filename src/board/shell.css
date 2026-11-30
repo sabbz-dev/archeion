@@ -455,11 +455,37 @@
     border-radius: var(--ar-radius-m);
     padding: var(--ar-space-2) var(--ar-space-4);
   }
+  /* The rule's facts are a card of their own: the sunk fill, the card's radius and padding,
+     a label column and a value column, every row one line high. */
   .ar-shell-facts {
     display: grid;
     grid-template-columns: auto 1fr;
-    gap: var(--ar-space-2) var(--ar-space-5);
+    gap: var(--ar-space-3) var(--ar-space-5);
     font-size: var(--ar-text-s);
+    line-height: var(--ar-leading);
+    background: var(--ar-facts-bg);
+    border-radius: var(--ar-card-radius);
+    padding: var(--ar-card-pad);
+  }
+  /* Status: the mark, the status and its tags on one baseline. The mark is centred on the
+     status's capitals; the tags are compact (small text, tight padding, no taller than the
+     line), so the row is as high as the others. Scoped here: Board cards keep their tags. */
+  .ar-shell-status {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--ar-space-3);
+  }
+  .ar-shell-status .ar-mark-label {
+    align-items: baseline;
+  }
+  .ar-shell-status .ar-mark {
+    translate: 0 calc((var(--ar-mark) - var(--ar-cap)) / 2);
+  }
+  .ar-shell-status .ar-pill {
+    font-size: var(--ar-text-xs);
+    line-height: var(--ar-leading-tight);
+    padding: 0 var(--ar-space-2);
   }
   .ar-shell-facts dt {
     color: var(--ar-muted);
