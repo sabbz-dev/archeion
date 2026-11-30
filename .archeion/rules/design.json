@@ -485,7 +485,6 @@
   {
     "id": "ds.range-slider",
     "statement": "`AR.range` is the range's date arithmetic with no DOM (the bucketed axis, picking and snapping, stepping, the readout's labels and the URL), and `AR.RangeSlider` draws a two-handle slider with release ticks and a histogram whose bars are the square root of their share of the busiest bucket, sized by the `--ar-range-*` tokens.",
-    "code": ["src/board/ds/range.js", "src/board/ds/components.css", "src/board/ds/tokens.css"],
     "related": ["ds.components", "view.as-of-range"],
     "status": "decided",
     "target": "0.1.0",

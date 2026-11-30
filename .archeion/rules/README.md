@@ -1698,7 +1698,6 @@ History:
 
 ### `ds.range-slider`
 
-- **Code:** `src/board/ds/range.js`, `src/board/ds/components.css`, `src/board/ds/tokens.css`
 - **Related:** `ds.components`, `view.as-of-range`
 - **Why:** The date arithmetic is tested apart from the page, and the slider is a component like any other, drawn from tokens.
 
