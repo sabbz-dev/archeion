@@ -1,23 +1,26 @@
 /* Components. Each class is prefixed with its component (.ar-<component>), reads
    only semantic and component tokens, and sets no outer margin. */
 @layer components {
-  /* Tabs: a row of tab or radio buttons. */
+  /* Tabs: a row of tab or radio buttons. A segmented control: the same height as a
+     Button and a Chip (one control size for every toolbar: the inset and the item's
+     padding together match a Button's padding), so toolbars line up. */
   .ar-tabs {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--ar-space-2);
+    gap: var(--ar-space-1);
     background: var(--ar-tabs-bg);
-    padding: var(--ar-space-2);
+    padding: var(--ar-space-1);
     border-radius: var(--ar-radius-l);
     border: var(--ar-hairline) solid var(--ar-tabs-border);
   }
   .ar-tabs-item {
-    font-size: var(--ar-text-m);
+    font-size: var(--ar-text-s);
     font-weight: var(--ar-weight-medium);
+    white-space: nowrap;
     border: 0;
     background: none;
     color: var(--ar-muted);
-    padding: var(--ar-space-3) var(--ar-space-6);
+    padding: var(--ar-space-1) var(--ar-space-4);
     border-radius: var(--ar-radius-m);
     cursor: pointer;
   }
@@ -738,6 +741,7 @@
     scrollbar-width: none;
   }
   .ar-tabs[data-variant='line'] .ar-tabs-item {
+    font-size: var(--ar-text-m);
     border-radius: 0;
     border-bottom: var(--ar-rule) solid transparent;
     padding: 0;
@@ -835,6 +839,112 @@
     justify-content: center;
     min-width: var(--ar-control);
     padding-inline: 0;
+  }
+
+  /* Pager: previous and next icon Buttons around the page's name, at the control size. */
+  .ar-pager {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ar-space-2);
+    min-width: 0;
+  }
+  .ar-pager-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--ar-text-s);
+    font-weight: var(--ar-weight-medium);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+  /* Numbered pages: a segmented group like Tabs, the current page marked as a Tabs item
+     is selected. Always the same slots (9 wide, 5 narrow), and every slot, number or
+     "…", is one width, sized for the pager's widest number (its digits, set on the
+     group as --ar-pager-digits), so the pager keeps its width while paging. */
+  .ar-pager-grow {
+    flex: 1;
+  }
+  .ar-pager-pages {
+    flex-wrap: nowrap;
+    align-items: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .ar-pager-num,
+  .ar-pager-gap {
+    flex: none;
+    width: calc(var(--ar-pager-digits) * var(--ar-digit) + 2 * var(--ar-space-2));
+    padding-inline: 0;
+    text-align: center;
+  }
+  .ar-pager-num[aria-current='page'] {
+    background: var(--ar-tab-on-bg);
+    color: var(--ar-fg);
+    box-shadow: 0 var(--ar-hairline) var(--ar-space-1) var(--ar-scrim);
+  }
+  .ar-pager-num:not([aria-current='page']):hover {
+    color: var(--ar-fg);
+  }
+  .ar-pager-gap {
+    color: var(--ar-muted);
+    font-size: var(--ar-text-s);
+  }
+  .ar-pager-pages[data-fit='narrow'] {
+    display: none;
+  }
+  @media (max-width: 760px) {
+    .ar-pager-pages[data-fit='wide'] {
+      display: none;
+    }
+    .ar-pager-pages[data-fit='narrow'] {
+      display: flex;
+    }
+  }
+  /* Page size: a native select boxed like a Button (one text line, a Button's padding
+     and border), then its unit, which narrow screens drop. */
+  .ar-pager-size {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ar-space-2);
+    margin-inline-end: var(--ar-space-3);
+    color: var(--ar-muted);
+    font-size: var(--ar-text-s);
+    white-space: nowrap;
+  }
+  .ar-pager-select {
+    font: inherit;
+    line-height: var(--ar-leading);
+    height: calc(1lh + 2 * var(--ar-space-2) + 2 * var(--ar-hairline));
+    padding: 0 var(--ar-space-2);
+    color: var(--ar-fg);
+    background: var(--ar-surface);
+    border: var(--ar-hairline) solid var(--ar-border);
+    border-radius: var(--ar-radius-m);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+  .ar-pager-select:hover {
+    background: var(--ar-hover);
+  }
+  @media (max-width: 760px) {
+    .ar-pager-unit {
+      display: none;
+    }
+  }
+  /* The chevron takes one text line, so a step is as tall as a text Button. */
+  .ar-pager-step .ar-chevron {
+    width: 1lh;
+    height: 1lh;
+  }
+  .ar-pager-step[data-dir='prev'] .ar-chevron {
+    transform: rotate(180deg);
+  }
+  .ar-button:disabled {
+    cursor: default;
+    opacity: var(--ar-disabled-opacity);
+  }
+  .ar-button:disabled:hover {
+    background: var(--ar-surface);
   }
 
   /* Chevron: a stroked line chevron, in the current colour. */

@@ -68,6 +68,7 @@ async function main(): Promise<void> {
           if (!page.specimen) {
             const fail = (f: string) => failures.push(`${page.name} at ${width}px, ${theme}: ${f}`);
             await shellRuns(tab, width, fail);
+            await controlRuns(tab, fail);
             await themeRuns(tab, fail);
             await changesRuns(tab, fail);
             await rangeRuns(tab, page.path, fail);
@@ -95,6 +96,34 @@ async function main(): Promise<void> {
 }
 
 /** The shell's own parts: the rule panel, the filter drawer and As of. */
+/**
+ * One control size: every tab's toolbar controls (Tabs, Buttons, Chips) are as tall as
+ * the top bar's colour mode selector (or, where it's hidden, as each other), so the
+ * toolbars line up.
+ */
+async function controlRuns(tab: Page, fail: (f: string) => void): Promise<void> {
+  let size = await tab.evaluate(
+    () => document.querySelector('.ar-shell-tools .ar-tabs')?.getBoundingClientRect().height || 0,
+  );
+  if (!size) {
+    await tab.click('[data-view="board"]');
+    size = await tab.$eval('#col-head .ar-button', (el) => el.getBoundingClientRect().height);
+  }
+  for (const v of await tab.$$eval('[data-view]', (els) => els.map((e) => e.dataset.view))) {
+    await tab.click(`[data-view="${v}"]`);
+    const off = await tab.$$eval(
+      '#col-head .ar-tabs, #col-head .ar-button, #col-head .ar-chip',
+      (els, h) =>
+        els
+          .map((e) => [e.className, e.getBoundingClientRect().height] as const)
+          .filter(([, x]) => Math.abs(x - h) > 0.5)
+          .map(([c, x]) => `${c} ${x}px`),
+      size,
+    );
+    if (off.length) fail(`#${v}'s toolbar controls aren't ${size}px tall: ${off.join(', ')}`);
+  }
+}
+
 async function shellRuns(tab: Page, width: number, fail: (f: string) => void): Promise<void> {
   await tab.click('[data-view="board"]');
   if ((await tab.locator('.ar-card[data-id]').count()) !== 0)
@@ -439,15 +468,31 @@ async function changesRuns(tab: Page, fail: (f: string) => void): Promise<void> 
     fail("Reset didn't return the range to its default");
 }
 
-/** The Agenda: rows, grouping by release, a row opening the panel, and j stepping to a rule. */
+/**
+ * The Agenda: the list fills its column, groups start collapsed, a group's header opens
+ * and closes it (remembered across groupings), grouping by release, a row opening the
+ * panel, and j stepping to a rule.
+ */
 async function agendaRuns(tab: Page, fail: (f: string) => void): Promise<void> {
   await tab.click('[data-view="agenda"]');
+  const heads = tab.locator('.ar-agenda-toggle');
   const rows = tab.locator('.ar-agenda-row');
-  if ((await rows.count()) === 0) return fail('the Agenda has no events');
+  if ((await heads.count()) === 0) return fail('the Agenda has no groups');
+  if ((await rows.count()) !== 0) fail('an Agenda group starts expanded');
+  const narrow = await tab.evaluate(() => {
+    const list = document.querySelector('.ar-agenda');
+    const view = document.getElementById('view');
+    return list && view ? view.clientWidth - list.getBoundingClientRect().width : 0;
+  });
+  if (narrow > 1) fail(`the Agenda is ${narrow}px narrower than its column`);
+  await heads.first().click();
+  if ((await heads.first().getAttribute('aria-expanded')) !== 'true')
+    fail("an Agenda group's header didn't open it");
+  if ((await rows.count()) === 0) return fail('an open Agenda group shows no events');
   await tab.click('[data-g="release"]');
-  if ((await tab.locator('.ar-agenda-head').count()) === 0)
-    fail('the Agenda has no release groups');
+  if ((await heads.count()) === 0) fail('the Agenda has no release groups');
   await tab.click('[data-g="day"]');
+  if ((await rows.count()) === 0) fail('the Agenda forgot its open group');
   await rows.first().click();
   if (await tab.locator('#panel').isHidden()) fail("an Agenda row didn't open the rule panel");
   await tab.keyboard.press('Escape');
@@ -455,6 +500,181 @@ async function agendaRuns(tab: Page, fail: (f: string) => void): Promise<void> {
   if ((await tab.locator('.ar-agenda-row[aria-current="true"]').count()) === 0)
     fail("j didn't select a rule in the Agenda");
   await tab.keyboard.press('Escape');
+  await heads.first().click();
+  if ((await rows.count()) !== 0) fail("an Agenda group's header didn't close it");
+  await agendaPages(tab, fail);
+}
+
+/**
+ * The most groups an Agenda page holds, the events an open group shows at a time by
+ * default, and the smallest page size (a group with no more has no pager bar).
+ */
+const AGENDA_GROUPS = 31;
+const AGENDA_GROUP_PAGE = 25;
+const AGENDA_MIN_SIZE = 10;
+
+/**
+ * The Agenda's pages: by day a page is one month (at most 31 days), by release at most 31
+ * releases; with every group open, none shows more than a page of events, and a group's
+ * own pager steps to its next events; `,` and `.` step the head's pager.
+ */
+async function agendaPages(tab: Page, fail: (f: string) => void): Promise<void> {
+  const groups = tab.locator('.ar-agenda-group');
+  for (const g of ['day', 'release']) {
+    await tab.click(`[data-g="${g}"]`);
+    const n = await groups.count();
+    if (n > AGENDA_GROUPS) fail(`an Agenda page by ${g} has ${n} groups`);
+    if (g === 'day') {
+      const months = await tab.$$eval('[data-agenda-open]', (els) => [
+        ...new Set(els.map((e) => e.getAttribute('data-agenda-open')?.slice(0, 7))),
+      ]);
+      if (months.length !== 1) fail(`an Agenda page by day spans ${months.join(', ')}`);
+    }
+    await tab.click('[data-act="agenda-collapse-all"]');
+    const per = await tab.$$eval('.ar-agenda-group', (els) =>
+      els.map((e) => e.querySelectorAll('.ar-agenda-row').length),
+    );
+    if (per.some((x) => x === 0)) fail(`Expand all left an Agenda group by ${g} closed`);
+    if (per.some((x) => x > AGENDA_GROUP_PAGE))
+      fail(`an open Agenda group by ${g} shows ${Math.max(...per)} events`);
+    const step = tab.locator('.ar-agenda-pager [data-dir="next"]:not(:disabled)').first();
+    if (await step.count()) {
+      const key = (await step.getAttribute('data-agenda-page')) ?? '';
+      const text = tab
+        .locator('.ar-agenda-pager', { has: tab.locator(`[data-agenda-page="${key}"]`) })
+        .locator('.ar-pager-text');
+      const before = await text.innerText();
+      await step.click();
+      if ((await text.innerText()) === before) fail(`an Agenda group's pager by ${g} didn't move`);
+      const rowsNow = await tab.$$eval('.ar-agenda-group', (els) =>
+        Math.max(...els.map((e) => e.querySelectorAll('.ar-agenda-row').length)),
+      );
+      if (rowsNow > AGENDA_GROUP_PAGE) fail(`an Agenda group's next page shows ${rowsNow} events`);
+      // The numbered pages: the current one is marked, and the last one jumps there.
+      const nums = tab.locator(`.ar-pager-num[data-agenda-page="${key}"]:visible`);
+      if ((await nums.count()) === 0)
+        fail(`an Agenda group by ${g} with pages has no page numbers`);
+      else {
+        const lastNum = nums.last();
+        const to = await lastNum.innerText();
+        await lastNum.click();
+        const now = await tab
+          .locator(`.ar-pager-num[data-agenda-page="${key}"][aria-current="page"]:visible`)
+          .innerText();
+        if (now !== to) fail(`page ${to} of an Agenda group by ${g} showed page ${now}`);
+        await pagerSteady(tab, key, g, fail);
+      }
+    }
+    // A pager bar exactly when a group has more events than the smallest page size.
+    const wrong = await tab.$$eval(
+      '.ar-agenda-group',
+      (els, min) =>
+        els.filter(
+          (e) =>
+            Number(e.querySelector('.ar-agenda-toggle .ar-pill')?.textContent) > min !==
+            Boolean(e.querySelector('.ar-agenda-pager')),
+        ).length,
+      AGENDA_MIN_SIZE,
+    );
+    if (wrong)
+      fail(`${wrong} Agenda group(s) by ${g} have a pager bar they shouldn't, or lack one`);
+    const label = () => tab.locator('#col-head .ar-pager-text').innerText();
+    const was = await label();
+    const older = await tab.locator('#col-head [data-act="agenda-older"]').count();
+    await tab.locator('#col-head').click({ position: { x: 1, y: 1 } });
+    await tab.keyboard.press(',');
+    if (older && (await label()) === was) fail(`, didn't step the Agenda by ${g} to an older page`);
+    if (older) await tab.keyboard.press('.');
+    if ((await label()) !== was) fail(`. didn't step the Agenda by ${g} back`);
+    await tab.click('[data-act="agenda-collapse-all"]');
+  }
+  await tab.click('[data-g="day"]');
+  await agendaSizes(tab, fail);
+}
+
+/**
+ * A group's numbered pages keep their slot count and width while paging: from the
+ * first page, step forward up to 8 pages, then jump to the last; every page shows the
+ * same slots ("…" included) at the same width.
+ */
+async function pagerSteady(
+  tab: Page,
+  key: string,
+  g: string,
+  fail: (f: string) => void,
+): Promise<void> {
+  const pages = tab.locator(`.ar-pager-pages:visible:has([data-agenda-page="${key}"])`);
+  const measure = (): Promise<string> =>
+    pages.evaluate(
+      (el) => `${el.children.length} slots, ${Math.round(el.getBoundingClientRect().width)}px`,
+    );
+  await pages.locator('.ar-pager-num').first().click();
+  const want = await measure();
+  const seen = [want];
+  for (let i = 0; i < 8; i++) {
+    const forward = tab.locator(`[data-agenda-page="${key}"][data-dir="next"]:not(:disabled)`);
+    if ((await forward.count()) === 0) break;
+    await forward.click();
+    seen.push(await measure());
+  }
+  await pages.locator('.ar-pager-num').last().click();
+  seen.push(await measure());
+  const odd = seen.filter((s) => s !== want);
+  if (odd.length) fail(`an Agenda group's pager by ${g} changed from ${want} to ${odd[0]}`);
+}
+
+/**
+ * The Agenda's page size: in a group with more than two pages of 10, on its second page,
+ * choosing 10 shows 10 events and lands on the page holding the first event shown, which
+ * stays in view; the choice survives a reload. Data without such a group skips it.
+ */
+async function agendaSizes(tab: Page, fail: (f: string) => void): Promise<void> {
+  const pick = async (): Promise<string | null> => {
+    for (const g of ['release', 'day']) {
+      await tab.click(`[data-g="${g}"]`);
+      await tab.click('[data-act="agenda-collapse-all"]');
+      const key = await tab.$$eval(
+        '.ar-agenda-group',
+        (els, need) =>
+          els
+            .find((e) => Number(e.querySelector('.ar-agenda-toggle .ar-pill')?.textContent) > need)
+            ?.getAttribute('data-group') ?? null,
+        AGENDA_GROUP_PAGE + AGENDA_MIN_SIZE,
+      );
+      if (key) return key;
+      await tab.click('[data-act="agenda-collapse-all"]');
+    }
+    return null;
+  };
+  const key = await pick();
+  if (!key) return;
+  const group = tab.locator(`.ar-agenda-group[data-group="${key}"]`);
+  const select = group.locator('[data-agenda-size]');
+  await group.locator('[data-dir="next"]').click();
+  const first = AGENDA_GROUP_PAGE; // the second page of 25 starts at event 25
+  await select.selectOption(String(AGENDA_MIN_SIZE));
+  const rows = await group.locator('.ar-agenda-row').count();
+  if (rows !== AGENDA_MIN_SIZE) fail(`a page size of 10 shows ${rows} events`);
+  const row = group.locator(`.ar-agenda-row[data-n="${first}"]`);
+  if ((await row.count()) === 0) fail('a new page size lost the first event shown');
+  else if (!(await row.isVisible()) || !(await row.evaluate(inView)))
+    fail('a new page size scrolled the first event shown out of view');
+  await tab.reload();
+  await tab.click('[data-view="agenda"]');
+  const kept = await tab.locator('[data-agenda-size]').first().inputValue();
+  if (kept !== String(AGENDA_MIN_SIZE)) fail(`the Agenda's page size came back as ${kept}`);
+  await tab.locator('[data-agenda-size]').first().selectOption(String(AGENDA_GROUP_PAGE));
+  await tab.click('[data-act="agenda-collapse-all"]');
+  await tab.click('[data-g="day"]');
+}
+
+/** Whether an element lies inside the view's scrolled box. */
+function inView(el: Element): boolean {
+  const view = document.getElementById('view');
+  if (!view) return false;
+  const r = el.getBoundingClientRect();
+  const v = view.getBoundingClientRect();
+  return r.bottom > v.top && r.top < v.bottom;
 }
 
 /**

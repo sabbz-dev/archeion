@@ -159,6 +159,107 @@
    */
   const Disclose = () => html`<span class="ar-disclose" aria-hidden="true">${Chevron()}</span>`;
 
+  /** The slots a pager's numbers take: wide, and `compact` (narrow screens). */
+  const PAGE_SLOTS = 9; // literal-ok: a count of slots, not a size
+  const PAGE_SLOTS_COMPACT = 5; // literal-ok: a count of slots, not a size
+
+  /**
+   * The page numbers a pager lists, 0-based, with null for a gap ("…"), always in the same
+   * number of slots so the pager never changes width: every page when they fit, else the
+   * first and the last page, the current page with its neighbours (two each side; none
+   * when `compact`), and a gap on each side that hides pages. Near either end the run
+   * of pages reaches that end, so only one gap shows ("1 2 3 4 5 6 7 … 34").
+   */
+  const pageList = (current, total, compact = false) => {
+    const slots = compact ? PAGE_SLOTS_COMPACT : PAGE_SLOTS;
+    const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+    if (total <= slots) return range(0, total - 1);
+    const side = (slots - PAGE_SLOTS_COMPACT) / 2; // neighbours each side of the current page
+    const run = slots - 2; // pages in the run beside one end, after the gap and the far end
+    if (current <= run - 1 - side) return [...range(0, run - 1), null, total - 1];
+    if (current >= total - run + side) return [0, null, ...range(total - run, total - 1)];
+    return [0, null, ...range(current - side, current + side), null, total - 1];
+  };
+
+  /**
+   * Pager: steps through pages. { label (the group's name), text (what the page shows,
+   * e.g. "November 2026" or "1–25 of 844"), title?, prev and next: the attributes of each
+   * button (null for none, which disables it), keys? (its shortcuts, e.g. ', .'),
+   * pages?: { current, total, attrs: (n) => the attributes of page n's button } (0-based),
+   * which lists numbered page buttons at the start, the current one marked, and with a
+   * single page drops the numbers and the steps; sizes?: { options, current, label, unit?,
+   * attrs } (a native select of page sizes before the page's name, named `label`, with
+   * `unit` ("per page") beside it on wide screens) }. Two icon Buttons around the page's
+   * name, at the one control size; the numbers are a segmented group like Tabs, and
+   * narrow screens keep only the first, current and last.
+   */
+  const Pager = ({ label, text, title, prev, next, keys, pages, sizes }) => {
+    const [kp, kn] = (keys || '').split(' ');
+    const step = (dir, a, name, key) =>
+      html`<button
+        type="button"
+        class="ar-button ar-pager-step"
+        data-icon
+        data-dir="${dir}"
+        ${attrs({
+          ...(a || {}),
+          disabled: !a,
+          'aria-label': name,
+          title: key ? `${name} (${key})` : name,
+          'aria-keyshortcuts': key || null,
+        })}
+      >
+        ${Chevron()}
+      </button>`;
+    const numbers = (fit, compact) =>
+      html`<span
+        class="ar-tabs ar-pager-pages"
+        data-fit="${fit}"
+        style="--ar-pager-digits: ${String(pages.total).length}"
+        >${pageList(pages.current, pages.total, compact).map((n) =>
+          n === null
+            ? html`<span class="ar-pager-gap" aria-hidden="true">…</span>`
+            : html`<button
+                type="button"
+                class="ar-tabs-item ar-pager-num"
+                ${attrs({
+                  ...pages.attrs(n),
+                  'aria-current': n === pages.current ? 'page' : null,
+                  'aria-label': `Page ${n + 1}`,
+                })}
+              >
+                ${n + 1}
+              </button>`,
+        )}</span
+      >`;
+    const single = pages && pages.total <= 1;
+    const list = pages
+      ? html`${single ? '' : html`${numbers('wide', false)}${numbers('narrow', true)}`}<span
+            class="ar-pager-grow"
+          ></span>`
+      : '';
+    const size = sizes
+      ? html`<span class="ar-pager-size"
+          ><select class="ar-pager-select" ${attrs({ 'aria-label': sizes.label, ...sizes.attrs })}>
+            ${sizes.options.map(
+              (n) =>
+                html`<option ${attrs({ value: String(n), selected: n === sizes.current })}>
+                  ${n}
+                </option>`,
+            )}</select
+          >${sizes.unit ? html`<span class="ar-pager-unit">${sizes.unit}</span>` : ''}</span
+        >`
+      : '';
+    return html`<div class="ar-pager" role="group" aria-label="${label}">
+      ${list}${size}${single ? '' : step('prev', prev, 'Previous page', kp)}<span
+        class="ar-pager-text"
+        aria-live="polite"
+        ${attrs({ title: title || null })}
+        >${text}</span
+      >${single ? '' : step('next', next, 'Next page', kn)}
+    </div>`;
+  };
+
   /** Kbd: a key, as shown in shortcut lists. */
   const Kbd = ({ key }) => html`<kbd class="ar-kbd">${key}</kbd>`;
 
@@ -453,6 +554,8 @@
     Button,
     Chevron,
     Disclose,
+    Pager,
+    pageList,
     Kbd,
     Chip,
     Card,
