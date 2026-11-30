@@ -777,7 +777,7 @@
   },
   {
     "id": "view.changed-since",
-    "statement": "\"Changed since\" marks a rule whose status or statement differs from today.",
+    "statement": "The \"changed\" mark on a Board card and the ring around a Hive dot flag a rule that differs between the As of range's start and its end, by the same net-difference test as What changed; at the default range there's no mark.",
     "related": ["view.as-of"],
     "status": "decided",
     "target": "0.1.0",
@@ -787,6 +787,13 @@
         "date": "2026-11-29",
         "ref": "adr/0008#clarified-2026-11-29-the-shell-search-and-the-board-as-built",
         "why": "A later event that changes neither, such as `built`, doesn't change what the reader sees."
+      },
+      {
+        "type": "amended",
+        "date": "2026-11-30",
+        "ref": "adr/0008#amended-2026-11-30-as-of-is-a-range",
+        "why": "With a range, \"changed\" means changed within it, as What changed does; comparing with today no longer matched what the page shows.",
+        "prev": "\"Changed since\" marks a rule whose status or statement differs from today."
       }
     ]
   },
@@ -859,7 +866,7 @@
   },
   {
     "id": "view.show-in-timeline",
-    "statement": "\"Show in timeline\", under the last event in the rule panel, opens the Timeline grid in Events mode with the rule selected and the panel kept on it, switches the range to All when it shows none of the rule's events, and scrolls every event into view, or the most recent when they don't fit.",
+    "statement": "\"Show in timeline\", under the last event in the rule panel, opens the Timeline grid in Events mode with the rule selected and the panel kept on it; it keeps the As of range when the rule has an event in it, and otherwise widens the range just enough to take in the rule's events, to whole buckets, never back to the default; it scrolls every event into view, or the most recent when they don't fit.",
     "related": ["view.panel-sections", "view.timeline"],
     "status": "decided",
     "target": "0.1.0",
@@ -869,6 +876,13 @@
         "date": "2026-11-30",
         "ref": "adr/0008#amended-2026-11-30-the-rule-panel-and-the-timeline",
         "why": "A rule's history reads as a list in the panel and as a pattern on the Timeline; one step takes the reader from one to the other."
+      },
+      {
+        "type": "amended",
+        "date": "2026-11-30",
+        "ref": "adr/0008#amended-2026-11-30-as-of-is-a-range",
+        "why": "The Timeline's range is the page's range now; showing one rule shouldn't throw away the span the reader chose.",
+        "prev": "\"Show in timeline\", under the last event in the rule panel, opens the Timeline grid in Events mode with the rule selected and the panel kept on it, switches the range to All when it shows none of the rule's events, and scrolls every event into view, or the most recent when they don't fit."
       }
     ]
   },
@@ -956,7 +970,7 @@
   },
   {
     "id": "view.as-of-keys",
-    "statement": "Each As of handle is a slider of its own, named by its `aria-valuetext` such as \"Start, 17 Nov 2026\"; the arrow keys move it one bucket, Shift with an arrow to the next release tick, Home and End to the earliest and the latest date, and `[` and `]` step the end handle one bucket.",
+    "statement": "Each As of handle is a slider of its own, named by its `aria-valuetext` such as \"Start, 17 Nov 2026\"; the arrow keys move it one bucket, Shift with an arrow to the next release tick, Home and End to the earliest and the latest date, and `[` and `]` step the end handle one bucket; the start handle has no shortcut.",
     "related": ["view.as-of-range", "view.keys"],
     "status": "decided",
     "target": "0.1.0",

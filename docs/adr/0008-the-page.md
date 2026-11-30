@@ -267,14 +267,14 @@ Rules: `view.top-bar`, `view.keys`, `view.tab-strip`, `view.as-of-row`
 
 ### Amended 2026-11-30: As of is a range
 
-Proposed 2026-11-30, waiting for review. Grilled in two rounds (questions 1 to 19) after the maintainer asked for a range in place of a single day, and accepted in full; it's built in its own PR into `redesign`. This changes decisions 3, 7, 11 and 12, the What changed of the 2026-11-29 amendment, the Agenda and Timeline clarifications, the drawer amendment's counts and the frame amendment's As of row. It supersedes [ADR 0005](0005-views.md)'s decision 6 except its limits: a whole day at a time, earlier wording from `prev`, and a history for the statement and the status only.
+Proposed 2026-11-30, waiting for review. Grilled in two rounds (questions 1 to 19) after the maintainer asked for a range in place of a single day, and accepted in full, with three questions on the draft after (20 to 22); it's built in its own PR into `redesign`. This changes decisions 3, 7, 11 and 12, the What changed of the 2026-11-29 amendment, the shell clarification's "changed since", the Agenda, Hive and Timeline clarifications, the drawer amendment's counts, the panel amendment's "Show in timeline" and the frame amendment's As of row. It supersedes [ADR 0005](0005-views.md)'s decision 6 except its limits: a whole day at a time, earlier wording from `prev`, and a history for the statement and the status only.
 
 **The control.**
 
 - As of is one slider with two handles, a start and an end. By default the start is the earliest event's date and the end the latest's, so the default range hides nothing. While one handle is dragged the other fades, so the reader sees where it's going. The handles may meet, in a range of one bucket, but not cross.
 - The track is in buckets that follow the data's span: days up to 92 days, weeks starting on Monday up to two years, and months beyond. A bucket is inclusive: a start is its bucket's first day and an end its last. Releases are ticks on the track, and a handle released within half a bucket of a tick snaps to the release's own date.
 - Under the track, a faint histogram shows how many events each bucket holds, one bar per bucket in a muted token. It's decoration, not a control.
-- Each handle is a slider of its own (`role="slider"`), named by its `aria-valuetext`, such as "Start, 17 Nov 2026". The arrow keys move a handle one bucket, Shift with an arrow moves it to the next release tick, and Home and End move it to the earliest and the latest date. `[` and `]` step the end handle one bucket.
+- Each handle is a slider of its own (`role="slider"`), named by its `aria-valuetext`, such as "Start, 17 Nov 2026". The arrow keys move a handle one bucket, Shift with an arrow moves it to the next release tick, and Home and End move it to the earliest and the latest date. `[` and `]` step the end handle one bucket; the start handle has no shortcut.
 
 **The readout, Reset and the URL.**
 
@@ -298,17 +298,17 @@ Proposed 2026-11-30, waiting for review. Grilled in two rounds (questions 1 to 1
 - Search lists the rules in the range first, then "N more outside the range", faded.
 - A range with no events shows each tab's empty state, "Nothing happened between 17 and 18 Nov", with a Reset link.
 
-**Drafting calls for the maintainer to confirm.**
+**Settled on the draft (questions 20 to 22).**
 
-- `[` and `]` keep decision 12's keys by stepping the end handle one bucket.
-- "Show in timeline" widened the Timeline's own range to All when it hid every event of the rule (amended 2026-11-30). The Timeline's range is now the page's, so as drafted it resets the page's range to the default.
-- The card's "changed since" mark still compares a rule with today, as clarified on 2026-11-29; the grill didn't change it.
+- `[` and `]` step the end handle one bucket, keeping decision 12's keys; the start handle has no shortcut.
+- "Show in timeline" keeps the range when the rule has at least one event in it. Otherwise it widens the range just enough to take in the rule's events, to whole buckets, and never resets it to the default. Before, it switched the Timeline's own range to All (amended 2026-11-30).
+- The "changed" mark on a Board card and the ring around a Hive dot flag a rule that differs between the range's start and its end, by the same net-difference test as What changed. At the default range there's no mark. Before, they compared a rule with today.
 
 **Build decisions.** Settled while building, from the build PR:
 
 - (To come.)
 
-Rules: `view.as-of`, `view.as-of-range`, `view.as-of-keys`, `view.range-url`, `view.range-scope`, `view.range-summaries`, `view.range-changes`, `view.range-panel`, `view.range-search`, `view.timeline-range`, `view.agenda`, `view.as-of-row`, `view.facet-counts`, `view.as-of-steps`, `view.as-of-changes`
+Rules: `view.as-of`, `view.as-of-range`, `view.as-of-keys`, `view.range-url`, `view.range-scope`, `view.range-summaries`, `view.range-changes`, `view.range-panel`, `view.range-search`, `view.timeline-range`, `view.agenda`, `view.as-of-row`, `view.facet-counts`, `view.show-in-timeline`, `view.changed-since`, `view.as-of-steps`, `view.as-of-changes`
 
 ## Consequences
 
