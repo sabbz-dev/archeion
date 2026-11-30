@@ -777,7 +777,7 @@
   },
   {
     "id": "view.changed-since",
-    "statement": "The \"changed\" mark on a Board card and the ring around a Hive dot flag a rule that differs between the As of range's start and its end, by the same net-difference test as What changed; at the default range there's no mark.",
+    "statement": "The \"changed in the range\" badge on a Board card and the ring around a Hive dot flag a rule that differs between the As of range's start and its end, by the same net-difference test as What changed; at the default range there's no mark.",
     "related": ["view.as-of"],
     "status": "decided",
     "target": "0.1.0",
@@ -933,7 +933,7 @@
   },
   {
     "id": "view.as-of-row",
-    "statement": "The As of row ends with the slider, a fixed width that never moves, and its readout right-aligned against it, \"17 Nov 2026 → today\" or \"All time\" at the default; Reset and \"N changed\" sit to their left, and on a phone the slider and the readout take a full-width row under the tabs with Reset and \"N changed\" below and touch targets of at least 24 pixels.",
+    "statement": "The As of row ends with the slider, a fixed width that never moves, and its readout right-aligned against it: \"All time\" at the default, otherwise the two dates, each \"v0.1.0 · 23 Nov\" on a release day, \"Week of 16 Nov 2026\" or \"Nov 2026\" on a whole bucket's edge, or \"17 Nov 2026\"; Reset and \"N changed\" sit to their left, and on a phone the slider (a fixed width) and the readout (cut short, its full text in a tooltip) share a row under the tabs, with Reset and \"N changed\" below and touch targets of at least 24 pixels.",
     "related": ["view.as-of", "view.as-of-changes"],
     "status": "decided",
     "target": "0.1.0",
@@ -955,7 +955,7 @@
   },
   {
     "id": "view.as-of-range",
-    "statement": "The As of track is in buckets that follow the data's span, days up to 92 days, weeks from Monday up to two years and months beyond, each inclusive; the handles may meet but not cross, a handle released within half a bucket of a release tick snaps to the release's date, the other handle fades while one is dragged, and a faint histogram under the track shows the events per bucket.",
+    "statement": "The As of track is in buckets that follow the data's span, days up to 92 days, weeks from Monday up to two years and months beyond, each inclusive; the handles may meet but not cross, a press on the track moves the nearer handle, a handle released within half a bucket of a release tick snaps to the release's date, the other handle fades while one is dragged, and a faint histogram under the track shows the events per bucket.",
     "related": ["view.as-of", "view.as-of-keys"],
     "status": "decided",
     "target": "0.1.0",
@@ -1030,7 +1030,7 @@
   },
   {
     "id": "view.range-changes",
-    "statement": "\"N changed\" and its list are the net difference between the state at the start of the range and at its end, grouped as new, status changed, superseded, removed and amended; a rule changed and changed back doesn't count, and the count is hidden at the default range.",
+    "statement": "\"N changed\" and its list are the net difference between the state at the start of the range and at its end, grouped as \"New in the range\", \"Ended in the range\", \"Status changed\" and \"Wording changed\"; a rule changed and changed back doesn't count, the count is hidden at the default range, and with only the end moved the start is the state at the end of the first day.",
     "related": ["view.as-of", "view.agenda"],
     "status": "decided",
     "target": "0.1.0",
@@ -1045,7 +1045,7 @@
   },
   {
     "id": "view.range-panel",
-    "statement": "The rule panel's History shows every event and fades those outside the range, and a rule with no event in the range still opens, from search, `/` or a link, with a quiet note that it has none in the range.",
+    "statement": "The rule panel's History shows every event and fades those outside the range, and a rule with no event in the range still opens, from search, `/` or a link, with \"No events in …\" and \"As it stood on …\" as one quiet line.",
     "related": ["view.panel-sections", "view.range-scope"],
     "status": "decided",
     "target": "0.1.0",
@@ -1060,7 +1060,7 @@
   },
   {
     "id": "view.range-search",
-    "statement": "Search lists the rules in the range first, then \"N more outside the range\", faded.",
+    "statement": "Search lists the rules in the range first, then, under the column heading, \"N more outside the range\", faded, at most 24 ids and then \"+n\", including rules that didn't exist yet at the end.",
     "related": ["view.search", "view.range-scope"],
     "status": "decided",
     "target": "0.1.0",
@@ -1075,7 +1075,7 @@
   },
   {
     "id": "view.timeline-range",
-    "statement": "The Timeline's grid spans exactly the range; its presets set both handles, 14 or 7 days back from the end, from the release before vX to the release after it, or all of it, the preset that matches the range shows as selected, and a range dragged by hand selects none.",
+    "statement": "The Timeline's grid spans exactly the range and ends at the last event day, not the calendar date; its presets set both handles, the last 14 or 7 days with events, from the release before vX to the release after it, or all of it, the preset that matches the range shows as selected, and a range dragged by hand selects none.",
     "related": ["view.timeline", "view.as-of-range"],
     "status": "decided",
     "target": "0.1.0",

@@ -267,7 +267,7 @@ Rules: `view.top-bar`, `view.keys`, `view.tab-strip`, `view.as-of-row`
 
 ### Amended 2026-11-30: As of is a range
 
-Proposed 2026-11-30, waiting for review. Grilled in two rounds (questions 1 to 19) after the maintainer asked for a range in place of a single day, and accepted in full, with three questions on the draft after (20 to 22); it's built in its own PR into `redesign`. This changes decisions 3, 7, 11 and 12, the What changed of the 2026-11-29 amendment, the shell clarification's "changed since", the Agenda, Hive and Timeline clarifications, the drawer amendment's counts, the panel amendment's "Show in timeline" and the frame amendment's As of row. It supersedes [ADR 0005](0005-views.md)'s decision 6 except its limits: a whole day at a time, earlier wording from `prev`, and a history for the statement and the status only.
+Proposed 2026-11-30, waiting for review. Grilled in two rounds (questions 1 to 19) after the maintainer asked for a range in place of a single day, and accepted in full, with three questions on the draft after (20 to 22); it's built in its own PR into `redesign` (#46). This changes decisions 3, 7, 11 and 12, the What changed of the 2026-11-29 amendment, the shell clarification's "changed since", the Agenda, Hive and Timeline clarifications, the drawer amendment's counts, the panel amendment's "Show in timeline" and the frame amendment's As of row. It supersedes [ADR 0005](0005-views.md)'s decision 6 except its limits: a whole day at a time, earlier wording from `prev`, and a history for the statement and the status only.
 
 **The control.**
 
@@ -304,9 +304,17 @@ Proposed 2026-11-30, waiting for review. Grilled in two rounds (questions 1 to 1
 - "Show in timeline" keeps the range when the rule has at least one event in it. Otherwise it widens the range just enough to take in the rule's events, to whole buckets, and never resets it to the default. Before, it switched the Timeline's own range to All (amended 2026-11-30).
 - The "changed" mark on a Board card and the ring around a Hive dot flag a rule that differs between the range's start and its end, by the same net-difference test as What changed. At the default range there's no mark. Before, they compared a rule with today.
 
-**Build decisions.** Settled while building, from the build PR:
+**Build decisions.** Settled while building (#46):
 
-- (To come.)
+- The Timeline runs from the first event day to the last, not to the calendar date, so "7 days" means the last 7 days with events.
+- With only the end moved, What changed compares the state at the end of the first day with the state at the end, so the rules that already exist on the first day aren't all counted as new.
+- Search's "N more outside the range" sits under the column heading, lists at most 24 ids and then "+n", and also lists rules that didn't exist yet at the end.
+- The rule panel shows "No events in …" and "As it stood on …" as one line.
+- The readout names a date as "v0.1.0 · 23 Nov" on a release day, as "Week of 16 Nov 2026" or "Nov 2026" when a handle sits on a whole bucket's edge, and as "17 Nov 2026" otherwise.
+- A press on the track moves the nearer handle.
+- On a phone the readout and the slider share their row: the slider has a fixed width (`--ar-asof-phone`, 48% of the screen's width), and the readout is cut short with an ellipsis, its full text in a tooltip.
+- The Board's badge reads "changed in the range". What changed's groups are "New in the range", "Ended in the range", "Status changed" and "Wording changed", and Reset replaces "Back to today". **Four groups, not question 2's five:** superseded and removed rules are both under "Ended in the range", and amended ones under "Wording changed". This is marked for the maintainer's review.
+- The slider is the design system's (ADR 0006, amended 2026-11-30), with tokens of its own.
 
 Rules: `view.as-of`, `view.as-of-range`, `view.as-of-keys`, `view.range-url`, `view.range-scope`, `view.range-summaries`, `view.range-changes`, `view.range-panel`, `view.range-search`, `view.timeline-range`, `view.agenda`, `view.as-of-row`, `view.facet-counts`, `view.show-in-timeline`, `view.changed-since`, `view.as-of-steps`, `view.as-of-changes`
 
