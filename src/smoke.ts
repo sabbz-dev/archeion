@@ -115,12 +115,25 @@ async function shellRuns(tab: Page, width: number, fail: (f: string) => void): P
 
   const drawer = () =>
     tab.$eval('#body', (el) => (el instanceof HTMLElement ? el.dataset['drawer'] : ''));
+  const railCount = () => tab.locator('#drawer-open [data-count]').textContent();
   if (width > DRAWER_COVERS) {
     await tab.click('#drawer-min');
     if ((await drawer()) !== 'min') fail("the drawer didn't minimise");
+    const n = await railCount();
+    if (n !== '3') fail(`the rail counts ${n} filters by default, not 3 (the default statuses)`);
+    await tab.click('#drawer-open');
+    await tab.locator('[data-concept]').first().click();
+    await tab.click('#drawer-min');
+    if ((await railCount()) !== '4')
+      fail(`the rail counts ${await railCount()} after one concept, not 4`);
+    await tab.click('#drawer-open');
+    await tab.locator('[data-concept][aria-pressed="true"]').first().click();
+    await tab.click('#drawer-min');
     await tab.click('#drawer-open');
     if ((await drawer()) !== 'open') fail("the drawer didn't open from its rail");
   } else {
+    const n = await tab.locator('#filters-btn [data-count]').textContent();
+    if (n !== '3') fail(`the Filters button counts ${n} filters by default, not 3`);
     await tab.click('#filters-btn');
     if ((await drawer()) !== 'open') fail("the Filters button didn't open the drawer");
     await tab.keyboard.press('Escape');
@@ -463,7 +476,7 @@ async function sourcesRuns(tab: Page, width: number, fail: (f: string) => void):
     fail("a Health check didn't turn on");
   if ((await shown()) === before) fail("a Health check didn't narrow the shown rules");
   const count = await tab.locator('[data-count]').first().textContent();
-  if (count !== '1') fail(`a Health check counts as ${count} filters, not 1`);
+  if (count !== '4') fail(`a Health check makes ${count} filters, not 4 (the 3 statuses and it)`);
   if ((await tab.locator('[data-fsec="health"] .ar-pill').textContent()) !== '1')
     fail("Health's badge doesn't show its one filter");
   await tab.locator('[data-health][aria-pressed="true"]').click();

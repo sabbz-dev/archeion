@@ -169,11 +169,22 @@ const Rules = (() => {
     /** The What changed list is open in the column, in place of the tab (As of only). */
     changes: false,
   };
-  const activeFilters = () =>
-    (state.concepts ? state.concepts.size : 0) +
-    (state.keyword ? 1 : 0) +
-    (state.health ? 1 : 0) +
-    (STATUSES.some((s) => state.on.has(s) !== DEFAULT_ON.includes(s)) ? 1 : 0);
+  /**
+   * The active filter items in each drawer section: the statuses turned on, the concepts
+   * picked, the keyword, the Health check. The section badges show these, and every filter
+   * count (the rail, the phone's Filters button) shows their total, so they can't drift.
+   */
+  const filterCounts = () => ({
+    status: state.on.size,
+    concepts: state.concepts ? state.concepts.size : 0,
+    keywords: state.keyword ? 1 : 0,
+    health: state.health ? 1 : 0,
+  });
+  const filterTotal = () => Object.values(filterCounts()).reduce((a, b) => a + b, 0);
+  /** Whether any filter differs from the defaults: what "Clear every filter" would undo. */
+  const filtersChanged = () =>
+    !!(state.concepts || state.keyword || state.health) ||
+    STATUSES.some((s) => state.on.has(s) !== DEFAULT_ON.includes(s));
 
   // --- As of -------------------------------------------------------------------
   // The slider steps over the days with events (the model's points); the last is
@@ -642,8 +653,10 @@ const Rules = (() => {
     // a count badge of the section's active filters (hidden at 0); its action link sits
     // outside the toggle button.
     const open = sectionsOpen();
-    const group = (id, heading, active, action, body) => {
+    const counts = filterCounts();
+    const group = (id, heading, action, body) => {
       const on = open.has(id);
+      const active = counts[id];
       return html`<section class="ar-shell-fgroup">
         <div class="ar-shell-fhead">
           <h3>
@@ -669,7 +682,6 @@ const Rules = (() => {
       html`${group(
         'status',
         'Status',
-        state.on.size,
         link(state.on.size === STATUSES.length ? 'default' : 'all', 'all-status'),
         STATUSES.map((s) =>
           item(
@@ -684,7 +696,6 @@ const Rules = (() => {
       ${group(
         'concepts',
         'Concepts',
-        state.concepts ? state.concepts.size : 0,
         state.concepts ? link('all', 'all-concepts') : '',
         CONCEPTS.map((c) =>
           item(
@@ -702,7 +713,6 @@ const Rules = (() => {
           ? group(
               'keywords',
               'Keywords',
-              state.keyword ? 1 : 0,
               state.keyword ? link('clear', 'kw-clear') : '',
               html`<input
                   class="ar-shell-kwq"
@@ -729,11 +739,11 @@ const Rules = (() => {
             )
           : ''
       }
-      ${HEALTH.length ? group('health', 'Health', state.health ? 1 : 0, state.health ? link('clear', 'health-clear') : '', healthItems(item, inScope, base)) : ''}
-      ${activeFilters() ? AR.Button({ label: 'Clear every filter', attrs: { 'data-act': 'clear-all' } }) : ''}`,
+      ${HEALTH.length ? group('health', 'Health', state.health ? link('clear', 'health-clear') : '', healthItems(item, inScope, base)) : ''}
+      ${filtersChanged() ? AR.Button({ label: 'Clear every filter', attrs: { 'data-act': 'clear-all' } }) : ''}`,
     );
     $('shown').textContent = `${shown.length} of ${base.length}`;
-    const n = activeFilters();
+    const n = filterTotal();
     for (const el of document.querySelectorAll('[data-count]')) {
       el.textContent = String(n);
       el.toggleAttribute('data-zero', n === 0);

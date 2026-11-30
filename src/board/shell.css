@@ -125,8 +125,8 @@
     min-width: var(--ar-space-7);
     text-align: center;
   }
-  /* No filters beyond the defaults: no badge, here or on the rail, so the
-     count never reads "0" beside the drawer's "416 of 483". */
+  /* The count is the total of the active filter items (the default statuses count), the sum
+     of the drawer's section badges; with none at all it hides rather than read "0". */
   .ar-shell-count[data-zero] {
     display: none;
   }
