@@ -77,7 +77,8 @@
     /* At phone width the range slider's fixed width; the readout takes what's left. */
     --ar-asof-phone: 48vw;
     /* The range slider: its height is the handles' touch target (at least 24px); the track,
-       the handles, the release ticks and the histogram of events per bucket above the track.
+       the handles, the release ticks (green, as the Timeline's release lines) and the
+       histogram of events per bucket above the track.
        The handle not being dragged fades to --ar-range-fade. */
     --ar-range-h: 24px;
     --ar-range-track: 4px;
@@ -85,6 +86,11 @@
     --ar-range-tick: 22px;
     --ar-range-hist: 11px;
     --ar-range-fade: var(--ar-opacity-dim);
+    /* The histogram is faint: a hint of where the events are, not a chart. */
+    --ar-range-hist-opacity: 0.16;
+    /* The rail's inset at each end: half the touch target, which is more than half a handle
+       plus its focus ring and the ring's offset, so neither reaches past the slider's box. */
+    --ar-range-inset: calc(var(--ar-range-h) / 2);
     --ar-dialog-w: 32rem;
     --ar-dialog-wide: 40rem;
     /* The What changed list's widest line length. */

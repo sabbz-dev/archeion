@@ -911,6 +911,13 @@
     user-select: none;
     cursor: pointer;
   }
+  /* Every position is a share of the rail, inset by half a handle and its focus ring, so a
+     handle at either end and its ring stay inside the slider's box. */
+  .ar-range-rail {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: var(--ar-range-inset);
+  }
   .ar-range-hist {
     position: absolute;
     inset-inline: 0;
@@ -925,7 +932,7 @@
     width: var(--ar-range-w);
     height: calc(var(--ar-range-v) * 100%);
     background: var(--ar-muted);
-    opacity: var(--ar-opacity-dim);
+    opacity: var(--ar-range-hist-opacity);
   }
   .ar-range-track {
     position: absolute;
@@ -948,10 +955,10 @@
     position: absolute;
     top: 50%;
     left: var(--ar-range-at);
-    width: var(--ar-hairline);
+    width: var(--ar-rule);
     height: var(--ar-range-tick);
     transform: translate(-50%, -50%);
-    background: var(--ar-fg);
+    background: var(--ar-ok);
   }
   .ar-range-handle {
     position: absolute;

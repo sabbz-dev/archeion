@@ -202,7 +202,8 @@
   /**
    * The two-handle slider. Each handle is its own role="slider" (start, then end); the
    * filled span between them, the release ticks and a histogram of events per bucket sit
-   * on the track. The bars' heights are square roots of their share of the busiest bucket,
+   * on the track, inside a rail inset by half a handle and its focus ring, so neither
+   * reaches past the slider's box at either end. The bars' heights are square roots of their share of the busiest bucket,
    * so a quiet day still shows beside a release day. `from` and `to` are dates on the axis.
    */
   function RangeSlider({ id, label: name, ax, from, to, text }) {
@@ -231,27 +232,29 @@
         style: `--ar-range-a: ${pct(pos(ax, from, 'start'))}; --ar-range-b: ${pct(pos(ax, to, 'end'))}`,
       })}
     >
-      <div class="ar-range-hist" aria-hidden="true">
-        ${ax.buckets.map((b) =>
-          b.n
-            ? html`<i
-                style="${`--ar-range-l: ${pct(pos(ax, b.start, 'start'))}; --ar-range-w: ${pct(pos(ax, b.end, 'end') - pos(ax, b.start, 'start'))}; --ar-range-v: ${frac(Math.sqrt(b.n / max))}`}"
-              ></i>`
-            : '',
-        )}
+      <div class="ar-range-rail">
+        <div class="ar-range-hist" aria-hidden="true">
+          ${ax.buckets.map((b) =>
+            b.n
+              ? html`<i
+                  style="${`--ar-range-l: ${pct(pos(ax, b.start, 'start'))}; --ar-range-w: ${pct(pos(ax, b.end, 'end') - pos(ax, b.start, 'start'))}; --ar-range-v: ${frac(Math.sqrt(b.n / max))}`}"
+                ></i>`
+              : '',
+          )}
+        </div>
+        <div class="ar-range-track" aria-hidden="true">
+          <span class="ar-range-fill"></span>
+          ${ax.releases.map(
+            (r) =>
+              html`<i
+                class="ar-range-tick"
+                title="${r.label}"
+                style="${`--ar-range-at: ${pct((pos(ax, r.date, 'start') + pos(ax, r.date, 'end')) / 2)}`}"
+              ></i>`,
+          )}
+        </div>
+        ${handle('from', from)}${handle('to', to)}
       </div>
-      <div class="ar-range-track" aria-hidden="true">
-        <span class="ar-range-fill"></span>
-        ${ax.releases.map(
-          (r) =>
-            html`<i
-              class="ar-range-tick"
-              title="${r.label}"
-              style="${`--ar-range-at: ${pct((pos(ax, r.date, 'start') + pos(ax, r.date, 'end')) / 2)}`}"
-            ></i>`,
-        )}
-      </div>
-      ${handle('from', from)}${handle('to', to)}
     </div>`;
   }
 
