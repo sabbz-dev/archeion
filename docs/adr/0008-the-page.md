@@ -1,6 +1,6 @@
 # ADR 0008: The page
 
-- **Status:** Accepted 2026-11-29 (#29); amended 2026-11-29 (#37); amended 2026-11-30 (proposed)
+- **Status:** Accepted 2026-11-29 (#29); amended 2026-11-29 (#37); amended 2026-11-30 (#42); amended 2026-11-30 (proposed)
 - **Date:** 2026-11-29
 - **Supersedes:** [ADR 0005](0005-views.md) (views), except its decisions 6 and 7 on As of's limits and on links, which still hold.
 
@@ -215,7 +215,7 @@ Rules: `view.timeline`, `view.timeline-cells`
 
 ### Amended 2026-11-30: the Board's headers and layout
 
-Proposed 2026-11-30, waiting for review. The maintainer's first round of feedback on the live page, built in #41. This changes decision 6, and the shell clarification's line on Board columns.
+Accepted 2026-11-30 (#42). The maintainer's first round of feedback on the live page, built in #41. This changes decision 6, and the shell clarification's line on Board columns.
 
 - Every concept starts collapsed, so a first visit shows the whole registry at a glance. The concepts a reader opens are remembered when the browser allows, in place of the collapsed ones. "Expand all" and "Collapse all" open and close them all.
 - Columns are at least 22rem wide, and as many as fit are laid out as masonry: each concept, in order, goes to the shortest column. CSS columns balanced the page around one open concept and left the other columns empty.
@@ -226,7 +226,7 @@ Rules: `view.board`, `view.board-headers`
 
 ### Amended 2026-11-30: the filter drawer
 
-Proposed 2026-11-30, waiting for review. The same round of feedback (#41). This changes decision 4.
+Accepted 2026-11-30 (#42). The same round of feedback (#41). This changes decision 4.
 
 - The drawer's sections, Status, Concepts, Keywords and Health, are accordions with the Board's header: a chevron, the section's name and a count badge of its active filters, hidden at 0. Status and Concepts start open and Keywords and Health closed, and each section's state is remembered when the browser allows. A section's reset or clear link sits at the far end of its header.
 - The filter count on the rail and on the phone's Filters button is the total of the active filter items, which is the sum of the section badges: each status turned on, each concept chosen, a keyword and a Health check. With the default statuses it's 3, and it's hidden only at 0. This replaces decision 4's count, which counted the statuses as one filter, and only when they weren't the default. "Clear every filter" still shows only when a filter differs from the defaults.
@@ -237,7 +237,7 @@ Rules: `view.drawer`, `view.drawer-sections`, `view.facet-counts`
 
 ### Amended 2026-11-30: the rule panel and the Timeline
 
-Proposed 2026-11-30, waiting for review. The same round of feedback (#41). This changes decisions 5 and 11.
+Accepted 2026-11-30 (#42). The same round of feedback (#41). This changes decisions 5 and 11.
 
 - The rule's facts, such as its status, concept and version, sit in a card of their own between the statement and the History. In the status row, tags such as "experimental" and "repo" are compact, so every row is one line high.
 - Each History event is drawn with the Timeline's own mark for its type, the design system's event icon, on the line that joins the events and centred on the event's first line.
@@ -248,11 +248,22 @@ Rules: `view.panel-sections`, `view.show-in-timeline`, `view.timeline-band`
 
 ### Clarified 2026-11-30: the page never scrolls as a whole
 
-Proposed 2026-11-30, waiting for review. Found in the same round of feedback (#41).
+Accepted 2026-11-30 (#42). Found in the same round of feedback (#41).
 
 The shell fills the window and only its panes scroll: the drawer, the main column and the panel. Each pane is the containing block of anything placed absolutely inside it, such as the screen-reader labels beside status marks. Before, those labels were placed against the page, so a long open Board made the whole page taller than the window and the shell scrolled away. The smoke test checks that the page itself never scrolls, on every tab, with every concept and the panel open. A column's title and its summary sit on one baseline.
 
 Rules: `view.no-page-scroll`
+
+### Amended 2026-11-30: the top bar's name, tabs and As of row
+
+Proposed 2026-11-30, waiting for review. Settled in the maintainer's walk-through of the page's frame, built in #43. This changes decisions 3 and 13, and the shell clarification's line on narrow screens.
+
+- The top bar's first row holds the page's name, "<project> Archeion" ([ADR 0004](0004-checks-and-generated-files.md), amended 2026-11-30). At phone width the name has a line of its own, and it's cut short only when it's wider than the screen.
+- No key hints are drawn beside the tabs, at any width: on this page a number beside a label reads as a count. Each tab names its key in its tooltip, such as "Board (1)", and in `aria-keyshortcuts`, and `?` lists every key. This replaces the shell clarification's line that hides the hints below 760 pixels. Decision 13's `1` to `5` has read `1` to `6` since the sixth tab (amended 2026-11-29).
+- The tabs have no side padding and a gap between them, on a strip with square corners, so the selected tab's underline isn't clipped at either end. On a phone the tabs sit on a rule of their own.
+- In the As of row, "N changed" and "Back to today" sit on the left, and "As of" and the date are right-aligned against the slider. The slider has a fixed width and ends the row, its right edge in line with the top row's last control, so it never moves when the date changes width or As of leaves today; the smoke test checks this. On a phone the slider has a fixed width of its own and the buttons take the line below it.
+
+Rules: `view.top-bar`, `view.keys`, `view.tab-strip`, `view.as-of-row`
 
 ## Consequences
 
