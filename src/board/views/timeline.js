@@ -8,8 +8,9 @@
 // its width holds, and a fourth row "+n" for the rest. While a rule is selected,
 // or a mark is hovered or focused, every other rule's marks fade. The grid fills
 // its column, with a minimum width per day, and scrolls sideways below that.
-// `t` swaps the grid for a table of each concept's total and busiest day. Days
-// after As of are hatched. Tokens only.
+// `t` swaps the grid for a table of each concept's total and busiest day. The grid
+// spans the page's range (the top bar's slider); the presets in the header (All,
+// 14 days, 7 days, Around a release) set both of its handles. Tokens only.
 (() => {
   const { html, md, attrs } = AR;
   const CHURN = new Set(['amended', 'clarified', 'corrected']);
@@ -28,7 +29,6 @@
 
   // View state, kept across renders.
   let mode = null; // 'events' | 'churn'
-  let range = 'all'; // 'all' | 'd14' | 'd7' | 'release'
   let asTable = false;
   let cell = null; // 'concept|day' of the selected cell
   let focusCell = false; // put the focus back on the selected cell after a render
@@ -44,12 +44,12 @@
   const today = () => new Date().toISOString().slice(0, 10); // literal-ok: the YYYY-MM-DD prefix
   const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
-  /** Every day from the first event to today, and the release on each release day. */
+  /** Every day from the first event to the last (the range's whole span), and the release on each release day. */
   function allDays(ctx) {
     if (days) return days;
     const dates = ctx.allRules.flatMap((r) => r.events.map((e) => e.date)).sort();
     const first = dates[0] || today();
-    const last = dates[dates.length - 1] > today() ? dates[dates.length - 1] : today();
+    const last = dates[dates.length - 1] || today();
     const list = [];
     for (let d = first; d <= last; d = addDay(d, 1)) list.push(d);
     const releases = new Map();
@@ -60,21 +60,47 @@
     return days;
   }
 
+  /** The release days, oldest first. */
+  const releaseDays = (ctx) => [...allDays(ctx).releases.keys()].sort();
   /** The latest release day, if any. */
-  const latestRelease = (ctx) => [...allDays(ctx).releases.keys()].sort().pop();
+  const latestRelease = (ctx) => releaseDays(ctx).pop();
 
-  /** The days the chosen range shows. */
+  /** The presets' spans in days, counting both ends. */
+  const PRESET_DAYS = { d14: 14, d7: 7 }; // literal-ok: days
+  /**
+   * Each preset's range, { from, to } with null for a default end: All is the whole
+   * history; 14 and 7 days end at the range's end; Around a release runs from the release
+   * before the latest one to the one after it (the history's ends where there's none).
+   */
+  function presetRange(ctx, id) {
+    if (id === 'all') return { from: null, to: null };
+    const to = ctx.range.toSet ? ctx.range.to : null;
+    if (PRESET_DAYS[id]) {
+      const from = AR.range.addDays(ctx.range.to, 1 - PRESET_DAYS[id]);
+      return { from: from < ctx.range.first ? null : from, to };
+    }
+    const rels = releaseDays(ctx);
+    const i = rels.length - 1;
+    return { from: i > 0 ? rels[i - 1] : null, to: null };
+  }
+  /** The preset whose range is the current one, if any; a hand-dragged range has none. */
+  function presetNow(ctx) {
+    for (const id of ['all', 'd14', 'd7', 'release']) {
+      if (id === 'release' && !latestRelease(ctx)) continue;
+      const p = presetRange(ctx, id);
+      if (
+        (p.from || ctx.range.first) === ctx.range.from &&
+        (p.to || ctx.range.last) === ctx.range.to
+      )
+        return id;
+    }
+    return null;
+  }
+
+  /** The days the range shows, from its start to its end. */
   function shownDays(ctx) {
     const { list } = allDays(ctx);
-    const n = list.length;
-    if (range === 'd7') return list.slice(Math.max(0, n - 7)); // literal-ok: days
-    if (range === 'd14') return list.slice(Math.max(0, n - 14)); // literal-ok: days
-    if (range === 'release') {
-      const rel = latestRelease(ctx);
-      const i = rel ? list.indexOf(rel) : -1;
-      if (i >= 0) return list.slice(Math.max(0, i - 3), i + 4); // literal-ok: three days either side
-    }
-    return list;
+    return list.filter((d) => ctx.range.has(d));
   }
 
   const modeOf = (ctx) => (mode ??= ctx.load('ar-timeline-mode') === 'churn' ? 'churn' : 'events');
@@ -158,7 +184,6 @@
   function gridOf(ctx, dayList, cells, max) {
     const { releases } = allDays(ctx);
     const churn = modeOf(ctx) === 'churn';
-    const cut = ctx.asOf.on ? ctx.asOf.point.date : null;
     const lanes = lanesOf(ctx);
     const w = word(ctx);
     const last = dayList.length - 1;
@@ -216,7 +241,6 @@
           return html`<td
             ${attrs({
               'data-release': releases.has(d) ? 'true' : null,
-              'data-after': cut && d > cut ? 'true' : null,
             })}
           >
             <div class="ar-timeline-slot">
@@ -403,8 +427,8 @@
         })}${AR.Tabs({
           role: 'radio',
           key: 'tl-range',
-          label: 'Days shown',
-          selected: range,
+          label: 'Set the range',
+          selected: presetNow(ctx),
           items: [
             { id: 'all', label: 'All' },
             { id: 'd14', label: '14 days' },
@@ -473,8 +497,8 @@
     },
     /**
      * Show in timeline, from the rule panel: the grid in Events mode (only it draws the
-     * rule's marks), the range widened to All when the current one hides every event of
-     * the rule, and its latest mark scrolled into view once the tab renders.
+     * rule's marks) and its marks scrolled into view once the tab renders. The shell
+     * widens the range first when it holds none of the rule's events.
      */
     reveal(id, ctx) {
       const r = ctx.allRules.find((x) => x.id === id);
@@ -482,8 +506,6 @@
       mode = 'events';
       asTable = false;
       cell = null;
-      const shown = new Set(shownDays(ctx));
-      if (!r.events.some((e) => shown.has(e.date))) range = 'all';
       reveal = id;
     },
     onSelect(id) {
@@ -501,8 +523,8 @@
       }
       const r = e.target.closest('[data-tl-range]');
       if (r) {
-        range = r.dataset.tlRange;
-        ctx.render();
+        const p = presetRange(ctx, r.dataset.tlRange);
+        ctx.range.set(p.from, p.to);
         return true;
       }
       if (e.target.closest('[data-act="tl-table"]')) {

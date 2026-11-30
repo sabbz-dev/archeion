@@ -74,8 +74,17 @@
     --ar-search-max: 36rem;
     --ar-asof-min: 8rem;
     --ar-asof-max: 18rem;
-    /* At phone width: what's left of the line after "As of" and the longest dates. */
-    --ar-asof-phone: 40vw;
+    /* At phone width the range slider's fixed width; the readout takes what's left. */
+    --ar-asof-phone: 48vw;
+    /* The range slider: its height is the handles' touch target (at least 24px); the track,
+       the handles, the release ticks and the histogram of events per bucket above the track.
+       The handle not being dragged fades to --ar-range-fade. */
+    --ar-range-h: 24px;
+    --ar-range-track: 4px;
+    --ar-range-handle: 14px;
+    --ar-range-tick: 22px;
+    --ar-range-hist: 11px;
+    --ar-range-fade: var(--ar-opacity-dim);
     --ar-dialog-w: 32rem;
     --ar-dialog-wide: 40rem;
     /* The What changed list's widest line length. */

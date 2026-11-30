@@ -3,7 +3,7 @@
 // in headless Chromium at 2 widths in both colour modes. It fails on a console
 // error, a page error, a sideways scroll or an empty view. On the page it also
 // opens a rule in the panel and closes it with Escape, minimises and opens the
-// filter drawer, moves As of back and to today, drives the Hive (hover,
+// filter drawer, drags the range and reads it back from the URL, drives the Hive (hover,
 // keyboard cursor, table), and drives the Sources tab and the drawer's Health
 // filter. No pixel snapshots.
 /* oxlint-disable no-await-in-loop -- one page at a time, so each run sees a fresh browser page and failures read in order */
@@ -70,6 +70,7 @@ async function main(): Promise<void> {
             await shellRuns(tab, width, fail);
             await themeRuns(tab, fail);
             await changesRuns(tab, fail);
+            await rangeRuns(tab, page.path, fail);
             await agendaRuns(tab, fail);
             await timelineRuns(tab, fail);
             await hiveRuns(tab, fail);
@@ -155,34 +156,17 @@ async function shellRuns(tab: Page, width: number, fail: (f: string) => void): P
   if ((await tab.$eval('#tabs .ar-tabs', (el) => getComputedStyle(el).borderRadius)) !== '0px')
     fail("the tab strip has rounded corners, which clip the end tabs' underlines");
 
-  if ((await tab.locator('#asof').count()) === 1) {
-    // The slider stays put while As of moves: the buttons that appear sit in front of it.
-    const sliderBox = async () => {
-      const r = await tab.locator('#asof').boundingBox();
-      return r ? `${Math.round(r.x)},${Math.round(r.width)}` : '';
-    };
-    const atToday = await sliderBox();
+  if ((await tab.locator('#range').count()) === 1) {
     // On a wide screen the slider ends the row flush with the top row's last control.
     const ragged = await tab.evaluate(() => {
       if (window.innerWidth <= 760) return 0; // literal-ok: the phone breakpoint
-      const s = document.querySelector('#asof')?.getBoundingClientRect();
+      const s = document.querySelector('#range')?.getBoundingClientRect();
       const last = document
         .querySelector('.ar-shell-row')
         ?.lastElementChild?.getBoundingClientRect();
       return s && last ? Math.abs(s.right - last.right) : 0;
     });
-    if (ragged > 1) fail(`the As of slider's right edge is ${ragged}px off the top row's`);
-    await tab.$eval('#asof', (el) => {
-      if (!(el instanceof HTMLInputElement)) return;
-      el.value = '0';
-      el.dispatchEvent(new Event('input', { bubbles: true }));
-    });
-    if ((await sliderBox()) !== atToday) fail('the As of slider moved when As of left today');
-    if (await tab.locator('#asof-today').isHidden()) fail('As of shows no way back to today');
-    if ((await tab.$eval('#view', (el) => el.childElementCount)) === 0)
-      fail('the Board is empty with As of moved back');
-    await tab.click('#asof-today');
-    if (await tab.locator('#asof-today').isVisible()) fail("Back to today didn't return to today");
+    if (ragged > 1) fail(`the range slider's right edge is ${ragged}px off the top row's`);
   }
 }
 
@@ -272,6 +256,120 @@ async function noPageScroll(tab: Page, fail: (f: string) => void): Promise<void>
   if (size) await tab.setViewportSize(size);
 }
 
+/**
+ * The range (ADR 0008, amended 2026-11-30): a clean URL at the default; dragging the start
+ * and the end changes the counts, fades the other handle and writes the URL, which reads
+ * back the same; the slider never moves; Timeline's presets set the handles; an empty
+ * range shows its own empty state; a rule outside the range still opens with a note; and
+ * Show in timeline widens a range that misses the rule but keeps one that holds it.
+ */
+async function rangeRuns(tab: Page, path: string, fail: (f: string) => void): Promise<void> {
+  if ((await tab.locator('#range').count()) === 0) return;
+  const plain = `file://${path}`;
+  try {
+    await rangeChecks(tab, plain, fail);
+  } finally {
+    // The later runs start from the default range and no search.
+    await tab.goto(plain);
+  }
+}
+/** The day after a YYYY-MM-DD date. */
+function next(d: string): string {
+  const x = new Date(d + 'T00:00:00Z');
+  x.setUTCDate(x.getUTCDate() + 1);
+  return x.toISOString().slice(0, 10); // literal-ok: the YYYY-MM-DD prefix
+}
+async function rangeChecks(tab: Page, plain: string, fail: (f: string) => void): Promise<void> {
+  await tab.goto(plain);
+  const search = () => tab.evaluate(() => location.search);
+  const readout = () => tab.locator('#range-v').innerText();
+  if ((await search()) !== '') fail(`the default range writes "${await search()}" in the URL`);
+  if ((await readout()) !== 'All time') fail(`the default range reads "${await readout()}"`);
+  if (await tab.locator('#range-reset').isVisible()) fail('Reset shows at the default range');
+  const boxOf = async () => {
+    const r = await tab.locator('#range').boundingBox();
+    return r ? `${Math.round(r.x)},${Math.round(r.y)},${Math.round(r.width)}` : '';
+  };
+  const box = await boxOf();
+  const shown = await tab.locator('#shown').innerText();
+  const track = await tab.locator('#range .ar-range-track').boundingBox();
+  if (!track) return fail('the range slider has no track');
+  const y = track.y + track.height / 2;
+  const drag = async (h: string, x: number) => {
+    const b = await tab.locator(`#range-${h}`).boundingBox();
+    if (!b) return;
+    await tab.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+    await tab.mouse.down();
+    await tab.mouse.move(track.x + track.width * x, y, { steps: 4 }); // literal-ok: pointer steps
+    const other = h === 'from' ? 'to' : 'from';
+    const faded = await tab.$eval(`#range-${other}`, (el) => Number(getComputedStyle(el).opacity));
+    if (!(faded < 1)) fail(`dragging the ${h} handle didn't fade the other`);
+    await tab.mouse.up();
+  };
+  await drag('from', 0.3); // literal-ok: a share of the track
+  await drag('to', 0.7); // literal-ok: a share of the track
+  const q = await search();
+  if (!/from=\d{4}-\d{2}-\d{2}/.test(q) || !/to=\d{4}-\d{2}-\d{2}/.test(q))
+    fail(`dragging both handles wrote "${q}" in the URL`);
+  if ((await tab.locator('#shown').innerText()) === shown)
+    fail(`the drawer's count stayed "${shown}" with the range narrowed`);
+  if ((await boxOf()) !== box) fail('the range slider moved when the range changed');
+  const text = await readout();
+  await tab.goto(plain + q);
+  if ((await readout()) !== text)
+    fail(`the URL's range reads back as "${await readout()}", not "${text}"`);
+
+  // Timeline's presets set the handles; All goes back to the default.
+  await tab.goto(plain);
+  await tab.click('[data-view="timeline"]');
+  const start = () => tab.getAttribute('#range-from', 'aria-valuenow');
+  const before = await start();
+  await tab.click('[data-tl-range="d7"]');
+  if ((await start()) === before) fail("Timeline's 7 days didn't move the start handle");
+  const picked = await tab.$eval('[data-tl-range="d7"]', (el) =>
+    [el.getAttribute('aria-checked'), el.getAttribute('aria-selected')].includes('true'),
+  );
+  if (!picked) fail("Timeline's 7 days isn't shown as the chosen preset");
+  await tab.click('[data-tl-range="all"]');
+  if ((await search()) !== '') fail("Timeline's All didn't return the range to its default");
+
+  // A range with no events, a rule outside it, and Show in timeline widening it.
+  // The shell's `Rules` is a script-level binding, so it's read by an expression.
+  const data: unknown = await tab.evaluate(
+    "Rules.ctx.allRules.map((r) => [r.id, r.events.map((e) => e.date), ['active', 'decided', 'proposed'].includes(r.status)])",
+  );
+  const rules = Array.isArray(data)
+    ? data.filter(
+        (x): x is [string, string[], boolean] =>
+          Array.isArray(x) && typeof x[0] === 'string' && Array.isArray(x[1]),
+      )
+    : [];
+  const days = [...new Set(rules.flatMap(([, d]) => d))].toSorted();
+  let plan: { gap: string; id: string } | null = null;
+  for (let i = 0; i + 1 < days.length && !plan; i++) {
+    const gap = next(days[i] ?? '');
+    if (gap < (days[i + 1] ?? '')) plan = { gap, id: rules.find((r) => r[2])?.[0] ?? '' };
+  }
+  if (!plan || !plan.id) return;
+  await tab.goto(`${plain}?from=${plan.gap}&to=${plan.gap}#board`);
+  if ((await tab.locator('[data-empty="range"]').count()) !== 1)
+    fail(`a range with no events (${plan.gap}) shows no empty state of its own`);
+  await tab.fill('#q', plan.id);
+  await tab.waitForTimeout(250); // literal-ok: the search's pause, in ms
+  const more = tab.locator(`#outside [data-id="${plan.id}"]`);
+  if ((await more.count()) !== 1) return fail(`${plan.id} isn't listed outside the range`);
+  await more.click();
+  if ((await tab.locator('#detail [data-note="outside"]').count()) !== 1)
+    fail('a rule outside the range opens with no note saying so');
+  await tab.click('[data-act="show-timeline"]');
+  if ((await tab.locator('.ar-timeline-mark[aria-current="true"]').count()) === 0)
+    fail("Show in timeline didn't widen a range that missed the rule");
+  if ((await search()) === '') fail('Show in timeline reset the range to its default');
+  const kept = await search();
+  await tab.click('[data-act="show-timeline"]');
+  if ((await search()) !== kept) fail('Show in timeline changed a range that holds the rule');
+}
+
 /** The Theme dialog: opens from the top bar, shows the brand and the contrast, closes with Escape; the default fonts load. */
 async function themeRuns(tab: Page, fail: (f: string) => void): Promise<void> {
   await tab.click('#theme-btn');
@@ -290,18 +388,15 @@ async function themeRuns(tab: Page, fail: (f: string) => void): Promise<void> {
   if (!fonts.every(Boolean)) fail("the embedded Geist fonts didn't load");
 }
 
-/** As of's What changed list: the count, the list, a row opening the panel, and Escape back to the tab. */
+/** The range's What changed list: the count, the list, a row opening the panel, and Escape back to the tab. */
 async function changesRuns(tab: Page, fail: (f: string) => void): Promise<void> {
-  if ((await tab.locator('#asof').count()) === 0) return;
+  if ((await tab.locator('#range').count()) === 0) return;
   await tab.click('[data-view="board"]');
-  await tab.$eval('#asof', (el) => {
-    if (!(el instanceof HTMLInputElement)) return;
-    el.value = '0';
-    el.dispatchEvent(new Event('input', { bubbles: true }));
-  });
-  const btn = tab.locator('#asof-changes');
-  if (await btn.isHidden()) return fail('As of in the past shows no "changed" count');
-  const n = Number(await tab.locator('#asof-n').innerText());
+  await tab.locator('#range-to').focus();
+  await tab.keyboard.press('Home');
+  const btn = tab.locator('#range-changes');
+  if (await btn.isHidden()) return fail('a range off its default shows no "changed" count');
+  const n = Number(await tab.locator('#range-n').innerText());
   await btn.click();
   if ((await tab.locator('#col-head h1').innerText()) !== 'What changed')
     return fail("the changed count didn't open What changed");
@@ -322,7 +417,9 @@ async function changesRuns(tab: Page, fail: (f: string) => void): Promise<void> 
   await tab.click('#changes-close');
   if ((await tab.locator('#col-head h1').innerText()) === 'What changed')
     fail("Back to the tab didn't close What changed");
-  await tab.click('#asof-today');
+  await tab.click('#range-reset');
+  if (await tab.locator('#range-reset').isVisible())
+    fail("Reset didn't return the range to its default");
 }
 
 /** The Agenda: rows, grouping by release, a row opening the panel, and j stepping to a rule. */

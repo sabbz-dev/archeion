@@ -143,16 +143,14 @@
     color: var(--ar-muted);
     white-space: nowrap;
   }
-  /* The slider ends the row, flush with the top row's last control. */
-  .ar-shell-asof input[type='range'] {
+  /* The range slider ends the row, flush with the top row's last control. */
+  .ar-shell-asof .ar-range {
     width: clamp(var(--ar-asof-min), 22vw, var(--ar-asof-max));
-    margin-inline: 0;
-    accent-color: var(--ar-accent);
   }
-  /* The row is right-aligned: "As of" and the date sit just before the slider, one gap from
-     it, and the buttons that appear once As of leaves today sit in front of them. The slider
-     has a fixed width and ends the row, so a longer date moves what's on its left, never the
-     slider itself. */
+  /* The row is right-aligned: the readout ("All time", "17 Nov 2026 → today") sits just
+     before the slider, one gap from it, and Reset and "N changed", which appear once the range
+     leaves its default, sit in front of it. The slider has a fixed width and ends the row, so
+     a longer readout moves what's on its left, never the slider itself. */
   .ar-shell-asof-acts {
     display: flex;
     gap: var(--ar-space-2);
@@ -578,8 +576,34 @@
     padding: 0;
     font-size: var(--ar-text-s);
   }
-  .ar-shell-history-item[data-later] {
+  .ar-shell-history-item[data-out] {
     opacity: var(--ar-later-opacity);
+  }
+  /* The search's rules with no event in the range, after the tab's own: a quiet line of
+     faded ids under the column's heading. */
+  .ar-shell-outside {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--ar-space-2) var(--ar-space-4);
+    padding: var(--ar-space-3) var(--ar-gutter);
+    border-bottom: var(--ar-hairline) solid var(--ar-border);
+    font-size: var(--ar-text-s);
+  }
+  .ar-shell-outside[hidden] {
+    display: none;
+  }
+  .ar-shell-outside .ar-shell-link {
+    opacity: var(--ar-later-opacity);
+  }
+  .ar-shell-outside .ar-shell-link:hover,
+  .ar-shell-outside .ar-shell-link:focus-visible {
+    opacity: 1;
+  }
+  /* The range after a tab's own summary, off the default. */
+  .ar-shell-range-note {
+    color: var(--ar-muted);
+    font-size: var(--ar-text-s);
   }
   .ar-shell-history-head {
     display: flex;
@@ -820,15 +844,23 @@
       min-height: var(--ar-bar-row2);
       border-bottom: var(--ar-hairline) solid var(--ar-border);
     }
-    /* As on a wide screen, the slider has a fixed width and ends the line, "As of" and the
-       date right-aligned against it, so the date's width never resizes the slider. */
+    /* On a phone the range takes its own full-width line under the tabs: the readout on
+       the left, cut short with an ellipsis when it's long (its full text is its title),
+       and the slider at a fixed width on the right, so the readout never resizes it.
+       Reset and "N changed" take the line below. */
     .ar-shell-asof {
       margin-left: 0;
       flex-basis: 100%;
-      justify-content: flex-end;
-      padding-block: var(--ar-space-2) var(--ar-space-4);
+      padding-block: var(--ar-space-1) var(--ar-space-3);
     }
-    .ar-shell-asof input[type='range'] {
+    .ar-shell-asof output {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ar-shell-asof .ar-range {
+      flex: none;
       width: var(--ar-asof-phone);
     }
     #filters-btn {

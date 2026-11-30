@@ -512,6 +512,22 @@ Rules.view({
           }),
         ),
         section(
+          'Range slider',
+          AR.RangeSlider({
+            id: 'specimen-range',
+            label: 'A range',
+            ax: AR.range.axis({
+              first: SAMPLE.dates[0],
+              last: SAMPLE.dates[1],
+              dates: SAMPLE.dates,
+              releases: [{ date: SAMPLE.dates[1], label: 'v0.1.0' }],
+            }),
+            from: SAMPLE.dates[0],
+            to: SAMPLE.dates[1],
+            text: (edge, d) => `${edge === 'from' ? 'Start' : 'End'}, ${d}`,
+          }),
+        ),
+        section(
           'Badge and before/after',
           AR.Stack({
             gap: '5',

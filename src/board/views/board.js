@@ -85,7 +85,7 @@
                 >${r.id}</span
               >`,
             html`<span class="ar-board-tags">
-              ${r.changedSince ? AR.Badge({ text: 'changed since' }) : ''}${r.experimental ? AR.Pill({ text: 'experimental', tone: 'warn', variant: 'outline' }) : ''}${r.repo ? AR.Pill({ text: 'repo', variant: 'code' }) : ''}
+              ${ctx.range.changed(r.id) ? AR.Badge({ text: 'changed in the range' }) : ''}${r.experimental ? AR.Pill({ text: 'experimental', tone: 'warn', variant: 'outline' }) : ''}${r.repo ? AR.Pill({ text: 'repo', variant: 'code' }) : ''}
             </span>`,
           ],
           body: html`<p class="ar-board-statement">${md(r.statement)}</p>

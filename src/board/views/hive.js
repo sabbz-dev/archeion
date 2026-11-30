@@ -140,7 +140,7 @@
     );
     const dots = m.visible.map((r) => {
       const p = g.pos[r.id];
-      const changed = r.changedSince
+      const changed = ctx.range.changed(r.id)
         ? ch.circle({
             cx: p.xy[0],
             cy: p.xy[1],

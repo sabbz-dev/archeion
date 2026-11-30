@@ -1,6 +1,7 @@
-// The Agenda tab (ADR 0008, decision 7): every event of the rules that pass the
-// filters, newest first, grouped by day or by release, in pages. With As of on an
-// earlier day it stops at that day (ctx.rules holds only the events up to then).
+// The Agenda tab (ADR 0008, decision 7): every event in the page's range of the rules
+// that pass the filters, newest first, grouped by day or by release, in pages. By
+// release lists only the releases with events in the range, and marks one whose
+// events run past either end of the range "partly in range".
 // Each row opens its rule in the panel; j and k step through the rules in the
 // order their first event is listed.
 (() => {
@@ -31,7 +32,8 @@
   /** Every event of the filtered rules, newest first. */
   function eventsOf(ctx) {
     const evs = [];
-    for (const r of ctx.rules) for (const e of r.events) evs.push({ r, e });
+    for (const r of ctx.rules)
+      for (const e of r.events) if (ctx.range.has(e.date)) evs.push({ r, e });
     evs.sort((a, b) => b.e.date.localeCompare(a.e.date) || a.r.id.localeCompare(b.r.id));
     return evs;
   }
@@ -43,9 +45,8 @@
     order: 20, // literal-ok: tab order
     head(ctx) {
       const n = eventsOf(ctx).length;
-      const upTo = ctx.asOf.on ? ` up to ${ctx.fmtDate(ctx.asOf.point.date)}` : '';
       return {
-        sub: `${n} event${n === 1 ? '' : 's'}${upTo}`,
+        sub: `${n} event${n === 1 ? '' : 's'}`,
         controls: AR.Tabs({
           items: [
             { id: 'day', label: 'By day' },
@@ -62,7 +63,7 @@
       const { html, md } = AR;
       const g = groupOf(ctx);
       const evs = eventsOf(ctx);
-      const key = [g, ctx.state.query, ctx.asOf.point.id, evs.length].join('|');
+      const key = [g, ctx.state.query, ctx.range.from, ctx.range.to, evs.length].join('|');
       if (key !== drawnFor) {
         restarted = drawnFor !== '';
         drawnFor = key;
@@ -100,11 +101,21 @@
         }
       }
       ctx.setOrder(order);
+      // A release's events run from the day after the release before it to its own day;
+      // when that stretch reaches past either end of the range, the group is partly in it.
+      const partly = (k) => {
+        if (g === 'day' || !ctx.range.on) return false;
+        const i = k === UNRELEASED ? RELEASES.length : RELEASES.findIndex((x) => x.tag === k);
+        const lo = i > 0 ? AR.range.addDays(RELEASES[i - 1].date, 1) : ctx.range.first;
+        const hi = i < RELEASES.length ? RELEASES[i].date : ctx.range.last;
+        return lo < ctx.range.from || hi > ctx.range.to;
+      };
       const title = (k) => {
         if (g === 'day') return ctx.fmtLong(k);
-        if (k === UNRELEASED) return 'Not released yet';
+        const part = partly(k) ? html`<span class="ar-agenda-partly">partly in range</span>` : '';
+        if (k === UNRELEASED) return html`Not released yet${part}`;
         const rel = RELEASES.find((x) => x.tag === k);
-        return html`${ctx.refLabel(k)}${rel ? html`<span class="ar-agenda-when">${ctx.fmtLong(rel.date)}</span>` : ''}`;
+        return html`${ctx.refLabel(k)}${rel ? html`<span class="ar-agenda-when">${ctx.fmtLong(rel.date)}</span>` : ''}${part}`;
       };
       const row = ({ r, e }) =>
         html`<button
