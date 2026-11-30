@@ -88,19 +88,11 @@
     font-family: var(--ar-font-mono);
     font-size: var(--ar-text-s);
     color: var(--ar-muted);
-    /* A hairline between the breakdown and the concept's total, so "● 18 | 18" doesn't read as one number twice. */
-    padding-right: var(--ar-space-4);
-    border-right: var(--ar-hairline) solid var(--ar-line);
   }
   .ar-board-count {
     display: inline-flex;
     align-items: center;
     gap: var(--ar-space-2);
-  }
-  .ar-board-n {
-    font-family: var(--ar-font-mono);
-    font-size: var(--ar-text-s);
-    color: var(--ar-muted);
   }
   .ar-board-desc {
     grid-column: 2 / -1;

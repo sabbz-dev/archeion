@@ -97,7 +97,7 @@
     </div>`;
   }
 
-  /** Pill: { text, tone: ok|info|warn|off|gone|danger|accent, variant: soft|outline|code }. */
+  /** Pill: { text, tone: ok|info|warn|off|gone|danger|accent, variant: soft|outline|code|count }. */
   const Pill = ({ text, tone, variant }) =>
     html`<span class="ar-pill" ${attrs({ 'data-tone': tone, 'data-variant': variant })}
       >${text}</span

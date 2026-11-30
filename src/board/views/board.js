@@ -133,9 +133,8 @@
               aria-expanded="${String(open)}"
             >
               <span class="ar-board-chev" aria-hidden="true">${AR.Chevron()}</span
-              ><b class="ar-board-name">${c.name}</b>${byStatus(rs)}<span class="ar-board-n"
-                >${rs.length}</span
-              >
+              ><b class="ar-board-name">${c.name}</b
+              >${byStatus(rs)}${AR.Pill({ text: String(rs.length), tone: 'accent', variant: 'count' })}
               <span class="ar-board-desc">${c.description}</span>
             </button>
             ${open ? html`<div class="ar-board-cards">${rs.map(card)}</div>` : ''}

@@ -46,6 +46,15 @@
     text-transform: none;
     letter-spacing: 0;
   }
+  /* A count: a number that stands out, in the tone's soft fill, with figures of one width. */
+  .ar-pill[data-variant='count'] {
+    font-size: var(--ar-text-s);
+    font-variant-numeric: tabular-nums;
+    text-transform: none;
+    letter-spacing: 0;
+    line-height: var(--ar-leading-tight);
+    padding: 0 var(--ar-space-3);
+  }
   .ar-pill[data-variant='code'] {
     font-family: var(--ar-font-mono);
     font-size: var(--ar-text-s);

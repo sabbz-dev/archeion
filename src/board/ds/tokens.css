@@ -50,6 +50,8 @@
     --ar-dot: 8px;
     --ar-marker: 10px;
     --ar-rail: 16px;
+    /* Icon sizes: a drawn symbol's square (a chevron, a control's glyph). */
+    --ar-icon-m: 20px;
     /* A side panel beside a chart, and the most a square plot grows to. */
     --ar-panel: 20rem;
     --ar-plot-max: 56rem;
@@ -80,7 +82,7 @@
     --ar-concept-radius: var(--ar-radius-l);
     --ar-board-col: 22rem;
     /* A disclosure chevron: a column's open/close and the filter drawer's minimise. */
-    --ar-chevron: var(--ar-text-xl);
+    --ar-chevron: var(--ar-icon-m);
     --ar-chevron-stroke: var(--ar-symbol-stroke);
     --ar-agenda-max: 56rem;
     /* The Map: lengths in px at zoom 1 (the dot pitch, a region's padding, the gap between
