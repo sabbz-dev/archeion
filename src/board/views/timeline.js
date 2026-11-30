@@ -34,7 +34,7 @@
   let focusCell = false; // put the focus back on the selected cell after a render
   let days = null;
   let watch = null; // the ResizeObserver that refits the cells to their width
-  let reveal = null; // a rule to scroll into view after the next render (Jump to timeline)
+  let reveal = null; // a rule to scroll into view after the next render (Show in timeline)
 
   const addDay = (d, n) => {
     const x = new Date(d + 'T00:00:00Z');
@@ -328,6 +328,45 @@
     }
   }
 
+  /**
+   * Show in timeline: scrolls the grid so every cell holding the rule's events is in view
+   * past the pinned day row and label column, centred on them; when they don't fit, the
+   * most recent (the right and bottom end) stays in view.
+   */
+  function frame(scroll, id) {
+    const cells = [...scroll.querySelectorAll(`.ar-timeline-mark[data-id="${CSS.escape(id)}"]`)]
+      .map((m) => m.closest('td'))
+      .filter(Boolean);
+    if (cells.length === 0) return;
+    const box = scroll.getBoundingClientRect();
+    const head = scroll.querySelector('thead')?.getBoundingClientRect().height || 0;
+    const label = scroll.querySelector('tbody th')?.getBoundingClientRect().width || 0;
+    const rects = cells.map((c) => c.getBoundingClientRect());
+    // Where to scroll on one axis: [a, b] is the span in the grid's own coordinates.
+    const at = (lo, hi, from, pinned, size, pos) => {
+      const a = Math.min(...rects.map(lo)) - from + pos;
+      const b = Math.max(...rects.map(hi)) - from + pos;
+      const room = size - pinned;
+      return b - a <= room ? (a + b) / 2 - pinned - room / 2 : b - size;
+    };
+    scroll.scrollLeft = at(
+      (r) => r.left,
+      (r) => r.right,
+      box.left,
+      label,
+      scroll.clientWidth,
+      scroll.scrollLeft,
+    );
+    scroll.scrollTop = at(
+      (r) => r.top,
+      (r) => r.bottom,
+      box.top,
+      head,
+      scroll.clientHeight,
+      scroll.scrollTop,
+    );
+  }
+
   /** Move the focus to the cell (li, di) of the grid, if there is one. */
   function moveTo(li, di) {
     const next = document.querySelector(`.ar-timeline-cell[data-li="${li}"][data-di="${di}"]`);
@@ -428,15 +467,12 @@
       }
       focusCell = false;
       if (reveal) {
-        // Jump to timeline: the rule's most recent mark, and with it its concept's row.
-        const mine = scroll.querySelectorAll(`.ar-timeline-mark[data-id="${CSS.escape(reveal)}"]`);
-        const last = mine[mine.length - 1];
-        if (last) last.scrollIntoView({ block: 'center', inline: 'center' });
+        frame(scroll, reveal);
         reveal = null;
       }
     },
     /**
-     * Jump to timeline, from the rule panel: the grid in Events mode (only it draws the
+     * Show in timeline, from the rule panel: the grid in Events mode (only it draws the
      * rule's marks), the range widened to All when the current one hides every event of
      * the rule, and its latest mark scrolled into view once the tab renders.
      */

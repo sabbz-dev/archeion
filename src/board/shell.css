@@ -528,6 +528,15 @@
     translate: calc(-1 * var(--ar-space-6) - var(--ar-hairline) / 2 - var(--ar-marker) / 2)
       calc((var(--ar-marker) - var(--ar-cap)) / 2);
   }
+  /* Show in timeline: a small link under the last event, in the events' text column
+     (the list's indent, line and item padding). */
+  .ar-shell-history-more {
+    padding-left: calc(var(--ar-space-2) + var(--ar-hairline) + var(--ar-space-6));
+  }
+  .ar-shell-history-more .ar-button {
+    padding: 0;
+    font-size: var(--ar-text-s);
+  }
   .ar-shell-history-item[data-later] {
     opacity: var(--ar-later-opacity);
   }

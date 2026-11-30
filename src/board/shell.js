@@ -1146,12 +1146,15 @@ const Rules = (() => {
         </div>
         ${body}
       </section>`;
-    const jump = views.some((v) => v.id === 'timeline')
-      ? AR.Button({
-          label: 'Jump to timeline',
-          variant: 'quiet',
-          attrs: { 'data-act': 'jump-timeline', title: "Show this rule's events on the Timeline" },
-        })
+    // Below the last event, in the events' text column: the Timeline with this rule selected.
+    const showIn = views.some((v) => v.id === 'timeline')
+      ? html`<p class="ar-shell-history-more">
+          ${AR.Button({
+            label: html`Show in timeline <span aria-hidden="true">→</span>`,
+            variant: 'quiet',
+            attrs: { 'data-act': 'show-timeline', title: "This rule's events on the Timeline (5)" },
+          })}
+        </p>`
       : '';
     const kw = (r.keywords || []).map((k) =>
       AR.Chip({
@@ -1179,7 +1182,7 @@ const Rules = (() => {
                 <dd>${v}</dd>`,
           )}
         </dl>
-        ${section(`History · ${r.events.length}`, history, jump)}
+        ${section(`History · ${r.events.length}`, html`${history}${showIn}`)}
         ${related.length ? section(`Related · ${related.length}`, html`<div class="ar-cluster ar-shell-links">${related.map(relBtn)}</div>`) : ''}
         ${
           Object.keys(connected).length
@@ -1253,11 +1256,11 @@ const Rules = (() => {
     save('ar-mode', m);
   }
   /**
-   * Shows a rule on the Timeline: the tab, the rule selected (its marks lit, the rest
-   * faded) and the panel kept open on it. The Timeline widens its range when the
-   * current one hides every event of the rule, and scrolls its latest mark into view.
+   * Show in timeline: the tab, the rule selected (its marks lit, the rest faded, its
+   * concept's row banded) and the panel kept open on it. The Timeline widens its range
+   * when the current one hides every event of the rule, and frames its events.
    */
-  function jumpToTimeline(id) {
+  function showInTimeline(id) {
     const tl = views.find((v) => v.id === 'timeline');
     if (!tl || !id) return;
     state.changes = false;
@@ -1304,7 +1307,7 @@ const Rules = (() => {
   function onClick(e) {
     const t = e.target;
     if (t.closest('a')) return;
-    if (t.closest('[data-act="jump-timeline"]')) return jumpToTimeline(state.selected);
+    if (t.closest('[data-act="show-timeline"]')) return showInTimeline(state.selected);
     const sec = t.closest('[data-fsec]');
     if (sec) {
       const id = sec.dataset.fsec;

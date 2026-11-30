@@ -158,7 +158,8 @@ async function shellRuns(tab: Page, width: number, fail: (f: string) => void): P
 
 /**
  * The rule panel's History draws each event with the Timeline's own mark for its type,
- * and Jump to timeline shows the Timeline tab with the rule selected there.
+ * and Show in timeline, below the last event, shows the Timeline tab with the rule
+ * selected there and its concept's row banded.
  */
 async function jumpRuns(tab: Page, fail: (f: string) => void): Promise<void> {
   await tab.keyboard.press('Escape');
@@ -179,13 +180,25 @@ async function jumpRuns(tab: Page, fail: (f: string) => void): Promise<void> {
   if (marks.length === 0) fail('the panel has no history');
   for (const m of marks)
     if (m.mark !== m.type) fail(`a ${m.type} event in the panel is drawn as "${m.mark}"`);
-  await tab.click('#detail [data-act="jump-timeline"]');
+  // Show in timeline sits below the last event, not in the section's header.
+  const link = tab.locator(
+    '#detail .ar-shell-history + .ar-shell-history-more [data-act="show-timeline"]',
+  );
+  if ((await link.count()) !== 1)
+    return fail('the History has no "Show in timeline" below its events');
+  if (!(await link.textContent())?.includes('Show in timeline'))
+    fail(`the History's link reads "${await link.textContent()}"`);
+  await link.click();
   const active = await tab.getAttribute('[data-view="timeline"]', 'aria-selected');
-  if (active !== 'true') return fail("Jump to timeline didn't open the Timeline tab");
+  if (active !== 'true') return fail("Show in timeline didn't open the Timeline tab");
   if ((await tab.locator('#detail .ar-shell-rule-id').textContent()) !== id)
-    fail("Jump to timeline didn't keep the panel on the rule");
+    fail("Show in timeline didn't keep the panel on the rule");
   const lit = tab.locator(`.ar-timeline-mark[data-id="${id}"][aria-current="true"]`);
-  if ((await lit.count()) === 0) fail("Jump to timeline didn't select the rule's marks");
+  if ((await lit.count()) === 0) fail("Show in timeline didn't select the rule's marks");
+  const band = tab.locator(
+    '.ar-timeline-grid tbody tr:has(.ar-timeline-mark[aria-current="true"])',
+  );
+  if ((await band.count()) !== 1) fail("the selected rule's concept row isn't the one banded row");
   for (const m of marks) {
     const legend = await tab
       .locator(`.ar-timeline-legend svg[data-type="${m.type}"]`)
