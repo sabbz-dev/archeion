@@ -75,7 +75,7 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.ship-due` | `archeion check` fails when a `decided` or `proposed` rule's `target` is at or below the version the repo's packages are at. Previews never trigger it. |  | decided | target `0.1.0` |
 | `cmd.readme` | `archeion build` writes `rules/README.md`, which is committed: per concept, a table of rules, then each rule's history. |  | decided | target `0.1.0` |
 | `cmd.page` | `archeion build` writes one self-contained page with the registry inlined to `web/index.html` in the Archeion folder, which is gitignored; `archeion serve` serves the same page. |  | decided | target `0.1.0` |
-| `cmd.config` | `archeion.json` holds what's particular to a repo: the title, the ADR folder, the ADR number from which `Rules:` lines are required, the other source folders refs can open, the GitHub owner and repo for links, and the link cap. |  | decided | target `0.1.0` |
+| `cmd.config` | `archeion.json` holds what's particular to a repo: the project's name, the ADR folder, the ADR number from which `Rules:` lines are required, the other source folders refs can open, the GitHub owner and repo for links, and the link cap. |  | decided | target `0.1.0` |
 | `cmd.sources-valid` | A `sources` kind must be kebab-case and not `adr`, with a folder path as its value, or every command stops with an error; `archeion check` fails on a missing source folder or on two files in one folder that resolve to one name. |  | decided | target `0.1.0` |
 | `cmd.pair` | `archeion check` also pairs ADR changes with registry changes since a base commit; there's no separate command. |  | decided | target `0.1.0` |
 | `cmd.pair-base` | The pairing's base is `state.commit` in `state.json`: the commit as of which the registry matches the ADRs. |  | decided | target `0.1.0` |
@@ -91,6 +91,7 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.pair-record` | `archeion check --record` writes the current `HEAD` and its commit date to `state.json` after every check passes. |  | decided | target `0.1.0` |
 | `cmd.pair-no-state` | When `state.json` has no commit, outside a git repository, or before the first commit, `archeion check` skips the pairing with a notice and runs the rest. |  | decided | target `0.1.0` |
 | `cmd.theme-contrast` | `archeion build` and `archeion check` warn, and never fail, when a theme's text, muted text, accent text, status colours or chart slots fall below WCAG AA against its background or surface in a mode it supports. |  | decided | target `0.1.0` |
+| `cmd.page-name` | The page, its `<title>` and the rules README are called "<project> Archeion", from `archeion.json`'s `project`, or "Archeion" when no project is set; `build` and `check` reject a config that still has `title`. |  | decided | target `0.1.0` |
 
 ### `cmd.skill`
 
@@ -377,7 +378,7 @@ History:
 
 - **Code:** `src/config.ts`
 - **Related:** `view.modules`
-- **Why:** The theme moved to its own file, `theme.json`.
+- **Why:** A free-form title let every repo name the page its own way; the project's name gives "<project> Archeion" everywhere.
 
 History:
 
@@ -387,6 +388,7 @@ History:
 - 2026-11-29 · amended · [ADR 0004 · Amended 2026-11-29: source documents](../../docs/adr/0004-checks-and-generated-files.md#amended-2026-11-29-source-documents) · Where a repo keeps its RFCs and plans is particular to it. Before: `archeion.json` holds what's particular to a repo: the title, the ADR folder, the ADR number from which `Rules:` lines are required, the GitHub owner and repo for links, the theme and the link cap.
 - 2026-11-29 · built · [#18](https://github.com/sabbz-dev/archeion/issues/18) · The config takes sources from this PR.
 - 2026-11-29 · amended · [ADR 0006 · Amended 2026-11-29: themes and brand tokens](../../docs/adr/0006-design-system.md#amended-2026-11-29-themes-and-brand-tokens) · The theme moved to its own file, `theme.json`. Before: `archeion.json` holds what's particular to a repo: the title, the ADR folder, the ADR number from which `Rules:` lines are required, the other source folders refs can open, the GitHub owner and repo for links, the theme and the link cap.
+- 2026-11-30 · amended · [ADR 0004 · Amended 2026-11-30: the project's name, not a title](../../docs/adr/0004-checks-and-generated-files.md#amended-2026-11-30-the-projects-name-not-a-title) · A free-form title let every repo name the page its own way; the project's name gives "<project> Archeion" everywhere. Before: `archeion.json` holds what's particular to a repo: the title, the ADR folder, the ADR number from which `Rules:` lines are required, the other source folders refs can open, the GitHub owner and repo for links, and the link cap.
 
 ### `cmd.sources-valid`
 
@@ -540,6 +542,16 @@ History:
 History:
 
 - 2026-11-29 · decided · [ADR 0006 · Amended 2026-11-29: themes and brand tokens](../../docs/adr/0006-design-system.md#amended-2026-11-29-themes-and-brand-tokens) · A repo's own colours aren't tested unless the tool tests them, and a warning leaves the choice with the repo.
+
+### `cmd.page-name`
+
+- **Code:** `src/config.ts`, `src/build.ts`
+- **Related:** `cmd.config`, `view.top-bar`
+- **Why:** Every repo's page carries the product's name the same way, and an old `title` fails loudly instead of being ignored.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0004 · Amended 2026-11-30: the project's name, not a title](../../docs/adr/0004-checks-and-generated-files.md#amended-2026-11-30-the-projects-name-not-a-title) · Every repo's page carries the product's name the same way, and an old `title` fails loudly instead of being ignored.
 
 ## Format
 
@@ -853,7 +865,7 @@ The tabs of the page and the links between rules. Prefix `view`.
 | `view.link-weight` | A link from a key shared by n rules weighs 1/(n−1), so a narrow key counts more than a broad one. | `1/(n−1)` | decided | target `0.1.0` |
 | `view.page-stays` | The page stays one self-contained HTML file with the registry inlined, with no UI framework or chart library and colours and sizes only from tokens; the build-time model and `rules.json` don't change. |  | decided | target `0.1.0` |
 | `view.five-tabs` | The page has five tabs, routed by the URL's hash: Board, Agenda, Hive, Map and Timeline, and one tab fills the main column at a time. |  | superseded |  |
-| `view.top-bar` | The top bar has two rows: the title, search and the theme controls, then the tabs with As of at the right; search is always visible, and at phone width the filters open from a button there. |  | decided | target `0.1.0` |
+| `view.top-bar` | The top bar has two rows: the page's name, "<project> Archeion", search and the theme controls, then the tabs with As of at the right; search is always visible, at phone width the name has a line of its own, and the filters open from a button there. |  | decided | target `0.1.0` |
 | `view.drawer` | Filters sit in a drawer on the left that minimises to a rail showing how many filter items are active: the total of the drawer's section badges, each status turned on, each concept chosen, a keyword and a Health check. |  | decided | target `0.1.0` |
 | `view.status-filter` | The default status set is active, decided and proposed, and a hidden status is filtered out rather than shown dimmed. |  | decided | target `0.1.0` |
 | `view.keywords-facet` | Keywords are a facet in the filter drawer, with their definitions and a find box, listing only keywords that tag a visible rule; choosing one narrows every tab. |  | decided | target `0.1.0` |
@@ -866,7 +878,7 @@ The tabs of the page and the links between rules. Prefix `view`.
 | `view.map` | The Map draws every rule as a point and each concept as a region placed near the concepts it links to most, with its most connected rules at its centre, laid out once from every rule so filters never move a point; it pans, zooms, goes to a region by name, and arrow keys move to the nearest rule. |  | decided | target `0.1.0` |
 | `view.link-defaults` | The Hive starts with `related`, same-ADR-section and shared-symbol links on and shared-`code` links off, remembered under a new key; the Map starts with `related` and same-ADR-section links on; the reader turns each kind on and off. |  | decided | target `0.1.0` |
 | `view.as-of-steps` | The As of slider steps over the days that have events; `[` and `]` step it, and "Back to today" shows whenever it isn't today. |  | decided | target `0.1.0` |
-| `view.keys` | Keys: `1` to `6` choose a tab, `/` searches, `j` and `k` step through rules, `f` opens or minimises the drawer, `t` switches a chart to its table, Escape closes the panel and `?` lists every key. |  | decided | target `0.1.0` |
+| `view.keys` | Keys: `1` to `6` choose a tab, `/` searches, `j` and `k` step through rules, `f` opens or minimises the drawer, `t` switches a chart to its table, Escape closes the panel and `?` lists every key; a tab names its key in its tooltip and `aria-keyshortcuts`, with no hint drawn beside its label. |  | decided | target `0.1.0` |
 | `view.chart-tables` | Every chart, Hive, Map and Timeline, has a keyboard path and a table that shows the same data. |  | decided | target `0.1.0` |
 | `view.breakpoints` | Below 1180 pixels the rule panel covers the page, and below 760 pixels the drawer opens over the page behind a scrim. |  | decided | target `0.1.0` |
 | `view.scale` | The page stays responsive at 2,000 rules, and its colours meet WCAG AA in every theme and mode Archeion ships. |  | decided | target `0.1.0` |
@@ -884,6 +896,8 @@ The tabs of the page and the links between rules. Prefix `view`.
 | `view.show-in-timeline` | "Show in timeline", under the last event in the rule panel, opens the Timeline grid in Events mode with the rule selected and the panel kept on it, switches the range to All when it shows none of the rule's events, and scrolls every event into view, or the most recent when they don't fit. |  | decided | target `0.1.0` |
 | `view.timeline-band` | While a rule is selected on the Timeline, its concept's row carries a faint band of the accent, and the row's day dividers take the same tint so they keep their contrast. |  | decided | target `0.1.0` |
 | `view.no-page-scroll` | The shell fills the window and only its panes scroll; each pane is the containing block of anything placed absolutely inside it, and the smoke test checks that the page itself never scrolls. |  | decided | target `0.1.0` |
+| `view.tab-strip` | The tabs have no side padding and a gap between them, on a strip with square corners so the selected tab's underline isn't clipped; on a phone they sit on a rule of their own. |  | decided | target `0.1.0` |
+| `view.as-of-row` | In the As of row, "N changed" and "Back to today" sit on the left and "As of" and the date are right-aligned against the slider, which has a fixed width and ends the row, so it never moves; on a phone it has a fixed width of its own. |  | decided | target `0.1.0` |
 
 ### `view.tabs`
 
@@ -1038,11 +1052,12 @@ History:
 
 ### `view.top-bar`
 
-- **Why:** Search and the time a reader is looking at belong on every tab.
+- **Why:** The page's name is the project's name and the product's; on a phone it was squeezed away by the tools beside it.
 
 History:
 
 - 2026-11-29 · decided · [ADR 0008 · 3. The top bar](../../docs/adr/0008-the-page.md#3-the-top-bar) · Search and the time a reader is looking at belong on every tab.
+- 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: the top bar's name, tabs and As of row](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-top-bars-name-tabs-and-as-of-row) · The page's name is the project's name and the product's; on a phone it was squeezed away by the tools beside it. Before: The top bar has two rows: the title, search and the theme controls, then the tabs with As of at the right; search is always visible, and at phone width the filters open from a button there.
 
 ### `view.drawer`
 
@@ -1149,12 +1164,13 @@ History:
 
 ### `view.keys`
 
-- **Why:** Six tabs need six keys.
+- **Why:** On this page a number beside a label reads as a count.
 
 History:
 
 - 2026-11-29 · decided · [ADR 0008 · 13. Keyboard and tables](../../docs/adr/0008-the-page.md#13-keyboard-and-tables) · Built for the keyboard from the start.
 - 2026-11-29 · amended · [ADR 0008 · Amended 2026-11-29: a sixth tab, and Health as a filter](../../docs/adr/0008-the-page.md#amended-2026-11-29-a-sixth-tab-and-health-as-a-filter) · Six tabs need six keys. Before: Keys: `1` to `5` choose a tab, `/` searches, `j` and `k` step through rules, `f` opens or minimises the drawer, `t` switches a chart to its table, Escape closes the panel and `?` lists every key.
+- 2026-11-30 · clarified · [ADR 0008 · Amended 2026-11-30: the top bar's name, tabs and As of row](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-top-bars-name-tabs-and-as-of-row) · On this page a number beside a label reads as a count. Before: Keys: `1` to `6` choose a tab, `/` searches, `j` and `k` step through rules, `f` opens or minimises the drawer, `t` switches a chart to its table, Escape closes the panel and `?` lists every key.
 
 ### `view.chart-tables`
 
@@ -1304,6 +1320,24 @@ History:
 History:
 
 - 2026-11-30 · decided · [ADR 0008 · Clarified 2026-11-30: the page never scrolls as a whole](../../docs/adr/0008-the-page.md#clarified-2026-11-30-the-page-never-scrolls-as-a-whole) · Labels placed against the page made a long open Board scroll the whole shell away; the shell was always meant to fill the window.
+
+### `view.tab-strip`
+
+- **Related:** `view.top-bar`
+- **Why:** The strip's rounded corners cut the first and last tabs' underlines, and on a phone the underline touched the As of row.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the top bar's name, tabs and As of row](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-top-bars-name-tabs-and-as-of-row) · The strip's rounded corners cut the first and last tabs' underlines, and on a phone the underline touched the As of row.
+
+### `view.as-of-row`
+
+- **Related:** `view.as-of`, `view.as-of-changes`
+- **Why:** The slider jumped under the pointer while dragging, as the date and the buttons beside it changed width.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the top bar's name, tabs and As of row](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-top-bars-name-tabs-and-as-of-row) · The slider jumped under the pointer while dragging, as the date and the buttons beside it changed width.
 
 ## Design system
 

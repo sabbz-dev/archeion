@@ -1,6 +1,6 @@
 # ADR 0006: Design system
 
-- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#19); amended 2026-11-29 (#29); amended 2026-11-29 (#37); amended 2026-11-30 (proposed)
+- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#19); amended 2026-11-29 (#29); amended 2026-11-29 (#37); amended 2026-11-30 (#42)
 - **Date:** 2026-11-28
 - **From:** isoloop's [ADR 0026](https://github.com/isoloop/isoloop/blob/main/docs/adr/0026-rules-registry.md) (amended 2026-11-28: design system), grilled before any view was built.
 
@@ -116,7 +116,7 @@ Rules: `ds.default-theme`, `ds.theme-derived`, `ds.theme-valid`
 
 ### Amended 2026-11-30: a disclosure chevron, a count pill and icon sizes
 
-Proposed 2026-11-30, waiting for review. Added for the page's first round of feedback ([ADR 0008](0008-the-page.md), amended 2026-11-30; #41).
+Accepted 2026-11-30 (#42). Added for the page's first round of feedback ([ADR 0008](0008-the-page.md), amended 2026-11-30; #41).
 
 - **Chevron and Disclose.** `Chevron` is a stroked line chevron, single or double, drawn once for every disclosure and collapse control. `Disclose` places it as the first child of a button with `aria-expanded`: it points right when closed and down when open, sits on the header's baseline centred on its capitals, and turns when the header was just toggled. The Board's concepts, the drawer's sections and the drawer's minimise button use it.
 - **The count pill.** Pill has a `count` variant: a number in a tone's fill and a fine border of the same tone, in the UI font with figures of one width. The Board's concept totals, the drawer's section badges and the filter count use it. Its fill and border are tokens set on the pill, so they follow its tone.
