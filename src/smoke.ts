@@ -151,6 +151,10 @@ async function shellRuns(tab: Page, width: number, fail: (f: string) => void): P
   if (/\d/.test((await first.innerText()).trim()))
     fail('a tab still shows its key beside its label');
 
+  // The tab strip scrolls, so a rounded corner on it would clip the end tabs' underlines.
+  if ((await tab.$eval('#tabs .ar-tabs', (el) => getComputedStyle(el).borderRadius)) !== '0px')
+    fail("the tab strip has rounded corners, which clip the end tabs' underlines");
+
   if ((await tab.locator('#asof').count()) === 1) {
     // The slider stays put while As of moves: the buttons that appear sit in front of it.
     const sliderBox = async () => {
@@ -158,6 +162,16 @@ async function shellRuns(tab: Page, width: number, fail: (f: string) => void): P
       return r ? `${Math.round(r.x)},${Math.round(r.width)}` : '';
     };
     const atToday = await sliderBox();
+    // On a wide screen the slider ends the row flush with the top row's last control.
+    const ragged = await tab.evaluate(() => {
+      if (window.innerWidth <= 760) return 0; // literal-ok: the phone breakpoint
+      const s = document.querySelector('#asof')?.getBoundingClientRect();
+      const last = document
+        .querySelector('.ar-shell-row')
+        ?.lastElementChild?.getBoundingClientRect();
+      return s && last ? Math.abs(s.right - last.right) : 0;
+    });
+    if (ragged > 1) fail(`the As of slider's right edge is ${ragged}px off the top row's`);
     await tab.$eval('#asof', (el) => {
       if (!(el instanceof HTMLInputElement)) return;
       el.value = '0';

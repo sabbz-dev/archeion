@@ -143,13 +143,16 @@
     color: var(--ar-muted);
     white-space: nowrap;
   }
+  /* The slider ends the row, flush with the top row's last control. */
   .ar-shell-asof input[type='range'] {
     width: clamp(var(--ar-asof-min), 22vw, var(--ar-asof-max));
+    margin-inline: 0;
     accent-color: var(--ar-accent);
   }
-  /* The buttons that appear once As of leaves today sit in front of the slider, and the
-     date takes the width of the longest date it can show (a hidden copy of it under the
-     output), so the slider never moves while it is dragged. */
+  /* "As of", then the date, then the slider. The date takes the width of the longest date
+     it can show (a hidden copy of it under the output), left-aligned so the spare space sits
+     before the slider; the buttons that appear once As of leaves today sit in front of it
+     all. So the slider never moves while it is dragged. */
   .ar-shell-asof-acts {
     display: flex;
     gap: var(--ar-space-2);

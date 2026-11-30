@@ -728,6 +728,9 @@
     flex-wrap: nowrap;
     background: none;
     border: 0;
+    /* No radius: the strip scrolls, and a scroller clips to its rounded corners, which cut
+       the first and last tabs' underlines. */
+    border-radius: 0;
     padding: 0;
     gap: var(--ar-space-7);
     align-self: stretch;
