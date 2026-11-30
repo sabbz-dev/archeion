@@ -262,11 +262,12 @@
 
   /**
    * Check: a checkbox with its label, the whole row clickable. { label (text or SafeHtml),
-   * checked, attrs (on the input) }.
+   * checked, disabled, title (on the row, so it shows while disabled too), attrs (on the
+   * input) }.
    */
-  const Check = ({ label, checked = false, attrs: a }) =>
-    html`<label class="ar-check"
-      ><input type="checkbox" class="ar-check-box" ${attrs({ checked, ...a })} /><span
+  const Check = ({ label, checked = false, disabled = false, title, attrs: a }) =>
+    html`<label class="ar-check" ${attrs({ title, 'data-disabled': disabled })}
+      ><input type="checkbox" class="ar-check-box" ${attrs({ checked, disabled, ...a })} /><span
         class="ar-check-label"
         >${label}</span
       ></label

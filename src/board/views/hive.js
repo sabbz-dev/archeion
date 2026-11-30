@@ -43,6 +43,8 @@
   let noteOpen = false;
   let lastKey = null;
   const keyId = (t) => `${t.kind} ${t.key}`;
+  /** A count with thousands grouped, as the page writes counts in prose. */
+  const num = (n) => n.toLocaleString('en');
 
   /** A dot's radius on screen at zoom k: it grows back to its full size as its axis spreads out. */
   const dotAt = (g, c, k) => Math.max(g.dotMin, Math.min(g.dotMax, g.slot[c] * k * 0.42)); // literal-ok: a dot's share of its slot
@@ -66,52 +68,62 @@
   const firstDate = (r) => r.events.reduce((m, e) => (e.date < m ? e.date : m), '9999-12-31');
 
   /**
-   * The links across concepts among the rules in view. `links` are the build's; a key that
-   * more than `cap` rules share is left out of them and listed in `tooCommon` with its
-   * rules, so it is judged again here on the rules in view (`shown`): under the cap, its
-   * links count and draw like any other; over it, it goes in `common` with its count in
-   * view, and its links are added only when `asked` has it ("kind key"), marked `asked`.
-   * A key whose rules in view are all in one concept is skipped: the Hive draws nothing
-   * for it. Pure, for the tests.
+   * The links among the rules in view. `links` are the build's; a key that more than `cap`
+   * rules share is left out of them and listed in `tooCommon` with its rules, so it is
+   * judged again here on the rules in view (`shown`): under the cap, its links count and
+   * draw like any other; over it, it goes in `common` with its count in view and `pairs`
+   * (the links it would add), and its links are added only when `asked` has it ("kind
+   * key"), marked `asked`. A key over the cap whose rules in view are all in one concept
+   * is skipped: the Hive draws nothing for it. Returns `across` (links between concepts)
+   * and `inside` (per kind, how many links in view stay inside one concept). Pure, for
+   * the tests.
    */
   function linksInView({ links, tooCommon, kinds, shown, conceptOf, cap, asked }) {
-    const across = links.filter(
-      (l) => shown.has(l.a) && shown.has(l.b) && conceptOf(l.a) !== conceptOf(l.b),
-    );
+    const across = [];
+    const inside = {};
+    const within = (kind) => {
+      inside[kind] = (inside[kind] || 0) + 1;
+    };
+    for (const l of links)
+      if (shown.has(l.a) && shown.has(l.b))
+        conceptOf(l.a) === conceptOf(l.b) ? within(l.kind) : across.push(l);
     const known = new Set(links.map((l) => `${l.kind} ${l.a} ${l.b}`));
     const common = [];
     for (const t of tooCommon) {
       if (!kinds.includes(t.kind)) continue;
       const ids = (t.ids || []).filter((id) => shown.has(id)).sort();
-      // A key whose rules in view all sit on one axis has nothing for the Hive to draw.
-      if (new Set(ids.map(conceptOf)).size < 2) continue;
+      const over = ids.length > cap;
+      if (over && new Set(ids.map(conceptOf)).size < 2) continue;
       const on = asked.has(keyId(t));
-      if (ids.length > cap) common.push({ ...t, inView: ids.length, asked: on });
-      if (ids.length > cap && !on) continue;
+      const add = [];
       for (let i = 0; i < ids.length; i++)
         for (let j = i + 1; j < ids.length; j++) {
           const [a, b] = [ids[i], ids[j]];
           const id = `${t.kind} ${a} ${b}`;
-          if (conceptOf(a) === conceptOf(b) || known.has(id)) continue;
+          if (known.has(id)) continue;
           known.add(id);
-          across.push({ a, b, kind: t.kind, weight: 0, keys: [t.key], asked: on });
+          if (conceptOf(a) !== conceptOf(b))
+            add.push({ a, b, kind: t.kind, weight: 0, keys: [t.key], asked: on });
+          else if (!over) within(t.kind);
         }
+      if (over) common.push({ ...t, inView: ids.length, pairs: add.length, asked: on });
+      if (!over || on) across.push(...add);
     }
     common.sort((x, y) => y.inView - x.inView || x.key.localeCompare(y.key));
-    return { across, common };
+    return { across, common, inside };
   }
 
   /**
-   * The visible rules, their axes, and the links across concepts: of the kinds turned on,
-   * plus those of any too-common key the reader asked for (linksInView). Each kind's count
-   * is every link of that kind in view, whether the kind is on or off.
+   * The visible rules, their axes, and the links across concepts of the kinds turned on,
+   * ticked too-common keys included (linksInView). Each kind's count is its links across
+   * concepts in view, the ticked keys' too, whether the kind is on or off.
    */
   function model(ctx) {
     const visible = ctx.rules;
     const shown = new Set(visible.map((r) => r.id));
     const axes = ctx.concepts.filter((c) => visible.some((r) => r.concept === c.id));
     const cap = (ctx.config.links && ctx.config.links.cap) || 12; // literal-ok: the config's default links.cap
-    const { across, common } = linksInView({
+    const { across, common, inside } = linksInView({
       links: ctx.links,
       tooCommon: ctx.model.tooCommon || [],
       kinds: ctx.LINK_KINDS.map((k) => k.id),
@@ -121,7 +133,7 @@
       asked: drawKeys,
     });
     const on = kindsOf(ctx);
-    const links = across.filter((l) => on.has(l.kind) || l.asked);
+    const links = across.filter((l) => on.has(l.kind));
     const counts = {};
     for (const l of across) counts[l.kind] = (counts[l.kind] || 0) + 1;
     const onAxis = {};
@@ -130,7 +142,7 @@
         .filter((r) => r.concept === c.id)
         .sort((a, b) => firstDate(a).localeCompare(firstDate(b)) || a.id.localeCompare(b.id))
         .map((r) => r.id);
-    return { visible, axes, links, counts, onAxis, common, cap };
+    return { visible, axes, links, counts, inside, onAxis, common, cap, on };
   }
 
   /** Geometry for a box `width` by `height`: each axis's angle, each dot's place and size. */
@@ -470,15 +482,31 @@
       return {
         sub: `${m.visible.length} rules on ${m.axes.length} concept axes · ${m.links.length} links across concepts`,
         controls: html`<div class="ar-cluster ar-hive-kinds" role="group" aria-label="Link kinds">
-            ${kindsList(ctx).map((k) =>
-              AR.Chip({
+            ${kindsList(ctx).map((k) => {
+              const n = m.counts[k.id] || 0;
+              // A kind whose only links across concepts are keys too common to draw stays
+              // usable, so a key can be ticked; with none at all, it can't be turned on.
+              const keys = m.common.some((t) => t.kind === k.id);
+              const name = `${k.label[0].toLowerCase()}${k.label.slice(1)}`;
+              return AR.Chip({
                 label: k.label,
-                pressed: on.has(k.id),
+                pressed: on.has(k.id) && (n > 0 || keys),
                 count: m.counts[k.id] || 0,
                 slot: k.slot,
-                attrs: { 'data-hive-kind': k.id, title: `${k.label}: links across concepts` },
-              }),
-            )}
+                attrs: {
+                  'data-hive-kind': k.id,
+                  // With nothing to draw across concepts, the chip stays, with its 0, but can't
+                  // be turned on; its tooltip says where that kind's links are.
+                  'aria-disabled': n > 0 || keys ? null : 'true',
+                  title:
+                    n > 0
+                      ? `${k.label}: links across concepts`
+                      : keys
+                        ? `No ${name} links across concepts in view but the keys too common to draw; tick one below`
+                        : `No ${name} links across concepts in view (${num(m.inside[k.id] || 0)} inside concepts)`,
+                },
+              });
+            })}
           </div>
           ${AR.Button({
             label: table ? 'Graph' : 'Table',
@@ -525,7 +553,15 @@
                               ${AR.attrs({ 'data-slot': slot[t.kind] })}
                             ></span
                             ><code>${t.key}</code>
-                            <span class="ar-hive-key-meta">${label[t.kind]}, ${t.inView}</span>`,
+                            <span class="ar-hive-key-meta"
+                              >${label[t.kind]}, ${num(t.inView)} rules, ${num(t.pairs)}
+                              ${t.pairs === 1 ? 'link' : 'links'}</span
+                            >`,
+                          // A ticked key draws with its kind, so it waits while the kind is off.
+                          disabled: !m.on.has(t.kind),
+                          title: m.on.has(t.kind)
+                            ? null
+                            : `Turn on ${label[t.kind]} to draw this key's links`,
                           attrs: { 'data-hive-key': keyId(t) },
                         })}
                       </li>`,
@@ -648,6 +684,7 @@
       }
       if (e.target.closest('.ar-hive-keys')) return true;
       const k = e.target.closest('[data-hive-kind]');
+      if (k && k.getAttribute('aria-disabled') === 'true') return true;
       if (k) {
         const on = kindsOf(ctx);
         const id = k.dataset.hiveKind;

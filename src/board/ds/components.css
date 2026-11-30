@@ -138,6 +138,14 @@
   .ar-chip[aria-pressed='true'] .ar-chip-count {
     color: inherit;
   }
+  /* A chip that can't be turned on keeps its place and its count, faded, with no hover. */
+  .ar-chip[aria-disabled='true'] {
+    cursor: default;
+    opacity: var(--ar-disabled-opacity);
+  }
+  .ar-chip[aria-disabled='true']:hover {
+    background: var(--ar-chip-bg);
+  }
   .ar-chip-count {
     font-family: var(--ar-font-mono);
     font-size: var(--ar-text-xs);
@@ -984,6 +992,13 @@
     margin: 0;
     accent-color: var(--ar-accent);
     cursor: pointer;
+  }
+  .ar-check[data-disabled] {
+    cursor: default;
+    opacity: var(--ar-disabled-opacity);
+  }
+  .ar-check[data-disabled] .ar-check-box {
+    cursor: default;
   }
   .ar-check-label {
     display: inline-flex;

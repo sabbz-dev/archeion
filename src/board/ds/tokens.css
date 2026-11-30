@@ -130,6 +130,8 @@
     --ar-zoom-inset: var(--ar-space-4);
     /* The Hive: the gap between dots at which an axis reads well, which sets how far it zooms in. */
     --ar-hive-min-gap: 7px;
+    /* The smallest radius of a Hive dot drawn as an outline (a ring, a dashed ring). */
+    --ar-hive-ring-min: 3px;
     /* The Map: lengths in px at zoom 1 (the dot pitch, a region's padding, the gap between
        regions and the band above one for its name), the zoom below which the map starts on
        its largest region instead of fitting everything, and how points and lines are drawn. */

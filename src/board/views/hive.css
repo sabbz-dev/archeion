@@ -128,6 +128,11 @@
     stroke-width: var(--ar-hairline);
     r: calc(var(--ar-hive-r) / var(--ar-hive-k));
   }
+  /* Outline marks (a ring, a dashed ring) never shrink below the size at which a ring and
+     its dashes still read as one, however crowded the axis. */
+  .ar-hive-dot:is([data-mark='ring'], [data-mark='dashed']) {
+    r: calc(max(var(--ar-hive-r), var(--ar-hive-ring-min)) / var(--ar-hive-k));
+  }
   .ar-hive-dot[data-mark='solid'] {
     fill: var(--ar-ok);
     stroke: var(--ar-surface);

@@ -22,7 +22,8 @@ interface Common {
 }
 interface Out {
   across: Link[];
-  common: Common[];
+  common: (Common & { pairs: number })[];
+  inside: Record<string, number>;
 }
 type Fn = (o: {
   links: Link[];
@@ -90,6 +91,22 @@ describe('the Hive, links in view', () => {
     // 15 pairs of 6 rules, less the 3 inside one concept.
     expect(section).toHaveLength(12);
     expect(section.every((l) => l.asked)).toBe(true);
+  });
+
+  it('says what drawing a key would add: its links across concepts in view', () => {
+    const out = linksInView({ ...base, shown: new Set(ids) });
+    expect(out.common[0]?.pairs).toBe(12);
+  });
+
+  it('counts the links in view that stay inside one concept, per kind', () => {
+    const links = [
+      { a: 'a1', b: 'a2', kind: 'related' },
+      { a: 'b1', b: 'b2', kind: 'related' },
+      { a: 'a1', b: 'b1', kind: 'related' },
+    ];
+    // The section key is under the cap of 3 in view: a1–a2 stays inside "a".
+    const out = linksInView({ ...base, links, shown: new Set(['a1', 'a2', 'b1']) });
+    expect(out.inside).toEqual({ related: 1, section: 1 });
   });
 
   it('leaves out a key whose rules in view are all in one concept', () => {

@@ -868,10 +868,21 @@ async function hiveRuns(
     await dots.nth(i).hover({ force: true });
     if ((await where()) !== before) return fail(`hovering Hive dot ${i} moved the plot`);
   }
-  const kinds = await tab.$$eval('[data-hive-kind][aria-pressed="true"]', (els) =>
-    els.map((e) => (e instanceof HTMLElement ? (e.dataset['hiveKind'] ?? '') : '')).toSorted(),
+  // The default kinds are on, except those disabled for having nothing to draw (Q16).
+  const kinds = await tab.$$eval('[data-hive-kind]', (els) =>
+    els
+      .filter(
+        (e) =>
+          e.getAttribute('aria-pressed') === 'true' || e.getAttribute('aria-disabled') === 'true',
+      )
+      .map((e) => (e instanceof HTMLElement ? (e.dataset['hiveKind'] ?? '') : ''))
+      .toSorted(),
   );
-  if (kinds.join() !== 'related,section,symbol')
+  const off = await tab.$$eval('[data-hive-kind][aria-disabled="true"]', (els) =>
+    els.map((e) => (e instanceof HTMLElement ? (e.dataset['hiveKind'] ?? '') : '')),
+  );
+  const want = ['related', 'section', 'symbol', ...off.filter((k) => k === 'code')].toSorted();
+  if (kinds.join() !== want.join())
     fail(`the Hive's default link kinds are ${kinds.join(', ')}, not related, section and symbol`);
   // A chip's number counts its kind's links across concepts whether the chip is on or off.
   const chipCounts = (): Promise<string[]> =>
@@ -879,10 +890,14 @@ async function hiveRuns(
       els.map((e) => (e.textContent ?? '').replace(/\s+/g, ' ').trim()),
     );
   const counted = await chipCounts();
-  for (const k of ['related', 'code']) await tab.click(`[data-hive-kind="${k}"]`);
+  const usable = await tab.$$eval('[data-hive-kind]:not([aria-disabled="true"])', (els) =>
+    els.map((e) => e.getAttribute('data-hive-kind') ?? ''),
+  );
+  for (const k of usable) await tab.click(`[data-hive-kind="${k}"]`);
   if ((await chipCounts()).join('|') !== counted.join('|'))
     fail(`turning a Hive link kind on or off changed the chips' counts (${counted.join(', ')})`);
-  for (const k of ['related', 'code']) await tab.click(`[data-hive-kind="${k}"]`);
+  for (const k of usable) await tab.click(`[data-hive-kind="${k}"]`);
+  await hiveEmptyKinds(tab, fail);
   await hiveColours(tab, fail);
   await hiveKeys(tab, large, fail);
   await hiveSelection(tab, fail);
@@ -953,9 +968,38 @@ async function hiveColours(tab: Page, fail: (f: string) => void): Promise<void> 
 }
 
 /**
- * Keys too common to draw (grill Q13–Q14), on the large repo where some are: each listed
- * key is over the cap among the rules in view, and ticking one draws its links (more
- * links than before), unticking takes them away again.
+ * A link kind with no links across concepts in view (grill Q16): its chip keeps its 0, is
+ * disabled with a tooltip giving the count inside concepts, and a click doesn't turn it on.
+ */
+async function hiveEmptyKinds(tab: Page, fail: (f: string) => void): Promise<void> {
+  const chips = await tab.$$eval('[data-hive-kind]', (els) =>
+    els.map((e) => ({
+      kind: e.getAttribute('data-hive-kind') ?? '',
+      count: e.querySelector('.ar-chip-count')?.textContent?.trim() ?? '',
+      disabled: e.getAttribute('aria-disabled') === 'true',
+      pressed: e.getAttribute('aria-pressed') === 'true',
+      title: e.getAttribute('title') ?? '',
+    })),
+  );
+  for (const c of chips) {
+    const keys = await tab.locator(`input[data-hive-key^="${c.kind} "]`).count();
+    if ((c.count === '0' && keys === 0) !== c.disabled)
+      fail(`the Hive's ${c.kind} chip shows ${c.count} but is ${c.disabled ? '' : 'not '}disabled`);
+    if (!c.disabled) continue;
+    if (c.pressed) fail(`the Hive's disabled ${c.kind} chip shows as on`);
+    if (!/^No .+ links across concepts in view \([\d,]+ inside concepts\)$/.test(c.title))
+      fail(`the Hive's disabled ${c.kind} chip has no tooltip saying why: "${c.title}"`);
+    await tab.click(`[data-hive-kind="${c.kind}"]`, { force: true });
+    if ((await tab.getAttribute(`[data-hive-kind="${c.kind}"]`, 'aria-pressed')) === 'true')
+      fail(`clicking the Hive's disabled ${c.kind} chip turned it on`);
+  }
+}
+
+/**
+ * Keys too common to draw (grill Q13, Q14, Q18, Q20), on the large repo where some are:
+ * each listed key is over the cap among the rules in view and says what ticking it costs;
+ * ticking one draws its links while its kind's chip is on, its chip counts them, turning
+ * the chip off takes them away and makes the box unavailable, and unticking removes them.
  */
 async function hiveKeys(tab: Page, large: boolean, fail: (f: string) => void): Promise<void> {
   const boxes = tab.locator('input[data-hive-key]');
@@ -964,9 +1008,13 @@ async function hiveKeys(tab: Page, large: boolean, fail: (f: string) => void): P
     return;
   }
   const shown = await tab.locator('.ar-hive-dot').count();
-  const over = await tab.$$eval('.ar-hive-key-meta', (els) =>
-    els.map((e) => Number(/(\d+)\s*$/.exec(e.textContent ?? '')?.[1] ?? Number.NaN)),
+  const metas = await tab.$$eval('.ar-hive-key-meta', (els) =>
+    els.map((e) => (e.textContent ?? '').replace(/\s+/g, ' ').trim()),
   );
+  for (const m of metas)
+    if (!/, [\d,]+ rules, [\d,]+ links?$/.test(m))
+      fail(`a too-common key doesn't say its rules and links in view: "${m}"`);
+  const over = metas.map((m) => Number((/([\d,]+) rules/.exec(m)?.[1] ?? '').replaceAll(',', '')));
   const cap = Number(
     /more than (\d+)/.exec((await tab.locator('.ar-hive-note summary').textContent()) ?? '')?.[1],
   );
@@ -974,14 +1022,37 @@ async function hiveKeys(tab: Page, large: boolean, fail: (f: string) => void): P
     fail(
       `a key listed as too common has a count that isn't over the cap in view: ${over.join(', ')}`,
     );
-  const before = await tab.locator('.ar-hive-link').count();
+  const kind = ((await boxes.first().getAttribute('data-hive-key')) ?? '').split(' ')[0]!;
+  const chip = `[data-hive-kind="${kind}"]`;
+  const isOn = async () => (await tab.getAttribute(chip, 'aria-pressed')) === 'true';
+  const count = async () =>
+    Number(((await tab.locator(`${chip} .ar-chip-count`).textContent()) ?? '').trim());
   await tab.click('.ar-hive-note summary');
+  const wasOn = await isOn();
+  // While the kind is off, the key's box is unavailable and says why.
+  if (wasOn) await tab.click(chip);
+  if (!(await boxes.first().isDisabled()))
+    fail(`a too-common ${kind} key can be ticked while its kind is off`);
+  if (
+    !((await tab.locator('.ar-check').first().getAttribute('title')) ?? '').startsWith('Turn on ')
+  )
+    fail(`a too-common ${kind} key's box doesn't say why it is unavailable`);
+  await tab.click(chip);
+  const before = await tab.locator('.ar-hive-link').count();
+  const counted = await count();
   await boxes.first().check();
   const after = await tab.locator('.ar-hive-link').count();
   if (!(after > before)) fail(`ticking a too-common key drew no links (${before} → ${after})`);
+  if ((await count()) - counted !== after - before)
+    fail(`the ${kind} chip doesn't count a ticked key's links (${counted} → ${await count()})`);
+  await tab.click(chip);
+  if ((await tab.locator('.ar-hive-link').count()) >= after)
+    fail(`turning the ${kind} chip off kept a ticked key's links`);
+  await tab.click(chip);
   await boxes.first().uncheck();
   if ((await tab.locator('.ar-hive-link').count()) !== before)
     fail("unticking a too-common key didn't take its links away");
+  if (!wasOn) await tab.click(chip);
   await tab.click('.ar-hive-note summary');
 }
 
