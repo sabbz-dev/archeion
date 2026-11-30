@@ -868,6 +868,16 @@ async function hiveRuns(tab: Page, width: number, fail: (f: string) => void): Pr
   );
   if (kinds.join() !== 'related,section,symbol')
     fail(`the Hive's default link kinds are ${kinds.join(', ')}, not related, section and symbol`);
+  // A chip's number counts its kind's links across concepts whether the chip is on or off.
+  const chipCounts = (): Promise<string[]> =>
+    tab.$$eval('[data-hive-kind]', (els) =>
+      els.map((e) => (e.textContent ?? '').replace(/\s+/g, ' ').trim()),
+    );
+  const counted = await chipCounts();
+  for (const k of ['related', 'code']) await tab.click(`[data-hive-kind="${k}"]`);
+  if ((await chipCounts()).join('|') !== counted.join('|'))
+    fail(`turning a Hive link kind on or off changed the chips' counts (${counted.join(', ')})`);
+  for (const k of ['related', 'code']) await tab.click(`[data-hive-kind="${k}"]`);
   await tab.locator('#ar-hive-plot').focus();
   await tab.keyboard.press('ArrowRight');
   if ((await tab.locator('.ar-hive-cursor:not([hidden])').count()) !== 1)
