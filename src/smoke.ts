@@ -75,6 +75,8 @@ async function main(): Promise<void> {
             await hiveRuns(tab, fail);
             await mapRuns(tab, fail);
             await sourcesRuns(tab, width, fail);
+            await jumpRuns(tab, fail);
+            await noPageScroll(tab, fail);
           }
           for (const e of errors) failures.push(`${page.name} at ${width}px, ${theme}: ${e}`);
           await tab.close();
@@ -94,6 +96,9 @@ async function main(): Promise<void> {
 /** The shell's own parts: the rule panel, the filter drawer and As of. */
 async function shellRuns(tab: Page, width: number, fail: (f: string) => void): Promise<void> {
   await tab.click('[data-view="board"]');
+  if ((await tab.locator('.ar-card[data-id]').count()) !== 0)
+    fail('the Board starts with a column open');
+  await tab.locator('.ar-board-head').first().click();
   const card = tab.locator('.ar-card[data-id]').first();
   if ((await card.count()) === 0) return fail('the Board has no cards');
   await card.click();
@@ -112,12 +117,25 @@ async function shellRuns(tab: Page, width: number, fail: (f: string) => void): P
 
   const drawer = () =>
     tab.$eval('#body', (el) => (el instanceof HTMLElement ? el.dataset['drawer'] : ''));
+  const railCount = () => tab.locator('#drawer-open [data-count]').textContent();
   if (width > DRAWER_COVERS) {
     await tab.click('#drawer-min');
     if ((await drawer()) !== 'min') fail("the drawer didn't minimise");
+    const n = await railCount();
+    if (n !== '3') fail(`the rail counts ${n} filters by default, not 3 (the default statuses)`);
+    await tab.click('#drawer-open');
+    await tab.locator('[data-concept]').first().click();
+    await tab.click('#drawer-min');
+    if ((await railCount()) !== '4')
+      fail(`the rail counts ${await railCount()} after one concept, not 4`);
+    await tab.click('#drawer-open');
+    await tab.locator('[data-concept][aria-pressed="true"]').first().click();
+    await tab.click('#drawer-min');
     await tab.click('#drawer-open');
     if ((await drawer()) !== 'open') fail("the drawer didn't open from its rail");
   } else {
+    const n = await tab.locator('#filters-btn [data-count]').textContent();
+    if (n !== '3') fail(`the Filters button counts ${n} filters by default, not 3`);
     await tab.click('#filters-btn');
     if ((await drawer()) !== 'open') fail("the Filters button didn't open the drawer");
     await tab.keyboard.press('Escape');
@@ -136,6 +154,92 @@ async function shellRuns(tab: Page, width: number, fail: (f: string) => void): P
     await tab.click('#asof-today');
     if (await tab.locator('#asof-today').isVisible()) fail("Back to today didn't return to today");
   }
+}
+
+/**
+ * The rule panel's History draws each event with the Timeline's own mark for its type,
+ * and Show in timeline, below the last event, shows the Timeline tab with the rule
+ * selected there and its concept's row banded.
+ */
+async function jumpRuns(tab: Page, fail: (f: string) => void): Promise<void> {
+  await tab.keyboard.press('Escape');
+  await tab.keyboard.press('1');
+  const head = tab.locator('.ar-board-head[aria-expanded="false"]').first();
+  if ((await head.count()) > 0) await head.click();
+  const card = tab.locator('.ar-card[data-id]').first();
+  if ((await card.count()) === 0) return;
+  const id = await card.getAttribute('data-id');
+  await card.click();
+  const marks = await tab.$$eval('#detail .ar-shell-history-item', (items) =>
+    items.map((li) => {
+      const svg = li.querySelector('.ar-shell-history-mark svg');
+      const type = li.querySelector('.ar-shell-history-head b')?.textContent ?? '';
+      return { type, mark: svg?.getAttribute('data-type') ?? '', html: svg?.innerHTML ?? '' };
+    }),
+  );
+  if (marks.length === 0) fail('the panel has no history');
+  for (const m of marks)
+    if (m.mark !== m.type) fail(`a ${m.type} event in the panel is drawn as "${m.mark}"`);
+  // Show in timeline sits below the last event, not in the section's header.
+  const link = tab.locator(
+    '#detail .ar-shell-history + .ar-shell-history-more [data-act="show-timeline"]',
+  );
+  if ((await link.count()) !== 1)
+    return fail('the History has no "Show in timeline" below its events');
+  if (!(await link.textContent())?.includes('Show in timeline'))
+    fail(`the History's link reads "${await link.textContent()}"`);
+  await link.click();
+  const active = await tab.getAttribute('[data-view="timeline"]', 'aria-selected');
+  if (active !== 'true') return fail("Show in timeline didn't open the Timeline tab");
+  if ((await tab.locator('#detail .ar-shell-rule-id').textContent()) !== id)
+    fail("Show in timeline didn't keep the panel on the rule");
+  const lit = tab.locator(`.ar-timeline-mark[data-id="${id}"][aria-current="true"]`);
+  if ((await lit.count()) === 0) fail("Show in timeline didn't select the rule's marks");
+  const band = tab.locator(
+    '.ar-timeline-grid tbody tr:has(.ar-timeline-mark[aria-current="true"])',
+  );
+  if ((await band.count()) !== 1) fail("the selected rule's concept row isn't the one banded row");
+  for (const m of marks) {
+    const legend = await tab
+      .locator(`.ar-timeline-legend svg[data-type="${m.type}"]`)
+      .first()
+      .innerHTML()
+      .catch(() => null);
+    if (legend !== null && legend !== m.html)
+      fail(`the panel's ${m.type} mark differs from the Timeline legend's`);
+  }
+  await tab.keyboard.press('Escape');
+}
+
+/**
+ * The shell fills the viewport and only its panes scroll: with every concept open, the rule
+ * panel open and each pane scrolled to its end, the document is never taller than the
+ * window, on any tab.
+ */
+async function noPageScroll(tab: Page, fail: (f: string) => void): Promise<void> {
+  // A short window, so even the small test registry overflows its panes.
+  const size = tab.viewportSize();
+  if (size) await tab.setViewportSize({ width: size.width, height: 480 }); // literal-ok: a short window
+  await tab.keyboard.press('Escape');
+  await tab.keyboard.press('1');
+  const all = tab.locator('[data-act="board-collapse-all"]');
+  if ((await all.textContent())?.includes('Expand')) await all.click();
+  await tab.locator('.ar-card[data-id]').last().click();
+  const views = await tab.$$eval('[data-view]', (bs) =>
+    bs.map((b) => (b instanceof HTMLElement ? (b.dataset['view'] ?? '') : '')),
+  );
+  for (const [i, v] of views.entries()) {
+    await tab.keyboard.press(String(i + 1));
+    const over = await tab.evaluate(() => {
+      for (const el of document.querySelectorAll('#view, .ar-shell-scroll'))
+        el.scrollTop = el.scrollHeight;
+      const doc = document.scrollingElement ?? document.documentElement;
+      return doc.scrollHeight - window.innerHeight;
+    });
+    if (over > 0) fail(`the page itself scrolls by ${over}px on #${v} (only the panes should)`);
+  }
+  await tab.keyboard.press('Escape');
+  if (size) await tab.setViewportSize(size);
 }
 
 /** The Theme dialog: opens from the top bar, shows the brand and the contrast, closes with Escape; the default fonts load. */
@@ -432,6 +536,22 @@ async function sourcesRuns(tab: Page, width: number, fail: (f: string) => void):
 
   const covers = width <= DRAWER_COVERS;
   if (covers) await tab.click('#filters-btn');
+  const sections = await tab.$$eval('[data-fsec]', (els) =>
+    els.map((e) => `${e.getAttribute('data-fsec')}:${e.getAttribute('aria-expanded')}`).join(','),
+  );
+  if (!/status:true/.test(sections) || !/concepts:true/.test(sections))
+    fail(`Status and Concepts don't start open: ${sections}`);
+  if (/keywords:true|health:true/.test(sections))
+    fail(`Keywords or Health starts open: ${sections}`);
+  const badge = await tab.locator('[data-fsec="status"] .ar-pill').textContent();
+  if (badge !== '3') fail(`the Status section's badge shows ${badge}, not 3`);
+  const health = tab.locator('[data-fsec="health"]');
+  if ((await health.count()) === 0) {
+    if (covers) await tab.keyboard.press('Escape');
+    return;
+  }
+  await health.click();
+  if ((await health.getAttribute('aria-expanded')) !== 'true') fail("Health didn't open");
   const check = tab.locator('[data-health]:not([disabled])').first();
   if ((await check.count()) === 0) {
     if (covers) await tab.keyboard.press('Escape');
@@ -444,7 +564,9 @@ async function sourcesRuns(tab: Page, width: number, fail: (f: string) => void):
     fail("a Health check didn't turn on");
   if ((await shown()) === before) fail("a Health check didn't narrow the shown rules");
   const count = await tab.locator('[data-count]').first().textContent();
-  if (count !== '1') fail(`a Health check counts as ${count} filters, not 1`);
+  if (count !== '4') fail(`a Health check makes ${count} filters, not 4 (the 3 statuses and it)`);
+  if ((await tab.locator('[data-fsec="health"] .ar-pill').textContent()) !== '1')
+    fail("Health's badge doesn't show its one filter");
   await tab.locator('[data-health][aria-pressed="true"]').click();
   if ((await shown()) !== before) fail("turning a Health check off didn't restore the rules");
   if (covers) await tab.keyboard.press('Escape');

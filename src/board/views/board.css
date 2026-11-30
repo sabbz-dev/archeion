@@ -1,13 +1,27 @@
 /* The Board: concepts as columns, rules as cards. Tokens only. */
 @layer views {
+  /* The script sorts the concepts into lanes (masonry); before it runs they sit in a grid. */
   .ar-board {
     padding: var(--ar-space-6);
-    columns: var(--ar-board-col);
-    column-gap: var(--ar-space-6);
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(var(--ar-board-col), 1fr));
+    align-items: start;
+    gap: var(--ar-space-6);
+  }
+  .ar-board:has(> .ar-board-lane) {
+    display: flex;
+  }
+  .ar-board-lane {
+    flex: 1 1 0;
+    min-width: 0;
+    display: grid;
+    align-content: start;
+    gap: var(--ar-space-6);
+  }
+  .ar-board-probe {
+    width: var(--ar-board-col);
   }
   .ar-board-concept {
-    break-inside: avoid;
-    margin-bottom: var(--ar-space-6);
     background: var(--ar-sunk);
     border: var(--ar-hairline) solid var(--ar-line);
     border-radius: var(--ar-concept-radius);
@@ -16,8 +30,8 @@
   .ar-board-head {
     width: 100%;
     display: grid;
-    grid-template-columns: auto 1fr auto;
-    gap: var(--ar-space-4);
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    gap: var(--ar-space-2) var(--ar-space-4);
     align-items: baseline;
     background: none;
     border: 0;
@@ -25,22 +39,34 @@
     text-align: left;
     padding: var(--ar-space-2) var(--ar-space-4) var(--ar-space-4);
   }
-  .ar-board-chev {
-    color: var(--ar-muted);
-    font-size: var(--ar-text-s);
-    display: inline-block;
-    transition: transform var(--ar-duration);
+  /* The title, the breakdown and the badge share the title's baseline; the chevron is the
+     design system's Disclose. */
+  .ar-board-name {
+    line-height: var(--ar-leading);
   }
-  .ar-board-head[aria-expanded='true'] .ar-board-chev {
-    transform: rotate(90deg);
-  }
-  .ar-board-n {
-    font-family: var(--ar-font-mono);
+  .ar-board-counts {
+    display: inline-flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--ar-space-1) var(--ar-space-4);
     font-size: var(--ar-text-s);
+    font-variant-numeric: tabular-nums;
     color: var(--ar-muted);
+  }
+  /* Each mark sits on the digits' baseline, lifted so its centre meets the middle of the
+     digits (their cap height), not the middle of the line box. */
+  .ar-board-count {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--ar-space-2);
+  }
+  .ar-board-count .ar-mark {
+    vertical-align: baseline;
+    translate: 0 calc((var(--ar-mark) - var(--ar-cap)) / 2);
   }
   .ar-board-desc {
-    grid-column: 2 / 4;
+    grid-column: 2 / -1;
     color: var(--ar-muted);
     font-size: var(--ar-text-s);
     line-height: var(--ar-leading-tight);
@@ -93,7 +119,7 @@
   }
   @media (max-width: 760px) {
     .ar-board {
-      columns: 1;
+      grid-template-columns: 1fr;
       padding: var(--ar-space-5) var(--ar-gutter-end) var(--ar-space-5) var(--ar-gutter);
     }
   }

@@ -93,7 +93,12 @@
   /** A small standalone <svg> holding one event type's symbol, for chips and legends. */
   const EventIcon = ({ type }) => {
     const size = 8; // literal-ok: units of the icon's own viewBox, which CSS scales
-    return html`<svg class="ar-symbol-icon" viewBox="-6 -6 12 12" aria-hidden="true">
+    return html`<svg
+      class="ar-symbol-icon"
+      viewBox="-6 -6 12 12"
+      aria-hidden="true"
+      data-type="${type}"
+    >
       ${eventSymbol({ type, cx: 0, cy: 0, size })}
     </svg>`;
   };

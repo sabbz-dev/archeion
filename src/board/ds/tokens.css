@@ -50,6 +50,8 @@
     --ar-dot: 8px;
     --ar-marker: 10px;
     --ar-rail: 16px;
+    /* Icon sizes: a drawn symbol's square (a chevron, a control's glyph). */
+    --ar-icon-m: 20px;
     /* A side panel beside a chart, and the most a square plot grows to. */
     --ar-panel: 20rem;
     --ar-plot-max: 56rem;
@@ -78,7 +80,25 @@
     /* The What changed list's widest line length. */
     --ar-changes-max: 56rem;
     --ar-concept-radius: var(--ar-radius-l);
-    --ar-board-col: 17rem;
+    --ar-board-col: 22rem;
+    /* The Timeline's band across the selected rule's concept row: a translucent tint of the
+       accent, so the hatching of later days shows through it. Its strength is the one knob:
+       the row's day dividers take the same tint, so they keep their contrast with the
+       banded cells (an untinted divider all but vanished on the light band). */
+    --ar-timeline-band-mix: 8%;
+    --ar-timeline-band: color-mix(
+      in srgb,
+      var(--ar-accent) var(--ar-timeline-band-mix),
+      transparent
+    );
+    --ar-timeline-band-line: color-mix(
+      in srgb,
+      var(--ar-accent) var(--ar-timeline-band-mix),
+      var(--ar-line)
+    );
+    /* A disclosure chevron: a column's open/close and the filter drawer's minimise. */
+    --ar-chevron: var(--ar-icon-m);
+    --ar-chevron-stroke: var(--ar-symbol-stroke);
     --ar-agenda-max: 56rem;
     /* The Map: lengths in px at zoom 1 (the dot pitch, a region's padding, the gap between
        regions and the band above one for its name), the zoom below which the map starts on
@@ -103,6 +123,9 @@
     --ar-map-k: 1;
     /* Status marks: shape and colour both carry a rule's status. */
     --ar-mark: 0.72em;
+    /* The cap height of the font where it's used (unresolved here, so it resolves in place):
+       a symbol beside text is centred on the text's capitals, not on its line box. */
+    --ar-cap: 1cap;
     --ar-mark-ring: var(--ar-rule);
     --ar-kbd-radius: var(--ar-radius-s);
     --ar-later-opacity: 0.55;
@@ -287,5 +310,13 @@
     --ar-specimen-ring: 200px;
     --ar-specimen-ring-radius: 70px;
     --ar-specimen-heat-cell: 30px;
+  }
+
+  /* A count pill (Pill's count variant): its tone mixed with the surface, a step stronger than
+     the tone's soft fill, and a fine border in the tone, so it stands out on a sunk (grey)
+     panel. Set on the pill, where its tone is known. */
+  .ar-pill[data-variant='count'] {
+    --ar-count-fill: color-mix(in srgb, var(--ar-tone, var(--ar-muted)) 20%, var(--ar-surface));
+    --ar-count-border: color-mix(in srgb, var(--ar-tone, var(--ar-muted)) 45%, var(--ar-surface));
   }
 }

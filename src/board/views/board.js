@@ -1,13 +1,51 @@
 // The Board tab: concepts as columns, rules as cards (ADR 0005, decision 2, and the
 // redesign). Each concept's column collapses. Cards show the status by shape and
 // colour, "changed since" while As of shows an earlier day, the values as code, and
-// the latest event. Selecting a card opens the rule panel.
+// the latest event. Selecting a card opens the rule panel. Every column starts
+// collapsed; each concept's header counts its shown rules by status.
 (() => {
-  /** The concepts whose columns are collapsed; kept in memory, and remembered where the browser allows. */
-  let collapsed = null;
-  const collapsedSet = (ctx) =>
-    (collapsed ??= new Set((ctx.load('ar-board-collapsed') || '').split(',').filter(Boolean)));
-  const remember = (ctx) => ctx.save('ar-board-collapsed', [...collapsedSet(ctx)].join(','));
+  /** The concepts whose columns are open; kept in memory, and remembered where the browser allows. */
+  let opened = null;
+  const openSet = (ctx) =>
+    (opened ??= new Set((ctx.load('ar-board-open') || '').split(',').filter(Boolean)));
+  const remember = (ctx) => ctx.save('ar-board-open', [...openSet(ctx)].join(','));
+
+  /**
+   * Lays the concepts out as masonry: as many lanes as fit `--ar-board-col`, each concept,
+   * in order, going to the shortest lane. CSS columns balanced the lanes around one open
+   * concept and left the others empty.
+   */
+  let watch = null;
+  let laneCount = 0;
+  const layout = (board) => {
+    if (!board.isConnected) return;
+    const style = getComputedStyle(board);
+    const gap = parseFloat(style.columnGap) || 0;
+    const inner =
+      board.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const probe = document.createElement('div');
+    probe.className = 'ar-board-probe';
+    board.append(probe);
+    const col = probe.getBoundingClientRect().width;
+    probe.remove();
+    if (!board.isConnected || !col) return; // hidden, or another tab replaced it
+    const n = Math.max(1, Math.floor((inner + gap) / (col + gap)));
+    if (n === laneCount && board.querySelector('.ar-board-lane')) return;
+    laneCount = n;
+    const view = board.parentElement;
+    const top = view ? view.scrollTop : 0;
+    const concepts = [...board.querySelectorAll('.ar-board-concept')];
+    board.replaceChildren();
+    const lanes = Array.from({ length: n }, () => {
+      const lane = document.createElement('div');
+      lane.className = 'ar-board-lane';
+      board.append(lane);
+      return lane;
+    });
+    for (const c of concepts)
+      lanes.reduce((a, b) => (b.offsetHeight < a.offsetHeight ? b : a)).append(c);
+    if (view) view.scrollTop = top;
+  };
 
   Rules.view({
     id: 'board',
@@ -15,17 +53,17 @@
     key: '1',
     order: 10, // literal-ok: tab order
     head(ctx) {
-      const shut = collapsedSet(ctx);
+      const open = openSet(ctx);
       return {
         controls: AR.Button({
-          label: shut.size ? 'Expand all' : 'Collapse all',
+          label: open.size ? 'Collapse all' : 'Expand all',
           attrs: { 'data-act': 'board-collapse-all' },
         }),
       };
     },
     render(ctx) {
       const { html, md } = AR;
-      const shut = collapsedSet(ctx);
+      const opens = openSet(ctx);
       const rules = ctx.rules;
       const order = [];
       const card = (r) => {
@@ -67,14 +105,26 @@
           ],
         });
       };
+      /** A concept's shown rules counted by status: a mark and a count for each status present. */
+      const byStatus = (rs) =>
+        html`<span class="ar-board-counts"
+          >${ctx.STATUSES.map((s) => [s, rs.filter((r) => r.status === s).length])
+            .filter(([, n]) => n)
+            .map(
+              ([s, n]) =>
+                html`<span class="ar-board-count" title="${n} ${s}"
+                  >${ctx.statusMark(s)}${n}</span
+                >`,
+            )}</span
+        >`;
       const columns = ctx.concepts
         .map((c) => ({ c, rs: rules.filter((r) => r.concept === c.id) }))
         .filter((x) => x.rs.length);
-      for (const { c, rs } of columns) if (!shut.has(c.id)) order.push(...rs.map((r) => r.id));
+      for (const { c, rs } of columns) if (opens.has(c.id)) order.push(...rs.map((r) => r.id));
       ctx.setOrder(order);
       return html`<div class="ar-board">
         ${columns.map(({ c, rs }) => {
-          const open = !shut.has(c.id);
+          const open = opens.has(c.id);
           return html`<section class="ar-board-concept" aria-label="${c.name}">
             <button
               type="button"
@@ -82,8 +132,8 @@
               data-collapse="${c.id}"
               aria-expanded="${String(open)}"
             >
-              <span class="ar-board-chev" aria-hidden="true">▸</span><b>${c.name}</b
-              ><span class="ar-board-n">${rs.length}</span>
+              ${AR.Disclose()}<b class="ar-board-name">${c.name}</b
+              >${byStatus(rs)}${AR.Pill({ text: String(rs.length), tone: 'accent', variant: 'count' })}
               <span class="ar-board-desc">${c.description}</span>
             </button>
             ${open ? html`<div class="ar-board-cards">${rs.map(card)}</div>` : ''}
@@ -91,19 +141,32 @@
         })}
       </div>`;
     },
+    mount() {
+      watch?.disconnect();
+      const board = document.querySelector('.ar-board');
+      if (!board) return;
+      laneCount = 0;
+      layout(board);
+      if (typeof ResizeObserver === 'function') {
+        watch = new ResizeObserver(() => layout(board));
+        watch.observe(board);
+      }
+    },
     onClick(e, ctx) {
       const col = e.target.closest('[data-collapse]');
       if (col) {
-        const set = collapsedSet(ctx);
+        const set = openSet(ctx);
         const id = col.dataset.collapse;
         set.has(id) ? set.delete(id) : set.add(id);
         remember(ctx);
         ctx.render();
-        document.querySelector(`[data-collapse="${CSS.escape(id)}"]`)?.focus();
+        const head = document.querySelector(`[data-collapse="${CSS.escape(id)}"]`);
+        head?.setAttribute('data-turned', '');
+        head?.focus();
         return true;
       }
       if (e.target.closest('[data-act="board-collapse-all"]')) {
-        const set = collapsedSet(ctx);
+        const set = openSet(ctx);
         const all = set.size ? [] : ctx.concepts.map((c) => c.id);
         set.clear();
         for (const id of all) set.add(id);

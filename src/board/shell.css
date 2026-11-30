@@ -114,19 +114,14 @@
   #filters-btn {
     display: none;
   }
+  /* The filter count (the rail, the phone's Filters button) is the design system's count
+     pill, like the section and concept badges. */
   .ar-shell-count {
-    background: var(--ar-accent);
-    color: var(--ar-on-accent);
-    border-radius: var(--ar-radius-round);
-    font-family: var(--ar-font-mono);
-    font-size: var(--ar-text-xs);
-    font-weight: var(--ar-weight-bold);
-    padding: 0 var(--ar-space-2);
     min-width: var(--ar-space-7);
     text-align: center;
   }
-  /* No filters beyond the defaults: no badge, here or on the rail, so the
-     count never reads "0" beside the drawer's "416 of 483". */
+  /* The count is the total of the active filter items (the default statuses count), the sum
+     of the drawer's section badges; with none at all it hides rather than read "0". */
   .ar-shell-count[data-zero] {
     display: none;
   }
@@ -176,7 +171,13 @@
     border-bottom: var(--ar-hairline) solid var(--ar-line);
     min-height: var(--ar-bar-row2);
   }
+  /* Every pane that scrolls is positioned, so it is the containing block of anything
+     absolutely positioned inside it (the screen-reader labels beside status marks): that
+     content scrolls and clips with the pane. Otherwise its containing block is the page,
+     and a label far down a pane makes the document taller than the viewport, so the whole
+     shell scrolls. The shell fills the viewport and only its panes scroll. */
   .ar-shell-scroll {
+    position: relative;
     overflow: auto;
     flex: 1;
     min-height: 0;
@@ -195,10 +196,11 @@
   }
   .ar-shell-drawer .ar-shell-bar .ar-button {
     margin-left: auto;
+    min-height: var(--ar-control);
   }
   .ar-shell-shown {
-    font-family: var(--ar-font-mono);
     font-size: var(--ar-text-s);
+    font-variant-numeric: tabular-nums;
     color: var(--ar-muted);
   }
   .ar-shell-drawer-full {
@@ -254,17 +256,35 @@
     gap: var(--ar-space-6);
     align-content: start;
   }
-  .ar-shell-fgroup h3 {
-    margin-bottom: var(--ar-space-2);
-    font-size: var(--ar-text-s);
-    font-weight: var(--ar-weight-bold);
-    color: var(--ar-muted);
+  /* A section's header: the Board's pattern (chevron, name, count badge on one baseline),
+     with the section's action link at the far end. */
+  .ar-shell-fhead {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
+    gap: var(--ar-space-4);
   }
-  .ar-shell-fgroup h3 .ar-button {
+  .ar-shell-fhead h3 {
+    min-width: 0;
+  }
+  .ar-shell-ftoggle {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--ar-space-4);
+    background: none;
+    border: 0;
+    padding: var(--ar-space-2) 0;
+    cursor: pointer;
+    text-align: left;
+    font-size: var(--ar-text-m);
+    font-weight: var(--ar-weight-bold);
+    color: var(--ar-fg);
+  }
+  .ar-shell-fhead .ar-button {
     padding: 0;
+  }
+  .ar-shell-fbody {
+    margin-top: var(--ar-space-2);
   }
   .ar-shell-fitem {
     display: grid;
@@ -287,6 +307,10 @@
   }
   .ar-shell-fitem[aria-pressed='false'] .ar-mark {
     opacity: var(--ar-opacity-dim);
+  }
+  /* A concept no rule would match given the other filters: still listed, faded. */
+  .ar-shell-fitem[data-empty] {
+    opacity: var(--ar-later-opacity);
   }
   /* Health: a check that names no rules opens a list instead of filtering. */
   .ar-shell-fitem:disabled,
@@ -360,12 +384,22 @@
   .ar-shell-col .ar-shell-bar {
     background: var(--ar-bg);
   }
+  /* A column's title and its summary sit on one baseline; the pair is centred in the bar
+     with the controls. */
+  .ar-shell-title {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--ar-space-2) var(--ar-space-5);
+    min-width: 0;
+  }
   .ar-shell-h1 {
     font-size: var(--ar-text-l);
     font-weight: var(--ar-weight-bold);
     letter-spacing: var(--ar-tracking-tight);
   }
   .ar-shell-col-body {
+    position: relative;
     flex: 1;
     min-height: 0;
     overflow: auto;
@@ -421,11 +455,37 @@
     border-radius: var(--ar-radius-m);
     padding: var(--ar-space-2) var(--ar-space-4);
   }
+  /* The rule's facts are a card of their own: the sunk fill, the card's radius and padding,
+     a label column and a value column, every row one line high. */
   .ar-shell-facts {
     display: grid;
     grid-template-columns: auto 1fr;
-    gap: var(--ar-space-2) var(--ar-space-5);
+    gap: var(--ar-space-3) var(--ar-space-5);
     font-size: var(--ar-text-s);
+    line-height: var(--ar-leading);
+    background: var(--ar-facts-bg);
+    border-radius: var(--ar-card-radius);
+    padding: var(--ar-card-pad);
+  }
+  /* Status: the mark, the status and its tags on one baseline. The mark is centred on the
+     status's capitals; the tags are compact (small text, tight padding, no taller than the
+     line), so the row is as high as the others. Scoped here: Board cards keep their tags. */
+  .ar-shell-status {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--ar-space-3);
+  }
+  .ar-shell-status .ar-mark-label {
+    align-items: baseline;
+  }
+  .ar-shell-status .ar-mark {
+    translate: 0 calc((var(--ar-mark) - var(--ar-cap)) / 2);
+  }
+  .ar-shell-status .ar-pill {
+    font-size: var(--ar-text-xs);
+    line-height: var(--ar-leading-tight);
+    padding: 0 var(--ar-space-2);
   }
   .ar-shell-facts dt {
     color: var(--ar-muted);
@@ -437,6 +497,16 @@
   .ar-shell-section {
     display: grid;
     gap: var(--ar-space-4);
+  }
+  /* A section's label, with an action (Jump to timeline) at the far end on its baseline. */
+  .ar-shell-section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--ar-space-4);
+  }
+  .ar-shell-section-head .ar-button {
+    padding: 0;
   }
   .ar-shell-links {
     --ar-gap: var(--ar-space-2);
@@ -466,24 +536,32 @@
     padding: 0 0 var(--ar-space-5) var(--ar-space-6);
     border-left: var(--ar-hairline) solid var(--ar-border);
     margin-left: var(--ar-space-2);
-    --ar-tone: var(--ar-muted);
   }
   .ar-shell-history-item:last-child {
     border-left-color: transparent;
   }
-  .ar-shell-history-item::before {
-    content: '';
-    position: absolute;
-    left: calc(var(--ar-mark) / -2);
-    top: var(--ar-space-2);
-    width: var(--ar-mark);
-    height: var(--ar-mark);
-    border-radius: var(--ar-radius-round);
-    background: var(--ar-surface);
-    border: var(--ar-rule) solid var(--ar-tone);
+  /* Each event's mark is the Timeline's (AR.EventIcon), on the line: a zero-width first
+     item of the event's first line, its bottom on that line's baseline, moved left onto
+     the line and lifted so its centre meets the middle of the line's capitals. Its
+     surface background keeps the line from crossing it. */
+  .ar-shell-history-mark {
+    width: 0;
+    margin-right: calc(-1 * var(--ar-space-4));
   }
-  .ar-shell-history-item[data-tone='ok']::before {
-    background: var(--ar-tone);
+  .ar-shell-history-mark .ar-symbol-icon {
+    display: block;
+    background: var(--ar-surface);
+    translate: calc(-1 * var(--ar-space-6) - var(--ar-hairline) / 2 - var(--ar-marker) / 2)
+      calc((var(--ar-marker) - var(--ar-cap)) / 2);
+  }
+  /* Show in timeline: a small link under the last event, in the events' text column
+     (the list's indent, line and item padding). */
+  .ar-shell-history-more {
+    padding-left: calc(var(--ar-space-2) + var(--ar-hairline) + var(--ar-space-6));
+  }
+  .ar-shell-history-more .ar-button {
+    padding: 0;
+    font-size: var(--ar-text-s);
   }
   .ar-shell-history-item[data-later] {
     opacity: var(--ar-later-opacity);

@@ -145,6 +145,16 @@ const Rules = (() => {
     } catch (e) {}
   };
 
+  /** The drawer's open sections: Status and Concepts until the reader changes them, then remembered. */
+  const SECTIONS_OPEN = ['status', 'concepts'];
+  let openSections = null;
+  const sectionsOpen = () => {
+    if (openSections) return openSections;
+    const saved = load('ar-filters-open');
+    openSections = new Set(saved === null ? SECTIONS_OPEN : saved.split(',').filter(Boolean));
+    return openSections;
+  };
+
   // --- State -------------------------------------------------------------------
   // Every filter applies to every tab: the statuses, the concepts, one keyword, one
   // health check and the search. As of applies to every tab too.
@@ -159,11 +169,22 @@ const Rules = (() => {
     /** The What changed list is open in the column, in place of the tab (As of only). */
     changes: false,
   };
-  const activeFilters = () =>
-    (state.concepts ? state.concepts.size : 0) +
-    (state.keyword ? 1 : 0) +
-    (state.health ? 1 : 0) +
-    (STATUSES.some((s) => state.on.has(s) !== DEFAULT_ON.includes(s)) ? 1 : 0);
+  /**
+   * The active filter items in each drawer section: the statuses turned on, the concepts
+   * picked, the keyword, the Health check. The section badges show these, and every filter
+   * count (the rail, the phone's Filters button) shows their total, so they can't drift.
+   */
+  const filterCounts = () => ({
+    status: state.on.size,
+    concepts: state.concepts ? state.concepts.size : 0,
+    keywords: state.keyword ? 1 : 0,
+    health: state.health ? 1 : 0,
+  });
+  const filterTotal = () => Object.values(filterCounts()).reduce((a, b) => a + b, 0);
+  /** Whether any filter differs from the defaults: what "Clear every filter" would undo. */
+  const filtersChanged = () =>
+    !!(state.concepts || state.keyword || state.health) ||
+    STATUSES.some((s) => state.on.has(s) !== DEFAULT_ON.includes(s));
 
   // --- As of -------------------------------------------------------------------
   // The slider steps over the days with events (the model's points); the last is
@@ -222,11 +243,13 @@ const Rules = (() => {
   /**
    * Whether a rule passes the filters and the search. `ignoreKeyword` leaves the
    * keyword filter out, for a view that lays out every keyword (the keyword map);
-   * `anyStatus` leaves the status filter out, for What changed.
+   * `anyStatus` leaves the status filter out, for What changed and the drawer's status
+   * counts; `anyConcept` leaves the concept filter out, for the drawer's concept counts.
    */
   function matches(r, opts) {
     if (!(opts && opts.anyStatus) && !state.on.has(r.status)) return false;
-    if (state.concepts && !state.concepts.has(r.concept)) return false;
+    if (state.concepts && !(opts && opts.anyConcept) && !state.concepts.has(r.concept))
+      return false;
     if (
       state.keyword &&
       !(opts && opts.ignoreKeyword) &&
@@ -432,7 +455,13 @@ const Rules = (() => {
               </div>
               <div class="ar-shell-tools">
                 ${AR.Button({
-                  label: html`Filters <span class="ar-shell-count" data-count></span>`,
+                  label: html`Filters
+                    <span
+                      class="ar-pill ar-shell-count"
+                      data-variant="count"
+                      data-tone="accent"
+                      data-count
+                    ></span>`,
                   attrs: { id: 'filters-btn', 'aria-label': 'Filters' },
                 })}
                 ${
@@ -504,9 +533,11 @@ const Rules = (() => {
             <aside class="ar-shell-drawer" id="drawer" aria-label="Filters">
               <div class="ar-shell-drawer-full">
                 <div class="ar-shell-bar">
-                  <h2 class="ar-shell-label">Filters</h2>
-                  <span class="ar-shell-shown" id="shown"></span>
-                  ${AR.Button({ label: '«', icon: true, variant: 'quiet', attrs: { id: 'drawer-min', 'aria-label': 'Minimise filters', title: 'Minimise filters (f)' } })}
+                  <div class="ar-shell-title">
+                    <h2 class="ar-shell-label">Filters</h2>
+                    <span class="ar-shell-shown" id="shown"></span>
+                  </div>
+                  ${AR.Button({ label: AR.Chevron({ double: true }), icon: true, variant: 'quiet', attrs: { id: 'drawer-min', 'aria-label': 'Minimise filters', title: 'Minimise filters (f)' } })}
                 </div>
                 <div class="ar-shell-scroll"><div class="ar-shell-filters" id="filters"></div></div>
               </div>
@@ -515,7 +546,12 @@ const Rules = (() => {
                   <svg class="ar-shell-icon" viewBox="0 0 16 16" aria-hidden="true">
                     <path d="M2 3h12M4.5 8h7M7 13h2" />
                   </svg>
-                  <span class="ar-shell-count" data-count></span>
+                  <span
+                    class="ar-pill ar-shell-count"
+                    data-variant="count"
+                    data-tone="accent"
+                    data-count
+                  ></span>
                   <span class="ar-shell-vertical">Filters</span>
                 </button>
               </div>
@@ -626,14 +662,38 @@ const Rules = (() => {
       >
         ${mark}<span>${label}</span><span class="ar-shell-n">${n}</span>
       </button>`;
-    const group = (heading, action, body) =>
-      html`<section class="ar-shell-fgroup">
-        <h3>${heading}${action}</h3>
-        ${body}
+    // Each section is an accordion with the Board's header pattern: the chevron, the name and
+    // a count badge of the section's active filters (hidden at 0); its action link sits
+    // outside the toggle button.
+    const open = sectionsOpen();
+    const counts = filterCounts();
+    const group = (id, heading, action, body) => {
+      const on = open.has(id);
+      const active = counts[id];
+      return html`<section class="ar-shell-fgroup">
+        <div class="ar-shell-fhead">
+          <h3>
+            <button
+              type="button"
+              class="ar-shell-ftoggle"
+              data-fsec="${id}"
+              aria-expanded="${String(on)}"
+              aria-controls="fsec-${id}"
+            >
+              ${AR.Disclose()}<span>${heading}</span>${
+                active ? AR.Pill({ text: String(active), tone: 'accent', variant: 'count' }) : ''
+              }
+            </button>
+          </h3>
+          ${action}
+        </div>
+        <div class="ar-shell-fbody" id="fsec-${id}" ${on ? '' : 'hidden'}>${body}</div>
       </section>`;
+    };
     const link = (label, act) => AR.Button({ label, variant: 'quiet', attrs: { 'data-act': act } });
     $('filters').innerHTML = String(
       html`${group(
+        'status',
         'Status',
         link(state.on.size === STATUSES.length ? 'default' : 'all', 'all-status'),
         STATUSES.map((s) =>
@@ -642,27 +702,31 @@ const Rules = (() => {
             state.on.has(s),
             statusMark(s),
             s,
-            count((r) => r.status === s && inScope(r)),
+            count((r) => r.status === s && matches(r, { anyStatus: true })),
           ),
         ),
       )}
       ${group(
+        'concepts',
         'Concepts',
         state.concepts ? link('all', 'all-concepts') : '',
-        CONCEPTS.map((c) =>
-          item(
-            { 'data-concept': c.id },
+        CONCEPTS.map((c) => {
+          // What picking the concept would give: its rules that pass every other filter.
+          const n = count((r) => r.concept === c.id && matches(r, { anyConcept: true }));
+          return item(
+            { 'data-concept': c.id, 'data-empty': n === 0 },
             !!(state.concepts && state.concepts.has(c.id)),
             html`<span class="ar-shell-box" aria-hidden="true"></span>`,
             c.name,
-            count((r) => r.concept === c.id && state.on.has(r.status)),
+            n,
             c.description,
-          ),
-        ),
+          );
+        }),
       )}
       ${
         KEYWORDS.length
           ? group(
+              'keywords',
               'Keywords',
               state.keyword ? link('clear', 'kw-clear') : '',
               html`<input
@@ -690,11 +754,11 @@ const Rules = (() => {
             )
           : ''
       }
-      ${HEALTH.length ? group('Health', state.health ? link('clear', 'health-clear') : '', healthItems(item, inScope, base)) : ''}
-      ${activeFilters() ? AR.Button({ label: 'Clear every filter', attrs: { 'data-act': 'clear-all' } }) : ''}`,
+      ${HEALTH.length ? group('health', 'Health', state.health ? link('clear', 'health-clear') : '', healthItems(item, inScope, base)) : ''}
+      ${filtersChanged() ? AR.Button({ label: 'Clear every filter', attrs: { 'data-act': 'clear-all' } }) : ''}`,
     );
     $('shown').textContent = `${shown.length} of ${base.length}`;
-    const n = activeFilters();
+    const n = filterTotal();
     for (const el of document.querySelectorAll('[data-count]')) {
       el.textContent = String(n);
       el.toggleAttribute('data-zero', n === 0);
@@ -742,10 +806,12 @@ const Rules = (() => {
     const ch = changes();
     order = CHANGE_GROUPS.flatMap((g) => ch[g.id].map((x) => x.r.id));
     $('col-head').innerHTML = String(
-      html`<h1 class="ar-shell-h1">What changed</h1>
-        <span class="ar-shell-muted"
-          >${ch.total} rules between ${fmtLong(point().date)} and today</span
-        >
+      html`<div class="ar-shell-title">
+          <h1 class="ar-shell-h1">What changed</h1>
+          <span class="ar-shell-muted"
+            >${ch.total} rules between ${fmtLong(point().date)} and today</span
+          >
+        </div>
         <span class="ar-shell-grow"></span>
         ${AR.Button({
           label: `Back to ${current.label}`,
@@ -922,8 +988,10 @@ const Rules = (() => {
         ? `${shown.length} rules as of ${fmtLong(point().date)}`
         : `${shown.length} rules in ${new Set(shown.map((r) => r.concept)).size} concepts`);
     $('col-head').innerHTML = String(
-      html`<h1 class="ar-shell-h1">${h.title || current.label}</h1>
-        <span class="ar-shell-muted">${sub}</span>
+      html`<div class="ar-shell-title">
+          <h1 class="ar-shell-h1">${h.title || current.label}</h1>
+          <span class="ar-shell-muted">${sub}</span>
+        </div>
         <span class="ar-shell-grow"></span>
         ${h.controls || ''}`,
     );
@@ -1038,7 +1106,9 @@ const Rules = (() => {
     const facts = [
       [
         'Status',
-        html`${statusMark(status, true)}${r.experimental ? html` ${AR.Pill({ text: 'experimental', tone: 'warn', variant: 'outline' })}` : ''}${r.repo ? html` ${AR.Pill({ text: 'repo', variant: 'code' })}` : ''}`,
+        html`<span class="ar-shell-status"
+          >${statusMark(status, true)}${r.experimental ? AR.Pill({ text: 'experimental', tone: 'warn', variant: 'outline' }) : ''}${r.repo ? AR.Pill({ text: 'repo', variant: 'code' }) : ''}</span
+        >`,
       ],
       ['Concept', cName[r.concept] || r.concept],
       inForce(r) && ['In force since', refHtml(inForce(r).ref)],
@@ -1055,12 +1125,11 @@ const Rules = (() => {
     const history = html`<ol class="ar-shell-history">
       ${r.events.map(
         (e) =>
-          html`<li
-            class="ar-shell-history-item"
-            ${attrs({ 'data-tone': EVENT_TONE[e.type], 'data-later': e.date > cut })}
-          >
+          html`<li class="ar-shell-history-item" ${attrs({ 'data-later': e.date > cut })}>
             <div class="ar-shell-history-head">
-              <b>${e.type}</b><span class="ar-shell-date">${fmtLong(e.date)}</span>${refHtml(e.ref)}
+              <span class="ar-shell-history-mark">${AR.EventIcon({ type: e.type })}</span
+              ><b>${e.type}</b
+              ><span class="ar-shell-date">${fmtLong(e.date)}</span>${refHtml(e.ref)}
             </div>
             <p>${md(e.why)}</p>
             ${e.prev ? html`<p class="ar-shell-prev"><b>Before:</b> ${md(e.prev)}</p>` : ''}
@@ -1071,11 +1140,24 @@ const Rules = (() => {
     const connected = {};
     for (const { other, link } of linksOf[r.id] || [])
       if (link.kind !== 'related') (connected[link.kind] ||= new Set()).add(other);
-    const section = (heading, body) =>
+    const section = (heading, body, action = '') =>
       html`<section class="ar-shell-section">
-        <h3 class="ar-shell-label">${heading}</h3>
+        <div class="ar-shell-section-head">
+          <h3 class="ar-shell-label">${heading}</h3>
+          ${action}
+        </div>
         ${body}
       </section>`;
+    // Below the last event, in the events' text column: the Timeline with this rule selected.
+    const showIn = views.some((v) => v.id === 'timeline')
+      ? html`<p class="ar-shell-history-more">
+          ${AR.Button({
+            label: html`Show in timeline <span aria-hidden="true">→</span>`,
+            variant: 'quiet',
+            attrs: { 'data-act': 'show-timeline', title: "This rule's events on the Timeline (5)" },
+          })}
+        </p>`
+      : '';
     const kw = (r.keywords || []).map((k) =>
       AR.Chip({
         label: kwById[k] ? kwById[k].label : k,
@@ -1102,7 +1184,7 @@ const Rules = (() => {
                 <dd>${v}</dd>`,
           )}
         </dl>
-        ${section(`History · ${r.events.length}`, history)}
+        ${section(`History · ${r.events.length}`, html`${history}${showIn}`)}
         ${related.length ? section(`Related · ${related.length}`, html`<div class="ar-cluster ar-shell-links">${related.map(relBtn)}</div>`) : ''}
         ${
           Object.keys(connected).length
@@ -1175,6 +1257,20 @@ const Rules = (() => {
       .forEach((b) => b.setAttribute('aria-selected', String(b.dataset.mode === m)));
     save('ar-mode', m);
   }
+  /**
+   * Show in timeline: the tab, the rule selected (its marks lit, the rest faded, its
+   * concept's row banded) and the panel kept open on it. The Timeline widens its range
+   * when the current one hides every event of the rule, and frames its events.
+   */
+  function showInTimeline(id) {
+    const tl = views.find((v) => v.id === 'timeline');
+    if (!tl || !id) return;
+    state.changes = false;
+    state.selected = id;
+    if (tl.reveal) tl.reveal(id, ctx);
+    show('timeline', true);
+    announce(`${id} shown on the Timeline`);
+  }
   function show(id, remember) {
     const v = views.find((x) => x.id === id) || views[0];
     if (!v) return;
@@ -1213,6 +1309,19 @@ const Rules = (() => {
   function onClick(e) {
     const t = e.target;
     if (t.closest('a')) return;
+    if (t.closest('[data-act="show-timeline"]')) return showInTimeline(state.selected);
+    const sec = t.closest('[data-fsec]');
+    if (sec) {
+      const id = sec.dataset.fsec;
+      const set = sectionsOpen();
+      set.has(id) ? set.delete(id) : set.add(id);
+      save('ar-filters-open', [...set].join(','));
+      renderFilters(visible());
+      const head = document.querySelector(`[data-fsec="${CSS.escape(id)}"]`);
+      head?.setAttribute('data-turned', '');
+      head?.focus();
+      return;
+    }
     const tab = t.closest('[data-view]');
     if (tab) {
       state.changes = false;
