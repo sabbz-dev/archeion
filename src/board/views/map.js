@@ -1,8 +1,9 @@
 // The Map tab (ADR 0008, decisions 9, 10 and 13): every rule a point and every
-// concept a region, placed near the concepts it links to most. Drag to pan,
-// scroll or the zoom buttons to zoom, click a region's name to go there. Arrow
-// keys move to the nearest rule in that direction and Enter opens it in the
-// panel; `t` swaps the map for a table. The layout is computed once from every
+// concept a region, placed near the concepts it links to most. Pan and zoom are
+// the design system's (AR.zoom): drag to pan, scroll, pinch, + − 0 or the
+// controls in the top-left corner to zoom; click a region's name to go there.
+// Arrow keys move to the nearest rule in that direction and Enter opens it in
+// the panel; `t` swaps the map for a table. The layout is computed once from every
 // rule, so filters and As of hide points without moving the others, and the
 // same registry always gives the same map.
 (() => {
@@ -21,12 +22,6 @@
   const BOW = 0.18; // literal-ok: a share of a length
   /** A dot stops growing at this many links. */
   const DEGREE_CAP = 30; // literal-ok: a count of links
-  /** Zoom steps: a button press, and a wheel notch's share. */
-  const ZOOM_STEP = 1.25; // literal-ok: a zoom factor
-  const WHEEL = 0.0015; // literal-ok: zoom per wheel delta unit
-  /** How far out and in the zoom goes, relative to the fitted and the readable zoom. */
-  const ZOOM_OUT = 0.5; // literal-ok: a zoom factor
-  const ZOOM_IN = 8; // literal-ok: a zoom factor
   /** A cross-concept move by arrow key prefers rules close to the line of travel. */
   const OFF_AXIS = 2.2; // literal-ok: a weight, not a size
 
@@ -149,12 +144,8 @@
   const S = {
     kinds: new Set(DEFAULT_KINDS),
     table: false,
-    /** The pan and zoom: k is the scale, tx and ty the offset; `user` once the reader pans or zooms. */
-    view: null,
     /** The rule the keyboard cursor is on. */
     kbd: null,
-    /** True right after a drag, so the click that ends it doesn't select. */
-    dragged: false,
     M: null,
     ro: null,
   };
@@ -181,69 +172,52 @@
     return S.M;
   }
 
+  /** Everything fitted in a w × h box. */
+  function fitView(w, h) {
+    const pad = px('map-fit-pad');
+    const [x0, y0, bw, bh] = S.M.bounds;
+    const k = Math.min((w - pad * 2) / (bw || 1), (h - pad * 2) / (bh || 1));
+    return { k, tx: w / 2 - (x0 + bw / 2) * k, ty: h / 2 - (y0 + bh / 2) * k };
+  }
+  /** The zoom at which neighbouring points are far enough apart to tell apart. */
+  const readK = () => px('map-min-gap') / px('map-pitch');
+  /** The pan and zoom (`user` once the reader pans or zooms); it lasts while the page is open. */
+  const Z = AR.zoom({
+    fit: fitView,
+    read: readK,
+    apply(view) {
+      const svg = $map();
+      const world = svg && svg.querySelector('.ar-map-world');
+      if (!world) return;
+      world.setAttribute(
+        'transform',
+        `translate(${n1(view.tx)} ${n1(view.ty)}) scale(${view.k.toFixed(4)})`, // literal-ok: decimal places
+      );
+      // Only the labels read the zoom, so only they restyle as it changes.
+      svg.querySelector('.ar-map-labels')?.style.setProperty('--ar-map-k', view.k.toFixed(4)); // literal-ok: decimal places
+    },
+  });
+
   /** The starting view: everything fitted, unless that's too small to read; then the largest region, readable. */
   function initialView(svg) {
     const M = S.M;
     const { width, height } = svg.getBoundingClientRect();
-    const pad = px('map-fit-pad');
-    const [x0, y0, w, h] = M.bounds;
-    const fitK = Math.min((width - pad * 2) / (w || 1), (height - pad * 2) / (h || 1));
-    const readK = px('map-min-gap') / px('map-pitch');
-    if (fitK >= readK || !M.regions.length)
-      return {
-        k: fitK,
-        tx: width / 2 - (x0 + w / 2) * fitK,
-        ty: height / 2 - (y0 + h / 2) * fitK,
-        user: false,
-      };
+    const fit = fitView(width, height);
+    const k = readK();
+    if (fit.k >= k || !M.regions.length) return { ...fit, user: false };
     const big = M.regions.reduce((m, c) => (c.count > m.count ? c : m), M.regions[0]);
-    return { k: readK, tx: width / 2 - big.x * readK, ty: height / 2 - big.y * readK, user: false };
-  }
-  function fitAll(svg) {
-    const { width, height } = svg.getBoundingClientRect();
-    const pad = px('map-fit-pad');
-    const [x0, y0, w, h] = S.M.bounds;
-    const k = Math.min((width - pad * 2) / (w || 1), (height - pad * 2) / (h || 1));
-    return { k, tx: width / 2 - (x0 + w / 2) * k, ty: height / 2 - (y0 + h / 2) * k, user: true };
-  }
-  function limits(svg) {
-    const fit = fitAll(svg).k;
-    const read = px('map-min-gap') / px('map-pitch');
-    return [Math.min(fit, read) * ZOOM_OUT, Math.max(fit, read) * ZOOM_IN];
-  }
-  function apply() {
-    const svg = $map();
-    const world = svg && svg.querySelector('.ar-map-world');
-    if (!world || !S.view) return;
-    world.setAttribute(
-      'transform',
-      `translate(${n1(S.view.tx)} ${n1(S.view.ty)}) scale(${S.view.k.toFixed(4)})`, // literal-ok: decimal places
-    );
-    svg.style.setProperty('--ar-map-k', S.view.k.toFixed(4)); // literal-ok: decimal places
-  }
-  function zoomAt(f, x, y) {
-    const svg = $map();
-    if (!svg || !S.view) return;
-    const [lo, hi] = limits(svg);
-    const k = Math.max(lo, Math.min(hi, S.view.k * f));
-    const g = k / S.view.k;
-    S.view = { k, tx: x - (x - S.view.tx) * g, ty: y - (y - S.view.ty) * g, user: true };
-    apply();
+    return { k, tx: width / 2 - big.x * k, ty: height / 2 - big.y * k, user: false };
   }
   /** Pans so `id` is inside the column, keeping the zoom. */
   function keepInView(id) {
-    const svg = $map();
-    if (!svg || !S.view || !S.M.pos[id]) return;
-    const { width, height } = svg.getBoundingClientRect();
-    const m = px('map-keep');
-    const [x, y] = S.M.pos[id];
-    const sx = x * S.view.k + S.view.tx;
-    const sy = y * S.view.k + S.view.ty;
-    if (sx < m || sy < m || sx > width - m || sy > height - m) {
-      S.view.tx += width / 2 - sx;
-      S.view.ty += height / 2 - sy;
-      apply();
-    }
+    const p = S.M && S.M.pos[id];
+    if (p) Z.keep(p[0], p[1]);
+  }
+  /** Shows the centre button only while a rule is selected. */
+  function centreButton(ctx) {
+    document
+      .querySelector('.ar-map-wrap [data-zoom="centre"]')
+      ?.toggleAttribute('hidden', !(ctx.selected && S.M && S.M.pos[ctx.selected]));
   }
 
   /** Lights the selected rule, its neighbours by the kinds shown, and its links. */
@@ -290,7 +264,7 @@
     const lo = px('map-dot-min');
     const hi = px('map-dot-max');
     const rad = lo + ((hi - lo) * Math.min(M.degree[r.id] || 0, DEGREE_CAP)) / DEGREE_CAP;
-    const a = { class: 'ar-map-dot', 'data-id': r.id, 'data-status': status(r) };
+    const a = { class: 'ar-map-dot', 'data-id': r.id, 'data-rule-status': status(r) };
     return status(r) === 'superseded'
       ? html`<rect
           ${AR.attrs(a)}
@@ -411,7 +385,7 @@
           role="application"
           tabindex="0"
           aria-roledescription="map"
-          aria-label="Map of ${rules.length} rules: each concept is a region and each rule a point. Arrow keys move to the nearest rule in that direction, Enter opens it, plus and minus zoom, t shows a table."
+          aria-label="Map of ${rules.length} rules: each concept is a region and each rule a point. Arrow keys move to the nearest rule in that direction, Enter opens it, plus and minus zoom, 0 fits the map, t shows a table."
         >
           <g class="ar-map-world">
             <g>
@@ -428,7 +402,7 @@
             </g>
             <g class="ar-map-edges">${links.map((l) => edge(l, M, conceptOf))}</g>
             <g>${rules.map((r) => dot(r, M))}</g>
-            <g>
+            <g class="ar-map-labels">
               ${M.regions.map(
                 (c) =>
                   html`<text
@@ -444,11 +418,7 @@
             </g>
           </g>
         </svg>
-        <div class="ar-map-zoom">
-          ${AR.Button({ label: '+', icon: true, attrs: { 'data-map-zoom': 'in', 'aria-label': 'Zoom in' } })}
-          ${AR.Button({ label: '−', icon: true, attrs: { 'data-map-zoom': 'out', 'aria-label': 'Zoom out' } })}
-          ${AR.Button({ label: 'Fit all', attrs: { 'data-map-zoom': 'fit', 'aria-label': 'Fit the whole map' } })}
-        </div>
+        ${AR.ZoomControls({ label: 'Map zoom', centre: !!(ctx.selected && M.pos[ctx.selected]) })}
       </div>`;
     },
     mount(ctx) {
@@ -456,8 +426,8 @@
       S.ro = null;
       const svg = $map();
       if (!svg) return;
-      if (!S.view || !S.view.user) S.view = initialView(svg);
-      apply();
+      Z.attach(svg);
+      Z.set(Z.view && Z.view.user ? Z.view : initialView(svg));
       paint(ctx);
       if (S.kbd)
         svg
@@ -466,15 +436,14 @@
       bind(svg, ctx);
       S.ro = new ResizeObserver(() => {
         if (!$map()) return;
-        if (!S.view.user) {
-          S.view = initialView(svg);
-          apply();
-        } else if (ctx.selected) keepInView(ctx.selected);
+        if (!Z.view.user) Z.set(initialView(svg));
+        else if (ctx.selected) keepInView(ctx.selected);
       });
       S.ro.observe(svg);
     },
     onSelect(id, ctx) {
       paint(ctx);
+      centreButton(ctx);
       if (id) keepInView(id);
     },
     onClick(e, ctx) {
@@ -490,30 +459,22 @@
         return true;
       }
       const svg = $map();
-      const z = t.closest('[data-map-zoom]');
-      if (z && svg) {
-        const { width, height } = svg.getBoundingClientRect();
-        const w = z.dataset.mapZoom;
-        if (w === 'fit') {
-          S.view = fitAll(svg);
-          apply();
-        } else zoomAt(w === 'in' ? ZOOM_STEP : 1 / ZOOM_STEP, width / 2, height / 2);
+      if (
+        AR.zoomPress(e, Z, () => {
+          const p = ctx.selected && S.M.pos[ctx.selected];
+          if (p) Z.centre(p[0], p[1]);
+        })
+      )
         return true;
-      }
-      if (S.dragged) {
-        S.dragged = false;
-        return true;
-      }
       const label = t.closest('[data-map-region]');
       if (label && svg) {
         const c = S.M.regions.find((x) => x.id === label.dataset.mapRegion);
         const { width, height } = svg.getBoundingClientRect();
         const pad = px('map-fit-pad');
         const k = Math.min(width - pad * 2, height - pad * 2) / (c.r * 2 + px('map-label-band'));
-        const [lo, hi] = limits(svg);
+        const [lo, hi] = Z.limits();
         const kk = Math.max(lo, Math.min(hi, k));
-        S.view = { k: kk, tx: width / 2 - c.x * kk, ty: height / 2 - c.y * kk, user: true };
-        apply();
+        Z.set({ k: kk, tx: width / 2 - c.x * kk, ty: height / 2 - c.y * kk, user: true });
         return true;
       }
       return false;
@@ -526,6 +487,7 @@
         return true;
       }
       const svg = $map();
+      if (svg && AR.zoomKey(e, Z)) return true;
       if (!svg || document.activeElement !== svg) return false;
       const dirs = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] };
       const ids = [...svg.querySelectorAll('.ar-map-dot')].map((d) => d.dataset.id);
@@ -570,40 +532,14 @@
         $map()?.focus();
         return true;
       }
-      const { width, height } = svg.getBoundingClientRect();
-      if (e.key === '+' || e.key === '=') {
-        zoomAt(ZOOM_STEP, width / 2, height / 2);
-        return true;
-      }
-      if (e.key === '-') {
-        zoomAt(1 / ZOOM_STEP, width / 2, height / 2);
-        return true;
-      }
       return false;
     },
   });
 
+  /** The points' tooltips and the keyboard cursor; pan and zoom are bound by AR.zoom. */
   function bind(svg, ctx) {
-    let drag = null;
-    const threshold = px('map-drag');
-    svg.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0) return;
-      drag = { x: e.clientX, y: e.clientY, tx: S.view.tx, ty: S.view.ty, moved: false };
-    });
     svg.addEventListener('pointermove', (e) => {
-      if (drag) {
-        const dx = e.clientX - drag.x;
-        const dy = e.clientY - drag.y;
-        if (drag.moved || Math.abs(dx) + Math.abs(dy) > threshold) {
-          if (!drag.moved) svg.setPointerCapture(e.pointerId);
-          drag.moved = true;
-          svg.setAttribute('data-dragging', 'true');
-          S.view = { ...S.view, tx: drag.tx + dx, ty: drag.ty + dy, user: true };
-          apply();
-          AR.tooltip.hide();
-          return;
-        }
-      }
+      if (svg.hasAttribute('data-dragging')) return;
       const d = e.target.closest('.ar-map-dot');
       if (!d) return AR.tooltip.hide();
       const r = ctx.asOf.ruleAt(d.dataset.id) || ctx.byId[d.dataset.id];
@@ -613,23 +549,7 @@
         e.clientY,
       );
     });
-    const end = () => {
-      if (drag && drag.moved) S.dragged = true;
-      drag = null;
-      svg.removeAttribute('data-dragging');
-    };
-    svg.addEventListener('pointerup', end);
-    svg.addEventListener('pointercancel', end);
     svg.addEventListener('pointerleave', () => AR.tooltip.hide());
-    svg.addEventListener(
-      'wheel',
-      (e) => {
-        e.preventDefault();
-        const b = svg.getBoundingClientRect();
-        zoomAt(Math.exp(-e.deltaY * WHEEL), e.clientX - b.left, e.clientY - b.top);
-      },
-      { passive: false },
-    );
     svg.addEventListener('blur', () => {
       svg.querySelector('.ar-map-dot[data-kbd]')?.removeAttribute('data-kbd');
       S.kbd = null;

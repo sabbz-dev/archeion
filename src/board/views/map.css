@@ -51,25 +51,25 @@
     stroke-width: var(--ar-map-ring);
     vector-effect: non-scaling-stroke;
   }
-  .ar-map-dot[data-status='active'] {
+  .ar-map-dot[data-rule-status='active'] {
     fill: var(--ar-ok);
     stroke: var(--ar-ok);
   }
-  .ar-map-dot[data-status='decided'] {
+  .ar-map-dot[data-rule-status='decided'] {
     fill: var(--ar-surface);
     stroke: var(--ar-accent);
   }
-  .ar-map-dot[data-status='proposed'] {
+  .ar-map-dot[data-rule-status='proposed'] {
     fill: var(--ar-surface);
     stroke: var(--ar-warn);
     stroke-dasharray: var(--ar-map-dash);
   }
-  .ar-map-dot[data-status='rejected'],
-  .ar-map-dot[data-status='withdrawn'] {
+  .ar-map-dot[data-rule-status='rejected'],
+  .ar-map-dot[data-rule-status='withdrawn'] {
     fill: var(--ar-danger-soft);
     stroke: var(--ar-danger);
   }
-  .ar-map-dot[data-status='superseded'] {
+  .ar-map-dot[data-rule-status='superseded'] {
     fill: var(--ar-faint);
     stroke: var(--ar-faint);
   }
@@ -104,13 +104,6 @@
     fill: var(--ar-muted);
     font-family: var(--ar-font-mono);
     font-weight: var(--ar-weight-regular);
-  }
-  .ar-map-zoom {
-    position: absolute;
-    right: var(--ar-space-5);
-    bottom: var(--ar-space-5);
-    display: flex;
-    gap: var(--ar-space-2);
   }
   .ar-map-table {
     flex: 1;

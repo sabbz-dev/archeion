@@ -133,9 +133,18 @@
     border-color: var(--ar-chip-on-border);
     color: var(--ar-chip-on-fg);
     background: var(--ar-chip-on-bg);
+    box-shadow: 0 var(--ar-hairline) var(--ar-space-1) var(--ar-scrim);
   }
   .ar-chip[aria-pressed='true'] .ar-chip-count {
     color: inherit;
+  }
+  /* A chip that can't be turned on keeps its place and its count, faded, with no hover. */
+  .ar-chip[aria-disabled='true'] {
+    cursor: default;
+    opacity: var(--ar-disabled-opacity);
+  }
+  .ar-chip[aria-disabled='true']:hover {
+    background: var(--ar-chip-bg);
   }
   .ar-chip-count {
     font-family: var(--ar-font-mono);
@@ -945,6 +954,57 @@
   }
   .ar-button:disabled:hover {
     background: var(--ar-surface);
+  }
+
+  /* ZoomControls: icon Buttons floating in a chart's top-left corner (the rule panel opens
+     on the right), stacked like a map's controls. The chart's box is the containing block. */
+  .ar-zoom {
+    position: absolute;
+    top: var(--ar-zoom-inset);
+    left: var(--ar-zoom-inset);
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ar-space-2);
+  }
+  .ar-zoom-button[hidden] {
+    display: none;
+  }
+  .ar-zoom-icon {
+    width: 1lh;
+    height: 1lh;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--ar-chevron-stroke);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* Check: a checkbox and its label on one line, in the accent colour. */
+  .ar-check {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--ar-space-3);
+    cursor: pointer;
+  }
+  .ar-check-box {
+    margin: 0;
+    accent-color: var(--ar-accent);
+    cursor: pointer;
+  }
+  .ar-check[data-disabled] {
+    cursor: default;
+    opacity: var(--ar-disabled-opacity);
+  }
+  .ar-check[data-disabled] .ar-check-box {
+    cursor: default;
+  }
+  .ar-check-label {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--ar-space-2);
+    flex-wrap: wrap;
   }
 
   /* Chevron: a stroked line chevron, in the current colour. */

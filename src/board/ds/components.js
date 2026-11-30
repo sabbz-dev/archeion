@@ -260,6 +260,19 @@
     </div>`;
   };
 
+  /**
+   * Check: a checkbox with its label, the whole row clickable. { label (text or SafeHtml),
+   * checked, disabled, title (on the row, so it shows while disabled too), attrs (on the
+   * input) }.
+   */
+  const Check = ({ label, checked = false, disabled = false, title, attrs: a }) =>
+    html`<label class="ar-check" ${attrs({ title, 'data-disabled': disabled })}
+      ><input type="checkbox" class="ar-check-box" ${attrs({ checked, disabled, ...a })} /><span
+        class="ar-check-label"
+        >${label}</span
+      ></label
+    >`;
+
   /** Kbd: a key, as shown in shortcut lists. */
   const Kbd = ({ key }) => html`<kbd class="ar-kbd">${key}</kbd>`;
 
@@ -557,6 +570,7 @@
     Pager,
     pageList,
     Kbd,
+    Check,
     Chip,
     Card,
     Drawer,

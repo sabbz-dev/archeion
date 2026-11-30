@@ -178,7 +178,7 @@ const inDir = (dir: string, ext: string) => {
 
 /** The design system's files, in order (ADR 0006). The theme's CSS goes right after tokens.css. */
 export const DS_CSS = ['tokens.css', 'base.css', 'layout.css', 'components.css'];
-export const DS_JS = ['html.js', 'components.js', 'chart.js', 'events.js', 'range.js'];
+export const DS_JS = ['html.js', 'components.js', 'chart.js', 'events.js', 'range.js', 'zoom.js'];
 
 /** Every token name a theme's `tokens` section may set, from the page's tokens.css. */
 export function boardTokens(dir: string = BOARD_DIR): Set<string> {

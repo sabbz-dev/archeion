@@ -811,3 +811,54 @@ describe('heat and the strip', () => {
     expect(out).toContain('data-steps="4"');
   });
 });
+
+// --- Pan and zoom (ds/zoom.js) -----------------------------------------------
+
+interface View {
+  k: number;
+  tx: number;
+  ty: number;
+  user?: boolean;
+}
+const isView = (v: unknown): v is View =>
+  isRec(v) && typeof v['k'] === 'number' && typeof v['tx'] === 'number';
+const zoomAt = (v: View, f: number, x: number, y: number, lim: [number, number]): View =>
+  must(fn('zoomAround')(v, f, x, y, lim), isView, 'view');
+
+describe('pan and zoom', () => {
+  it('zooms around a point, which stays where it was on screen', () => {
+    const z = zoomAt({ k: 1, tx: 100, ty: 50 }, 2, 300, 200, [0.5, 8]);
+    expect(z.k).toBe(2);
+    // The world point under (300, 200) before is (200, 150); it is still there.
+    expect(200 * z.k + z.tx).toBe(300);
+    expect(150 * z.k + z.ty).toBe(200);
+    expect(z.user).toBe(true);
+  });
+  it('keeps the zoom within its limits', () => {
+    expect(zoomAt({ k: 4, tx: 0, ty: 0 }, 4, 0, 0, [0.5, 8]).k).toBe(8);
+    expect(zoomAt({ k: 1, tx: 0, ty: 0 }, 0.1, 0, 0, [0.5, 8]).k).toBe(0.5);
+  });
+  it('reaches from half the smaller of fit and readable to 8 times the larger', () => {
+    expect(fn('zoomLimits')(1, 6)).toEqual([0.5, 48]);
+    expect(fn('zoomLimits')(2, 1)).toEqual([0.5, 16]);
+  });
+  it('pans a point to the centre, or only when it is near an edge', () => {
+    const pan = fn('panTo');
+    const v = { k: 2, tx: 0, ty: 0 };
+    // (10, 10) shows at (20, 20); centred in 200 × 100 it shows at (100, 50).
+    const c = must(pan(v, 10, 10, 200, 100), isView, 'view');
+    expect([10 * c.k + c.tx, 10 * c.k + c.ty]).toEqual([100, 50]);
+    // With a margin of 16, (20, 20) is in view and nothing moves; (5, 5) shows at (10, 10).
+    expect(pan(v, 10, 10, 200, 100, 16)).toBe(null);
+    expect(pan(v, 5, 5, 200, 100, 16)).not.toBe(null);
+  });
+  it('ZoomControls hides the centre button until a rule is selected', () => {
+    const off = str(fn('ZoomControls')({ label: 'Zoom' }));
+    expect(off).toContain('role="group" aria-label="Zoom"');
+    for (const z of ['in', 'out', 'fit', 'centre']) expect(off).toContain(`data-zoom="${z}"`);
+    expect(off).toMatch(/data-zoom="centre"[^>]*hidden/);
+    expect(off).toContain('title="Fit all (0)"');
+    const on = str(fn('ZoomControls')({ label: 'Zoom', centre: true }));
+    expect(on).not.toMatch(/data-zoom="centre"[^>]*hidden/);
+  });
+});

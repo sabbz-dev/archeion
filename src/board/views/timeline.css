@@ -176,7 +176,7 @@
       .ar-timeline-mark[data-lit]
     )
     .ar-timeline-mark:not([data-lit]) {
-    opacity: var(--ar-opacity-dim);
+    opacity: var(--ar-faded);
   }
   .ar-timeline-mark:focus-visible {
     outline: var(--ar-rule) solid var(--ar-focus);

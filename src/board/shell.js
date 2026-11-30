@@ -528,6 +528,7 @@ const Rules = (() => {
       ['t', 'On a chart: show it as a table'],
       ['← → ↑ ↓', 'On a focused chart: move between rules or cells'],
       ['Enter', 'On a chart: open what the cursor is on'],
+      ['+ − 0', 'On the Hive and the Map: zoom in, zoom out, fit everything'],
       ['[ ]', 'The range: move its end a step earlier or later'],
       [', .', 'On the Agenda: the earlier or later page (a month, or a set of releases)'],
       [

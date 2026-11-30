@@ -852,7 +852,7 @@ describe('the derived model', () => {
     const capped = deriveLinks(many, { cap: 3, symbols: {} });
     expect(capped.links.filter((l) => l.kind === 'code')).toEqual([]);
     expect(capped.tooCommon.filter((k) => k.kind === 'code')).toEqual([
-      { kind: 'code', key: 'k.ts', rules: 4 },
+      { kind: 'code', key: 'k.ts', rules: 4, ids: ['sup.r0', 'sup.r1', 'sup.r2', 'sup.r3'] },
     ]);
   });
 
@@ -998,7 +998,7 @@ describe('the Sources model', () => {
         }),
       ),
     ];
-    const tooCommon = [{ kind: 'section' as const, key: 'adr/0007#one', rules: 20 }];
+    const tooCommon = [{ kind: 'section' as const, key: 'adr/0007#one', rules: 20, ids: [] }];
     const links = [{ a: 'sup.a', b: 'dur.a', kind: 'related' as const, weight: 1, keys: [] }];
     const adrFiles = [
       { file: '0007-bus.md', hasRules: true },

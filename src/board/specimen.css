@@ -33,4 +33,8 @@
     padding: var(--ar-space-4);
     font-size: var(--ar-text-s);
   }
+  /* ZoomControls float over a chart; here they sit in flow. */
+  .ar-specimen-zoom .ar-zoom {
+    position: static;
+  }
 }
