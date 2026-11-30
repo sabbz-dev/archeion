@@ -176,7 +176,13 @@
     border-bottom: var(--ar-hairline) solid var(--ar-line);
     min-height: var(--ar-bar-row2);
   }
+  /* Every pane that scrolls is positioned, so it is the containing block of anything
+     absolutely positioned inside it (the screen-reader labels beside status marks): that
+     content scrolls and clips with the pane. Otherwise its containing block is the page,
+     and a label far down a pane makes the document taller than the viewport, so the whole
+     shell scrolls. The shell fills the viewport and only its panes scroll. */
   .ar-shell-scroll {
+    position: relative;
     overflow: auto;
     flex: 1;
     min-height: 0;
@@ -394,6 +400,7 @@
     letter-spacing: var(--ar-tracking-tight);
   }
   .ar-shell-col-body {
+    position: relative;
     flex: 1;
     min-height: 0;
     overflow: auto;

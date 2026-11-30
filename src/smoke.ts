@@ -75,6 +75,7 @@ async function main(): Promise<void> {
             await hiveRuns(tab, fail);
             await mapRuns(tab, fail);
             await sourcesRuns(tab, width, fail);
+            await noPageScroll(tab, fail);
           }
           for (const e of errors) failures.push(`${page.name} at ${width}px, ${theme}: ${e}`);
           await tab.close();
@@ -152,6 +153,37 @@ async function shellRuns(tab: Page, width: number, fail: (f: string) => void): P
     await tab.click('#asof-today');
     if (await tab.locator('#asof-today').isVisible()) fail("Back to today didn't return to today");
   }
+}
+
+/**
+ * The shell fills the viewport and only its panes scroll: with every concept open, the rule
+ * panel open and each pane scrolled to its end, the document is never taller than the
+ * window, on any tab.
+ */
+async function noPageScroll(tab: Page, fail: (f: string) => void): Promise<void> {
+  // A short window, so even the small test registry overflows its panes.
+  const size = tab.viewportSize();
+  if (size) await tab.setViewportSize({ width: size.width, height: 480 }); // literal-ok: a short window
+  await tab.keyboard.press('Escape');
+  await tab.keyboard.press('1');
+  const all = tab.locator('[data-act="board-collapse-all"]');
+  if ((await all.textContent())?.includes('Expand')) await all.click();
+  await tab.locator('.ar-card[data-id]').last().click();
+  const views = await tab.$$eval('[data-view]', (bs) =>
+    bs.map((b) => (b instanceof HTMLElement ? (b.dataset['view'] ?? '') : '')),
+  );
+  for (const [i, v] of views.entries()) {
+    await tab.keyboard.press(String(i + 1));
+    const over = await tab.evaluate(() => {
+      for (const el of document.querySelectorAll('#view, .ar-shell-scroll'))
+        el.scrollTop = el.scrollHeight;
+      const doc = document.scrollingElement ?? document.documentElement;
+      return doc.scrollHeight - window.innerHeight;
+    });
+    if (over > 0) fail(`the page itself scrolls by ${over}px on #${v} (only the panes should)`);
+  }
+  await tab.keyboard.press('Escape');
+  if (size) await tab.setViewportSize(size);
 }
 
 /** The Theme dialog: opens from the top bar, shows the brand and the contrast, closes with Escape; the default fonts load. */
