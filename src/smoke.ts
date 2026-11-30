@@ -368,6 +368,23 @@ async function rangeChecks(tab: Page, plain: string, fail: (f: string) => void):
   const kept = await search();
   await tab.click('[data-act="show-timeline"]');
   if ((await search()) !== kept) fail('Show in timeline changed a range that holds the rule');
+
+  // The slider's width comes from the window's alone: wider on a wider screen, and the same
+  // box at each width whether the range is the default or set (buttons and a long readout).
+  const size = tab.viewportSize();
+  const widths: number[] = [];
+  for (const w of [1280, 1920]) {
+    await tab.setViewportSize({ width: w, height: size?.height ?? 900 }); // literal-ok: a window, not a size on the page
+    await tab.goto(plain);
+    const atDefault = await boxOf();
+    await tab.goto(`${plain}${q}`);
+    if ((await boxOf()) !== atDefault)
+      fail(`at ${w}px the range slider's box moved when the range was set`);
+    widths.push((await tab.locator('#range').boundingBox())?.width ?? 0);
+  }
+  if (!((widths[1] ?? 0) > (widths[0] ?? 0)))
+    fail(`the range slider is no wider at 1920px (${widths[1]}) than at 1280px (${widths[0]})`);
+  if (size) await tab.setViewportSize(size);
 }
 
 /** The Theme dialog: opens from the top bar, shows the brand and the contrast, closes with Escape; the default fonts load. */

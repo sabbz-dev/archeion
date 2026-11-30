@@ -143,9 +143,13 @@
     color: var(--ar-muted);
     white-space: nowrap;
   }
-  /* The range slider ends the row, flush with the top row's last control. */
+  /* The range slider ends the row, flush with the top row's last control. Its width comes
+     from the window's alone (a share of it, between two tokens), never from what's beside
+     it, so it changes only when the window is resized and never when the range, the
+     readout or the buttons change. The tabs keep their width; the readout gives way. */
   .ar-shell-asof .ar-range {
-    width: clamp(var(--ar-asof-min), 22vw, var(--ar-asof-max));
+    flex: none;
+    width: clamp(var(--ar-asof-min), var(--ar-asof-share), var(--ar-asof-max));
   }
   /* The row is right-aligned: the readout ("All time", "17 Nov 2026 → today") sits just
      before the slider, one gap from it, and Reset and "N changed", which appear once the range
@@ -160,9 +164,59 @@
     display: none;
   }
   .ar-shell-asof output {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
     font-family: var(--ar-font-mono);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
+  }
+  .ar-shell-asof-acts {
+    flex: none;
+  }
+  /* On a wide screen the top row is three columns: the brand on the left, the tools on the
+     right, and the search centred in the bar between them, at most --ar-search-max wide and
+     narrower when the sides need the room. The second row keeps the tabs at their width and
+     gives the range the rest. */
+  @media (min-width: 761px) {
+    .ar-shell-row:not([data-row]) {
+      display: grid;
+      grid-template-columns: 1fr minmax(0, var(--ar-search-max)) 1fr;
+    }
+    .ar-shell-row:not([data-row]) .ar-shell-search {
+      width: 100%;
+      max-width: none;
+    }
+    .ar-shell-row:not([data-row]) .ar-shell-tools {
+      justify-self: end;
+    }
+    #tabs {
+      flex: none;
+    }
+    .ar-shell-asof {
+      flex: 1;
+      justify-content: flex-end;
+    }
+  }
+  /* At 1180px and below (where the panel covers the page), the tabs, both buttons, the
+     whole readout and the slider no longer fit on one line: the range takes its own line
+     under the tabs, as on a phone, with the buttons and the readout on its left. Above it,
+     a long readout ("Week of … → Week of …") may still be cut short; its title is whole. */
+  @media (min-width: 761px) and (max-width: 1180px) {
+    .ar-shell-row[data-row='2'] {
+      flex-wrap: wrap;
+      gap: 0 var(--ar-space-6);
+    }
+    #tabs {
+      flex-basis: 100%;
+      min-height: var(--ar-bar-row2);
+      border-bottom: var(--ar-hairline) solid var(--ar-border);
+    }
+    .ar-shell-asof {
+      margin-left: 0;
+      flex-basis: 100%;
+      padding-block: var(--ar-space-2);
+    }
   }
 
   /* ---- The body: drawer | column | panel ---- */

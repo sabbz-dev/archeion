@@ -72,8 +72,13 @@
     --ar-panel-cover: 92vw;
     --ar-drawer-cover: 88vw;
     --ar-search-max: 36rem;
-    --ar-asof-min: 8rem;
-    --ar-asof-max: 18rem;
+    /* The range slider's width on a wide screen: a share of the window, between these two.
+       The smallest is reached only at 960px, below 1181px, the narrowest width with the
+       range on one line beside the tabs (shell.css); at 1181px, with both buttons, the slider
+       (354px) and a readout of 193px fit beside the tabs. */
+    --ar-asof-min: 18rem;
+    --ar-asof-share: 30vw;
+    --ar-asof-max: 40rem;
     /* At phone width the range slider's fixed width; the readout takes what's left. */
     --ar-asof-phone: 48vw;
     /* The range slider: its height is the handles' touch target (at least 24px); the track,
