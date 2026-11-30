@@ -296,4 +296,12 @@
     --ar-specimen-ring-radius: 70px;
     --ar-specimen-heat-cell: 30px;
   }
+
+  /* A count pill (Pill's count variant): its tone mixed with the surface, a step stronger than
+     the tone's soft fill, and a fine border in the tone, so it stands out on a sunk (grey)
+     panel. Set on the pill, where its tone is known. */
+  .ar-pill[data-variant='count'] {
+    --ar-count-fill: color-mix(in srgb, var(--ar-tone, var(--ar-muted)) 20%, var(--ar-surface));
+    --ar-count-border: color-mix(in srgb, var(--ar-tone, var(--ar-muted)) 45%, var(--ar-surface));
+  }
 }

@@ -54,6 +54,8 @@
     letter-spacing: 0;
     line-height: var(--ar-leading-tight);
     padding: 0 var(--ar-space-3);
+    background: var(--ar-count-fill);
+    border: var(--ar-hairline) solid var(--ar-count-border);
   }
   .ar-pill[data-variant='code'] {
     font-family: var(--ar-font-mono);
