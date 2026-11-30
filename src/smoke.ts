@@ -132,7 +132,7 @@ async function runPass(browser: Browser, pass: Pass, report: (f: string) => void
           await rangeRuns(tab, page.path, fail);
           await agendaRuns(tab, pass.large, fail);
           await timelineRuns(tab, fail);
-          await hiveRuns(tab, width, fail);
+          await hiveRuns(tab, width, pass.large, fail);
           await mapRuns(tab, width, fail);
           await sourcesRuns(tab, width, fail);
           await jumpRuns(tab, fail);
@@ -846,7 +846,12 @@ async function timelineRuns(tab: Page, fail: (f: string) => void): Promise<void>
  * set the page's height), the keyboard cursor opens a rule, and `t` swaps the
  * plot for its table and back.
  */
-async function hiveRuns(tab: Page, width: number, fail: (f: string) => void): Promise<void> {
+async function hiveRuns(
+  tab: Page,
+  width: number,
+  large: boolean,
+  fail: (f: string) => void,
+): Promise<void> {
   if ((await tab.locator('[data-view="hive"]').count()) === 0) return;
   await tab.click('[data-view="hive"]');
   const plot = tab.locator('#ar-hive-plot svg');
@@ -878,6 +883,9 @@ async function hiveRuns(tab: Page, width: number, fail: (f: string) => void): Pr
   if ((await chipCounts()).join('|') !== counted.join('|'))
     fail(`turning a Hive link kind on or off changed the chips' counts (${counted.join(', ')})`);
   for (const k of ['related', 'code']) await tab.click(`[data-hive-kind="${k}"]`);
+  await hiveColours(tab, fail);
+  await hiveKeys(tab, large, fail);
+  await hiveSelection(tab, fail);
   await tab.locator('#ar-hive-plot').focus();
   await tab.keyboard.press('ArrowRight');
   if ((await tab.locator('.ar-hive-cursor:not([hidden])').count()) !== 1)
@@ -892,6 +900,121 @@ async function hiveRuns(tab: Page, width: number, fail: (f: string) => void): Pr
   await tab.keyboard.press('t');
   if ((await plot.count()) !== 1) fail("t didn't bring the Hive's plot back");
   await zoomRuns(tab, 'hive', width, fail);
+}
+
+/**
+ * The link kinds' colours read on everything they sit on (grill Q12): each chip's swatch
+ * against the chip, on and off, and each drawn link against the plot, at 3:1 or more.
+ */
+async function hiveColours(tab: Page, fail: (f: string) => void): Promise<void> {
+  const low = await tab.evaluate(() => {
+    // oxlint-disable-next-line unicorn/consistent-function-scoping -- it runs in the page, so it must be defined there
+    const rgb = (s: string): number[] | null => {
+      const m = /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)/.exec(s);
+      if (!m || (m[4] !== undefined && Number(m[4]) === 0)) return null;
+      return [m[1], m[2], m[3]].map(Number);
+    };
+    // oxlint-disable-next-line unicorn/consistent-function-scoping -- it runs in the page, so it must be defined there
+    const lum = (c: number[]) => {
+      const [r, g, b] = c.map((v) => {
+        const x = v / 255;
+        return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+    };
+    const ratio = (a: number[], b: number[]) => {
+      const [x, y] = [lum(a), lum(b)].toSorted((p, q) => q - p);
+      return (x! + 0.05) / (y! + 0.05);
+    };
+    /** The first painted background at or above `el`. */
+    const behind = (el: Element | null): number[] | null => {
+      for (let e = el; e; e = e.parentElement) {
+        const c = rgb(getComputedStyle(e).backgroundColor);
+        if (c) return c;
+      }
+      return null;
+    };
+    const out: string[] = [];
+    for (const chip of document.querySelectorAll('[data-hive-kind]')) {
+      const sw = chip.querySelector('.ar-legend-swatch');
+      const c = sw && rgb(getComputedStyle(sw).backgroundColor);
+      const bg = behind(chip);
+      if (c && bg && ratio(c, bg) < 3)
+        out.push(`${chip.getAttribute('data-hive-kind')} chip ${ratio(c, bg).toFixed(2)}:1`);
+    }
+    const plot = behind(document.getElementById('ar-hive-plot'));
+    for (const l of [...document.querySelectorAll('.ar-hive-link')].slice(0, 50)) {
+      const c = rgb(getComputedStyle(l).stroke);
+      if (c && plot && ratio(c, plot) < 3) out.push(`a link ${ratio(c, plot).toFixed(2)}:1`);
+    }
+    return [...new Set(out)];
+  });
+  for (const l of low) fail(`a Hive link colour is below 3:1: ${l}`);
+}
+
+/**
+ * Keys too common to draw (grill Q13–Q14), on the large repo where some are: each listed
+ * key is over the cap among the rules in view, and ticking one draws its links (more
+ * links than before), unticking takes them away again.
+ */
+async function hiveKeys(tab: Page, large: boolean, fail: (f: string) => void): Promise<void> {
+  const boxes = tab.locator('input[data-hive-key]');
+  if ((await boxes.count()) === 0) {
+    if (large) fail('the large repo lists no keys too common to draw on the Hive');
+    return;
+  }
+  const shown = await tab.locator('.ar-hive-dot').count();
+  const over = await tab.$$eval('.ar-hive-key-meta', (els) =>
+    els.map((e) => Number(/(\d+)\s*$/.exec(e.textContent ?? '')?.[1] ?? Number.NaN)),
+  );
+  const cap = Number(
+    /more than (\d+)/.exec((await tab.locator('.ar-hive-note summary').textContent()) ?? '')?.[1],
+  );
+  if (over.some((n) => !(n > cap && n <= shown)))
+    fail(
+      `a key listed as too common has a count that isn't over the cap in view: ${over.join(', ')}`,
+    );
+  const before = await tab.locator('.ar-hive-link').count();
+  await tab.click('.ar-hive-note summary');
+  await boxes.first().check();
+  const after = await tab.locator('.ar-hive-link').count();
+  if (!(after > before)) fail(`ticking a too-common key drew no links (${before} → ${after})`);
+  await boxes.first().uncheck();
+  if ((await tab.locator('.ar-hive-link').count()) !== before)
+    fail("unticking a too-common key didn't take its links away");
+  await tab.click('.ar-hive-note summary');
+}
+
+/**
+ * Selection (grill Q15): a picked dot keeps itself, its links and the rules it links to at
+ * full strength and everything else fades; Escape brings it all back.
+ */
+async function hiveSelection(tab: Page, fail: (f: string) => void): Promise<void> {
+  const dots = tab.locator('.ar-hive-dot');
+  if ((await dots.count()) < 2) return;
+  await dots.first().click({ force: true });
+  const seen = await tab.evaluate(() => {
+    const all = [...document.querySelectorAll('.ar-hive-dot')];
+    // oxlint-disable-next-line unicorn/consistent-function-scoping -- it runs in the page, so it must be defined there
+    const op = (e: Element) => Number(getComputedStyle(e).opacity);
+    return {
+      hotFull: all.filter((d) => d.hasAttribute('data-hot')).every((d) => op(d) === 1),
+      restFaded: all.filter((d) => !d.hasAttribute('data-hot')).every((d) => op(d) < 1),
+      selected: all.filter((d) => d.hasAttribute('data-sel')).length,
+    };
+  });
+  if (seen.selected !== 1 || !seen.hotFull || !seen.restFaded)
+    fail(`selecting a Hive dot didn't fade everything else (${JSON.stringify(seen)})`);
+  // The pointer leaves the plot, so no dot under it is being previewed.
+  await tab.mouse.move(0, 0);
+  await tab.keyboard.press('Escape');
+  const faded = await tab.evaluate(
+    () =>
+      [...document.querySelectorAll('.ar-hive-dot')].filter(
+        (d) => Number(getComputedStyle(d).opacity) < 1,
+      ).length,
+  );
+  if (faded > 0) fail(`after Escape, ${faded} Hive dots stayed faded`);
 }
 
 /** The Map tab: points drawn, the keyboard path into the panel, and the table in its place. */

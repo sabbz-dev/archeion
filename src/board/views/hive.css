@@ -50,6 +50,22 @@
   .ar-hive-note summary {
     cursor: pointer;
   }
+  /* The keys too common to draw: one checkbox each, in columns. */
+  .ar-hive-keys {
+    list-style: none;
+    margin: 0;
+    padding: var(--ar-space-3) 0 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(var(--ar-col-min), 1fr));
+    gap: var(--ar-space-2) var(--ar-space-5);
+    color: var(--ar-fg);
+  }
+  .ar-hive-keys code {
+    overflow-wrap: anywhere;
+  }
+  .ar-hive-key-meta {
+    color: var(--ar-muted);
+  }
   .ar-hive-kinds {
     --ar-gap: var(--ar-space-2);
   }
@@ -136,8 +152,11 @@
     fill: var(--ar-faint);
     stroke: var(--ar-surface);
   }
-  .ar-hive-plot svg[data-focus] .ar-hive-dot {
-    opacity: var(--ar-opacity-dim);
+  /* A selected or hovered rule (or axis) keeps its dots, links and labels at full strength;
+     everything else fades, as on the Timeline. */
+  .ar-hive-plot svg[data-focus] :is(.ar-hive-dot, .ar-hive-changed),
+  .ar-hive-plot svg[data-focus] .ar-hive-label:not([data-hot]) {
+    opacity: var(--ar-faded);
   }
   .ar-hive-plot svg[data-focus] .ar-hive-dot[data-hot] {
     opacity: 1;

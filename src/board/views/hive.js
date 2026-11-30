@@ -37,6 +37,12 @@
   let frame = null;
   /** A rule to bring into view once a pending redraw (the box changed size) is done. */
   let pendingKeep = null;
+  /** Keys too common to draw that the reader asked to see anyway ("kind key"); not saved. */
+  const drawKeys = new Set();
+  /** Whether the list of keys too common to draw is open, and the box last ticked (to refocus). */
+  let noteOpen = false;
+  let lastKey = null;
+  const keyId = (t) => `${t.kind} ${t.key}`;
 
   /** A dot's radius on screen at zoom k: it grows back to its full size as its axis spreads out. */
   const dotAt = (g, c, k) => Math.max(g.dotMin, Math.min(g.dotMax, g.slot[c] * k * 0.42)); // literal-ok: a dot's share of its slot
@@ -59,17 +65,63 @@
   };
   const firstDate = (r) => r.events.reduce((m, e) => (e.date < m ? e.date : m), '9999-12-31');
 
-  /** The visible rules, their axes, and the links across concepts of the kinds turned on. */
+  /**
+   * The links across concepts among the rules in view. `links` are the build's; a key that
+   * more than `cap` rules share is left out of them and listed in `tooCommon` with its
+   * rules, so it is judged again here on the rules in view (`shown`): under the cap, its
+   * links count and draw like any other; over it, it goes in `common` with its count in
+   * view, and its links are added only when `asked` has it ("kind key"), marked `asked`.
+   * A key whose rules in view are all in one concept is skipped: the Hive draws nothing
+   * for it. Pure, for the tests.
+   */
+  function linksInView({ links, tooCommon, kinds, shown, conceptOf, cap, asked }) {
+    const across = links.filter(
+      (l) => shown.has(l.a) && shown.has(l.b) && conceptOf(l.a) !== conceptOf(l.b),
+    );
+    const known = new Set(links.map((l) => `${l.kind} ${l.a} ${l.b}`));
+    const common = [];
+    for (const t of tooCommon) {
+      if (!kinds.includes(t.kind)) continue;
+      const ids = (t.ids || []).filter((id) => shown.has(id)).sort();
+      // A key whose rules in view all sit on one axis has nothing for the Hive to draw.
+      if (new Set(ids.map(conceptOf)).size < 2) continue;
+      const on = asked.has(keyId(t));
+      if (ids.length > cap) common.push({ ...t, inView: ids.length, asked: on });
+      if (ids.length > cap && !on) continue;
+      for (let i = 0; i < ids.length; i++)
+        for (let j = i + 1; j < ids.length; j++) {
+          const [a, b] = [ids[i], ids[j]];
+          const id = `${t.kind} ${a} ${b}`;
+          if (conceptOf(a) === conceptOf(b) || known.has(id)) continue;
+          known.add(id);
+          across.push({ a, b, kind: t.kind, weight: 0, keys: [t.key], asked: on });
+        }
+    }
+    common.sort((x, y) => y.inView - x.inView || x.key.localeCompare(y.key));
+    return { across, common };
+  }
+
+  /**
+   * The visible rules, their axes, and the links across concepts: of the kinds turned on,
+   * plus those of any too-common key the reader asked for (linksInView). Each kind's count
+   * is every link of that kind in view, whether the kind is on or off.
+   */
   function model(ctx) {
     const visible = ctx.rules;
     const shown = new Set(visible.map((r) => r.id));
     const axes = ctx.concepts.filter((c) => visible.some((r) => r.concept === c.id));
-    const conceptOf = (id) => ctx.byId[id].concept;
-    const across = ctx.links.filter(
-      (l) => shown.has(l.a) && shown.has(l.b) && conceptOf(l.a) !== conceptOf(l.b),
-    );
+    const cap = (ctx.config.links && ctx.config.links.cap) || 12; // literal-ok: the config's default links.cap
+    const { across, common } = linksInView({
+      links: ctx.links,
+      tooCommon: ctx.model.tooCommon || [],
+      kinds: ctx.LINK_KINDS.map((k) => k.id),
+      shown,
+      conceptOf: (id) => ctx.byId[id].concept,
+      cap,
+      asked: drawKeys,
+    });
     const on = kindsOf(ctx);
-    const links = across.filter((l) => on.has(l.kind));
+    const links = across.filter((l) => on.has(l.kind) || l.asked);
     const counts = {};
     for (const l of across) counts[l.kind] = (counts[l.kind] || 0) + 1;
     const onAxis = {};
@@ -78,7 +130,7 @@
         .filter((r) => r.concept === c.id)
         .sort((a, b) => firstDate(a).localeCompare(firstDate(b)) || a.id.localeCompare(b.id))
         .map((r) => r.id);
-    return { visible, axes, links, counts, onAxis };
+    return { visible, axes, links, counts, onAxis, common, cap };
   }
 
   /** Geometry for a box `width` by `height`: each axis's angle, each dot's place and size. */
@@ -410,6 +462,7 @@
     key: '3',
     order: 30, // literal-ok: tab order
     fill: true,
+    linksInView,
     head(ctx) {
       const { html } = AR;
       const m = model(ctx);
@@ -442,11 +495,8 @@
       const m = model(ctx);
       ctx.setOrder(m.axes.flatMap((c) => m.onAxis[c.id]));
       if (table) return html`<div class="ar-hive-table">${linksTable(ctx, m)}</div>`;
-      const tooCommon = (ctx.model.tooCommon || []).filter((t) =>
-        ctx.LINK_KINDS.some((k) => k.id === t.kind),
-      );
-      const cap = (ctx.config.links && ctx.config.links.cap) || 12; // literal-ok: the config's default links.cap
       const label = Object.fromEntries(ctx.LINK_KINDS.map((k) => [k.id, k.label]));
+      const slot = Object.fromEntries(kindsList(ctx).map((k) => [k.id, k.slot]));
       return html`<div class="ar-hive-wrap">
           ${AR.ZoomControls({ label: 'Hive zoom', centre: !!(ctx.selected && m.onAxis[ctx.byId[ctx.selected]?.concept]?.includes(ctx.selected)) })}
           <div
@@ -458,25 +508,38 @@
           ></div>
         </div>
         ${
-          tooCommon.length
-            ? html`<details class="ar-hive-note">
-                <summary>
-                  ${tooCommon.length} keys too common to draw (each shared by more than ${cap}
-                  rules)
+          m.common.length
+            ? html`<details class="ar-hive-note" ${AR.attrs({ open: noteOpen })}>
+                <summary data-hive-note>
+                  ${m.common.length} ${m.common.length === 1 ? 'key' : 'keys'} too common to draw
+                  (each shared by more than ${m.cap} rules in view); tick one to draw its links
                 </summary>
-                <p>
-                  ${AR.join(
-                    tooCommon.map(
-                      (t) => html`<code>${t.key}</code> (${label[t.kind]}, ${t.rules})`,
-                    ),
-                    ', ',
+                <ul class="ar-hive-keys">
+                  ${m.common.map(
+                    (t) =>
+                      html`<li>
+                        ${AR.Check({
+                          checked: t.asked,
+                          label: html`<span
+                              class="ar-legend-swatch"
+                              ${AR.attrs({ 'data-slot': slot[t.kind] })}
+                            ></span
+                            ><code>${t.key}</code>
+                            <span class="ar-hive-key-meta">${label[t.kind]}, ${t.inView}</span>`,
+                          attrs: { 'data-hive-key': keyId(t) },
+                        })}
+                      </li>`,
                   )}
-                </p>
+                </ul>
               </details>`
             : ''
         }`;
     },
     mount(ctx) {
+      if (lastKey) {
+        document.querySelector(`input[data-hive-key="${CSS.escape(lastKey)}"]`)?.focus();
+        lastKey = null;
+      }
       drawn = null;
       if (observer) observer.disconnect();
       const box = document.getElementById('ar-hive-plot');
@@ -551,7 +614,8 @@
           const d = e.target.closest('.ar-hive-dot');
           if (d) return trace(ctx, { rule: d.dataset.id });
           const a = e.target.closest('.ar-hive-axis-g, .ar-hive-label');
-          if (a) trace(ctx, { concept: a.dataset.c });
+          // Off a dot or an axis, the trace goes back to the selection.
+          trace(ctx, a ? { concept: a.dataset.c } : undefined);
         });
         svg.addEventListener('pointerleave', () => trace(ctx));
       };
@@ -570,6 +634,19 @@
       if (id) keepInView(id);
     },
     onClick(e, ctx) {
+      if (e.target.closest('[data-hive-note]')) {
+        noteOpen = !e.target.closest('details').open;
+        return true;
+      }
+      const box = e.target.closest('input[data-hive-key]');
+      if (box) {
+        box.checked ? drawKeys.add(box.dataset.hiveKey) : drawKeys.delete(box.dataset.hiveKey);
+        noteOpen = true;
+        lastKey = box.dataset.hiveKey;
+        ctx.render();
+        return true;
+      }
+      if (e.target.closest('.ar-hive-keys')) return true;
       const k = e.target.closest('[data-hive-kind]');
       if (k) {
         const on = kindsOf(ctx);

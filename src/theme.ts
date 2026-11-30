@@ -469,6 +469,18 @@ export const CONTRAST_PAIRS: readonly [string, string, string, number][] = [
   ['chart slot 3 on surface', 'cat-3', 'surface', 3],
   ['chart slot 5 on surface', 'cat-5', 'surface', 3],
   ['chart slot 7 on surface', 'cat-7', 'surface', 3],
+  // The link kinds' colours (slots 1–4) on everything they sit on: a chip on (the surface),
+  // a chip off (sunk) and the Hive's plot (the background).
+  ['chart slot 2 on surface', 'cat-2', 'surface', 3],
+  ['chart slot 4 on surface', 'cat-4', 'surface', 3],
+  ['chart slot 1 on a chip that is off', 'cat-1', 'sunk', 3],
+  ['chart slot 2 on a chip that is off', 'cat-2', 'sunk', 3],
+  ['chart slot 3 on a chip that is off', 'cat-3', 'sunk', 3],
+  ['chart slot 4 on a chip that is off', 'cat-4', 'sunk', 3],
+  ['chart slot 1 on background', 'cat-1', 'bg', 3],
+  ['chart slot 2 on background', 'cat-2', 'bg', 3],
+  ['chart slot 3 on background', 'cat-3', 'bg', 3],
+  ['chart slot 4 on background', 'cat-4', 'bg', 3],
 ];
 
 export interface ContrastResult {

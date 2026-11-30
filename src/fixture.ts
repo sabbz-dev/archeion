@@ -4,6 +4,7 @@
 //
 // Its shape exercises every limit the page has:
 // - 2,000 rules in 8 concepts, with keywords, related rules and code paths;
+//   one code file shared by rules of every concept, too common to draw;
 // - 35 releases: every 4 days from June to September, none in October, v1.0.0
 //   on 31 October, then weekly in November, so By release has a second page and
 //   v1.0.0 holds every October event (about 900);
@@ -117,6 +118,8 @@ function prng(seed: number): () => number {
   };
 }
 
+/** A file every concept's rules name now and then: a code key too common to draw. */
+const SHARED_FILE = 'src/shared/config.ts';
 const DAY = 86_400_000;
 const toDate = (ms: number): string => new Date(ms).toISOString().slice(0, 10);
 const addDays = (d: string, n: number): string => toDate(Date.parse(d) + n * DAY);
@@ -297,6 +300,12 @@ export function writeLargeFixture(dir: string): number {
         const path = `src/${concept}/${noun}.ts`;
         codeFiles.add(path);
         rule.code = [path];
+      }
+      // Every 25th rule of each concept also names one shared file, so a code key is too
+      // common to draw across concepts (the Hive lists it, and draws it on request).
+      if (i % 25 === 0) {
+        codeFiles.add(SHARED_FILE);
+        rule.code = [...(rule.code ?? []), SHARED_FILE];
       }
       if (rand() < 0.1) rule.values = [pick(WHEN)];
       if (i > 0 && rand() < 0.2) rule.related = [rules[Math.floor(rand() * i)]!.id];

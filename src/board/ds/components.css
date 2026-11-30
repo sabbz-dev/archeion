@@ -133,6 +133,7 @@
     border-color: var(--ar-chip-on-border);
     color: var(--ar-chip-on-fg);
     background: var(--ar-chip-on-bg);
+    box-shadow: 0 var(--ar-hairline) var(--ar-space-1) var(--ar-scrim);
   }
   .ar-chip[aria-pressed='true'] .ar-chip-count {
     color: inherit;
@@ -970,6 +971,25 @@
     stroke-width: var(--ar-chevron-stroke);
     stroke-linecap: round;
     stroke-linejoin: round;
+  }
+
+  /* Check: a checkbox and its label on one line, in the accent colour. */
+  .ar-check {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--ar-space-3);
+    cursor: pointer;
+  }
+  .ar-check-box {
+    margin: 0;
+    accent-color: var(--ar-accent);
+    cursor: pointer;
+  }
+  .ar-check-label {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--ar-space-2);
+    flex-wrap: wrap;
   }
 
   /* Chevron: a stroked line chevron, in the current colour. */

@@ -117,6 +117,28 @@ describe('deriving the palette', () => {
     }
   });
 
+  it("keeps the link kinds' colours at 3:1 on a chip on or off and on the plot, for several brands", () => {
+    // The default theme and themes derived from other accents and backgrounds.
+    const brands = [
+      {},
+      { brand: { accent: '#0f766e' } },
+      { brand: { accent: '#b45309', background: '#fafaf7' } },
+      { brand: { accent: '#7c3aed', surface: '#fdfcff' } },
+    ];
+    for (const b of brands) {
+      const { theme } = parse(b);
+      for (const mode of ['light', 'dark'] as const) {
+        const t = derive(theme, mode);
+        for (const i of [1, 2, 3, 4])
+          for (const on of ['surface', 'sunk', 'bg'])
+            expect(
+              contrast(t[`cat-${i}`]!, t[on]!),
+              `${JSON.stringify(b)} ${mode} cat-${i} on ${on}`,
+            ).toBeGreaterThanOrEqual(3);
+      }
+    }
+  });
+
   it('sets the size primitives from density, base size and radius', () => {
     expect(sizes({ ...DEFAULT_THEME.brand, density: 'compact' })['space-4']).toBe('8px');
     expect(sizes({ ...DEFAULT_THEME.brand, density: 'roomy' })['space-4']).toBe('10.4px');
