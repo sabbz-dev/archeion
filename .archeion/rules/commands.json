@@ -677,7 +677,7 @@
   },
   {
     "id": "cmd.config",
-    "statement": "`archeion.json` holds what's particular to a repo: the title, the ADR folder, the ADR number from which `Rules:` lines are required, the other source folders refs can open, the GitHub owner and repo for links, the theme and the link cap.",
+    "statement": "`archeion.json` holds what's particular to a repo: the title, the ADR folder, the ADR number from which `Rules:` lines are required, the other source folders refs can open, the GitHub owner and repo for links, and the link cap.",
     "status": "decided",
     "code": ["src/config.ts"],
     "target": "0.1.0",
@@ -714,6 +714,13 @@
         "date": "2026-11-29",
         "ref": "#18",
         "why": "The config takes sources from this PR."
+      },
+      {
+        "type": "amended",
+        "date": "2026-11-29",
+        "ref": "adr/0006#amended-2026-11-29-themes-and-brand-tokens",
+        "why": "The theme moved to its own file, `theme.json`.",
+        "prev": "`archeion.json` holds what's particular to a repo: the title, the ADR folder, the ADR number from which `Rules:` lines are required, the other source folders refs can open, the GitHub owner and repo for links, the theme and the link cap."
       }
     ]
   },
@@ -1031,6 +1038,20 @@
         "ref": "adr/0007#amended-2026-11-29-the-history-the-check-needs",
         "why": "Without a repository or a first commit there is nothing to pair against; the rest of the check still holds. Built in #17.",
         "prev": "When `state.json` has no commit, `archeion check` skips the pairing with a notice naming `--record`, and runs the rest."
+      }
+    ]
+  },
+  {
+    "id": "cmd.theme-contrast",
+    "statement": "`archeion build` and `archeion check` warn, and never fail, when a theme's text, muted text, accent text, status colours or chart slots fall below WCAG AA against its background or surface in a mode it supports.",
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-29",
+        "ref": "adr/0006#amended-2026-11-29-themes-and-brand-tokens",
+        "why": "A repo's own colours aren't tested unless the tool tests them, and a warning leaves the choice with the repo."
       }
     ]
   }
