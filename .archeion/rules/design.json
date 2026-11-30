@@ -309,7 +309,7 @@
   },
   {
     "id": "ds.tests",
-    "statement": "The design system is tested for WCAG AA contrast in both themes, for the literal ban, with unit tests per component, and with a headless smoke test of every view and the specimen at 2 widths in both themes; there are no pixel snapshots.",
+    "statement": "The design system is tested for WCAG AA contrast in both themes, for the literal ban, with unit tests per component, and with a headless smoke test of every view and the specimen at 1280, 1024 and 400 pixels in both themes, and on a large generated repo at 1280 and 400 pixels in one theme; there are no pixel snapshots.",
     "status": "decided",
     "code": ["src/ds.test.ts", "src/smoke.ts"],
     "target": "0.1.0",
@@ -326,6 +326,13 @@
         "date": "2026-11-28",
         "ref": "isoloop/isoloop#510",
         "why": "In force from the PR that built Archeion's design system, the page shell and the build-time model."
+      },
+      {
+        "type": "amended",
+        "date": "2026-11-30",
+        "ref": "adr/0006#amended-2026-11-30-what-the-smoke-test-covers",
+        "why": "One width per supported tier, and a repo large enough to show what the demo hides.",
+        "prev": "The design system is tested for WCAG AA contrast in both themes, for the literal ban, with unit tests per component, and with a headless smoke test of every view and the specimen at 2 widths in both themes; there are no pixel snapshots."
       }
     ]
   },
@@ -494,6 +501,36 @@
         "date": "2026-11-30",
         "ref": "adr/0006#amended-2026-11-30-a-range-slider",
         "why": "The date arithmetic is tested apart from the page, and the slider is a component like any other, drawn from tokens."
+      }
+    ]
+  },
+  {
+    "id": "ds.control-size",
+    "statement": "A toolbar's controls are one height: Button, Chip, Tabs, and the Pager's steps and page size select; Tabs take the top bar's colour mode selector's size, a `--ar-space-1` inset and `--ar-text-s` items with `--ar-space-1` by `--ar-space-4` padding, and the tab bar keeps its own; the smoke test checks every tab's toolbar against the top bar.",
+    "related": ["ds.components"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-30",
+        "ref": "adr/0006#amended-2026-11-30-one-control-size-and-a-pager",
+        "why": "Toolbars line up across the tabs, and a tab's header is as tall as any other."
+      }
+    ]
+  },
+  {
+    "id": "ds.pager",
+    "statement": "`AR.Pager` steps through pages with a ‹ and a › icon Button around the page's label, its `pages` option lists numbered pages chosen by `AR.pageList` (always 9 slots, 5 when compact, each one width from `--ar-digit` and the largest page's digits) and drops the numbers and steps for a single page, and its `sizes` option adds a native page size select; `--ar-disabled-opacity` fades a step at its end.",
+    "related": ["ds.components", "ds.control-size"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-30",
+        "ref": "adr/0006#amended-2026-11-30-one-control-size-and-a-pager",
+        "why": "One pager for every list that pages, with the slot choice tested apart from the page."
       }
     ]
   }

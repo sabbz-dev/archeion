@@ -874,14 +874,21 @@ The tabs of the page and the links between rules. Prefix `view`.
 | `view.panel-sources` | The rule panel's Sources section lists the ADR sections the rule was decided in, its `code` paths, and the health checks that name it, or "no warnings". |  | decided | target `0.1.0` |
 | `view.board` | The Board shows concepts as collapsible columns, every one collapsed at first and the open ones remembered where the browser allows, laid out as masonry in columns at least 22rem wide; rules are cards, each with its status, its values as code and a "changed since" mark. |  | decided | target `0.1.0` |
 | `view.status-shapes` | Status shows by shape as well as colour: a solid dot for active, a ring for decided, a dashed ring for proposed, a struck mark for rejected or withdrawn, and a square for superseded. |  | decided | target `0.1.0` |
-| `view.agenda` | The Agenda lists the events in the range newest first, grouped by day or by the first release dated on or after them, 200 to a page; grouped by release it lists only the releases in the range, and a release that straddles the start shows only its events in the range, marked "partly in range". |  | decided | target `0.1.0` |
+| `view.agenda` | The Agenda lists the events in the range newest first, grouped by day or by the first release dated on or after them, in a list that fills its column; grouped by release it lists only the releases in the range, and a release that straddles the start shows only its events in the range, marked "partly in range"; a row marks its event type with the Timeline's mark. |  | decided | target `0.1.0` |
+| `view.agenda-groups` | Each Agenda day or release is an accordion with the Board's header (the chevron, the title, its events counted by type with the Timeline's marks and a count badge), all collapsed at first and remembered for each grouping when the browser allows; "Expand all" opens the groups on the page shown and "Collapse all" closes every group. |  | decided | target `0.1.0` |
+| `view.agenda-pages` | By day an Agenda page is one calendar month with events, so at most 31 days; by release it holds at most 31 releases and is labelled by their span, its number in the tooltip. The newest page shows first and stays while it exists, and a pager in the column's heading steps to older pages with ‹ and newer ones with ›. |  | decided | target `0.1.0` |
+| `view.agenda-keys` | `,` steps the Agenda to its older page and `.` to its newer one, and `j` and `k` step through the rules of the events shown, the current page of each open group, without opening a group or changing a page. |  | decided | target `0.1.0` |
+| `view.agenda-group-pages` | An open Agenda group with more than 10 events shows them a page at a time, with a pager under them: numbered pages, always in 9 slots of one width (5 below 760 pixels) so the pager never changes width, then the page size, the span such as "1–25 of 844", and ‹ and ›; a group with one page has no numbers and no steps, and a group's page is kept in memory only. |  | decided | target `0.1.0` |
+| `view.agenda-page-size` | The Agenda's page size is 10, 25, 50 or 100 events, 25 by default, one for the whole Agenda and remembered when the browser allows; changing it takes each group to the page that holds the first event it was showing. |  | decided | target `0.1.0` |
 | `view.map` | The Map draws every rule as a point and each concept as a region placed near the concepts it links to most, with its most connected rules at its centre, laid out once from every rule so filters never move a point; it pans, zooms, goes to a region by name, and arrow keys move to the nearest rule. |  | decided | target `0.1.0` |
 | `view.link-defaults` | The Hive starts with `related`, same-ADR-section and shared-symbol links on and shared-`code` links off, remembered under a new key; the Map starts with `related` and same-ADR-section links on; the reader turns each kind on and off. |  | decided | target `0.1.0` |
 | `view.as-of-steps` | The As of slider steps over the days that have events; `[` and `]` step it, and "Back to today" shows whenever it isn't today. |  | superseded |  |
 | `view.keys` | Keys: `1` to `6` choose a tab, `/` searches, `j` and `k` step through rules, `f` opens or minimises the drawer, `t` switches a chart to its table, Escape closes the panel and `?` lists every key; a tab names its key in its tooltip and `aria-keyshortcuts`, with no hint drawn beside its label. |  | decided | target `0.1.0` |
 | `view.chart-tables` | Every chart, Hive, Map and Timeline, has a keyboard path and a table that shows the same data. |  | decided | target `0.1.0` |
 | `view.breakpoints` | Below 1180 pixels the rule panel covers the page, and below 760 pixels the drawer opens over the page behind a scrim. |  | decided | target `0.1.0` |
-| `view.scale` | The page stays responsive at 2,000 rules, and its colours meet WCAG AA in every theme and mode Archeion ships. |  | decided | target `0.1.0` |
+| `view.scale` | The page stays responsive at 2,000 rules; its colours meet WCAG AA in every theme and mode Archeion ships, and its layout reflows down to 400 pixels, a 1280-pixel screen at 320% zoom. |  | decided | target `0.1.0` |
+| `view.widths` | The page has three tiers of width: from 1180 pixels, the designed layout, polished; from 760 to 1180, fully usable with nothing hidden; below 760, down to a floor of 400 pixels, it reads and works, with no sideways scroll and every function reachable, while toolbars may wrap and a graph may fall back to its table. |  | decided | target `0.1.0` |
+| `view.scale-repo` | The smoke test also runs, at 1280 and 400 pixels in one colour mode, on a large repo that `pnpm fixture:large <dir>` generates when it runs: about 2,000 rules, at least 33 releases, one release with about 900 events, and at least 3 months, one with an event on every day; the demo fixture stays small and written by hand. |  | decided | target `0.1.0` |
 | `view.theme-dialog` | The page has a read-only theme dialog, opened from the top bar, that lists each brand token with its value and source, the dark colours as derived or set, the names of token overrides, and the contrast results in each mode. |  | decided | target `0.1.0` |
 | `view.six-tabs` | The page has six tabs, routed by the URL's hash: Board, Agenda, Hive, Map, Timeline and Sources, and one tab fills the main column at a time. | `6 tabs` | decided | target `0.1.0` |
 | `view.sources-tab` | The Sources tab holds the views of the whole registry, switched in its heading: Keywords, the keyword map; ADRs, a Sankey of the rules each ADR gives each concept; and Code, a treemap of the cited paths; each with a table in place of the old keyword Glossary and "Most cited" table. |  | decided | target `0.1.0` |
@@ -1140,13 +1147,59 @@ History:
 
 ### `view.agenda`
 
-- **Why:** The Agenda follows the range like every other tab, and a release cut by the start says so.
+- **Why:** Pages a reader can name replace 200 events and "Show more", in a list as wide as the Board.
 
 History:
 
 - 2026-11-29 · decided · [ADR 0008 · 7. Agenda](../../docs/adr/0008-the-page.md#7-agenda) · The Agenda idea is kept: what happened, in order.
 - 2026-11-29 · clarified · [ADR 0008 · Clarified 2026-11-29: Agenda, as built](../../docs/adr/0008-the-page.md#clarified-2026-11-29-agenda-as-built) · The page size and how events fall into releases, settled while building it. Before: The Agenda lists events newest first, grouped by day or by release, in pages, and stops at the As of date when it's in the past.
 - 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · The Agenda follows the range like every other tab, and a release cut by the start says so. Before: The Agenda lists events newest first, grouped by day or by the first release dated on or after them, 200 to a page, and stops at the As of date when it's in the past.
+- 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: the Agenda's groups, pages and pagers](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-agendas-groups-pages-and-pagers) · Pages a reader can name replace 200 events and "Show more", in a list as wide as the Board. Before: The Agenda lists the events in the range newest first, grouped by day or by the first release dated on or after them, 200 to a page; grouped by release it lists only the releases in the range, and a release that straddles the start shows only its events in the range, marked "partly in range".
+
+### `view.agenda-groups`
+
+- **Related:** `view.agenda`, `view.board-headers`
+- **Why:** A month or a release reads at a glance, and a reader opens only what they need.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the Agenda's groups, pages and pagers](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-agendas-groups-pages-and-pagers) · A month or a release reads at a glance, and a reader opens only what they need.
+
+### `view.agenda-pages`
+
+- **Related:** `view.agenda`
+- **Why:** A page a reader can name, and never more than 31 groups, however long the history.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the Agenda's groups, pages and pagers](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-agendas-groups-pages-and-pagers) · A page a reader can name, and never more than 31 groups, however long the history.
+
+### `view.agenda-keys`
+
+- **Related:** `view.keys`, `view.agenda-pages`
+- **Why:** `[` and `]` belong to As of, so the pages take the keys beside them.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the Agenda's groups, pages and pagers](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-agendas-groups-pages-and-pagers) · `[` and `]` belong to As of, so the pages take the keys beside them.
+
+### `view.agenda-group-pages`
+
+- **Related:** `view.agenda-pages`, `ds.pager`
+- **Why:** One release can hold hundreds of events; a fixed pager keeps its controls under the pointer.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the Agenda's groups, pages and pagers](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-agendas-groups-pages-and-pagers) · One release can hold hundreds of events; a fixed pager keeps its controls under the pointer.
+
+### `view.agenda-page-size`
+
+- **Related:** `view.agenda-group-pages`
+- **Why:** Readers scan or read; the size is theirs, and changing it keeps their place.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the Agenda's groups, pages and pagers](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-agendas-groups-pages-and-pagers) · Readers scan or read; the size is theirs, and changing it keeps their place.
 
 ### `view.map`
 
@@ -1204,11 +1257,30 @@ History:
 
 ### `view.scale`
 
-- **Why:** Planned for 0.4.0 and brought into the redesign, since adding them later means reworking it.
+- **Why:** AA is made precise: the layout's floor is 400 pixels, not WCAG 1.4.10's 320.
 
 History:
 
 - 2026-11-29 · decided · [ADR 0008 · 14. Narrow screens and size](../../docs/adr/0008-the-page.md#14-narrow-screens-and-size) · Planned for 0.4.0 and brought into the redesign, since adding them later means reworking it.
+- 2026-11-30 · clarified · [ADR 0008 · Amended 2026-11-30: supported widths and testing at scale](../../docs/adr/0008-the-page.md#amended-2026-11-30-supported-widths-and-testing-at-scale) · AA is made precise: the layout's floor is 400 pixels, not WCAG 1.4.10's 320. Before: The page stays responsive at 2,000 rules, and its colours meet WCAG AA in every theme and mode Archeion ships.
+
+### `view.widths`
+
+- **Related:** `view.breakpoints`, `view.scale`
+- **Why:** Most readers sit at a desk; a linked rule opened on a phone, and a zoomed desktop, must still work.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: supported widths and testing at scale](../../docs/adr/0008-the-page.md#amended-2026-11-30-supported-widths-and-testing-at-scale) · Most readers sit at a desk; a linked rule opened on a phone, and a zoomed desktop, must still work.
+
+### `view.scale-repo`
+
+- **Related:** `view.scale`, `ds.tests`
+- **Why:** The demo fixture is too small to show paging, crowding or slowness; fixed numbers keep the runs comparable.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: supported widths and testing at scale](../../docs/adr/0008-the-page.md#amended-2026-11-30-supported-widths-and-testing-at-scale) · The demo fixture is too small to show paging, crowding or slowness; fixed numbers keep the runs comparable.
 
 ### `view.theme-dialog`
 
@@ -1457,7 +1529,7 @@ Tokens, components, layout, type and charts behind the page. Prefix `ds`.
 | `ds.css-layers` | CSS uses `@layer` (reset, tokens, base, layout, components, views), each class is prefixed with its owner, a component or a view, and there are no utility classes. |  | decided | target `0.1.0` |
 | `ds.prefix` | Tokens use the prefix `--ar-` and classes `.ar-`, from Archeion's name. | `--ar-`, `ar-` | decided | target `0.1.0` |
 | `ds.specimen` | `archeion build --specimen` writes a page with every token, type step, layout primitive, component and chart part. |  | decided | target `0.1.0` |
-| `ds.tests` | The design system is tested for WCAG AA contrast in both themes, for the literal ban, with unit tests per component, and with a headless smoke test of every view and the specimen at 2 widths in both themes; there are no pixel snapshots. |  | decided | target `0.1.0` |
+| `ds.tests` | The design system is tested for WCAG AA contrast in both themes, for the literal ban, with unit tests per component, and with a headless smoke test of every view and the specimen at 1280, 1024 and 400 pixels in both themes, and on a large generated repo at 1280 and 400 pixels in one theme; there are no pixel snapshots. |  | decided | target `0.1.0` |
 | `ds.theme-file` | A repo's theme is `.archeion/theme.json`, JSON only and optional, merged key by key over the default theme shipped in the package; CSS theme files and the `theme` key in `archeion.json` are removed. |  | decided | target `0.1.0` |
 | `ds.theme-sections` | `theme.json` has four sections: `brand` (light brand tokens), `dark` (optional dark brand tokens), `modes` (the modes it supports) and `tokens` (any semantic or component token by name); `archeion check` fails on an unknown key or an invalid value. |  | decided | target `0.1.0` |
 | `ds.brand-tokens` | A theme sets 15 brand tokens: background, surface, text, muted text, border, accent, accent text, success, warning, danger, sans font, mono font, base font size, radius and density; every other token is derived from them. |  | decided | target `0.1.0` |
@@ -1469,6 +1541,8 @@ Tokens, components, layout, type and charts behind the page. Prefix `ds`.
 | `ds.disclosure` | `Chevron` is the one stroked line chevron for every disclosure and collapse control, and `Disclose` places it in a button with `aria-expanded`, pointing right when closed and down when open, centred on the header's capitals; its size is `--ar-icon-m`, 20 pixels. |  | decided | target `0.1.0` |
 | `ds.count-pill` | Pill's `count` variant shows a number in its tone's fill with a fine border of the same tone, in the UI font with figures of one width; its fill and border are tokens set on the pill, so they follow its tone. |  | decided | target `0.1.0` |
 | `ds.range-slider` | `AR.range` is the range's date arithmetic with no DOM (the bucketed axis, picking and snapping, stepping, the readout's labels and the URL), and `AR.RangeSlider` draws a two-handle slider in a rail inset by half its touch target, with release ticks in the release green and a histogram whose bars are the square root of their share of the busiest bucket, sized by the `--ar-range-*` and `--ar-asof-*` tokens. |  | decided | target `0.1.0` |
+| `ds.control-size` | A toolbar's controls are one height: Button, Chip, Tabs, and the Pager's steps and page size select; Tabs take the top bar's colour mode selector's size, a `--ar-space-1` inset and `--ar-text-s` items with `--ar-space-1` by `--ar-space-4` padding, and the tab bar keeps its own; the smoke test checks every tab's toolbar against the top bar. |  | decided | target `0.1.0` |
+| `ds.pager` | `AR.Pager` steps through pages with a ‹ and a › icon Button around the page's label, its `pages` option lists numbered pages chosen by `AR.pageList` (always 9 slots, 5 when compact, each one width from `--ar-digit` and the largest page's digits) and drops the numbers and steps for a single page, and its `sizes` option adds a native page size select; `--ar-disabled-opacity` fades a step at its end. |  | decided | target `0.1.0` |
 
 ### `ds.tokens`
 
@@ -1603,12 +1677,13 @@ History:
 
 - **Code:** `src/ds.test.ts`, `src/smoke.ts`
 - **Related:** `ds.literal-ban`, `ds.specimen`
-- **Why:** These catch what breaks in practice (unreadable colours, drift, broken markup, overflow, errors) without snapshots that fail on every intended change.
+- **Why:** One width per supported tier, and a repo large enough to show what the demo hides.
 
 History:
 
 - 2026-11-28 · decided · [ADR 0006 · 9. Specimen and tests](../../docs/adr/0006-design-system.md#9-specimen-and-tests) · These catch what breaks in practice (unreadable colours, drift, broken markup, overflow, errors) without snapshots that fail on every intended change.
 - 2026-11-28 · built · [isoloop/isoloop#510](https://github.com/isoloop/isoloop/issues/510) · In force from the PR that built Archeion's design system, the page shell and the build-time model.
+- 2026-11-30 · amended · [ADR 0006 · Amended 2026-11-30: what the smoke test covers](../../docs/adr/0006-design-system.md#amended-2026-11-30-what-the-smoke-test-covers) · One width per supported tier, and a repo large enough to show what the demo hides. Before: The design system is tested for WCAG AA contrast in both themes, for the literal ban, with unit tests per component, and with a headless smoke test of every view and the specimen at 2 widths in both themes; there are no pixel snapshots.
 
 ### `ds.theme-file`
 
@@ -1705,3 +1780,21 @@ History:
 History:
 
 - 2026-11-30 · decided · [ADR 0006 · Amended 2026-11-30: a range slider](../../docs/adr/0006-design-system.md#amended-2026-11-30-a-range-slider) · The date arithmetic is tested apart from the page, and the slider is a component like any other, drawn from tokens.
+
+### `ds.control-size`
+
+- **Related:** `ds.components`
+- **Why:** Toolbars line up across the tabs, and a tab's header is as tall as any other.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0006 · Amended 2026-11-30: one control size and a pager](../../docs/adr/0006-design-system.md#amended-2026-11-30-one-control-size-and-a-pager) · Toolbars line up across the tabs, and a tab's header is as tall as any other.
+
+### `ds.pager`
+
+- **Related:** `ds.components`, `ds.control-size`
+- **Why:** One pager for every list that pages, with the slot choice tested apart from the page.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0006 · Amended 2026-11-30: one control size and a pager](../../docs/adr/0006-design-system.md#amended-2026-11-30-one-control-size-and-a-pager) · One pager for every list that pages, with the slot choice tested apart from the page.
