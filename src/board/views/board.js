@@ -2,7 +2,7 @@
 // redesign). Each concept's column collapses. Cards show the status by shape and
 // colour, "changed since" while As of shows an earlier day, the values as code, and
 // the latest event. Selecting a card opens the rule panel. Every column starts
-// collapsed; the header counts the shown rules by status.
+// collapsed; each concept's header counts its shown rules by status.
 (() => {
   /** The concepts whose columns are open; kept in memory, and remembered where the browser allows. */
   let opened = null;
@@ -53,25 +53,8 @@
     key: '1',
     order: 10, // literal-ok: tab order
     head(ctx) {
-      const { html } = AR;
       const open = openSet(ctx);
-      const rules = ctx.rules;
-      const total = ctx.asOf.on
-        ? `${rules.length} rules as of ${ctx.fmtLong(ctx.asOf.point.date)}`
-        : `${rules.length} rules in ${new Set(rules.map((r) => r.concept)).size} concepts`;
-      const counts = ctx.STATUSES.map((s) => [
-        s,
-        rules.filter((r) => r.status === s).length,
-      ]).filter(([, n]) => n);
       return {
-        sub: html`${total}<span class="ar-board-counts"
-            >${counts.map(
-              ([s, n]) =>
-                html`<span class="ar-board-count" title="${ctx.STATUS[s]}"
-                  >${ctx.statusMark(s, true)}<b>${n}</b></span
-                >`,
-            )}</span
-          >`,
         controls: AR.Button({
           label: open.size ? 'Collapse all' : 'Expand all',
           attrs: { 'data-act': 'board-collapse-all' },
@@ -122,6 +105,18 @@
           ],
         });
       };
+      /** A concept's shown rules counted by status: a mark and a count for each status present. */
+      const byStatus = (rs) =>
+        html`<span class="ar-board-counts"
+          >${ctx.STATUSES.map((s) => [s, rs.filter((r) => r.status === s).length])
+            .filter(([, n]) => n)
+            .map(
+              ([s, n]) =>
+                html`<span class="ar-board-count" title="${n} ${s}"
+                  >${ctx.statusMark(s)}${n}</span
+                >`,
+            )}</span
+        >`;
       const columns = ctx.concepts
         .map((c) => ({ c, rs: rules.filter((r) => r.concept === c.id) }))
         .filter((x) => x.rs.length);
@@ -137,8 +132,11 @@
               data-collapse="${c.id}"
               aria-expanded="${String(open)}"
             >
-              <span class="ar-board-chev" aria-hidden="true">▸</span><b>${c.name}</b
-              ><span class="ar-board-n">${rs.length}</span>
+              <span class="ar-board-chev" aria-hidden="true"
+                ><svg viewBox="0 0 16 16"><path d="M5.5 3.5 12 8l-6.5 4.5z" /></svg></span
+              ><b class="ar-board-name">${c.name}</b>${byStatus(rs)}<span class="ar-board-n"
+                >${rs.length}</span
+              >
               <span class="ar-board-desc">${c.description}</span>
             </button>
             ${open ? html`<div class="ar-board-cards">${rs.map(card)}</div>` : ''}

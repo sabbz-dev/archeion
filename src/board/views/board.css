@@ -30,20 +30,33 @@
   .ar-board-head {
     width: 100%;
     display: grid;
-    grid-template-columns: auto 1fr auto;
-    gap: var(--ar-space-4);
-    align-items: baseline;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    gap: var(--ar-space-2) var(--ar-space-4);
+    align-items: center;
     background: none;
     border: 0;
     cursor: pointer;
     text-align: left;
     padding: var(--ar-space-2) var(--ar-space-4) var(--ar-space-4);
   }
+  /* The chevron's box is the title's line box, and the triangle is drawn centred in it (a text
+     glyph sits low in its em box), so it centres on the title open or closed. */
   .ar-board-chev {
     color: var(--ar-muted);
     font-size: var(--ar-chevron);
     line-height: 1;
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: calc(var(--ar-text-m) * var(--ar-leading));
+  }
+  .ar-board-chev svg {
+    width: var(--ar-chevron);
+    height: var(--ar-chevron);
+    fill: currentColor;
+    stroke: currentColor;
+    stroke-width: var(--ar-symbol-stroke);
+    stroke-linejoin: round;
     transition: transform var(--ar-duration);
   }
   .ar-board-head[aria-expanded='true'] .ar-board-chev {
@@ -52,22 +65,25 @@
   .ar-board-head:hover .ar-board-chev {
     color: var(--ar-fg);
   }
+  .ar-board-name {
+    line-height: var(--ar-leading);
+  }
   .ar-board-counts {
     display: inline-flex;
     flex-wrap: wrap;
-    gap: var(--ar-space-2) var(--ar-space-5);
-    margin-left: var(--ar-space-5);
-    vertical-align: middle;
+    justify-content: flex-end;
+    gap: var(--ar-space-1) var(--ar-space-4);
+    font-family: var(--ar-font-mono);
+    font-size: var(--ar-text-s);
+    color: var(--ar-muted);
+    /* A hairline between the breakdown and the concept's total, so "● 18 | 18" doesn't read as one number twice. */
+    padding-right: var(--ar-space-4);
+    border-right: var(--ar-hairline) solid var(--ar-line);
   }
   .ar-board-count {
     display: inline-flex;
     align-items: center;
     gap: var(--ar-space-2);
-  }
-  .ar-board-count b {
-    font-family: var(--ar-font-mono);
-    font-weight: var(--ar-weight-regular);
-    color: var(--ar-fg);
   }
   .ar-board-n {
     font-family: var(--ar-font-mono);
@@ -75,7 +91,7 @@
     color: var(--ar-muted);
   }
   .ar-board-desc {
-    grid-column: 2 / 4;
+    grid-column: 2 / -1;
     color: var(--ar-muted);
     font-size: var(--ar-text-s);
     line-height: var(--ar-leading-tight);
