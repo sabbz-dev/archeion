@@ -1,23 +1,26 @@
 /* Components. Each class is prefixed with its component (.ar-<component>), reads
    only semantic and component tokens, and sets no outer margin. */
 @layer components {
-  /* Tabs: a row of tab or radio buttons. */
+  /* Tabs: a row of tab or radio buttons. A segmented control: the same height as a
+     Button and a Chip (one control size for every toolbar: the inset and the item's
+     padding together match a Button's padding), so toolbars line up. */
   .ar-tabs {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--ar-space-2);
+    gap: var(--ar-space-1);
     background: var(--ar-tabs-bg);
-    padding: var(--ar-space-2);
+    padding: var(--ar-space-1);
     border-radius: var(--ar-radius-l);
     border: var(--ar-hairline) solid var(--ar-tabs-border);
   }
   .ar-tabs-item {
-    font-size: var(--ar-text-m);
+    font-size: var(--ar-text-s);
     font-weight: var(--ar-weight-medium);
+    white-space: nowrap;
     border: 0;
     background: none;
     color: var(--ar-muted);
-    padding: var(--ar-space-3) var(--ar-space-6);
+    padding: var(--ar-space-1) var(--ar-space-4);
     border-radius: var(--ar-radius-m);
     cursor: pointer;
   }
@@ -738,6 +741,7 @@
     scrollbar-width: none;
   }
   .ar-tabs[data-variant='line'] .ar-tabs-item {
+    font-size: var(--ar-text-m);
     border-radius: 0;
     border-bottom: var(--ar-rule) solid transparent;
     padding: 0;

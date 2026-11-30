@@ -1,40 +1,77 @@
-/* The Agenda: events newest first, by day or by release. Tokens only. */
+/* The Agenda: events newest first, by day or by release, each group an accordion.
+   The list fills the column like the Board; only an event's text keeps a reading
+   measure. Tokens only. */
 @layer views {
   .ar-agenda {
-    max-width: var(--ar-agenda-max);
     padding-bottom: var(--ar-space-6);
   }
   .ar-agenda-head {
     position: sticky;
     top: 0;
     z-index: 1;
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: var(--ar-space-4);
     margin: 0;
-    padding: var(--ar-space-3) var(--ar-space-6);
-    font-size: var(--ar-text-s);
-    font-weight: var(--ar-weight-bold);
+    font: inherit;
     background: var(--ar-bg);
     border-bottom: var(--ar-hairline) solid var(--ar-line);
   }
-  .ar-agenda-when {
-    margin-left: var(--ar-space-4);
-    color: var(--ar-muted);
-    font-weight: var(--ar-weight-regular);
+  /* The group's header: the chevron, the day or release, its events counted by type, and
+     a count badge, on the title's baseline, as the Board's concept headers. */
+  .ar-agenda-toggle {
+    width: 100%;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    gap: var(--ar-space-2) var(--ar-space-4);
+    align-items: baseline;
+    padding: var(--ar-space-3) var(--ar-space-6);
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    background: none;
+    border: 0;
+    cursor: pointer;
   }
+  .ar-agenda-toggle:hover {
+    background: var(--ar-hover);
+  }
+  .ar-agenda-toggle:focus-visible {
+    outline: var(--ar-rule) solid var(--ar-accent);
+    outline-offset: calc(-1 * var(--ar-rule));
+  }
+  .ar-agenda-name {
+    min-width: 0;
+    line-height: var(--ar-leading);
+  }
+  .ar-agenda-title {
+    font-weight: var(--ar-weight-bold);
+  }
+  .ar-agenda-when,
   .ar-agenda-partly {
     margin-left: var(--ar-space-4);
     color: var(--ar-muted);
-    font-weight: var(--ar-weight-regular);
+    font-size: var(--ar-text-s);
+  }
+  .ar-agenda-partly {
     font-style: italic;
   }
-  .ar-agenda-n {
+  .ar-agenda-counts {
+    display: inline-flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--ar-space-1) var(--ar-space-4);
+    font-size: var(--ar-text-s);
+    font-variant-numeric: tabular-nums;
     color: var(--ar-muted);
-    font-family: var(--ar-font-mono);
-    font-weight: var(--ar-weight-regular);
-    white-space: nowrap;
+  }
+  /* Each icon sits on the digits' baseline, lifted so its centre meets their middle. */
+  .ar-agenda-count {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--ar-space-2);
+  }
+  .ar-agenda-count .ar-symbol-icon,
+  .ar-agenda-type .ar-symbol-icon {
+    translate: 0 calc((var(--ar-marker) - var(--ar-cap)) / 2);
   }
   .ar-agenda-row {
     display: grid;
@@ -63,16 +100,9 @@
   }
   .ar-agenda-type {
     display: flex;
-    align-items: center;
+    align-items: baseline;
     gap: var(--ar-space-3);
     min-width: 0;
-  }
-  .ar-agenda-fam {
-    flex: none;
-    width: var(--ar-mark);
-    height: var(--ar-mark);
-    border-radius: var(--ar-radius-s);
-    background: var(--ar-tone, var(--ar-muted));
   }
   .ar-agenda-what {
     display: grid;
@@ -101,6 +131,7 @@
     margin-left: auto;
   }
   .ar-agenda-why {
+    max-width: var(--ar-measure);
     color: var(--ar-muted);
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -123,9 +154,17 @@
     background: var(--ar-hover);
   }
   @media (max-width: 760px) {
-    .ar-agenda-head,
+    .ar-agenda-toggle,
     .ar-agenda-row {
       padding-inline: var(--ar-space-4);
+    }
+    .ar-agenda-toggle {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+    .ar-agenda-counts {
+      grid-column: 2 / -1;
+      grid-row: 2;
+      justify-content: flex-start;
     }
     .ar-agenda-row {
       grid-template-columns: minmax(0, 1fr);

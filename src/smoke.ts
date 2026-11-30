@@ -68,6 +68,7 @@ async function main(): Promise<void> {
           if (!page.specimen) {
             const fail = (f: string) => failures.push(`${page.name} at ${width}px, ${theme}: ${f}`);
             await shellRuns(tab, width, fail);
+            await controlRuns(tab, fail);
             await themeRuns(tab, fail);
             await changesRuns(tab, fail);
             await rangeRuns(tab, page.path, fail);
@@ -95,6 +96,34 @@ async function main(): Promise<void> {
 }
 
 /** The shell's own parts: the rule panel, the filter drawer and As of. */
+/**
+ * One control size: every tab's toolbar controls (Tabs, Buttons, Chips) are as tall as
+ * the top bar's colour mode selector (or, where it's hidden, as each other), so the
+ * toolbars line up.
+ */
+async function controlRuns(tab: Page, fail: (f: string) => void): Promise<void> {
+  let size = await tab.evaluate(
+    () => document.querySelector('.ar-shell-tools .ar-tabs')?.getBoundingClientRect().height || 0,
+  );
+  if (!size) {
+    await tab.click('[data-view="board"]');
+    size = await tab.$eval('#col-head .ar-button', (el) => el.getBoundingClientRect().height);
+  }
+  for (const v of await tab.$$eval('[data-view]', (els) => els.map((e) => e.dataset.view))) {
+    await tab.click(`[data-view="${v}"]`);
+    const off = await tab.$$eval(
+      '#col-head .ar-tabs, #col-head .ar-button, #col-head .ar-chip',
+      (els, h) =>
+        els
+          .map((e) => [e.className, e.getBoundingClientRect().height] as const)
+          .filter(([, x]) => Math.abs(x - h) > 0.5)
+          .map(([c, x]) => `${c} ${x}px`),
+      size,
+    );
+    if (off.length) fail(`#${v}'s toolbar controls aren't ${size}px tall: ${off.join(', ')}`);
+  }
+}
+
 async function shellRuns(tab: Page, width: number, fail: (f: string) => void): Promise<void> {
   await tab.click('[data-view="board"]');
   if ((await tab.locator('.ar-card[data-id]').count()) !== 0)
@@ -439,15 +468,31 @@ async function changesRuns(tab: Page, fail: (f: string) => void): Promise<void> 
     fail("Reset didn't return the range to its default");
 }
 
-/** The Agenda: rows, grouping by release, a row opening the panel, and j stepping to a rule. */
+/**
+ * The Agenda: the list fills its column, groups start collapsed, a group's header opens
+ * and closes it (remembered across groupings), grouping by release, a row opening the
+ * panel, and j stepping to a rule.
+ */
 async function agendaRuns(tab: Page, fail: (f: string) => void): Promise<void> {
   await tab.click('[data-view="agenda"]');
+  const heads = tab.locator('.ar-agenda-toggle');
   const rows = tab.locator('.ar-agenda-row');
-  if ((await rows.count()) === 0) return fail('the Agenda has no events');
+  if ((await heads.count()) === 0) return fail('the Agenda has no groups');
+  if ((await rows.count()) !== 0) fail('an Agenda group starts expanded');
+  const narrow = await tab.evaluate(() => {
+    const list = document.querySelector('.ar-agenda');
+    const view = document.getElementById('view');
+    return list && view ? view.clientWidth - list.getBoundingClientRect().width : 0;
+  });
+  if (narrow > 1) fail(`the Agenda is ${narrow}px narrower than its column`);
+  await heads.first().click();
+  if ((await heads.first().getAttribute('aria-expanded')) !== 'true')
+    fail("an Agenda group's header didn't open it");
+  if ((await rows.count()) === 0) return fail('an open Agenda group shows no events');
   await tab.click('[data-g="release"]');
-  if ((await tab.locator('.ar-agenda-head').count()) === 0)
-    fail('the Agenda has no release groups');
+  if ((await heads.count()) === 0) fail('the Agenda has no release groups');
   await tab.click('[data-g="day"]');
+  if ((await rows.count()) === 0) fail('the Agenda forgot its open group');
   await rows.first().click();
   if (await tab.locator('#panel').isHidden()) fail("an Agenda row didn't open the rule panel");
   await tab.keyboard.press('Escape');
@@ -455,6 +500,8 @@ async function agendaRuns(tab: Page, fail: (f: string) => void): Promise<void> {
   if ((await tab.locator('.ar-agenda-row[aria-current="true"]').count()) === 0)
     fail("j didn't select a rule in the Agenda");
   await tab.keyboard.press('Escape');
+  await heads.first().click();
+  if ((await rows.count()) !== 0) fail("an Agenda group's header didn't close it");
 }
 
 /**

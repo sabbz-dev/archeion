@@ -105,12 +105,6 @@
   }
   .ar-shell-tools .ar-tabs {
     flex-wrap: nowrap;
-    padding: var(--ar-space-1);
-    gap: var(--ar-space-1);
-  }
-  .ar-shell-tools .ar-tabs-item {
-    font-size: var(--ar-text-s);
-    padding: var(--ar-space-1) var(--ar-space-4);
   }
   #filters-btn {
     display: none;
