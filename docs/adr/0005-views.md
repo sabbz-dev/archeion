@@ -1,6 +1,6 @@
 # ADR 0005: Views
 
-- **Status:** Accepted 2026-11-28 (#6); superseded by [ADR 0008](0008-the-page.md) (#29), except decisions 6 and 7; decision 6's single date superseded by ADR 0008, amended 2026-11-30 (#45), except its limits
+- **Status:** Accepted 2026-11-28 (#6); superseded by [ADR 0008](0008-the-page.md) (#29), except decisions 6 and 7; decision 6's single date superseded by ADR 0008, amended 2026-11-30 (#45), except its limits; decision 7's keys over the link cap amended by ADR 0008, amended 2026-11-30 (proposed): the Hive judges the cap on the rules in view and draws a listed key on request
 - **Date:** 2026-11-28
 - **From:** isoloop's [ADR 0026](https://github.com/isoloop/isoloop/blob/main/docs/adr/0026-rules-registry.md) (decision 15, amended 2026-11-28), chosen from eight prototypes built on isoloop's real registry.
 
