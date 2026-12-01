@@ -839,6 +839,23 @@ async function timelineTips(tab: Page, fail: (f: string) => void): Promise<void>
   await mark.hover();
   if (!(await tip.isVisible())) return fail('hovering a Timeline mark shows no tooltip');
   if (!(await tip.innerText()).includes(id)) fail(`a Timeline mark's tooltip doesn't name ${id}`);
+  // Its background is the theme's surface, so it's dark in dark mode and light in light mode.
+  const shade = await tip.evaluate((el) => {
+    const page = document.documentElement;
+    const mode =
+      page.dataset['theme'] === 'dark' ||
+      (page.dataset['theme'] !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+        ? 'dark'
+        : 'light';
+    const [r = 0, g = 0, b = 0] = (getComputedStyle(el).backgroundColor.match(/[\d.]+/g) ?? [])
+      .slice(0, 3)
+      .map(Number);
+    return { mode, lum: (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 };
+  });
+  if (shade.mode === 'dark' ? shade.lum > 0.35 : shade.lum < 0.65)
+    fail(
+      `the tooltip's background is ${shade.mode === 'dark' ? 'light' : 'dark'} in ${shade.mode} mode`,
+    );
   if (!(await inside())) fail("a Timeline mark's tooltip runs off the window on hover");
   await tab.mouse.move(0, 0);
   if (await tip.isVisible()) fail('the Timeline tooltip stays after the pointer leaves');
@@ -867,6 +884,13 @@ async function timelineTips(tab: Page, fail: (f: string) => void): Promise<void>
       fail('hovering "+n" shows no list of the events it hides');
     await tab.mouse.move(0, 0);
   }
+  // Changing the tab hides it, even with the pointer still where it was.
+  await mark.scrollIntoViewIfNeeded();
+  await tab.evaluate(() => new Promise((done) => requestAnimationFrame(() => done(null))));
+  await mark.hover();
+  await tab.keyboard.press('1');
+  if (await tip.isVisible()) fail('the tooltip stays after the tab changes');
+  await tab.mouse.move(0, 0);
 }
 
 /**
@@ -1551,6 +1575,23 @@ async function zoomRuns(
     fail(`the open rule panel covers ${name}'s zoom controls`);
   for (let i = 0; i < 4; i++) await tab.keyboard.press('+');
   await tab.$eval(btn('centre'), (b) => b instanceof HTMLElement && b.click());
+  // The view may still be moving: wait until the dot is where it was a frame ago (or 2s).
+  await tab.evaluate(
+    ([sel]) =>
+      new Promise((done) => {
+        const until = performance.now() + 2000; // literal-ok: a timeout, not a size
+        let last = '';
+        const step = () => {
+          const r = document.querySelector(sel ?? '')?.getBoundingClientRect();
+          const now = r ? `${Math.round(r.x * 2)},${Math.round(r.y * 2)}` : '';
+          if ((now && now === last) || performance.now() > until) return done(null);
+          last = now;
+          requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      }),
+    [`${svg} [data-id="${id ?? ''}"]`],
+  );
   const area = await tab.locator(svg).boundingBox();
   const d = await tab
     .locator(`${svg} [data-id="${id ?? ''}"]`)

@@ -390,8 +390,10 @@ export function derive(theme: Theme, mode: Mode): Record<string, string> {
     'danger-soft': mix(c.danger, 0.1, c.surface),
     off: c.muted,
     gone: c.muted,
-    'tooltip-bg': c.text,
-    'tooltip-fg': c.surface,
+    // A tooltip is a raised surface like a card, in the theme's own colours, light or dark.
+    'tooltip-bg': c.surface,
+    'tooltip-fg': c.text,
+    'tooltip-border': c.border,
     grid: mix(c.border, 0.65, c.surface),
     axis: c.muted,
     'event-decision': c.accent,
@@ -487,6 +489,9 @@ export const CONTRAST_PAIRS: readonly [string, string, string, number][] = [
   ['chart slot 2 on background', 'cat-2', 'bg', 3],
   ['chart slot 3 on background', 'cat-3', 'bg', 3],
   ['chart slot 4 on background', 'cat-4', 'bg', 3],
+  // A tooltip's text, and the muted lines inside it, on its background.
+  ['text in a tooltip', 'tooltip-fg', 'tooltip-bg', 4.5],
+  ['muted text in a tooltip', 'muted', 'tooltip-bg', 4.5],
   // The divider between groups of page tabs, on the top bar (a surface).
   ['the tab-group divider on the top bar', 'tabs-divider', 'surface', 3],
   ...(['cat-1', 'cat-2', 'cat-3', 'cat-4', 'accent'] as const).flatMap(

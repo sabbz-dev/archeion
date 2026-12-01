@@ -383,6 +383,7 @@
     max-width: min(var(--ar-measure), calc(100vw - 2 * var(--ar-tooltip-edge)));
     background: var(--ar-tooltip-bg);
     color: var(--ar-tooltip-fg);
+    border: var(--ar-hairline) solid var(--ar-tooltip-border);
     font-size: var(--ar-text-s);
     padding: var(--ar-space-3) var(--ar-space-4);
     border-radius: var(--ar-tooltip-radius);

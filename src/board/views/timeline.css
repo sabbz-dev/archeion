@@ -349,6 +349,7 @@
     font-weight: var(--ar-weight-medium);
   }
   .ar-timeline-tip-meta {
+    color: var(--ar-muted);
     font-size: var(--ar-text-xs);
   }
   .ar-timeline-tip-why {

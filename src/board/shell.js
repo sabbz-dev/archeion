@@ -1473,6 +1473,8 @@ const Rules = (() => {
   function show(id, remember) {
     const v = views.find((x) => x.id === id) || views[0];
     if (!v) return;
+    // The one tooltip belongs to the tab that showed it; a new tab starts without it.
+    if (v !== current) AR.tooltip.hide();
     current = v;
     if (remember) save('ar-view', v.id);
     try {

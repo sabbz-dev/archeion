@@ -36,6 +36,7 @@ Rules.view({
       'danger-soft',
       'tooltip-bg',
       'tooltip-fg',
+      'tooltip-border',
       'grid',
       'axis',
     ];

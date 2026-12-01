@@ -206,6 +206,8 @@ describe('contrast warnings', () => {
         /^theme\.json: muted text on surface in light mode is 2\.\d\d:1, below the 4\.5:1/,
       ),
       expect.stringMatching(/^theme\.json: muted text on background in light mode is/),
+      // A tooltip's muted lines sit on its background, the surface.
+      expect.stringMatching(/^theme\.json: muted text in a tooltip in light mode is 2\.\d\d:1/),
       // The tab-group divider is the muted colour unless a theme sets its own.
       expect.stringMatching(
         /^theme\.json: the tab-group divider on the top bar in light mode is 2\.\d\d:1, below the 3:1/,
