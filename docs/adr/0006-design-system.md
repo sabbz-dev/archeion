@@ -1,6 +1,6 @@
 # ADR 0006: Design system
 
-- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#19); amended 2026-11-29 (#29); amended 2026-11-29 (#37); amended 2026-11-30 (#42); amended 2026-11-30 (#45); amended 2026-11-30 (#48); amended 2026-11-30 (#51); amended 2026-12-01 (#53); amended 2026-12-01 (proposed)
+- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#19); amended 2026-11-29 (#29); amended 2026-11-29 (#37); amended 2026-11-30 (#42); amended 2026-11-30 (#45); amended 2026-11-30 (#48); amended 2026-11-30 (#51); amended 2026-12-01 (#53); amended 2026-12-01 (#55); amended 2026-12-01 (proposed)
 - **Date:** 2026-11-28
 - **From:** isoloop's [ADR 0026](https://github.com/isoloop/isoloop/blob/main/docs/adr/0026-rules-registry.md) (amended 2026-11-28: design system), grilled before any view was built.
 
@@ -184,15 +184,34 @@ Rules: `ds.chip`, `ds.link-contrast`, `ds.mark-grow`, `ds.zoom`, `ds.faded`
 
 ### Amended 2026-12-01: one tooltip, and a divider between tab groups
 
-Proposed 2026-12-01, waiting for review. Added for the Timeline's round ([ADR 0008](0008-the-page.md), amended 2026-12-01), built in #54. This changes decision 7's chart tooltip, which becomes one tooltip for the whole page, and its colour tokens.
+Accepted 2026-12-01 (#55). Added for the Timeline's round ([ADR 0008](0008-the-page.md), amended 2026-12-01), built in #54. This changes decision 7's chart tooltip, which becomes one tooltip for the whole page, and its colour tokens.
 
 - **`AR.tooltip` is the page's one tooltip,** a single element reused by every view, with the id `ar-tooltip` and no pointer events. `show(content, x, y)` puts it beside the pointer, `showAt(content, rect)` under an element (above when there's no room), and both keep it inside the window, `--ar-tooltip-edge` from each side, and never wider than the window less that room. `pin(el, content)` shows it for the keyboard and has `el` name it in `aria-describedby`; `hide()` takes it away. `wire(root, tipFor)` connects a view: hover, focus that shows (`:focus-visible`), a scroll that moves a pinned one with its element and hides a pointer's, and Escape, which a keyboard tooltip takes before the page and a pointer's lets through. New token: `--ar-tooltip-gap`, the room between a tooltip and the element it describes.
 - **`AR.Tip({ head, meta, line, list })`** is a tooltip's content, the same on every chart: a head naming the thing, a muted line of facts and counts, one line of prose cut short, or a short list. **`AR.RuleTip`** is a rule's: its id, its status mark and name, its concept and link count, and the first line of its statement. The specimen shows one.
 - **The tooltip takes the theme's colours.** `--ar-tooltip-bg` is the surface and `--ar-tooltip-fg` the text colour (they were the reverse, so it looked inverted in dark mode), and a new `--ar-tooltip-border` is the border colour, all derived for each mode, so a derived or custom theme follows. It keeps the shared shadow. Muted lines inside it use `--ar-muted`. New contrast pairs, "text in a tooltip" and "muted text in a tooltip", are checked at 4.5:1.
 - **A divider between groups of tabs.** `AR.Tabs` takes a `group` on each item and marks the first item of each new group; the line variant draws a hairline divider in the gap before it, as a pseudo-element, so the tab list holds only tabs. Tokens: `--ar-tabs-line-gap` (the gap between tabs, `--ar-space-7` as before), `--ar-tabs-divider` (the muted colour) and `--ar-tabs-divider-height`. A new contrast pair checks the divider at 3:1 on the top bar's surface, measured with a theme's own `tabs-divider` token when it sets one.
-- **Decided for a follow-up, not built yet: `data-tip`.** A `data-tip` attribute on any control or label, wired once by the shell to the same tooltip, replaces the remaining native `title`s, so every tooltip on the page looks and behaves alike.
+- **Decided for a follow-up, built in #56: `data-tip`.** A `data-tip` attribute on any control or label, wired once by the shell to the same tooltip, replaces the remaining native `title`s, so every tooltip on the page looks and behaves alike.
 
 Rules: `ds.tooltip`, `ds.tab-divider`, `ds.data-tip`
+
+### Amended 2026-12-01: hit areas, `data-tip`, and two built-in looks
+
+Proposed 2026-12-01, waiting for review. Added for the page's rounds on targets, control tooltips and its own look ([ADR 0008](0008-the-page.md), amended 2026-12-01), built in #56 and #57. This changes the themes amendment of 2026-11-29: the default theme, the `theme` key in `archeion.json`, and the goal that the page looks like the site it's shipped in, which a repo now opts into. It also changes the tab divider of the Timeline's round above.
+
+- **`AR.hits(svg, selector, world)`** gives a chart's marks targets of at least `--ar-hit-min` (24 pixels): a pointer on the SVG within half of it of a mark's centre acts on the nearest mark, and hover and click are passed to it. It measures the centres once per view of the chart (its transform and box), so a pointer move reads one box and scans the stored centres, and marks the mark it resolved to with `data-hit-hover`. The Hive, the Map and Sources' keyword map use it.
+- **`data-tip` is built.** `AR.tooltip.wireTips(document)`, called once by the shell, shows any element's `data-tip` in the shared tooltip on hover and on focus that shows, hides only what it showed itself, so a chart's tooltip wins, and hides on scroll. Every component that took a `title` emits `data-tip`, `AR.Check` included.
+- **Two built-in looks, picked in `archeion.json`.** `"theme": "archeion" | "neutral" | "custom"`; a missing key is `archeion`, an unknown value is a config error. The 2026-11-29 amendment had removed a `theme` key from `archeion.json` because a theme's values belong in a file that can be copied between repos; this key only names a look, and the values stay in `theme.json`.
+  - **`archeion`**, the default: light background `#f4f4f8`, surface `#ffffff`, text `#171b26`, muted `#585e70`, border `#dcdce6`, accent `#5b4bc4` with white text, radius 4; its dark colours are set, not derived: background `#171b26`, surface `#1e2331`, text `#f2f2f7`, muted `#9ca1b3`, border `#2d3346`, accent `#8b7cf0` with `#171b26` text. Geist, the base size and the density don't change.
+  - **`neutral`**: the previous default's greys (`#f3f4f7`, `#ffffff`, `#151821`, `#566070`, `#d9dde5`, radius 6) with archeion's accent; its dark colours are derived, except the accent `#8b7cf0` and its text `#171b26`.
+  - **`custom`** reads `.archeion/theme.json` over archeion, key by key. If the file sets any light colour, the whole dark palette is derived from the custom light colours, so a custom page's two modes match; if it sets none, archeion's dark colours stay. A key in the file's `dark` always wins.
+  - A `theme.json` without `"theme": "custom"` is ignored, and `build` and `check` say so; `"custom"` with no `theme.json` fails `check`.
+- **Status colours share the accent's lightness.** Success, warning and danger sit at the accent's OKLCH lightness, 0.50, at the most vivid chroma their hue reaches in sRGB there: `#0b7643`, `#8a5601` and `#b4291f`, in both looks. Green and orange can't reach the accent's chroma at that lightness, so they're as vivid as they can be.
+- **Text on a tint is the text colour.** A count badge's number and a tinted pill's text (ok, info, warn, danger, accent, off, gone) are `--ar-fg` on the tone's tint; each tone sets `--ar-pill-fg`. An untoned pill stays muted on the sunk grey, and an outline pill keeps its tone's colour. New contrast pairs check text on an accent and a plain count and on each tinted pill at 4.5:1, for the built-in looks and custom ones.
+- **The tab divider is `--ar-line`,** the border colour, decorative like every border; its 3:1 pair is removed.
+- **The mark** is drawn in SVG on a 24-pixel grid, sized by a new token, `--ar-icon-l`.
+- **Contrast as built:** 98 pairs per look, none below AA. The tightest is the dark accent on the surface, 4.66 to 1 in archeion and 4.78 in neutral; text on a tinted pill is 10.7 to 15.4, status colours on the surface 5.7 to 8.5.
+
+Rules: `ds.hits`, `ds.data-tip`, `ds.check`, `ds.theme-file`, `ds.themes`, `ds.default-theme`, `ds.custom-dark`, `ds.status-colours`, `ds.tint-text`, `ds.count-pill`, `ds.tab-divider`, `cmd.config`
 
 ### Alternatives considered for themes
 

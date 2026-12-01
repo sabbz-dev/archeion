@@ -1,6 +1,6 @@
 # ADR 0008: The page
 
-- **Status:** Accepted 2026-11-29 (#29); amended 2026-11-29 (#37); amended 2026-11-30 (#42); amended 2026-11-30 (#44); amended 2026-11-30 (#45); amended 2026-11-30 (#48); amended 2026-11-30 (#51); amended 2026-12-01 (#53); amended 2026-12-01 (proposed)
+- **Status:** Accepted 2026-11-29 (#29); amended 2026-11-29 (#37); amended 2026-11-30 (#42); amended 2026-11-30 (#44); amended 2026-11-30 (#45); amended 2026-11-30 (#48); amended 2026-11-30 (#51); amended 2026-12-01 (#53); amended 2026-12-01 (#55); amended 2026-12-01 (proposed)
 - **Date:** 2026-11-29
 - **Supersedes:** [ADR 0005](0005-views.md) (views), except its decisions 6 and 7 on As of's limits and on links, which still hold.
 
@@ -464,7 +464,7 @@ Accepted 2026-12-01 (#53). The Map pass, grilled in rounds (questions 22 to 27) 
 - Only a change of zoom restyles the points and the region names; a pan moves the drawing and nothing else.
 - On the 2,000-rule repo the Map zooms at 16.6 milliseconds a frame at the median and pans at 60 frames a second; the Hive does both at 60 frames a second.
 
-**Decided for the Sources pass, not built yet (question 25).** The keywords listed near a keyword on Sources become plain link-style buttons, the keyword and its count, with no ring or dot: they pick a keyword rather than switch something on and off, so they shouldn't look like chips.
+**Decided for the Sources pass, built in #56 (question 25).** The keywords listed near a keyword on Sources become plain link-style buttons, the keyword and its count, with no ring or dot: they pick a keyword rather than switch something on and off, so they shouldn't look like chips.
 
 **Build decisions.** Settled while building (#52): the smoke test checks, on the Hive and the Map, that each link chip reads as on or off by its mark and its tint and that its mark reaches 3:1 on what's behind it, the Map's chip counts and its disabled chips, that a mark at the fit is no bigger than before and zoomed far in is bigger than normal and at most 3 times it, that a wheel zoom hides the links and brings them back, that Fit all fits every point, and the Map's fade.
 
@@ -472,7 +472,7 @@ Rules: `view.map`, `view.map-zoom-plan`, `view.map-chips`, `view.hive-marks`, `v
 
 ### Amended 2026-12-01: the Timeline's marks and rows, tabs in groups, and one tooltip
 
-Proposed 2026-12-01, waiting for review. The maintainer's walk-through of the Timeline, grilled in rounds (questions 29 to 37) and built in #54. This changes decisions 2, 11 and 13, the Timeline clarification and the frame amendment's tab strip and keys, and the Hive's and the Map's rounds above on their tooltips. The tooltip and the tab divider are the design system's ([ADR 0006](0006-design-system.md), amended 2026-12-01).
+Accepted 2026-12-01 (#55). The maintainer's walk-through of the Timeline, grilled in rounds (questions 29 to 37) and built in #54. This changes decisions 2, 11 and 13, the Timeline clarification and the frame amendment's tab strip and keys, and the Hive's and the Map's rounds above on their tooltips. The tooltip and the tab divider are the design system's ([ADR 0006](0006-design-system.md), amended 2026-12-01).
 
 **Bigger Timeline marks, set apart (questions 29 and 31).** A mark's square, `--ar-timeline-mark`, goes from 12 to 14 pixels, and the event icon inside it, `--ar-timeline-icon`, from 10 to 12, on the Timeline only: the icons elsewhere (the rule panel's history, the Agenda, the legends) keep `--ar-marker`. A cell's marks sit `--ar-timeline-mark-gap` (one spacing step) apart both ways, between rows and within a row, so a row holds fewer marks before "+n"; the three-rows-then-"+n" rule stays.
 
@@ -491,7 +491,7 @@ Proposed 2026-12-01, waiting for review. The maintainer's walk-through of the Ti
 - **It goes away** when the tab changes (question 34), when a rule is selected, and on any Escape.
 - **It follows the theme:** a raised surface in the theme's text colour with its border, dark in dark mode; it looked inverted before.
 
-**Decided for a follow-up, not built yet.**
+**Decided for a follow-up, built in #56.**
 
 - **Bigger targets on the graphs (question 35).** Each Hive dot and Map point gets an invisible hit area of at least 24 by 24 pixels, and where two overlap the nearest dot wins, which WCAG 2.2's target size (2.5.8) asks for; a dot on a crowded axis is drawn much smaller than that.
 - **One tooltip for controls too (question 36).** A `data-tip` attribute, wired once by the shell, replaces every remaining native `title` on controls and labels: the top bar's buttons, the drawer, the panel, the zoom controls, tabs' key hints, chips, truncated labels and counts.
@@ -504,6 +504,41 @@ Proposed 2026-12-01, waiting for review. The maintainer's walk-through of the Ti
 - The smoke test's Centre on rule check waits until the rule's dot is where it was a frame before (or 2 seconds) before measuring its distance from the centre (question 33); it had failed once in CI by measuring mid-move. Its Hive selection check clicks a dot big enough to click, since on the 2,000-rule repo the first dot sits on a crowded axis.
 
 Rules: `view.six-tabs`, `view.tab-groups`, `view.timeline-cells`, `view.timeline-marks`, `view.timeline-rows`, `view.tooltips`, `view.mark-targets`, `ds.tooltip`, `ds.tab-divider`, `ds.data-tip`
+
+### Amended 2026-12-01: bigger targets, one tooltip for controls, and Archeion's own look
+
+Proposed 2026-12-01, waiting for review. Two rounds built into `redesign`: the follow-up the Timeline's round left (questions 35 to 37, 46 and 47, with question 25 from the Map's round and a bug on Sources), built in #56; and the page's look, from a theme the maintainer made to match the sabbz organisation, previewed and grilled (questions 38 to 54), built in #57. This changes decisions 3 and 15, the frame amendment's name, the Timeline's round above on the tab divider, and narrows the redesign's goal that the page looks like a repo's own docs site: that's now something a repo opts into. The hit areas, `data-tip` and the themes are the design system's ([ADR 0006](0006-design-system.md), amended 2026-12-01).
+
+**Targets you can hit (question 35, built).** Every Hive dot, Map point and Sources keyword dot answers a pointer within 12 pixels of its centre, a 24-pixel target (WCAG 2.2, 2.5.8), however small it's drawn: hover, its trace and tooltip, and a click go to the nearest dot, and on a dot itself the pointer keeps it unless another dot's centre is nearer. The pointer shows as a hand inside a target. Drags and presses already under way are left alone, and the visible dots keep their size.
+
+**The hover look follows the target (question 46).** A dot reached from beside it, not under the pointer, carries `data-hit-hover` until the pointer leaves or another dot wins; on the Hive it also shows its trace, exactly as when pointed at. The Map's points and Sources' keyword dots have no hover look of their own, so the attribute is there for one.
+
+**One tooltip for controls too (questions 36, 37 and 47, built).** No element on the page keeps a native `title`: tabs and their key hints, the top bar's buttons, the drawer and its rows, the panel, truncated ids and counts, the Agenda's counts and pager, the Timeline's headers, labels and legend, the zoom controls, chips and checkboxes, Sources' tabs, the heat ramp and the range slider's text and ticks all show the shared tooltip from `data-tip`, on hover and on focus that shows. A chart's own tooltip wins over a control's. Escape is as the charts': a keyboard tooltip takes the first Escape, a pointer's lets it through. A control's tooltip hides when anything scrolls, as a chart's does (question 47). The rail's "Open filters" button, named only by its title before, gets an `aria-label`.
+
+**Near keywords are links (question 25, built).** A picked keyword's near keywords on Sources are link-style buttons, the keyword and its count of shared rules in muted mono, with no dot or ring, a visible focus ring, and Enter to pick.
+
+**A keyword you can click (bug).** On the isoloop copy at 1024 pixels, a click on a keyword's group between its small dot and its label picked nothing; a reader clicking just beside a small dot missed the same way. The keyword dots' targets fix it in the page.
+
+**Archeion's own look by default (question 38).** The page's default look is Archeion's own, the sabbz identity, named `archeion`. A repo that wants the page to match its own docs site opts in with a custom theme; the redesign had made that the starting point.
+
+**Choosing a look (questions 44, 48 and 49).** `"theme"` in `archeion.json` is `"archeion"`, the default when it's missing, `"neutral"`, the previous greys with the same accent, or `"custom"`, colours from `theme.json`. A name rather than "default" or "base", so a repo can pin a look and the page can say which look it shows. The Theme dialog names it: "Archeion, the default", "Neutral, built in", or "Custom, from theme.json over Archeion", and each token's source says `archeion`, `neutral`, `theme.json` or `derived`.
+
+**The mark (questions 39 to 41).** Archeion's mark, brackets around stacked tablets, sits before the page's name in the top bar at every width, 24 pixels: the brackets in the text colour and the tablets in the accent, so it follows the look and the mode. It links to Archeion's repository in a new tab, named "Built with Archeion" for screen readers and in its tooltip. `"mark": false` in `archeion.json` hides it.
+
+**The name in two words (question 43).** The top bar reads "<project> Archeion", both words bold and the same size, "Archeion" in the muted colour; with no project, "Archeion". The browser tab's title is unchanged.
+
+**Badges you can read (questions 51 and 53).** A count badge's number and a tinted pill's text are in the text colour on their tint: in the archeion look's dark mode, the accent on its own tint was 3.49 to 1, below AA.
+
+**Status colours as a set (question 52).** Success, warning and danger share the accent's lightness, so they read as one set: `#0b7643`, `#8a5601` and `#b4291f`, in both built-in looks.
+
+**The tab divider is a border (from the walk-through).** The divider between tab groups takes the colour of every other border on the page, so it's decorative like them; the Timeline's round had made it the muted colour at 3 to 1.
+
+**Build decisions.** Settled while building (#56, #57):
+
+- On the 2,000-rule repo the Hive and the Map pan and zoom at 16.7 milliseconds a frame, median and p95, with the targets; the first pointer move after a zoom, which measures every dot's centre again, takes under a millisecond. These come from a new timing harness, so they don't compare with the Map round's numbers.
+- The smoke test checks: a click at the centre of the smallest mark, and 10 pixels beside a small lone one, selects it; a click just below a keyword's dot picks it; near keywords aren't chips and Enter picks one; no element on any tab has a native `title` and a tab's tooltip shows on hover; the mark, its name and tooltip, and the two words' equal weight; and each of `archeion` with `"mark": false`, `neutral` and a custom theme, in light and dark, with its own colours, the Theme dialog naming it and no pair below AA.
+
+Rules: `view.mark-targets`, `view.top-bar`, `view.mark`, `view.theme-dialog`, `ds.hits`, `ds.data-tip`, `ds.check`, `cmd.config`
 
 ## Consequences
 

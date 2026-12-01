@@ -338,7 +338,7 @@
   },
   {
     "id": "ds.theme-file",
-    "statement": "A repo's theme is `.archeion/theme.json`, JSON only and optional, merged key by key over the default theme shipped in the package; CSS theme files and the `theme` key in `archeion.json` are removed.",
+    "statement": "A repo's own colours are in `.archeion/theme.json`, JSON only, used when `archeion.json` has `\"theme\": \"custom\"` and merged key by key over the archeion look; without `\"custom\"` the file is ignored with a note, and `\"custom\"` without the file fails `archeion check`. CSS theme files are removed.",
     "status": "decided",
     "target": "0.1.0",
     "events": [
@@ -347,6 +347,13 @@
         "date": "2026-11-29",
         "ref": "adr/0006#amended-2026-11-29-themes-and-brand-tokens",
         "why": "JSON runs no code and can be checked without a library, and a partial file keeps up with improvements to the default."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-01",
+        "ref": "adr/0006#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks",
+        "why": "A look is picked by name in `archeion.json`, and only a custom one reads a file (question 48).",
+        "prev": "A repo's theme is `.archeion/theme.json`, JSON only and optional, merged key by key over the default theme shipped in the package; CSS theme files and the `theme` key in `archeion.json` are removed."
       }
     ]
   },
@@ -394,7 +401,7 @@
   },
   {
     "id": "ds.default-theme",
-    "statement": "The default theme embeds Geist and Geist Mono as variable fonts, each only while the theme keeps it, and uses a blue accent, a 14-pixel base size, a 6-pixel radius and roomy density, which spaces the page 1.3 times as wide as compact.",
+    "statement": "The default look, `archeion`, is Archeion's own: light background `#f4f4f8`, surface `#ffffff`, text `#171b26`, muted `#585e70`, border `#dcdce6`, accent `#5b4bc4`, a 4-pixel radius, and dark colours it sets rather than derives; it embeds Geist and Geist Mono as variable fonts, each only while the theme keeps it, with a 14-pixel base size and roomy density.",
     "status": "decided",
     "target": "0.1.0",
     "events": [
@@ -410,6 +417,58 @@
         "ref": "adr/0006#amended-2026-11-29-the-default-font-and-themes-as-built",
         "why": "The page works offline and looks the same on every machine.",
         "prev": "The default theme uses Geist and Geist Mono, a blue accent, a 14-pixel base size, a 6-pixel radius and roomy density, which spaces the page 1.3 times as wide as compact."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-01",
+        "ref": "adr/0006#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks",
+        "why": "The page carries the identity of the organisation that makes Archeion; matching a repo's docs site is opt-in (questions 38 and 44).",
+        "prev": "The default theme embeds Geist and Geist Mono as variable fonts, each only while the theme keeps it, and uses a blue accent, a 14-pixel base size, a 6-pixel radius and roomy density, which spaces the page 1.3 times as wide as compact."
+      }
+    ]
+  },
+  {
+    "id": "ds.themes",
+    "statement": "`\"theme\"` in `archeion.json` picks the page's look: `archeion`, the default when it's missing; `neutral`, the previous greys with archeion's accent and derived dark colours; or `custom`, from `theme.json`; an unknown value is a config error.",
+    "related": ["ds.default-theme", "ds.theme-file", "cmd.config"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-01",
+        "ref": "adr/0006#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks",
+        "why": "A name lets a repo pin a look and lets the page say which one it shows (questions 48 and 49)."
+      }
+    ]
+  },
+  {
+    "id": "ds.custom-dark",
+    "statement": "Under `\"custom\"`, if `theme.json` sets any light colour the whole dark palette is derived from the custom light colours; if it sets none, archeion's dark colours stay; a key in its `dark` always wins.",
+    "related": ["ds.themes", "ds.modes"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-01",
+        "ref": "adr/0006#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks",
+        "why": "A custom page's two modes should match each other (question 54)."
+      }
+    ]
+  },
+  {
+    "id": "ds.status-colours",
+    "statement": "Success, warning and danger share the accent's OKLCH lightness, 0.50, at the most vivid chroma their hue reaches in sRGB there: `#0b7643`, `#8a5601` and `#b4291f`, in both built-in looks.",
+    "related": ["ds.brand-tokens"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-01",
+        "ref": "adr/0006#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks",
+        "why": "The status colours read as one set with the accent (question 52)."
       }
     ]
   },
@@ -475,7 +534,7 @@
   },
   {
     "id": "ds.count-pill",
-    "statement": "Pill's `count` variant shows a number in its tone's fill with a fine border of the same tone, in the UI font with figures of one width; its fill and border are tokens set on the pill, so they follow its tone.",
+    "statement": "Pill's `count` variant shows a number in the text colour on its tone's fill, with a fine border of the same tone, in the UI font with figures of one width; its fill and border are tokens set on the pill, so they follow its tone.",
     "code": ["src/board/ds/components.css", "src/board/ds/tokens.css"],
     "related": ["ds.components"],
     "status": "decided",
@@ -486,6 +545,28 @@
         "date": "2026-11-30",
         "ref": "adr/0006#amended-2026-11-30-a-disclosure-chevron-a-count-pill-and-icon-sizes",
         "why": "Every count that stands out, on the Board, in the drawer and on the rail, looks the same."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-01",
+        "ref": "adr/0006#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks",
+        "why": "The accent on its own tint was 3.49 to 1 in the archeion look's dark mode (question 51).",
+        "prev": "Pill's `count` variant shows a number in its tone's fill with a fine border of the same tone, in the UI font with figures of one width; its fill and border are tokens set on the pill, so they follow its tone."
+      }
+    ]
+  },
+  {
+    "id": "ds.tint-text",
+    "statement": "A pill tinted by a tone writes its text in the text colour on the tint (each tone sets `--ar-pill-fg`), and text on a count and on each tinted pill is checked at 4.5:1 in every look and mode.",
+    "related": ["ds.count-pill"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-01",
+        "ref": "adr/0006#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks",
+        "why": "A tint carries the colour and the text stays readable in any theme (question 53)."
       }
     ]
   },
@@ -617,7 +698,7 @@
   },
   {
     "id": "ds.check",
-    "statement": "`AR.Check` is a checkbox with its label, the whole row clickable, in the accent colour, with `disabled` and `title` on the row so its tooltip shows while it's disabled.",
+    "statement": "`AR.Check` is a checkbox with its label, the whole row clickable, in the accent colour, with `disabled` and `data-tip` on the row so its tooltip shows while it's disabled.",
     "related": ["ds.components", "view.common-keys"],
     "status": "decided",
     "target": "0.1.0",
@@ -627,6 +708,13 @@
         "date": "2026-11-30",
         "ref": "adr/0006#amended-2026-11-30-pan-and-zoom-chips-a-checkbox-and-a-fade",
         "why": "The keys too common to draw each need a box of their own."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-01",
+        "ref": "adr/0006#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks",
+        "why": "No element keeps a native `title` (question 36).",
+        "prev": "`AR.Check` is a checkbox with its label, the whole row clickable, in the accent colour, with `disabled` and `title` on the row so its tooltip shows while it's disabled."
       }
     ]
   },
@@ -669,7 +757,7 @@
   },
   {
     "id": "ds.tab-divider",
-    "statement": "`AR.Tabs` takes a `group` on each item and the line variant draws a hairline divider in `--ar-tabs-divider` (the muted colour) before each new group, checked at 3:1 against the top bar in every theme and mode.",
+    "statement": "`AR.Tabs` takes a `group` on each item and the line variant draws a hairline divider in `--ar-tabs-divider`, the border colour, before each new group; it's decorative like every border.",
     "related": ["ds.components", "view.tab-groups", "ds.link-contrast"],
     "status": "decided",
     "target": "0.1.0",
@@ -679,12 +767,19 @@
         "date": "2026-12-01",
         "ref": "adr/0006#amended-2026-12-01-one-tooltip-and-a-divider-between-tab-groups",
         "why": "The first divider, in the faint line colour, could barely be seen (question 32)."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-01",
+        "ref": "adr/0006#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks",
+        "why": "The divider takes the colour of every other border on the page (from the walk-through).",
+        "prev": "`AR.Tabs` takes a `group` on each item and the line variant draws a hairline divider in `--ar-tabs-divider` (the muted colour) before each new group, checked at 3:1 against the top bar in every theme and mode."
       }
     ]
   },
   {
     "id": "ds.data-tip",
-    "statement": "A `data-tip` attribute, wired once by the shell to the shared tooltip, replaces every remaining native `title` on the page's controls and labels.",
+    "statement": "`data-tip`, wired once by the shell (`AR.tooltip.wireTips`), shows a control's or label's text in the shared tooltip on hover and on focus that shows, hides on scroll and lets a chart's own tooltip win; no element on the page keeps a native `title`.",
     "related": ["ds.tooltip", "view.tooltips"],
     "status": "decided",
     "target": "0.1.0",
@@ -694,6 +789,28 @@
         "date": "2026-12-01",
         "ref": "adr/0006#amended-2026-12-01-one-tooltip-and-a-divider-between-tab-groups",
         "why": "So every tooltip on the page looks and behaves alike (question 36)."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-01",
+        "ref": "adr/0006#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks",
+        "why": "Built in #56; a control's tooltip behaves like a chart's (questions 36, 37 and 47).",
+        "prev": "A `data-tip` attribute, wired once by the shell to the shared tooltip, replaces every remaining native `title` on the page's controls and labels."
+      }
+    ]
+  },
+  {
+    "id": "ds.hits",
+    "statement": "`AR.hits(svg, selector, world)` gives a chart's marks targets of at least `--ar-hit-min` (24 pixels), passing hover and click to the nearest mark and marking it `data-hit-hover`; it measures the centres once per view of the chart, so a pointer move reads one box.",
+    "related": ["view.mark-targets", "ds.zoom"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-01",
+        "ref": "adr/0006#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks",
+        "why": "WCAG 2.2 asks for 24-pixel targets (2.5.8), and a dot on a crowded axis is drawn far smaller (question 35)."
       }
     ]
   }

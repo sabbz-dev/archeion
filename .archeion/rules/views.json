@@ -383,7 +383,7 @@
   },
   {
     "id": "view.top-bar",
-    "statement": "The top bar has two rows: the page's name, \"<project> Archeion\", the search, centred in a three-column grid, and the theme controls, then the tabs with As of at the right; search is always visible, at phone width the name has a line of its own, and the filters open from a button there.",
+    "statement": "The top bar has two rows: Archeion's mark and the page's name, \"<project> Archeion\" with both words bold and \"Archeion\" muted, the search, centred in a three-column grid, and the theme controls, then the tabs with As of at the right; search is always visible, at phone width the name has a line of its own, and the filters open from a button there.",
     "status": "decided",
     "target": "0.1.0",
     "events": [
@@ -406,6 +406,28 @@
         "ref": "adr/0008#amended-2026-11-30-as-of-is-a-range",
         "why": "The search sits in the middle of the first row, clear of the name and the tools, at every width but a phone's.",
         "prev": "The top bar has two rows: the page's name, \"<project> Archeion\", search and the theme controls, then the tabs with As of at the right; search is always visible, at phone width the name has a line of its own, and the filters open from a button there."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-01",
+        "ref": "adr/0008#amended-2026-12-01-bigger-targets-one-tooltip-for-controls-and-archeions-own-look",
+        "why": "The name reads as the project's page in Archeion, with Archeion's mark beside it (questions 39 to 43).",
+        "prev": "The top bar has two rows: the page's name, \"<project> Archeion\", the search, centred in a three-column grid, and the theme controls, then the tabs with As of at the right; search is always visible, at phone width the name has a line of its own, and the filters open from a button there."
+      }
+    ]
+  },
+  {
+    "id": "view.mark",
+    "statement": "Archeion's mark sits before the page's name at every width, its brackets in the text colour and its tablets in the accent, linking to Archeion's repository in a new tab as \"Built with Archeion\"; `\"mark\": false` in `archeion.json` hides it.",
+    "related": ["view.top-bar", "cmd.config"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-01",
+        "ref": "adr/0008#amended-2026-12-01-bigger-targets-one-tooltip-for-controls-and-archeions-own-look",
+        "why": "The default look carries Archeion's identity, and a repo can drop it (questions 39 to 41)."
       }
     ]
   },
@@ -844,7 +866,7 @@
   },
   {
     "id": "view.theme-dialog",
-    "statement": "The page has a read-only theme dialog, opened from the top bar, that lists each brand token with its value and source, the dark colours as derived or set, the names of token overrides, and the contrast results in each mode.",
+    "statement": "The page has a read-only theme dialog, opened from the top bar, that names the look in use (Archeion, Neutral or Custom) and lists each brand token with its value and source (`archeion`, `neutral`, `theme.json` or `derived`), the dark colours, the names of token overrides, and the contrast results in each mode.",
     "status": "decided",
     "target": "0.1.0",
     "events": [
@@ -860,6 +882,13 @@
         "ref": "adr/0008#amended-2026-11-29-link-kinds-as-ofs-changes-and-the-theme-dialog",
         "why": "A static page can't save a file, so the dialog shows and checks the theme, and the theme is changed in its file.",
         "prev": "The page has a theme dialog that shows the theme in use as `theme.json`, lets a reader try changes live with a table of contrast results, rejects unknown keys and saves nothing."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-01",
+        "ref": "adr/0008#amended-2026-12-01-bigger-targets-one-tooltip-for-controls-and-archeions-own-look",
+        "why": "With two built-in looks and a custom one, the dialog says which one the page shows (question 48).",
+        "prev": "The page has a read-only theme dialog, opened from the top bar, that lists each brand token with its value and source, the dark colours as derived or set, the names of token overrides, and the contrast results in each mode."
       }
     ]
   },
@@ -1452,7 +1481,7 @@
   },
   {
     "id": "view.mark-targets",
-    "statement": "Each Hive dot and Map point has an invisible hit area of at least 24 by 24 pixels, and where two overlap the nearest dot wins.",
+    "statement": "Each Hive dot, Map point and Sources keyword dot answers a pointer within 12 pixels of its centre, a 24-pixel target, however small it's drawn: hover, trace, tooltip and click go to the nearest dot, the pointer shows as a hand, and a dot reached from beside it carries the hover look of one pointed at (`data-hit-hover`).",
     "related": ["view.hive", "view.map", "view.hive-marks"],
     "status": "decided",
     "target": "0.1.0",
@@ -1462,6 +1491,13 @@
         "date": "2026-12-01",
         "ref": "adr/0008#amended-2026-12-01-the-timelines-marks-and-rows-tabs-in-groups-and-one-tooltip",
         "why": "A dot on a crowded axis is drawn far smaller than a pointer can reliably hit; WCAG 2.2 asks for 24 pixels (2.5.8) (question 35)."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-01",
+        "ref": "adr/0008#amended-2026-12-01-bigger-targets-one-tooltip-for-controls-and-archeions-own-look",
+        "why": "Built in #56; the keyword dots joined after a click beside a small one missed at 1024 pixels, and the hover look follows the target (question 46).",
+        "prev": "Each Hive dot and Map point has an invisible hit area of at least 24 by 24 pixels, and where two overlap the nearest dot wins."
       }
     ]
   }
