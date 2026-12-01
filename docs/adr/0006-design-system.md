@@ -1,6 +1,6 @@
 # ADR 0006: Design system
 
-- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#19); amended 2026-11-29 (#29); amended 2026-11-29 (#37); amended 2026-11-30 (#42); amended 2026-11-30 (#45); amended 2026-11-30 (#48); amended 2026-11-30 (#51); amended 2026-12-01 (#53); amended 2026-12-01 (#55); amended 2026-12-01 (proposed)
+- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#19); amended 2026-11-29 (#29); amended 2026-11-29 (#37); amended 2026-11-30 (#42); amended 2026-11-30 (#45); amended 2026-11-30 (#48); amended 2026-11-30 (#51); amended 2026-12-01 (#53); amended 2026-12-01 (#55); amended 2026-12-01 (#59); amended 2026-12-01 (proposed)
 - **Date:** 2026-11-28
 - **From:** isoloop's [ADR 0026](https://github.com/isoloop/isoloop/blob/main/docs/adr/0026-rules-registry.md) (amended 2026-11-28: design system), grilled before any view was built.
 
@@ -196,7 +196,7 @@ Rules: `ds.tooltip`, `ds.tab-divider`, `ds.data-tip`
 
 ### Amended 2026-12-01: hit areas, `data-tip`, and two built-in looks
 
-Proposed 2026-12-01, waiting for review. Added for the page's rounds on targets, control tooltips and its own look ([ADR 0008](0008-the-page.md), amended 2026-12-01), built in #56 and #57. This changes the themes amendment of 2026-11-29: the default theme, the `theme` key in `archeion.json`, and the goal that the page looks like the site it's shipped in, which a repo now opts into. It also changes the tab divider of the Timeline's round above.
+Accepted 2026-12-01 (#59). Added for the page's rounds on targets, control tooltips and its own look ([ADR 0008](0008-the-page.md), amended 2026-12-01), built in #56 and #57. This changes the themes amendment of 2026-11-29: the default theme, the `theme` key in `archeion.json`, and the goal that the page looks like the site it's shipped in, which a repo now opts into. It also changes the tab divider of the Timeline's round above.
 
 - **`AR.hits(svg, selector, world)`** gives a chart's marks targets of at least `--ar-hit-min` (24 pixels): a pointer on the SVG within half of it of a mark's centre acts on the nearest mark, and hover and click are passed to it. It measures the centres once per view of the chart (its transform and box), so a pointer move reads one box and scans the stored centres, and marks the mark it resolved to with `data-hit-hover`. The Hive, the Map and Sources' keyword map use it.
 - **`data-tip` is built.** `AR.tooltip.wireTips(document)`, called once by the shell, shows any element's `data-tip` in the shared tooltip on hover and on focus that shows, hides only what it showed itself, so a chart's tooltip wins, and hides on scroll. Every component that took a `title` emits `data-tip`, `AR.Check` included.
@@ -220,6 +220,14 @@ Rules: `ds.hits`, `ds.data-tip`, `ds.check`, `ds.theme-file`, `ds.themes`, `ds.d
 - **A `theme` key inside `archeion.json`:** a separate file can be copied between repos as it is.
 - **Requiring a full theme:** every repo would copy ours and fall behind when it improves.
 - **Asking for all 8 chart colours:** a docs site's palette rarely has 8 colours a reader can tell apart, so this is the step most likely to go wrong.
+
+### Amended 2026-12-01: a view measured at the size it was drawn
+
+Proposed 2026-12-01, waiting for review. A bug found by smoke and fixed in #61: opening the rule panel at 1180 pixels and wider narrows the Hive at once, but the Hive redraws for its new size a frame later, so a zoom or Centre on rule in that frame landed off centre (154 pixels for one rule at 1280).
+
+- **`AR.zoom` takes an optional `box()` source,** the size a view is measured in. A chart that maps its view on a resize passes the size it last drew at, and records the new size before it maps the view, so a zoom or Centre on rule between a resize and the redraw lands where it should. The Map keeps its view in live pixels and doesn't need it.
+
+Rules: `ds.zoom`
 
 ## Consequences
 

@@ -68,5 +68,19 @@
         "prev": "`archeion.json` marks the Archeion folder. Commands look in `.archeion/` first, then search the repo skipping `node_modules`; `--root` always wins, and two markers is an error that names both."
       }
     ]
+  },
+  {
+    "id": "layout.docs",
+    "statement": "The README is Archeion's only documentation, and Archeion's own registry page is published to GitHub Pages from `main` by `.github/workflows/pages.yml` as the live example it links to.",
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-01",
+        "ref": "adr/0002#amended-2026-12-01-the-readme-and-a-live-page",
+        "why": "There's no website yet, so the README and a real page are what people read and try."
+      }
+    ]
   }
 ]

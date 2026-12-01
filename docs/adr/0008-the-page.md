@@ -1,6 +1,6 @@
 # ADR 0008: The page
 
-- **Status:** Accepted 2026-11-29 (#29); amended 2026-11-29 (#37); amended 2026-11-30 (#42); amended 2026-11-30 (#44); amended 2026-11-30 (#45); amended 2026-11-30 (#48); amended 2026-11-30 (#51); amended 2026-12-01 (#53); amended 2026-12-01 (#55); amended 2026-12-01 (proposed)
+- **Status:** Accepted 2026-11-29 (#29); amended 2026-11-29 (#37); amended 2026-11-30 (#42); amended 2026-11-30 (#44); amended 2026-11-30 (#45); amended 2026-11-30 (#48); amended 2026-11-30 (#51); amended 2026-12-01 (#53); amended 2026-12-01 (#55); amended 2026-12-01 (#59)
 - **Date:** 2026-11-29
 - **Supersedes:** [ADR 0005](0005-views.md) (views), except its decisions 6 and 7 on As of's limits and on links, which still hold.
 
@@ -507,7 +507,7 @@ Rules: `view.six-tabs`, `view.tab-groups`, `view.timeline-cells`, `view.timeline
 
 ### Amended 2026-12-01: bigger targets, one tooltip for controls, and Archeion's own look
 
-Proposed 2026-12-01, waiting for review. Two rounds built into `redesign`: the follow-up the Timeline's round left (questions 35 to 37, 46 and 47, with question 25 from the Map's round and a bug on Sources), built in #56; and the page's look, from a theme the maintainer made to match the sabbz organisation, previewed and grilled (questions 38 to 54), built in #57. This changes decisions 3 and 15, the frame amendment's name, the Timeline's round above on the tab divider, and narrows the redesign's goal that the page looks like a repo's own docs site: that's now something a repo opts into. The hit areas, `data-tip` and the themes are the design system's ([ADR 0006](0006-design-system.md), amended 2026-12-01).
+Accepted 2026-12-01 (#59). Two rounds built into `redesign`: the follow-up the Timeline's round left (questions 35 to 37, 46 and 47, with question 25 from the Map's round and a bug on Sources), built in #56; and the page's look, from a theme the maintainer made to match the sabbz organisation, previewed and grilled (questions 38 to 54), built in #57. This changes decisions 3 and 15, the frame amendment's name, the Timeline's round above on the tab divider, and narrows the redesign's goal that the page looks like a repo's own docs site: that's now something a repo opts into. The hit areas, `data-tip` and the themes are the design system's ([ADR 0006](0006-design-system.md), amended 2026-12-01).
 
 **Targets you can hit (question 35, built).** Every Hive dot, Map point and Sources keyword dot answers a pointer within 12 pixels of its centre, a 24-pixel target (WCAG 2.2, 2.5.8), however small it's drawn: hover, its trace and tooltip, and a click go to the nearest dot, and on a dot itself the pointer keeps it unless another dot's centre is nearer. The pointer shows as a hand inside a target. Drags and presses already under way are left alone, and the visible dots keep their size.
 
