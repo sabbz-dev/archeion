@@ -1,0 +1,5 @@
+---
+'@sabbz/archeion': patch
+---
+
+A chip shows whether it's on by its shape, not only by its colour: on, its mark is a filled dot and the chip is tinted and bordered in its colour; off, the mark is an empty ring, the chip has no background and its text is muted. Hovering an off chip shows the border it would take, and a chip that can't be pressed is faded with a not-allowed cursor. This is the design system's chip, so it changes on the Hive, the Map, the filter drawer, the rule panel and Sources. The theme's contrast checks now measure a chip's dot and text on its own tint. The Map's link chips carry their kind's colour and a count of that kind's links between the rules in view, and the Map draws each link in its kind's colour, so the chips are its legend. Zooming the Map in spreads its points without growing them, and its links are left out while a wheel or pinch zoom runs and drawn again once it stops, so zooming stays smooth at 2,000 rules. A selection on the Map fades the rest as much as on the Hive and the Timeline.

@@ -450,28 +450,41 @@ Rules.view({
         ),
         section(
           'Chips',
-          AR.Cluster({
-            gap: '3',
+          AR.Stack({
+            gap: '4',
             children: [
-              AR.Chip({
-                label: 'Pressed',
-                pressed: true,
-                count: SAMPLE.chips[0],
-                tone: 'ok',
-                attrs: { 'data-specimen': '1' },
+              html`<p>
+                On: a filled dot, a tint and a border in the chip's colour. Off: an empty ring, no
+                background. Hover on an off chip shows the border it would take; a disabled chip is
+                faded and can't be pressed.
+              </p>`,
+              AR.Cluster({
+                gap: '3',
+                children: [
+                  AR.Chip({ label: 'On', pressed: true, count: SAMPLE.chips[0], slot: 1 }),
+                  AR.Chip({ label: 'Off', count: SAMPLE.chips[1], slot: 2 }),
+                  AR.Chip({
+                    label: 'Off, hovered',
+                    count: SAMPLE.chips[2],
+                    slot: 3, // literal-ok: a chart slot, not a size
+                    attrs: { 'data-specimen-hover': '' },
+                  }),
+                  AR.Chip({
+                    label: 'Disabled',
+                    count: 0,
+                    slot: 4, // literal-ok: a chart slot, not a size
+                    attrs: { 'aria-disabled': 'true' },
+                  }),
+                ],
               }),
-              AR.Chip({
-                label: 'Not pressed',
-                count: SAMPLE.chips[1],
-                tone: 'warn',
-                attrs: { 'data-specimen': '1' },
-              }),
-              AR.Chip({
-                label: 'With a chart swatch',
-                pressed: true,
-                count: SAMPLE.chips[2],
-                slot: 2,
-                attrs: { 'data-specimen': '1' },
+              AR.Cluster({
+                gap: '3',
+                children: [
+                  AR.Chip({ label: 'A tone, on', pressed: true, tone: 'ok' }),
+                  AR.Chip({ label: 'A tone, off', tone: 'warn' }),
+                  AR.Chip({ label: 'The accent, on', pressed: true }),
+                  AR.Chip({ label: 'The accent, off' }),
+                ],
               }),
             ],
           }),

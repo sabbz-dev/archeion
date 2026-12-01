@@ -280,16 +280,19 @@
   const Dot = ({ tone }) => html`<span class="ar-dot" ${attrs({ 'data-tone': tone })}></span>`;
 
   /**
-   * Chip: a toggle. { label, pressed, count, tone (for a dot), slot (for a chart
-   * swatch), icon (SafeHtml, in place of the dot or swatch), attrs }.
+   * Chip: a toggle. { label, pressed, count, tone or slot (its colour: a tone or a chart
+   * slot; the accent without either), icon (SafeHtml, beside the mark), attrs }. On, its
+   * mark is a filled dot and the chip is tinted and bordered in its colour; off, the mark
+   * is an empty ring on no background, so the two read apart by shape, not only colour.
    */
   const Chip = ({ label, pressed = false, count, tone, slot, icon, attrs: a }) =>
-    html`<button class="ar-chip" ${attrs({ 'aria-pressed': String(pressed), ...a })}>
-      ${icon || (tone ? Dot({ tone }) : '')}${
-        icon || slot === undefined
-          ? ''
-          : html`<span class="ar-legend-swatch" ${attrs({ 'data-slot': slot })}></span>`
-      }${label}${count === undefined ? '' : html`<span class="ar-chip-count">${count}</span>`}
+    html`<button
+      class="ar-chip"
+      ${attrs({ 'aria-pressed': String(pressed), 'data-tone': tone, 'data-slot': slot, ...a })}
+    >
+      <span class="ar-chip-mark" aria-hidden="true"></span>${icon || ''}${label}${
+        count === undefined ? '' : html`<span class="ar-chip-count">${count}</span>`
+      }
     </button>`;
 
   /**

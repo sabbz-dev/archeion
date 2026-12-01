@@ -313,6 +313,15 @@ const alpha = (hex: string, a: number) =>
     .toString(16)
     .padStart(2, '0');
 
+/** `a` at opacity `share` over `b`, blended in sRGB as the browser paints it. */
+function over(a: string, share: number, b: string): string {
+  const [x, y] = [hexToRgb(a.slice(0, 7)), hexToRgb(b.slice(0, 7))];
+  const at = (i: 0 | 1 | 2) => x[i] * share + y[i] * (1 - share);
+  return rgbToHex([at(0), at(1), at(2)]);
+}
+/** A chip on is tinted by this share of its colour: --ar-chip-tint in tokens.css. */
+export const CHIP_TINT = 0.16;
+
 /** The WCAG 2 contrast ratio of two hex colours. */
 const lum = (hex: string) => {
   const [r, g, bl] = hexToRgb(hex.slice(0, 7));
@@ -469,18 +478,34 @@ export const CONTRAST_PAIRS: readonly [string, string, string, number][] = [
   ['chart slot 3 on surface', 'cat-3', 'surface', 3],
   ['chart slot 5 on surface', 'cat-5', 'surface', 3],
   ['chart slot 7 on surface', 'cat-7', 'surface', 3],
-  // The link kinds' colours (slots 1–4) on everything they sit on: a chip on (the surface),
-  // a chip off (sunk) and the Hive's plot (the background).
+  // The link kinds' colours (slots 1–4) on everything they sit on: a chip off has no
+  // background, so its ring sits on the surface or the background; a chip on is tinted by
+  // its own colour (`tint:<colour>:<under>`); the Hive's and Map's plots are the background.
   ['chart slot 2 on surface', 'cat-2', 'surface', 3],
   ['chart slot 4 on surface', 'cat-4', 'surface', 3],
-  ['chart slot 1 on a chip that is off', 'cat-1', 'sunk', 3],
-  ['chart slot 2 on a chip that is off', 'cat-2', 'sunk', 3],
-  ['chart slot 3 on a chip that is off', 'cat-3', 'sunk', 3],
-  ['chart slot 4 on a chip that is off', 'cat-4', 'sunk', 3],
   ['chart slot 1 on background', 'cat-1', 'bg', 3],
   ['chart slot 2 on background', 'cat-2', 'bg', 3],
   ['chart slot 3 on background', 'cat-3', 'bg', 3],
   ['chart slot 4 on background', 'cat-4', 'bg', 3],
+  ...(['cat-1', 'cat-2', 'cat-3', 'cat-4', 'accent'] as const).flatMap(
+    (c): [string, string, string, number][] => {
+      const name = c === 'accent' ? 'the accent' : `chart slot ${c.slice(4)}`;
+      return (['bg', 'surface'] as const).flatMap((u): [string, string, string, number][] => [
+        [
+          `${name}'s dot on its chip, on, over the ${u === 'bg' ? 'background' : 'surface'}`,
+          c,
+          `tint:${c}:${u}`,
+          3,
+        ],
+        [
+          `text on a chip on in ${name}, over the ${u === 'bg' ? 'background' : 'surface'}`,
+          'fg',
+          `tint:${c}:${u}`,
+          4.5,
+        ],
+      ]);
+    },
+  ),
 ];
 
 export interface ContrastResult {
@@ -499,8 +524,17 @@ export function contrastResults(theme: Theme): ContrastResult[] {
   const out: ContrastResult[] = [];
   for (const mode of theme.modes) {
     const t = { ...derive(theme, mode), ...theme.tokens };
+    // `tint:<colour>:<under>`: a chip on, its colour at CHIP_TINT over what it sits on.
+    const colour = (name: string): string | undefined => {
+      const [kind, c, under] = name.split(':');
+      if (kind !== 'tint') return t[name];
+      const [top, bottom] = [t[c!], t[under!]];
+      return top && bottom && HEX.test(top.slice(0, 7)) && HEX.test(bottom.slice(0, 7))
+        ? over(top, CHIP_TINT, bottom)
+        : undefined;
+    };
     for (const [label, fgName, bgName, need] of CONTRAST_PAIRS) {
-      const [fg, bg] = [t[fgName], t[bgName]];
+      const [fg, bg] = [colour(fgName), colour(bgName)];
       if (!fg || !bg || !HEX.test(fg.slice(0, 7)) || !HEX.test(bg.slice(0, 7))) continue;
       const ratio = Math.round(contrast(fg, bg) * 100) / 100;
       out.push({ mode, label, fg, bg, ratio, need, pass: ratio >= need });

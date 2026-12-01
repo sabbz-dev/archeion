@@ -387,12 +387,14 @@ describe('components', () => {
     const chip = str(
       fn('Chip')({ label: 'L', pressed: true, count: 3, tone: 'ok', attrs: { 'data-s': 'x' } }),
     );
-    expect(chip).toContain('aria-pressed="true" data-s="x"');
-    expect(chip).toContain('<span class="ar-dot" data-tone="ok"></span>L');
+    // The colour (a tone or a chart slot) sits on the chip, whose mark is filled when on and
+    // a ring when off, by CSS; the chip always has its mark.
+    expect(chip).toContain('aria-pressed="true" data-tone="ok" data-s="x"');
+    expect(chip).toContain('<span class="ar-chip-mark" aria-hidden="true"></span>L');
     expect(chip).toContain('<span class="ar-chip-count">3</span>');
-    expect(str(fn('Chip')({ label: 'K', slot: 2 }))).toContain(
-      '<span class="ar-legend-swatch" data-slot="2"></span>K',
-    );
+    const off = str(fn('Chip')({ label: 'K', slot: 2 }));
+    expect(off).toContain('aria-pressed="false" data-slot="2"');
+    expect(off).toContain('<span class="ar-chip-mark" aria-hidden="true"></span>K');
   });
   it('Card renders as a button or a block, with rows and dimming', () => {
     const c = str(

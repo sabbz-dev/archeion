@@ -176,13 +176,12 @@
     --ar-pill-radius: var(--ar-radius-s);
     --ar-pill-text: var(--ar-text-xs);
 
-    /* A chip looks like a toggle's item: sunk when off; raised on the surface, in the text
-       colour, when on, so a swatch inside keeps its contrast either way. */
-    --ar-chip-bg: var(--ar-sunk);
+    /* A chip on is tinted by this share of its colour, over whatever it sits on (src/theme.ts
+       measures its contrast with the same share); its mark's ring is a rule wide. */
+    --ar-chip-tint: 16%;
+    --ar-chip-ring: var(--ar-rule);
     --ar-chip-border: var(--ar-line);
-    --ar-chip-on-bg: var(--ar-tab-on-bg);
     --ar-chip-on-fg: var(--ar-fg);
-    --ar-chip-on-border: var(--ar-border);
 
     --ar-tabs-bg: var(--ar-sunk);
     --ar-tabs-border: var(--ar-line);
@@ -354,5 +353,11 @@
   .ar-pill[data-variant='count'] {
     --ar-count-fill: color-mix(in srgb, var(--ar-tone, var(--ar-muted)) 20%, var(--ar-surface));
     --ar-count-border: color-mix(in srgb, var(--ar-tone, var(--ar-muted)) 45%, var(--ar-surface));
+  }
+
+  /* A chip on: --ar-chip-tint of its colour over whatever it sits on. Set on the chip, where
+     its colour (--ar-chip-c) is known. */
+  .ar-chip {
+    --ar-chip-on-bg: color-mix(in srgb, var(--ar-chip-c) var(--ar-chip-tint), transparent);
   }
 }

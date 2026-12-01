@@ -112,12 +112,17 @@
     background: var(--ar-tone, var(--ar-muted));
   }
 
-  /* Chip: a toggle button with an optional dot and count. */
+  /* Chip: a toggle button with a mark, a label and an optional count. Its colour is its
+     chart slot, its tone, or the accent. On: a filled dot, a tint of the colour behind
+     the label and a border in it. Off: an empty ring, no background, a faint border, muted
+     text. Shape tells on from off without the colour; hover on an off chip shows the
+     border it would take. */
   .ar-chip {
+    --ar-chip-c: var(--ar-swatch, var(--ar-tone, var(--ar-accent)));
     font-size: var(--ar-text-s);
     font-weight: var(--ar-weight-medium);
     border: var(--ar-hairline) solid var(--ar-chip-border);
-    background: var(--ar-chip-bg);
+    background: none;
     color: var(--ar-muted);
     padding: var(--ar-space-2) var(--ar-space-5);
     border-radius: var(--ar-radius-round);
@@ -126,25 +131,43 @@
     gap: var(--ar-space-3);
     align-items: center;
   }
+  /* A chip takes its colour from its own slot or tone only, never from a parent's. */
+  .ar-chip:not([data-slot]) {
+    --ar-swatch: initial;
+  }
+  .ar-chip:not([data-tone]) {
+    --ar-tone: initial;
+  }
+  .ar-chip-mark {
+    box-sizing: border-box;
+    flex: none;
+    width: var(--ar-dot);
+    height: var(--ar-dot);
+    border-radius: var(--ar-radius-round);
+    border: var(--ar-chip-ring) solid var(--ar-chip-c);
+  }
   .ar-chip:hover {
-    background: var(--ar-hover);
+    border-color: var(--ar-chip-c);
   }
   .ar-chip[aria-pressed='true'] {
-    border-color: var(--ar-chip-on-border);
+    border-color: var(--ar-chip-c);
     color: var(--ar-chip-on-fg);
     background: var(--ar-chip-on-bg);
-    box-shadow: 0 var(--ar-hairline) var(--ar-space-1) var(--ar-scrim);
+  }
+  .ar-chip[aria-pressed='true'] .ar-chip-mark {
+    background: var(--ar-chip-c);
   }
   .ar-chip[aria-pressed='true'] .ar-chip-count {
     color: inherit;
   }
-  /* A chip that can't be turned on keeps its place and its count, faded, with no hover. */
+  /* A chip that can't be turned on keeps its place and its count, faded, with no hover:
+     not the same as off, which is full strength and can be pressed. */
   .ar-chip[aria-disabled='true'] {
-    cursor: default;
+    cursor: not-allowed;
     opacity: var(--ar-disabled-opacity);
   }
   .ar-chip[aria-disabled='true']:hover {
-    background: var(--ar-chip-bg);
+    border-color: var(--ar-chip-border);
   }
   .ar-chip-count {
     font-family: var(--ar-font-mono);

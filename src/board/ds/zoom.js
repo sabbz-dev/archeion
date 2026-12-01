@@ -17,6 +17,8 @@
   /** How far out and in the zoom goes, from the fitted and the readable zoom. */
   const OUT = 0.5; // literal-ok: a zoom factor
   const IN = 8; // literal-ok: a zoom factor
+  /** A wheel zoom counts as over once no notch has come for this long, in ms. */
+  const SETTLE = 160; // literal-ok: a duration, not a size
 
   /** The view after zooming by `f` around the point (x, y), its scale kept within [lo, hi]. */
   function zoomAround(view, f, x, y, [lo, hi]) {
@@ -50,10 +52,12 @@
   /**
    * A pan and zoom controller. { fit(w, h) → { k, tx, ty }: everything fitted in a w × h box;
    * read?(w, h) → the zoom at which the marks are readable (the zoom range reaches 8 times
-   * past it); apply(view): writes the view to the drawing }. Returns { view, attach(svg),
-   * fit(), zoom(f, x?, y?), centre(x, y), keep(x, y), set(view), reset(), limits() }.
+   * past it); apply(view): writes the view to the drawing; gesture?(on): told when a wheel
+   * or pinch zoom starts (true) and once it has stopped (false), so a chart can leave out
+   * costly marks while it runs }. Returns { view, attach(svg), fit(), zoom(f, x?, y?),
+   * centre(x, y), keep(x, y), set(view), reset(), limits() }.
    */
-  function zoom({ fit, read, apply }) {
+  function zoom({ fit, read, apply, gesture }) {
     let svg = null;
     let view = null;
     const size = () => {
@@ -69,9 +73,16 @@
       view = v;
       if (svg && view) apply(view);
     };
+    let zooming = false;
     const c = {
       get view() {
         return view;
+      },
+      /** A wheel or pinch zoom runs (true) or has stopped (false); passed on to `gesture`. */
+      zooming(on) {
+        if (on === zooming) return;
+        zooming = on;
+        if (gesture) gesture(on);
       },
       limits,
       set,
@@ -161,6 +172,7 @@
       let v = { ...start.view, tx: start.view.tx + dx, ty: start.view.ty + dy, user: true };
       if (ps.length > 1 && start.spread) {
         const spread = Math.hypot(ps[0][0] - ps[1][0], ps[0][1] - ps[1][1]);
+        c.zooming(true);
         v = zoomAround(v, spread / start.spread, mx, my, c.limits());
       }
       c.set(v);
@@ -168,10 +180,12 @@
     const end = (e) => {
       if (!pointers.delete(e.pointerId)) return;
       if (start && start.moved) dragged = true;
+      if (pointers.size < 2) c.zooming(false);
       if (pointers.size) return begin();
       start = null;
       svg.removeAttribute('data-dragging');
     };
+    let settle = 0;
     svg.addEventListener('pointerup', end);
     svg.addEventListener('pointercancel', end);
     svg.addEventListener(
@@ -190,6 +204,9 @@
         if (!c.view) return;
         e.preventDefault();
         const [x, y] = local(e);
+        c.zooming(true);
+        clearTimeout(settle);
+        settle = setTimeout(() => c.zooming(false), SETTLE);
         c.zoom(Math.exp(-e.deltaY * WHEEL), x, y);
       },
       { passive: false },

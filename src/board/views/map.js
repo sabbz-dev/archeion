@@ -12,6 +12,8 @@
 
   /** Link kinds shown when the page opens (decision 10). */
   const DEFAULT_KINDS = ['related', 'section'];
+  /** Each link kind's chart slot, in the shell's order, as the Hive colours them. */
+  const slotOf = (ctx) => Object.fromEntries(ctx.LINK_KINDS.map((k, i) => [k.id, i + 1]));
   /** The golden angle: successive points in a region turn by it, so they spread evenly. */
   const GOLDEN = Math.PI * (3 - Math.sqrt(5)); // literal-ok: the golden angle's formula
   /** Spiral search for a region's place: the turn per step, in radians. */
@@ -193,8 +195,16 @@
         'transform',
         `translate(${n1(view.tx)} ${n1(view.ty)}) scale(${view.k.toFixed(4)})`, // literal-ok: decimal places
       );
-      // Only the labels read the zoom, so only they restyle as it changes.
-      svg.querySelector('.ar-map-labels')?.style.setProperty('--ar-map-k', view.k.toFixed(4)); // literal-ok: decimal places
+      // Only the labels and the points read the zoom, so only they restyle as it changes;
+      // the links keep their width with non-scaling strokes.
+      const k = view.k.toFixed(4); // literal-ok: decimal places
+      svg.querySelector('.ar-map-labels')?.style.setProperty('--ar-map-k', k);
+      svg.querySelector('.ar-map-dots')?.style.setProperty('--ar-map-k', k);
+    },
+    // While a wheel or pinch zoom runs, the links hide and come back once it stops: redrawing
+    // thousands of them at every step is what slows a zoom down (Q10).
+    gesture(on) {
+      $map()?.toggleAttribute('data-zooming', on);
     },
   });
 
@@ -258,7 +268,12 @@
   }
 
   const status = (r) => r.status;
-  /** One point: its shape follows the status mark (solid, ring, dashed, struck, square). */
+  /**
+   * One point: its shape follows the status mark (solid, ring, dashed, struck, square).
+   * Its size, --ar-map-r, is what it shows at zoom 1; map.css divides it by the zoom past
+   * 1, so zooming in spreads the points without growing them (Q9). The attributes give
+   * the same size for anything that doesn't read the CSS.
+   */
   function dot(r, M) {
     const [x, y] = M.pos[r.id];
     const lo = px('map-dot-min');
@@ -268,14 +283,21 @@
     return status(r) === 'superseded'
       ? html`<rect
           ${AR.attrs(a)}
+          style="--ar-map-r:${rad.toFixed(2)}px;--ar-map-x:${n1(x)}px;--ar-map-y:${n1(y)}px"
           x="${n1(x - rad)}"
           y="${n1(y - rad)}"
           width="${n1(rad * 2)}"
           height="${n1(rad * 2)}"
         />`
-      : html`<circle ${AR.attrs(a)} cx="${n1(x)}" cy="${n1(y)}" r="${rad.toFixed(2)}" />`;
+      : html`<circle
+          ${AR.attrs(a)}
+          style="--ar-map-r:${rad.toFixed(2)}px"
+          cx="${n1(x)}"
+          cy="${n1(y)}"
+          r="${rad.toFixed(2)}"
+        />`;
   }
-  function edge(l, M, conceptOf) {
+  function edge(l, M, conceptOf, slot) {
     const [x1, y1] = M.pos[l.a];
     const [x2, y2] = M.pos[l.b];
     const d =
@@ -287,6 +309,7 @@
       data-a="${l.a}"
       data-b="${l.b}"
       data-kind="${l.kind}"
+      data-slot="${slot[l.kind] || 'other'}"
       d="${d}"
     />`;
   }
@@ -338,9 +361,13 @@
     head(ctx) {
       model(ctx);
       const shown = new Set(ctx.rules.map((r) => r.id));
-      const n = ctx.links.filter(
-        (l) => S.kinds.has(l.kind) && shown.has(l.a) && shown.has(l.b),
-      ).length;
+      // Each kind's links between the rules in view, whether its chip is on or off: the
+      // chips are the map's legend, in the colours its lines are drawn in.
+      const count = {};
+      for (const l of ctx.links)
+        if (shown.has(l.a) && shown.has(l.b)) count[l.kind] = (count[l.kind] || 0) + 1;
+      const n = ctx.LINK_KINDS.reduce((s, k) => s + (S.kinds.has(k.id) ? count[k.id] || 0 : 0), 0);
+      const slot = slotOf(ctx);
       return {
         sub: `${shown.size} rules · ${n} links`,
         controls: html`${AR.Cluster({
@@ -349,7 +376,13 @@
             AR.Chip({
               label: k.label,
               pressed: S.kinds.has(k.id),
-              attrs: { 'data-act': 'map-kind', 'data-kind': k.id },
+              count: count[k.id] || 0,
+              slot: slot[k.id],
+              attrs: {
+                'data-act': 'map-kind',
+                'data-kind': k.id,
+                title: `${k.label}: links between the rules in view`,
+              },
             }),
           ),
         })}${AR.Button({
@@ -371,6 +404,7 @@
       const links = ctx.links.filter(
         (l) => S.kinds.has(l.kind) && shown.has(l.a) && shown.has(l.b),
       );
+      const slot = slotOf(ctx);
       const count = {};
       for (const r of rules) count[r.concept] = (count[r.concept] || 0) + 1;
       const order = M.regions.flatMap((c) =>
@@ -400,8 +434,8 @@
                   />`,
               )}
             </g>
-            <g class="ar-map-edges">${links.map((l) => edge(l, M, conceptOf))}</g>
-            <g>${rules.map((r) => dot(r, M))}</g>
+            <g class="ar-map-edges">${links.map((l) => edge(l, M, conceptOf, slot))}</g>
+            <g class="ar-map-dots">${rules.map((r) => dot(r, M))}</g>
             <g class="ar-map-labels">
               ${M.regions.map(
                 (c) =>
