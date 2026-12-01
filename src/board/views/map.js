@@ -395,7 +395,7 @@
                 'data-act': 'map-kind',
                 'data-kind': k.id,
                 'aria-disabled': has ? null : 'true',
-                title: has
+                'data-tip': has
                   ? `${k.label}: links between the rules in view`
                   : `No ${name} links between the rules in view`,
               },
@@ -406,7 +406,7 @@
           attrs: {
             'data-act': 'map-table',
             'aria-pressed': String(S.table),
-            title: 'Swap the map and a table (t)',
+            'data-tip': 'Swap the map and a table (t)',
           },
         })}`,
       };
@@ -477,6 +477,7 @@
       const svg = $map();
       if (!svg) return;
       Z.attach(svg);
+      AR.hits(svg, '.ar-map-dot', '.ar-map-world');
       Z.set(Z.view && Z.view.user ? Z.view : initialView(svg));
       paint(ctx);
       if (S.kbd)

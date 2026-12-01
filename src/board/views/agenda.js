@@ -165,7 +165,7 @@
         })}${AR.Pager({
           label: g === 'day' ? 'Month' : 'Releases',
           text,
-          title: pages.length ? `Page ${i + 1} of ${pages.length}` : null,
+          'data-tip': pages.length ? `Page ${i + 1} of ${pages.length}` : null,
           prev: pages[i + 1] ? { 'data-act': 'agenda-older' } : null,
           next: i > 0 ? { 'data-act': 'agenda-newer' } : null,
           keys: ', .',
@@ -236,7 +236,7 @@
         return html`<span class="ar-agenda-counts"
           >${types.map(
             (t) =>
-              html`<span class="ar-agenda-count" title="${n.get(t)} ${t}"
+              html`<span class="ar-agenda-count" data-tip="${n.get(t)} ${t}"
                 >${AR.EventIcon({ type: t })}${n.get(t)}</span
               >`,
           )}</span

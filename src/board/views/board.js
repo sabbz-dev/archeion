@@ -82,7 +82,7 @@
           dim: ctx.DIM.includes(r.status),
           attrs: { 'data-id': r.id, 'aria-current': String(ctx.selected === r.id) },
           top: [
-            html`${ctx.statusMark(r.status)}<span class="ar-board-id" title="${r.id}"
+            html`${ctx.statusMark(r.status)}<span class="ar-board-id" data-tip="${r.id}"
                 >${r.id}</span
               >`,
             html`<span class="ar-board-tags">
@@ -113,7 +113,7 @@
             .filter(([, n]) => n)
             .map(
               ([s, n]) =>
-                html`<span class="ar-board-count" title="${n} ${s}"
+                html`<span class="ar-board-count" data-tip="${n} ${s}"
                   >${ctx.statusMark(s)}${n}</span
                 >`,
             )}</span

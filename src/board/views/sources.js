@@ -196,15 +196,19 @@
           label: filtered ? 'Stop filtering by it' : 'Filter every tab by it',
           attrs: { 'data-kw': k.id, 'aria-pressed': String(filtered) },
         })}
-        ${near.map((t) =>
-          AR.Chip({
-            label: ctx.kwLabel[t.id] || t.id,
-            count: t.edge.shared,
-            attrs: {
-              'data-src-kw': t.id,
-              title: `${plural(t.edge.shared, 'shared rule')} with ${k.label}`,
-            },
-          }),
+        ${near.map(
+          // A near keyword is a link to it, not a toggle (Q25): no chip's dot or ring.
+          (t) =>
+            html`<button
+              type="button"
+              class="ar-src-cell-btn ar-src-near"
+              ${AR.attrs({
+                'data-src-kw': t.id,
+                'data-tip': `${plural(t.edge.shared, 'shared rule')} with ${k.label}`,
+              })}
+            >
+              ${ctx.kwLabel[t.id] || t.id}<span class="ar-src-near-n">${t.edge.shared}</span>
+            </button>`,
         )}
       </div>`;
     return ruleList(ctx, ids, k.label, extra);
@@ -753,7 +757,7 @@
           attrs: {
             'data-src-table': '',
             'aria-pressed': String(local.table),
-            title: 'Show as a table (t)',
+            'data-tip': 'Show as a table (t)',
           },
         })}`,
       };
@@ -789,6 +793,8 @@
         observer.observe(view);
       }
       const plot = document.getElementById('ar-src-plot');
+      // A keyword's dot is small: a pointer within half of --ar-hit-min of it acts on it (Q35).
+      if (plot) AR.hits(plot.querySelector('svg'), '.ar-src-kw-dot');
       AR.tooltip.wire(plot, (t) => {
         // Marks in the plot only: the side list's keyword chips are buttons with their own names.
         const el = t.closest(MARKS);

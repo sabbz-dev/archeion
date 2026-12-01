@@ -137,7 +137,11 @@ async function runPass(browser: Browser, pass: Pass, report: (f: string) => void
           await chartTips(tab, fail);
           await hiveRuns(tab, width, pass.large, fail);
           await mapRuns(tab, width, fail);
+          await hitAreas(tab, fail);
           await sourcesRuns(tab, width, fail);
+          await keywordHits(tab, fail);
+          await nearKeywords(tab, fail);
+          await controlTips(tab, fail);
           await jumpRuns(tab, fail);
           await noPageScroll(tab, fail);
         }
@@ -228,7 +232,7 @@ async function shellRuns(tab: Page, width: number, fail: (f: string) => void): P
   const first = tab.locator('#tabs [role="tab"]').first();
   if ((await first.getAttribute('aria-keyshortcuts')) !== '1')
     fail("the first tab doesn't declare its shortcut, 1");
-  if (!(await first.getAttribute('title'))?.endsWith('(1)'))
+  if (!(await first.getAttribute('data-tip'))?.endsWith('(1)'))
     fail("the first tab's tooltip doesn't name its shortcut");
   if (/\d/.test((await first.innerText()).trim()))
     fail('a tab still shows its key beside its label');
@@ -1274,7 +1278,7 @@ async function hiveEmptyKinds(tab: Page, fail: (f: string) => void): Promise<voi
       count: e.querySelector('.ar-chip-count')?.textContent?.trim() ?? '',
       disabled: e.getAttribute('aria-disabled') === 'true',
       pressed: e.getAttribute('aria-pressed') === 'true',
-      title: e.getAttribute('title') ?? '',
+      title: e.getAttribute('data-tip') ?? '',
     })),
   );
   for (const c of chips) {
@@ -1330,7 +1334,9 @@ async function hiveKeys(tab: Page, large: boolean, fail: (f: string) => void): P
   if (!(await boxes.first().isDisabled()))
     fail(`a too-common ${kind} key can be ticked while its kind is off`);
   if (
-    !((await tab.locator('.ar-check').first().getAttribute('title')) ?? '').startsWith('Turn on ')
+    !((await tab.locator('.ar-check').first().getAttribute('data-tip')) ?? '').startsWith(
+      'Turn on ',
+    )
   )
     fail(`a too-common ${kind} key's box doesn't say why it is unavailable`);
   await tab.click(chip);
@@ -1395,6 +1401,221 @@ async function hiveSelection(tab: Page, fail: (f: string) => void): Promise<void
   if (faded > 0) fail(`after Escape, ${faded} Hive dots stayed faded`);
 }
 
+/**
+ * Hit areas (Q35, WCAG 2.2 2.5.8): on the Hive and the Map, a click at the centre of the
+ * smallest mark selects that rule, and a click beside a small, lone mark, off its drawn
+ * shape but within half of --ar-hit-min (24px) of its centre, selects it too.
+ */
+async function hitAreas(tab: Page, fail: (f: string) => void): Promise<void> {
+  const charts = [
+    { view: 'hive', mark: '.ar-hive-dot' },
+    { view: 'map', mark: '#ar-map .ar-map-dot' },
+  ];
+  const picked = () =>
+    tab.evaluate(() => {
+      const p = document.getElementById('panel');
+      return p && !p.hidden ? p.innerText : '';
+    });
+  for (const c of charts) {
+    if ((await tab.locator(`[data-view="${c.view}"]`).count()) === 0) continue;
+    await tab.click(`[data-view="${c.view}"]`);
+    await tab.mouse.move(0, 0);
+    // Measured afresh before each click: opening and closing the panel can redraw the chart.
+    const measure = () =>
+      tab.$$eval(c.mark, (els) => {
+        const hitMin = parseFloat(
+          getComputedStyle(document.documentElement).getPropertyValue('--ar-hit-min'),
+        );
+        const svg = els[0]?.closest('svg');
+        const box = svg ? svg.getBoundingClientRect() : null;
+        const ms = els
+          .map((el) => {
+            const r = el.getBoundingClientRect();
+            return {
+              id: el.getAttribute('data-id') ?? '',
+              x: r.left + r.width / 2,
+              y: r.top + r.height / 2,
+              w: Math.max(r.width, r.height),
+            };
+          })
+          .filter(
+            (m) =>
+              box &&
+              m.w > 0 &&
+              m.x > box.left + hitMin &&
+              m.x < box.right - hitMin &&
+              m.y > box.top + hitMin &&
+              m.y < box.bottom - hitMin,
+          );
+        // Over the plot, not under the panel or the zoom controls.
+        const onPlot = (x: number, y: number) => {
+          const hit = document.elementFromPoint(x, y);
+          return !!hit && !!svg && svg.contains(hit);
+        };
+        const nearestTo = (x: number, y: number) =>
+          ms.reduce((a, b) =>
+            (b.x - x) ** 2 + (b.y - y) ** 2 < (a.x - x) ** 2 + (a.y - y) ** 2 ? b : a,
+          );
+        const smallest = ms
+          .filter((m) => onPlot(m.x, m.y) && nearestTo(m.x, m.y) === m)
+          .toSorted((a, b) => a.w - b.w)[0];
+        // A lone mark drawn smaller than the hit area, and a point beside it off its shape.
+        const off = hitMin / 2 - 2;
+        const lone = ms.find(
+          (m) =>
+            m.w / 2 < off - 2 &&
+            onPlot(m.x + off, m.y) &&
+            !document.elementFromPoint(m.x + off, m.y)?.matches('[data-id]') &&
+            ms.every((o) => o === m || (o.x - m.x) ** 2 + (o.y - m.y) ** 2 > (hitMin + off) ** 2),
+        );
+        return { hitMin, smallest, lone: lone ? { ...lone, x: lone.x + off } : null };
+      });
+    const probe = await measure();
+    if (!(probe.hitMin >= 24)) fail(`--ar-hit-min is ${probe.hitMin}px, under 24px`);
+    if (probe.smallest) {
+      await tab.mouse.click(probe.smallest.x, probe.smallest.y);
+      if (!(await picked()).includes(probe.smallest.id))
+        fail(
+          `clicking the centre of the smallest ${c.view} mark (${probe.smallest.w.toFixed(1)}px) didn't select ${probe.smallest.id}`,
+        );
+      await tab.mouse.move(0, 0);
+      await tab.keyboard.press('Escape');
+    }
+    // The panel closing resizes the plot, and the chart redraws on the next frames.
+    await tab.waitForFunction(() => document.getElementById('panel')?.hidden !== false);
+    await tab.waitForTimeout(200);
+    const { lone } = await measure();
+    if (lone) {
+      // Pointing beside it gives it the hover look (Q46): data-hit-hover, and on the Hive its
+      // trace (data-hot), as on the dot itself.
+      await tab.mouse.move(lone.x, lone.y);
+      const look = await tab.$$eval('[data-hit-hover]', (els) =>
+        els.map((el) => ({ id: el.getAttribute('data-id'), hot: el.hasAttribute('data-hot') })),
+      );
+      if (look.length !== 1 || look[0]?.id !== lone.id)
+        fail(`pointing beside a small ${c.view} mark doesn't give it the hover look`);
+      else if (c.view === 'hive' && !look[0]?.hot)
+        fail("pointing beside a small Hive dot doesn't trace it");
+      await tab.mouse.click(lone.x, lone.y);
+      if (!(await picked()).includes(lone.id))
+        fail(`a click beside a small ${c.view} mark, within its hit area, didn't select it`);
+      await tab.mouse.move(0, 0);
+      await tab.keyboard.press('Escape');
+    }
+  }
+}
+
+/**
+ * The keyword map's dots have the same hit area (Q35): a click just off a keyword's small
+ * dot, within half of --ar-hit-min of its centre, picks that keyword. (On the isoloop copy
+ * at 1024px a click at a keyword's box centre fell between its dot and its label and picked
+ * nothing.)
+ */
+async function keywordHits(tab: Page, fail: (f: string) => void): Promise<void> {
+  if ((await tab.locator('[data-view="sources"]').count()) === 0) return;
+  await tab.click('[data-view="sources"]');
+  await tab.click('[data-srcview="keywords"]');
+  await tab.mouse.move(0, 0);
+  const spot = await tab.$$eval('#ar-src-plot .ar-src-kw-dot', (els) => {
+    const hitMin = parseFloat(
+      getComputedStyle(document.documentElement).getPropertyValue('--ar-hit-min'),
+    );
+    for (const el of els) {
+      // One not picked already: a click picks a keyword, and a second click unpicks it.
+      if (el.closest('[data-src-kw]')?.hasAttribute('data-on')) continue;
+      const r = el.getBoundingClientRect();
+      const [x, y] = [r.left + r.width / 2, r.top + r.height / 2 + r.height / 2 + 2];
+      const under = document.elementFromPoint(x, y);
+      const others = els.every((o) => {
+        if (o === el) return true;
+        const q = o.getBoundingClientRect();
+        return Math.hypot(q.left + q.width / 2 - x, q.top + q.height / 2 - y) > hitMin;
+      });
+      if (r.height / 2 + 2 < hitMin / 2 && under?.tagName === 'svg' && others)
+        return { x, y, id: el.closest('[data-src-kw]')?.getAttribute('data-src-kw') ?? '' };
+    }
+    return null;
+  });
+  if (!spot) return;
+  await tab.mouse.move(spot.x, spot.y);
+  const hovered = await tab.$$eval('#ar-src-plot [data-hit-hover]', (els) =>
+    els.map((el) => el.closest('[data-src-kw]')?.getAttribute('data-src-kw')),
+  );
+  if (hovered.length !== 1 || hovered[0] !== spot.id)
+    fail(`pointing just below the keyword ${spot.id}'s dot doesn't give it the hover look`);
+  await tab.mouse.click(spot.x, spot.y);
+  const on = await tab.locator(`#ar-src-plot [data-src-kw="${spot.id}"][data-on]`).count();
+  if (on === 0) fail(`a click just below the keyword ${spot.id}'s dot didn't pick it`);
+  else await tab.mouse.click(spot.x, spot.y);
+  await tab.mouse.move(0, 0);
+}
+
+/**
+ * Near keywords (Q25): a picked keyword's near keywords are link-style buttons, not toggle
+ * chips, and Enter on one picks that keyword.
+ */
+async function nearKeywords(tab: Page, fail: (f: string) => void): Promise<void> {
+  if ((await tab.locator('[data-view="sources"]').count()) === 0) return;
+  await tab.click('[data-view="sources"]');
+  await tab.click('[data-srcview="keywords"]');
+  // The table lists every keyword, each a plain button, so the pick doesn't depend on layout.
+  await tab.locator('#ar-src-plot').focus();
+  await tab.keyboard.press('t');
+  const first = tab.locator('.ar-src table [data-src-kw]').first();
+  if ((await first.count()) === 0) {
+    await tab.keyboard.press('t');
+    return;
+  }
+  await first.click();
+  if ((await tab.locator('.ar-src-actions .ar-chip').count()) > 0)
+    fail('near keywords still show as toggle chips');
+  const near = tab.locator('.ar-src-actions .ar-src-near').first();
+  if ((await near.count()) > 0) {
+    const label = ((await near.innerText()).split('\n')[0] ?? '').trim();
+    await near.focus();
+    await tab.keyboard.press('Enter');
+    const title = (await tab.locator('.ar-src-picked-title').innerText()).trim();
+    if (!title.startsWith(label)) fail(`Enter on the near keyword "${label}" picked "${title}"`);
+  }
+  await tab.keyboard.press('Escape');
+  await tab.locator('#ar-src-plot, .ar-src table').first().focus();
+  if ((await tab.locator('.ar-src table').count()) > 0) await tab.keyboard.press('t');
+}
+
+/**
+ * No native `title` anywhere on the page's tabs (Q36): controls and labels name themselves
+ * in `data-tip`, which shows in the shared tooltip on hover.
+ */
+async function controlTips(tab: Page, fail: (f: string) => void): Promise<void> {
+  const views = await tab.$$eval('#tabs [data-view]', (els) =>
+    els.map((el) => el.getAttribute('data-view') ?? ''),
+  );
+  for (const v of views) {
+    await tab.click(`#tabs [data-view="${v}"]`);
+    const titled = await tab.$$eval('[title]', (els) =>
+      els.map((el) => `${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}.${el.className}`),
+    );
+    if (titled.length)
+      fail(
+        `on ${v}, ${titled.length} elements have a native title: ${titled.slice(0, 3).join(', ')}`,
+      );
+  }
+  const control = tab.locator('#tabs [data-view]').first();
+  // Scrolled into view first: a scroll hides a tooltip that follows the pointer.
+  await control.scrollIntoViewIfNeeded();
+  await tab.evaluate(
+    () =>
+      new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(null)))),
+  );
+  await control.hover();
+  const tip = tab.locator('#ar-tooltip');
+  const want = await control.getAttribute('data-tip');
+  if (!(await tip.isVisible()) || (await tip.innerText()).trim() !== want)
+    fail(`hovering a tab doesn't show its data-tip "${want}" in the shared tooltip`);
+  await tab.mouse.move(0, 0);
+  if (await tip.isVisible()) fail("a control's tooltip stays after the pointer leaves");
+}
+
 /** The Map tab: points drawn, the keyboard path into the panel, and the table in its place. */
 async function mapRuns(tab: Page, width: number, fail: (f: string) => void): Promise<void> {
   if ((await tab.locator('[data-view="map"]').count()) === 0) return;
@@ -1444,7 +1665,7 @@ async function mapChips(tab: Page, fail: (f: string) => void): Promise<void> {
       count: e.querySelector('.ar-chip-count')?.textContent?.trim() ?? '',
       disabled: e.getAttribute('aria-disabled') === 'true',
       pressed: e.getAttribute('aria-pressed') === 'true',
-      title: e.getAttribute('title') ?? '',
+      title: e.getAttribute('data-tip') ?? '',
     })),
   );
   for (const c of state) {

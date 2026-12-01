@@ -531,8 +531,8 @@ describe('components', () => {
       }),
     );
     expect(h).toMatch(/^<div class="ar-sharebar" role="img" aria-label="Shares">/);
-    expect(h).toContain('data-slot="1" style="--ar-share: 3" title="A &lt;b&gt;: 3 of 4"');
-    expect(h).toContain('data-slot="other" style="--ar-share: 1" title="C: 1 of 4"');
+    expect(h).toContain('data-slot="1" style="--ar-share: 3" data-tip="A &lt;b&gt;: 3 of 4"');
+    expect(h).toContain('data-slot="other" style="--ar-share: 1" data-tip="C: 1 of 4"');
     expect(h).not.toContain('data-slot="2"');
   });
 });
@@ -859,7 +859,7 @@ describe('pan and zoom', () => {
     expect(off).toContain('role="group" aria-label="Zoom"');
     for (const z of ['in', 'out', 'fit', 'centre']) expect(off).toContain(`data-zoom="${z}"`);
     expect(off).toMatch(/data-zoom="centre"[^>]*hidden/);
-    expect(off).toContain('title="Fit all (0)"');
+    expect(off).toContain('data-tip="Fit all (0)"');
     const on = str(fn('ZoomControls')({ label: 'Zoom', centre: true }));
     expect(on).not.toMatch(/data-zoom="centre"[^>]*hidden/);
   });

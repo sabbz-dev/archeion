@@ -137,7 +137,7 @@
       return html`<ul class="ar-legend ar-timeline-legend" aria-label="Event families">
         ${AR.events.FAMILIES.map(
           (f) =>
-            html`<li class="ar-legend-item" title="${typesIn(f).join(', ')}">
+            html`<li class="ar-legend-item" data-tip="${typesIn(f).join(', ')}">
               ${typesIn(f).map((t) => AR.EventIcon({ type: t }))}${FAMILY_NAME[f]}
             </li>`,
         )}
@@ -202,7 +202,7 @@
         scope="col"
         ${attrs({
           'data-release': rel ? 'true' : null,
-          title: ctx.fmtLong(d) + (rel ? ' · release ' + ctx.refLabel(rel) : ''),
+          'data-tip': ctx.fmtLong(d) + (rel ? ' · release ' + ctx.refLabel(rel) : ''),
         })}
       >
         <span class="ar-timeline-month">${rel ? releaseTag(ctx, rel) : showMonth ? month : ''}</span
@@ -212,7 +212,7 @@
     const body = lanes.map((c, li) => {
       const n = dayList.reduce((s, d) => s + (cells.get(c.id + '|' + d) || []).length, 0);
       return html`<tr>
-        <th scope="row" title="${c.name}">
+        <th scope="row" data-tip="${c.name}">
           <span class="ar-timeline-label">${c.name}<span class="ar-timeline-n">${n}</span></span>
         </th>
         ${dayList.map((d, di) => {
@@ -498,7 +498,7 @@
           ],
         })}${asTable ? '' : legend(ctx)}${AR.Button({
           label: asTable ? 'Grid' : 'Table',
-          attrs: { 'data-act': 'tl-table', 'aria-pressed': String(asTable), title: 'Key: t' },
+          attrs: { 'data-act': 'tl-table', 'aria-pressed': String(asTable), 'data-tip': 'Key: t' },
         })}`,
       };
     },

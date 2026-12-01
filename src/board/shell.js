@@ -595,7 +595,7 @@ const Rules = (() => {
                     'aria-label': 'Theme',
                     'aria-expanded': 'false',
                     'aria-controls': 'theme',
-                    title: 'The theme in use and its contrast',
+                    'data-tip': 'The theme in use and its contrast',
                   },
                 })}
                 ${AR.Button({
@@ -606,7 +606,7 @@ const Rules = (() => {
                     'aria-label': 'Keyboard shortcuts',
                     'aria-expanded': 'false',
                     'aria-controls': 'keys',
-                    title: 'Keyboard shortcuts (?)',
+                    'data-tip': 'Keyboard shortcuts (?)',
                   },
                 })}
               </div>
@@ -623,10 +623,10 @@ const Rules = (() => {
                             id: 'range-changes',
                             hidden: true,
                             'aria-pressed': 'false',
-                            title: 'What changed in the range (c)',
+                            'data-tip': 'What changed in the range (c)',
                           },
                         })}
-                        ${AR.Button({ label: 'Reset', attrs: { id: 'range-reset', hidden: true, title: 'The whole history' } })}
+                        ${AR.Button({ label: 'Reset', attrs: { id: 'range-reset', hidden: true, 'data-tip': 'The whole history' } })}
                       </div>
                       <output id="range-v" aria-live="polite"></output>
                       ${AR.RangeSlider({
@@ -650,12 +650,17 @@ const Rules = (() => {
                     <h2 class="ar-shell-label">Filters</h2>
                     <span class="ar-shell-shown" id="shown"></span>
                   </div>
-                  ${AR.Button({ label: AR.Chevron({ double: true }), icon: true, variant: 'quiet', attrs: { id: 'drawer-min', 'aria-label': 'Minimise filters', title: 'Minimise filters (f)' } })}
+                  ${AR.Button({ label: AR.Chevron({ double: true }), icon: true, variant: 'quiet', attrs: { id: 'drawer-min', 'aria-label': 'Minimise filters', 'data-tip': 'Minimise filters (f)' } })}
                 </div>
                 <div class="ar-shell-scroll"><div class="ar-shell-filters" id="filters"></div></div>
               </div>
               <div class="ar-shell-rail">
-                <button type="button" id="drawer-open" title="Open filters (f)">
+                <button
+                  type="button"
+                  id="drawer-open"
+                  aria-label="Open filters"
+                  data-tip="Open filters (f)"
+                >
                   <svg class="ar-shell-icon" viewBox="0 0 16 16" aria-hidden="true">
                     <path d="M2 3h12M4.5 8h7M7 13h2" />
                   </svg>
@@ -677,7 +682,7 @@ const Rules = (() => {
             <aside class="ar-shell-panel" id="panel" hidden aria-label="Selected rule">
               <div class="ar-shell-bar">
                 <h2 class="ar-shell-label">Rule</h2>
-                ${AR.Button({ label: 'Close', attrs: { id: 'panel-close', title: 'Close (Esc)' } })}
+                ${AR.Button({ label: 'Close', attrs: { id: 'panel-close', 'data-tip': 'Close (Esc)' } })}
               </div>
               <div class="ar-shell-scroll" id="detail"></div>
             </aside>
@@ -729,7 +734,7 @@ const Rules = (() => {
       const head = html`${AR.Dot({ tone: items.length ? 'warn' : 'ok' })}<span>${h.title}</span
         ><span class="ar-shell-n">${items.length}</span>`;
       if (!items.length)
-        return html`<div class="ar-shell-fitem" data-static title="${h.hint}">${head}</div>`;
+        return html`<div class="ar-shell-fitem" data-static data-tip="${h.hint}">${head}</div>`;
       const list = items.map((x) =>
         h.id === 'concept-unlinked' && cName[x]
           ? html`<li>
@@ -745,7 +750,7 @@ const Rules = (() => {
           : html`<li><code>${x}</code></li>`,
       );
       return html`<details class="ar-shell-fdetails">
-        <summary class="ar-shell-fitem" title="${h.hint}">${head}</summary>
+        <summary class="ar-shell-fitem" data-tip="${h.hint}">${head}</summary>
         <ul>
           ${list}
         </ul>
@@ -772,7 +777,7 @@ const Rules = (() => {
       html`<button
         type="button"
         class="ar-shell-fitem"
-        ${attrs({ ...a, 'aria-pressed': String(pressed), title: title || null })}
+        ${attrs({ ...a, 'aria-pressed': String(pressed), 'data-tip': title || null })}
       >
         ${mark}<span>${label}</span><span class="ar-shell-n">${n}</span>
       </button>`;
@@ -859,7 +864,7 @@ const Rules = (() => {
                             label: k.label,
                             pressed: state.keyword === k.id,
                             count: kwCount[k.id] || 0,
-                            attrs: { 'data-kw': k.id, title: k.definition },
+                            attrs: { 'data-kw': k.id, 'data-tip': k.definition },
                           }),
                         )
                       : html`<span class="ar-shell-muted">No keyword matches.</span>`
@@ -907,7 +912,7 @@ const Rules = (() => {
     if (!el) return;
     AR.range.update(el, AXIS, FROM(), TO(), handleText);
     $('range-v').textContent = rangeText();
-    $('range-v').title = rangeText();
+    $('range-v').dataset.tip = rangeText();
     $('range-reset').hidden = !rangeOn();
     const c = $('range-changes');
     c.hidden = !rangeOn();
@@ -935,7 +940,7 @@ const Rules = (() => {
                     class="ar-shell-link"
                     data-id="${r.id}"
                     aria-current="false"
-                    title="${r.statement}"
+                    data-tip="${r.statement}"
                   >
                     ${r.id}
                   </button>`,
@@ -956,7 +961,7 @@ const Rules = (() => {
         <span class="ar-shell-grow"></span>
         ${AR.Button({
           label: `Back to ${current.label}`,
-          attrs: { id: 'changes-close', title: 'Back to the tab (Esc or c)' },
+          attrs: { id: 'changes-close', 'data-tip': 'Back to the tab (Esc or c)' },
         })}`,
     );
     const row = ({ r, then }) => {
@@ -1219,7 +1224,7 @@ const Rules = (() => {
           health.length
             ? html`<ul>
                 ${health.map(
-                  (h) => html`<li class="ar-shell-health" title="${h.hint}">${h.title}</li>`,
+                  (h) => html`<li class="ar-shell-health" data-tip="${h.hint}">${h.title}</li>`,
                 )}
               </ul>`
             : html` <span class="ar-shell-muted">no warnings</span>`
@@ -1251,7 +1256,7 @@ const Rules = (() => {
         type="button"
         class="ar-shell-link"
         data-id="${id}"
-        title="${byId[id] ? byId[id].statement : ''}"
+        data-tip="${byId[id] ? byId[id].statement : ''}"
       >
         ${id}
       </button>`;
@@ -1311,7 +1316,7 @@ const Rules = (() => {
             variant: 'quiet',
             attrs: {
               'data-act': 'show-timeline',
-              title: `This rule's events on the Timeline (${views.find((v) => v.id === 'timeline')?.key || ''})`,
+              'data-tip': `This rule's events on the Timeline (${views.find((v) => v.id === 'timeline')?.key || ''})`,
             },
           })}
         </p>`
@@ -1320,7 +1325,7 @@ const Rules = (() => {
       AR.Chip({
         label: kwById[k] ? kwById[k].label : k,
         pressed: state.keyword === k,
-        attrs: { 'data-kw': k, title: kwById[k] ? kwById[k].definition : null },
+        attrs: { 'data-kw': k, 'data-tip': kwById[k] ? kwById[k].definition : null },
       }),
     );
     $('detail').innerHTML = String(
@@ -1682,6 +1687,8 @@ const Rules = (() => {
     });
     document.addEventListener('click', onClick);
     document.addEventListener('keydown', onKey);
+    // Every control's and label's `data-tip` shows in the one tooltip, never a native title.
+    AR.tooltip.wireTips(document);
     window.addEventListener('hashchange', () => show(location.hash.slice(1), true));
     window.addEventListener('resize', () => {
       renderPanel();
