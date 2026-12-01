@@ -75,7 +75,7 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.ship-due` | `archeion check` fails when a `decided` or `proposed` rule's `target` is at or below the version the repo's packages are at. Previews never trigger it. |  | decided | target `0.1.0` |
 | `cmd.readme` | `archeion build` writes `rules/README.md`, which is committed: per concept, a table of rules, then each rule's history. |  | decided | target `0.1.0` |
 | `cmd.page` | `archeion build` writes one self-contained page with the registry inlined to `web/index.html` in the Archeion folder, which is gitignored; `archeion serve` serves the same page. |  | decided | target `0.1.0` |
-| `cmd.config` | `archeion.json` holds what's particular to a repo: the project's name, the ADR folder, the ADR number from which `Rules:` lines are required, the other source folders refs can open, the GitHub owner and repo for links, and the link cap. |  | decided | target `0.1.0` |
+| `cmd.config` | `archeion.json` holds what's particular to a repo: the project's name, the page's look (`theme`) and whether it shows Archeion's mark (`mark`), the ADR folder, the ADR number from which `Rules:` lines are required, the other source folders refs can open, the GitHub owner and repo for links, and the link cap. |  | decided | target `0.1.0` |
 | `cmd.sources-valid` | A `sources` kind must be kebab-case and not `adr`, with a folder path as its value, or every command stops with an error; `archeion check` fails on a missing source folder or on two files in one folder that resolve to one name. |  | decided | target `0.1.0` |
 | `cmd.pair` | `archeion check` also pairs ADR changes with registry changes since a base commit; there's no separate command. |  | decided | target `0.1.0` |
 | `cmd.pair-base` | The pairing's base is `state.commit` in `state.json`: the commit as of which the registry matches the ADRs. |  | decided | target `0.1.0` |
@@ -378,7 +378,7 @@ History:
 
 - **Code:** `src/config.ts`
 - **Related:** `view.modules`
-- **Why:** A free-form title let every repo name the page its own way; the project's name gives "<project> Archeion" everywhere.
+- **Why:** The look is picked by name and the mark can be hidden (questions 39 and 48).
 
 History:
 
@@ -389,6 +389,7 @@ History:
 - 2026-11-29 · built · [#18](https://github.com/sabbz-dev/archeion/issues/18) · The config takes sources from this PR.
 - 2026-11-29 · amended · [ADR 0006 · Amended 2026-11-29: themes and brand tokens](../../docs/adr/0006-design-system.md#amended-2026-11-29-themes-and-brand-tokens) · The theme moved to its own file, `theme.json`. Before: `archeion.json` holds what's particular to a repo: the title, the ADR folder, the ADR number from which `Rules:` lines are required, the other source folders refs can open, the GitHub owner and repo for links, the theme and the link cap.
 - 2026-11-30 · amended · [ADR 0004 · Amended 2026-11-30: the project's name, not a title](../../docs/adr/0004-checks-and-generated-files.md#amended-2026-11-30-the-projects-name-not-a-title) · A free-form title let every repo name the page its own way; the project's name gives "<project> Archeion" everywhere. Before: `archeion.json` holds what's particular to a repo: the title, the ADR folder, the ADR number from which `Rules:` lines are required, the other source folders refs can open, the GitHub owner and repo for links, and the link cap.
+- 2026-12-01 · amended · [ADR 0006 · Amended 2026-12-01: hit areas, data-tip, and two built-in looks](../../docs/adr/0006-design-system.md#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks) · The look is picked by name and the mark can be hidden (questions 39 and 48). Before: `archeion.json` holds what's particular to a repo: the project's name, the ADR folder, the ADR number from which `Rules:` lines are required, the other source folders refs can open, the GitHub owner and repo for links, and the link cap.
 
 ### `cmd.sources-valid`
 
@@ -866,7 +867,8 @@ The tabs of the page and the links between rules. Prefix `view`.
 | `view.link-weight` | A link from a key shared by n rules weighs 1/(n−1), so a narrow key counts more than a broad one. | `1/(n−1)` | decided | target `0.1.0` |
 | `view.page-stays` | The page stays one self-contained HTML file with the registry inlined, with no UI framework or chart library and colours and sizes only from tokens; the build-time model and `rules.json` don't change. |  | decided | target `0.1.0` |
 | `view.five-tabs` | The page has five tabs, routed by the URL's hash: Board, Agenda, Hive, Map and Timeline, and one tab fills the main column at a time. |  | superseded |  |
-| `view.top-bar` | The top bar has two rows: the page's name, "<project> Archeion", the search, centred in a three-column grid, and the theme controls, then the tabs with As of at the right; search is always visible, at phone width the name has a line of its own, and the filters open from a button there. |  | decided | target `0.1.0` |
+| `view.top-bar` | The top bar has two rows: Archeion's mark and the page's name, "<project> Archeion" with both words bold and "Archeion" muted, the search, centred in a three-column grid, and the theme controls, then the tabs with As of at the right; search is always visible, at phone width the name has a line of its own, and the filters open from a button there. |  | decided | target `0.1.0` |
+| `view.mark` | Archeion's mark sits before the page's name at every width, its brackets in the text colour and its tablets in the accent, linking to Archeion's repository in a new tab as "Built with Archeion"; `"mark": false` in `archeion.json` hides it. |  | decided | target `0.1.0` |
 | `view.drawer` | Filters sit in a drawer on the left that minimises to a rail showing how many filter items are active: the total of the drawer's section badges, each status turned on, each concept chosen, a keyword and a Health check. |  | decided | target `0.1.0` |
 | `view.status-filter` | The default status set is active, decided and proposed, and a hidden status is filtered out rather than shown dimmed. |  | decided | target `0.1.0` |
 | `view.keywords-facet` | Keywords are a facet in the filter drawer, with their definitions and a find box, listing only keywords that tag a visible rule; choosing one narrows every tab. |  | decided | target `0.1.0` |
@@ -890,7 +892,7 @@ The tabs of the page and the links between rules. Prefix `view`.
 | `view.scale` | The page stays responsive at 2,000 rules; its colours meet WCAG AA in every theme and mode Archeion ships, and its layout reflows down to 400 pixels, a 1280-pixel screen at 320% zoom. |  | decided | target `0.1.0` |
 | `view.widths` | The page has three tiers of width: from 1180 pixels, the designed layout, polished; from 760 to 1180, fully usable with nothing hidden; below 760, down to a floor of 400 pixels, it reads and works, with no sideways scroll and every function reachable, while toolbars may wrap and a graph may fall back to its table. |  | decided | target `0.1.0` |
 | `view.scale-repo` | The smoke test also runs, at 1280 and 400 pixels in one colour mode, on a large repo that `pnpm fixture:large <dir>` generates when it runs: about 2,000 rules, at least 33 releases, one release with about 900 events, and at least 3 months, one with an event on every day; the demo fixture stays small and written by hand. |  | decided | target `0.1.0` |
-| `view.theme-dialog` | The page has a read-only theme dialog, opened from the top bar, that lists each brand token with its value and source, the dark colours as derived or set, the names of token overrides, and the contrast results in each mode. |  | decided | target `0.1.0` |
+| `view.theme-dialog` | The page has a read-only theme dialog, opened from the top bar, that names the look in use (Archeion, Neutral or Custom) and lists each brand token with its value and source (`archeion`, `neutral`, `theme.json` or `derived`), the dark colours, the names of token overrides, and the contrast results in each mode. |  | decided | target `0.1.0` |
 | `view.six-tabs` | The page has six tabs, routed by the URL's hash, in groups by what they show: Board │ Agenda, Timeline │ Hive, Map │ Sources; one tab fills the main column at a time. | `6 tabs` | decided | target `0.1.0` |
 | `view.sources-tab` | The Sources tab holds the views of the whole registry, switched in its heading: Keywords, the keyword map; ADRs, a Sankey of the rules each ADR gives each concept; and Code, a treemap of the cited paths; each with a table in place of the old keyword Glossary and "Most cited" table. |  | decided | target `0.1.0` |
 | `view.health-filter` | Health is a section of the filter drawer that lists each health check with its count; a check that names rules filters every tab to them, one check at a time, and a check that names ADR files or concepts opens a list. |  | decided | target `0.1.0` |
@@ -926,7 +928,7 @@ The tabs of the page and the links between rules. Prefix `view`.
 | `view.map-zoom-plan` | While a wheel or pinch zoom runs on the Map its links are left out and drawn again once it stops, rather than the Map moving to canvas; a button or key zoom keeps them drawn. |  | decided | target `0.1.0` |
 | `view.map-chips` | The Map's link chips are its legend: each has its kind's colour and counts that kind's links between the rules in view, whether it's on or off; a kind with none keeps its 0 but is disabled, with a tooltip saying there are none; and a point grows as the reader zooms in, from its zoom-1 size at the fit to at most `--ar-zoom-mark-max` (3) times it, shrinking with the map when zoomed out. |  | decided | target `0.1.0` |
 | `view.tooltips` | The charts' data marks (the Timeline's marks and "+n" rows, the Hive's dots and shortened axis names, the Map's points, Sources' keywords, flows, nodes and files) show the shared tooltip, not a native `title`: beside the pointer on hover, under the mark on keyboard focus or the keyboard cursor, inside the window; a keyboard tooltip takes the first Escape, a pointer's goes and lets the Escape through; it goes when the tab changes or a rule is selected. |  | decided | target `0.1.0` |
-| `view.mark-targets` | Each Hive dot and Map point has an invisible hit area of at least 24 by 24 pixels, and where two overlap the nearest dot wins. |  | decided | target `0.1.0` |
+| `view.mark-targets` | Each Hive dot, Map point and Sources keyword dot answers a pointer within 12 pixels of its centre, a 24-pixel target, however small it's drawn: hover, trace, tooltip and click go to the nearest dot, the pointer shows as a hand, and a dot reached from beside it carries the hover look of one pointed at (`data-hit-hover`). |  | decided | target `0.1.0` |
 
 ### `view.tabs`
 
@@ -1093,13 +1095,23 @@ History:
 
 ### `view.top-bar`
 
-- **Why:** The search sits in the middle of the first row, clear of the name and the tools, at every width but a phone's.
+- **Why:** The name reads as the project's page in Archeion, with Archeion's mark beside it (questions 39 to 43).
 
 History:
 
 - 2026-11-29 · decided · [ADR 0008 · 3. The top bar](../../docs/adr/0008-the-page.md#3-the-top-bar) · Search and the time a reader is looking at belong on every tab.
 - 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: the top bar's name, tabs and As of row](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-top-bars-name-tabs-and-as-of-row) · The page's name is the project's name and the product's; on a phone it was squeezed away by the tools beside it. Before: The top bar has two rows: the title, search and the theme controls, then the tabs with As of at the right; search is always visible, and at phone width the filters open from a button there.
 - 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · The search sits in the middle of the first row, clear of the name and the tools, at every width but a phone's. Before: The top bar has two rows: the page's name, "<project> Archeion", search and the theme controls, then the tabs with As of at the right; search is always visible, at phone width the name has a line of its own, and the filters open from a button there.
+- 2026-12-01 · amended · [ADR 0008 · Amended 2026-12-01: bigger targets, one tooltip for controls, and Archeion's own look](../../docs/adr/0008-the-page.md#amended-2026-12-01-bigger-targets-one-tooltip-for-controls-and-archeions-own-look) · The name reads as the project's page in Archeion, with Archeion's mark beside it (questions 39 to 43). Before: The top bar has two rows: the page's name, "<project> Archeion", the search, centred in a three-column grid, and the theme controls, then the tabs with As of at the right; search is always visible, at phone width the name has a line of its own, and the filters open from a button there.
+
+### `view.mark`
+
+- **Related:** `view.top-bar`, `cmd.config`
+- **Why:** The default look carries Archeion's identity, and a repo can drop it (questions 39 to 41).
+
+History:
+
+- 2026-12-01 · decided · [ADR 0008 · Amended 2026-12-01: bigger targets, one tooltip for controls, and Archeion's own look](../../docs/adr/0008-the-page.md#amended-2026-12-01-bigger-targets-one-tooltip-for-controls-and-archeions-own-look) · The default look carries Archeion's identity, and a repo can drop it (questions 39 to 41).
 
 ### `view.drawer`
 
@@ -1310,12 +1322,13 @@ History:
 
 ### `view.theme-dialog`
 
-- **Why:** A static page can't save a file, so the dialog shows and checks the theme, and the theme is changed in its file.
+- **Why:** With two built-in looks and a custom one, the dialog says which one the page shows (question 48).
 
 History:
 
 - 2026-11-29 · decided · [ADR 0008 · 15. The theme dialog](../../docs/adr/0008-the-page.md#15-the-theme-dialog) · Matching a host site is quicker with the page open and the effect visible.
 - 2026-11-29 · amended · [ADR 0008 · Amended 2026-11-29: link kinds, As of's changes and the theme dialog](../../docs/adr/0008-the-page.md#amended-2026-11-29-link-kinds-as-ofs-changes-and-the-theme-dialog) · A static page can't save a file, so the dialog shows and checks the theme, and the theme is changed in its file. Before: The page has a theme dialog that shows the theme in use as `theme.json`, lets a reader try changes live with a table of contrast results, rejects unknown keys and saves nothing.
+- 2026-12-01 · amended · [ADR 0008 · Amended 2026-12-01: bigger targets, one tooltip for controls, and Archeion's own look](../../docs/adr/0008-the-page.md#amended-2026-12-01-bigger-targets-one-tooltip-for-controls-and-archeions-own-look) · With two built-in looks and a custom one, the dialog says which one the page shows (question 48). Before: The page has a read-only theme dialog, opened from the top bar, that lists each brand token with its value and source, the dark colours as derived or set, the names of token overrides, and the contrast results in each mode.
 
 ### `view.six-tabs`
 
@@ -1644,11 +1657,12 @@ History:
 ### `view.mark-targets`
 
 - **Related:** `view.hive`, `view.map`, `view.hive-marks`
-- **Why:** A dot on a crowded axis is drawn far smaller than a pointer can reliably hit; WCAG 2.2 asks for 24 pixels (2.5.8) (question 35).
+- **Why:** Built in #56; the keyword dots joined after a click beside a small one missed at 1024 pixels, and the hover look follows the target (question 46).
 
 History:
 
 - 2026-12-01 · decided · [ADR 0008 · Amended 2026-12-01: the Timeline's marks and rows, tabs in groups, and one tooltip](../../docs/adr/0008-the-page.md#amended-2026-12-01-the-timelines-marks-and-rows-tabs-in-groups-and-one-tooltip) · A dot on a crowded axis is drawn far smaller than a pointer can reliably hit; WCAG 2.2 asks for 24 pixels (2.5.8) (question 35).
+- 2026-12-01 · amended · [ADR 0008 · Amended 2026-12-01: bigger targets, one tooltip for controls, and Archeion's own look](../../docs/adr/0008-the-page.md#amended-2026-12-01-bigger-targets-one-tooltip-for-controls-and-archeions-own-look) · Built in #56; the keyword dots joined after a click beside a small one missed at 1024 pixels, and the hover look follows the target (question 46). Before: Each Hive dot and Map point has an invisible hit area of at least 24 by 24 pixels, and where two overlap the nearest dot wins.
 
 ## Design system
 
@@ -1668,16 +1682,20 @@ Tokens, components, layout, type and charts behind the page. Prefix `ds`.
 | `ds.prefix` | Tokens use the prefix `--ar-` and classes `.ar-`, from Archeion's name. | `--ar-`, `ar-` | decided | target `0.1.0` |
 | `ds.specimen` | `archeion build --specimen` writes a page with every token, type step, layout primitive, component and chart part. |  | decided | target `0.1.0` |
 | `ds.tests` | The design system is tested for WCAG AA contrast in both themes, for the literal ban, with unit tests per component, and with a headless smoke test of every view and the specimen at 1280, 1024 and 400 pixels in both themes, and on a large generated repo at 1280 and 400 pixels in one theme; there are no pixel snapshots. |  | decided | target `0.1.0` |
-| `ds.theme-file` | A repo's theme is `.archeion/theme.json`, JSON only and optional, merged key by key over the default theme shipped in the package; CSS theme files and the `theme` key in `archeion.json` are removed. |  | decided | target `0.1.0` |
+| `ds.theme-file` | A repo's own colours are in `.archeion/theme.json`, JSON only, used when `archeion.json` has `"theme": "custom"` and merged key by key over the archeion look; without `"custom"` the file is ignored with a note, and `"custom"` without the file fails `archeion check`. CSS theme files are removed. |  | decided | target `0.1.0` |
 | `ds.theme-sections` | `theme.json` has four sections: `brand` (light brand tokens), `dark` (optional dark brand tokens), `modes` (the modes it supports) and `tokens` (any semantic or component token by name); `archeion check` fails on an unknown key or an invalid value. |  | decided | target `0.1.0` |
 | `ds.brand-tokens` | A theme sets 15 brand tokens: background, surface, text, muted text, border, accent, accent text, success, warning, danger, sans font, mono font, base font size, radius and density; every other token is derived from them. |  | decided | target `0.1.0` |
 | `ds.modes` | Light is required; without `dark` the page derives dark from the light tokens, and a theme whose `modes` names one mode shows only that mode, with the theme switch hidden. |  | decided | target `0.1.0` |
-| `ds.default-theme` | The default theme embeds Geist and Geist Mono as variable fonts, each only while the theme keeps it, and uses a blue accent, a 14-pixel base size, a 6-pixel radius and roomy density, which spaces the page 1.3 times as wide as compact. |  | decided | target `0.1.0` |
+| `ds.default-theme` | The default look, `archeion`, is Archeion's own: light background `#f4f4f8`, surface `#ffffff`, text `#171b26`, muted `#585e70`, border `#dcdce6`, accent `#5b4bc4`, a 4-pixel radius, and dark colours it sets rather than derives; it embeds Geist and Geist Mono as variable fonts, each only while the theme keeps it, with a 14-pixel base size and roomy density. |  | decided | target `0.1.0` |
+| `ds.themes` | `"theme"` in `archeion.json` picks the page's look: `archeion`, the default when it's missing; `neutral`, the previous greys with archeion's accent and derived dark colours; or `custom`, from `theme.json`; an unknown value is a config error. |  | decided | target `0.1.0` |
+| `ds.custom-dark` | Under `"custom"`, if `theme.json` sets any light colour the whole dark palette is derived from the custom light colours; if it sets none, archeion's dark colours stay; a key in its `dark` always wins. |  | decided | target `0.1.0` |
+| `ds.status-colours` | Success, warning and danger share the accent's OKLCH lightness, 0.50, at the most vivid chroma their hue reaches in sRGB there: `#0b7643`, `#8a5601` and `#b4291f`, in both built-in looks. |  | decided | target `0.1.0` |
 | `ds.host-look` | The page fits a host site as a standalone file, themed to match and served under the host's path with `build --base`; mounting it inside a host page is left to a later decision. |  | decided | target `0.1.0` |
 | `ds.theme-derived` | `archeion build` derives every token from the brand tokens and writes plain values into the page, so the browser computes no colours. |  | decided | target `0.1.0` |
 | `ds.theme-valid` | A theme's colours are hex, its base size is 10 to 24 pixels and its radius 0 to 24, its `tokens` keys name tokens that exist, and no value contains `;`, `{`, `}`, `<` or `>`. |  | decided | target `0.1.0` |
 | `ds.disclosure` | `Chevron` is the one stroked line chevron for every disclosure and collapse control, and `Disclose` places it in a button with `aria-expanded`, pointing right when closed and down when open, centred on the header's capitals; its size is `--ar-icon-m`, 20 pixels. |  | decided | target `0.1.0` |
-| `ds.count-pill` | Pill's `count` variant shows a number in its tone's fill with a fine border of the same tone, in the UI font with figures of one width; its fill and border are tokens set on the pill, so they follow its tone. |  | decided | target `0.1.0` |
+| `ds.count-pill` | Pill's `count` variant shows a number in the text colour on its tone's fill, with a fine border of the same tone, in the UI font with figures of one width; its fill and border are tokens set on the pill, so they follow its tone. |  | decided | target `0.1.0` |
+| `ds.tint-text` | A pill tinted by a tone writes its text in the text colour on the tint (each tone sets `--ar-pill-fg`), and text on a count and on each tinted pill is checked at 4.5:1 in every look and mode. |  | decided | target `0.1.0` |
 | `ds.range-slider` | `AR.range` is the range's date arithmetic with no DOM (the bucketed axis, picking and snapping, stepping, the readout's labels and the URL), and `AR.RangeSlider` draws a two-handle slider in a rail inset by half its touch target, with release ticks in the release green and a histogram whose bars are the square root of their share of the busiest bucket, sized by the `--ar-range-*` and `--ar-asof-*` tokens. |  | decided | target `0.1.0` |
 | `ds.control-size` | A toolbar's controls are one height: Button, Chip, Tabs, and the Pager's steps and page size select; Tabs take the top bar's colour mode selector's size, a `--ar-space-1` inset and `--ar-text-s` items with `--ar-space-1` by `--ar-space-4` padding, and the tab bar keeps its own; the smoke test checks every tab's toolbar against the top bar. |  | decided | target `0.1.0` |
 | `ds.pager` | `AR.Pager` steps through pages with a ‹ and a › icon Button around the page's label, its `pages` option lists numbered pages chosen by `AR.pageList` (always 9 slots, 5 when compact, each one width from `--ar-digit` and the largest page's digits) and drops the numbers and steps for a single page, and its `sizes` option adds a native page size select; `--ar-disabled-opacity` fades a step at its end. |  | decided | target `0.1.0` |
@@ -1685,11 +1703,12 @@ Tokens, components, layout, type and charts behind the page. Prefix `ds`.
 | `ds.mark-grow` | `AR.markGrow(z)` is how much bigger than normal a chart's mark may grow at zoom `z` relative to the fit: the square root of `z`, at least 1 and at most `--ar-zoom-mark-max` (3). |  | decided | target `0.1.0` |
 | `ds.chip` | A chip shows its state by shape: on, a filled dot in its colour, a border in it and a tint of it (`--ar-chip-tint`) behind the label at full strength; off, an empty ring with no background, the line border and muted text; hover on an off chip shows its on border; its colour is its chart slot, else its tone, else the accent; one chip on every tab, and one marked `aria-disabled` keeps its count, faded to `--ar-disabled-opacity`, with a not-allowed cursor and no hover. |  | decided | target `0.1.0` |
 | `ds.link-contrast` | The link kinds' colours, chart slots 1 to 4, are checked at 3:1 on the surface and the background (a chip off and the plot), and each of them and the accent at 3:1 for the dot and 4.5:1 for the text on its own chip-on tint over the background and the surface, in each mode, in the contrast warnings `build` and `check` give, the theme dialog, a unit test over the default and three derived themes, and the smoke test. |  | decided | target `0.1.0` |
-| `ds.check` | `AR.Check` is a checkbox with its label, the whole row clickable, in the accent colour, with `disabled` and `title` on the row so its tooltip shows while it's disabled. |  | decided | target `0.1.0` |
+| `ds.check` | `AR.Check` is a checkbox with its label, the whole row clickable, in the accent colour, with `disabled` and `data-tip` on the row so its tooltip shows while it's disabled. |  | decided | target `0.1.0` |
 | `ds.faded` | What isn't part of a selection fades to `--ar-faded`, on the Timeline, the Hive and the Map. |  | decided | target `0.1.0` |
 | `ds.tooltip` | `AR.tooltip` is the page's one tooltip, one reused element: `show` beside the pointer, `showAt` under an element, `pin` for the keyboard with `aria-describedby`, and `wire(root, tipFor)` to connect a view; it stays inside the window, takes the theme's surface, text and border colours (`--ar-tooltip-bg`, `-fg`, `-border`), its text and muted lines checked at 4.5:1; `AR.Tip` and `AR.RuleTip` give its content one shape. |  | decided | target `0.1.0` |
-| `ds.tab-divider` | `AR.Tabs` takes a `group` on each item and the line variant draws a hairline divider in `--ar-tabs-divider` (the muted colour) before each new group, checked at 3:1 against the top bar in every theme and mode. |  | decided | target `0.1.0` |
-| `ds.data-tip` | A `data-tip` attribute, wired once by the shell to the shared tooltip, replaces every remaining native `title` on the page's controls and labels. |  | decided | target `0.1.0` |
+| `ds.tab-divider` | `AR.Tabs` takes a `group` on each item and the line variant draws a hairline divider in `--ar-tabs-divider`, the border colour, before each new group; it's decorative like every border. |  | decided | target `0.1.0` |
+| `ds.data-tip` | `data-tip`, wired once by the shell (`AR.tooltip.wireTips`), shows a control's or label's text in the shared tooltip on hover and on focus that shows, hides on scroll and lets a chart's own tooltip win; no element on the page keeps a native `title`. |  | decided | target `0.1.0` |
+| `ds.hits` | `AR.hits(svg, selector, world)` gives a chart's marks targets of at least `--ar-hit-min` (24 pixels), passing hover and click to the nearest mark and marking it `data-hit-hover`; it measures the centres once per view of the chart, so a pointer move reads one box. |  | decided | target `0.1.0` |
 
 ### `ds.tokens`
 
@@ -1834,11 +1853,12 @@ History:
 
 ### `ds.theme-file`
 
-- **Why:** JSON runs no code and can be checked without a library, and a partial file keeps up with improvements to the default.
+- **Why:** A look is picked by name in `archeion.json`, and only a custom one reads a file (question 48).
 
 History:
 
 - 2026-11-29 · decided · [ADR 0006 · Amended 2026-11-29: themes and brand tokens](../../docs/adr/0006-design-system.md#amended-2026-11-29-themes-and-brand-tokens) · JSON runs no code and can be checked without a library, and a partial file keeps up with improvements to the default.
+- 2026-12-01 · amended · [ADR 0006 · Amended 2026-12-01: hit areas, data-tip, and two built-in looks](../../docs/adr/0006-design-system.md#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks) · A look is picked by name in `archeion.json`, and only a custom one reads a file (question 48). Before: A repo's theme is `.archeion/theme.json`, JSON only and optional, merged key by key over the default theme shipped in the package; CSS theme files and the `theme` key in `archeion.json` are removed.
 
 ### `ds.theme-sections`
 
@@ -1866,12 +1886,40 @@ History:
 
 ### `ds.default-theme`
 
-- **Why:** The page works offline and looks the same on every machine.
+- **Why:** The page carries the identity of the organisation that makes Archeion; matching a repo's docs site is opt-in (questions 38 and 44).
 
 History:
 
 - 2026-11-29 · decided · [ADR 0006 · Amended 2026-11-29: themes and brand tokens](../../docs/adr/0006-design-system.md#amended-2026-11-29-themes-and-brand-tokens) · The Workbench look, one step roomier, since the first build felt packed.
 - 2026-11-29 · amended · [ADR 0006 · Amended 2026-11-29: the default font, and themes as built](../../docs/adr/0006-design-system.md#amended-2026-11-29-the-default-font-and-themes-as-built) · The page works offline and looks the same on every machine. Before: The default theme uses Geist and Geist Mono, a blue accent, a 14-pixel base size, a 6-pixel radius and roomy density, which spaces the page 1.3 times as wide as compact.
+- 2026-12-01 · amended · [ADR 0006 · Amended 2026-12-01: hit areas, data-tip, and two built-in looks](../../docs/adr/0006-design-system.md#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks) · The page carries the identity of the organisation that makes Archeion; matching a repo's docs site is opt-in (questions 38 and 44). Before: The default theme embeds Geist and Geist Mono as variable fonts, each only while the theme keeps it, and uses a blue accent, a 14-pixel base size, a 6-pixel radius and roomy density, which spaces the page 1.3 times as wide as compact.
+
+### `ds.themes`
+
+- **Related:** `ds.default-theme`, `ds.theme-file`, `cmd.config`
+- **Why:** A name lets a repo pin a look and lets the page say which one it shows (questions 48 and 49).
+
+History:
+
+- 2026-12-01 · decided · [ADR 0006 · Amended 2026-12-01: hit areas, data-tip, and two built-in looks](../../docs/adr/0006-design-system.md#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks) · A name lets a repo pin a look and lets the page say which one it shows (questions 48 and 49).
+
+### `ds.custom-dark`
+
+- **Related:** `ds.themes`, `ds.modes`
+- **Why:** A custom page's two modes should match each other (question 54).
+
+History:
+
+- 2026-12-01 · decided · [ADR 0006 · Amended 2026-12-01: hit areas, data-tip, and two built-in looks](../../docs/adr/0006-design-system.md#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks) · A custom page's two modes should match each other (question 54).
+
+### `ds.status-colours`
+
+- **Related:** `ds.brand-tokens`
+- **Why:** The status colours read as one set with the accent (question 52).
+
+History:
+
+- 2026-12-01 · decided · [ADR 0006 · Amended 2026-12-01: hit areas, data-tip, and two built-in looks](../../docs/adr/0006-design-system.md#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks) · The status colours read as one set with the accent (question 52).
 
 ### `ds.host-look`
 
@@ -1913,11 +1961,21 @@ History:
 
 - **Code:** `src/board/ds/components.css`, `src/board/ds/tokens.css`
 - **Related:** `ds.components`
-- **Why:** Every count that stands out, on the Board, in the drawer and on the rail, looks the same.
+- **Why:** The accent on its own tint was 3.49 to 1 in the archeion look's dark mode (question 51).
 
 History:
 
 - 2026-11-30 · decided · [ADR 0006 · Amended 2026-11-30: a disclosure chevron, a count pill and icon sizes](../../docs/adr/0006-design-system.md#amended-2026-11-30-a-disclosure-chevron-a-count-pill-and-icon-sizes) · Every count that stands out, on the Board, in the drawer and on the rail, looks the same.
+- 2026-12-01 · amended · [ADR 0006 · Amended 2026-12-01: hit areas, data-tip, and two built-in looks](../../docs/adr/0006-design-system.md#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks) · The accent on its own tint was 3.49 to 1 in the archeion look's dark mode (question 51). Before: Pill's `count` variant shows a number in its tone's fill with a fine border of the same tone, in the UI font with figures of one width; its fill and border are tokens set on the pill, so they follow its tone.
+
+### `ds.tint-text`
+
+- **Related:** `ds.count-pill`
+- **Why:** A tint carries the colour and the text stays readable in any theme (question 53).
+
+History:
+
+- 2026-12-01 · decided · [ADR 0006 · Amended 2026-12-01: hit areas, data-tip, and two built-in looks](../../docs/adr/0006-design-system.md#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks) · A tint carries the colour and the text stays readable in any theme (question 53).
 
 ### `ds.range-slider`
 
@@ -1988,11 +2046,12 @@ History:
 ### `ds.check`
 
 - **Related:** `ds.components`, `view.common-keys`
-- **Why:** The keys too common to draw each need a box of their own.
+- **Why:** No element keeps a native `title` (question 36).
 
 History:
 
 - 2026-11-30 · decided · [ADR 0006 · Amended 2026-11-30: pan and zoom, chips, a checkbox and a fade](../../docs/adr/0006-design-system.md#amended-2026-11-30-pan-and-zoom-chips-a-checkbox-and-a-fade) · The keys too common to draw each need a box of their own.
+- 2026-12-01 · amended · [ADR 0006 · Amended 2026-12-01: hit areas, data-tip, and two built-in looks](../../docs/adr/0006-design-system.md#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks) · No element keeps a native `title` (question 36). Before: `AR.Check` is a checkbox with its label, the whole row clickable, in the accent colour, with `disabled` and `title` on the row so its tooltip shows while it's disabled.
 
 ### `ds.faded`
 
@@ -2016,17 +2075,28 @@ History:
 ### `ds.tab-divider`
 
 - **Related:** `ds.components`, `view.tab-groups`, `ds.link-contrast`
-- **Why:** The first divider, in the faint line colour, could barely be seen (question 32).
+- **Why:** The divider takes the colour of every other border on the page (from the walk-through).
 
 History:
 
 - 2026-12-01 · decided · [ADR 0006 · Amended 2026-12-01: one tooltip, and a divider between tab groups](../../docs/adr/0006-design-system.md#amended-2026-12-01-one-tooltip-and-a-divider-between-tab-groups) · The first divider, in the faint line colour, could barely be seen (question 32).
+- 2026-12-01 · amended · [ADR 0006 · Amended 2026-12-01: hit areas, data-tip, and two built-in looks](../../docs/adr/0006-design-system.md#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks) · The divider takes the colour of every other border on the page (from the walk-through). Before: `AR.Tabs` takes a `group` on each item and the line variant draws a hairline divider in `--ar-tabs-divider` (the muted colour) before each new group, checked at 3:1 against the top bar in every theme and mode.
 
 ### `ds.data-tip`
 
 - **Related:** `ds.tooltip`, `view.tooltips`
-- **Why:** So every tooltip on the page looks and behaves alike (question 36).
+- **Why:** Built in #56; a control's tooltip behaves like a chart's (questions 36, 37 and 47).
 
 History:
 
 - 2026-12-01 · decided · [ADR 0006 · Amended 2026-12-01: one tooltip, and a divider between tab groups](../../docs/adr/0006-design-system.md#amended-2026-12-01-one-tooltip-and-a-divider-between-tab-groups) · So every tooltip on the page looks and behaves alike (question 36).
+- 2026-12-01 · amended · [ADR 0006 · Amended 2026-12-01: hit areas, data-tip, and two built-in looks](../../docs/adr/0006-design-system.md#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks) · Built in #56; a control's tooltip behaves like a chart's (questions 36, 37 and 47). Before: A `data-tip` attribute, wired once by the shell to the shared tooltip, replaces every remaining native `title` on the page's controls and labels.
+
+### `ds.hits`
+
+- **Related:** `view.mark-targets`, `ds.zoom`
+- **Why:** WCAG 2.2 asks for 24-pixel targets (2.5.8), and a dot on a crowded axis is drawn far smaller (question 35).
+
+History:
+
+- 2026-12-01 · decided · [ADR 0006 · Amended 2026-12-01: hit areas, data-tip, and two built-in looks](../../docs/adr/0006-design-system.md#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks) · WCAG 2.2 asks for 24-pixel targets (2.5.8), and a dot on a crowded axis is drawn far smaller (question 35).
