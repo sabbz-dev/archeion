@@ -78,13 +78,18 @@ const TEXT_PAIRS: [string, string][] = [
   ['accent', 'surface'],
   ['accent', 'bg'],
   ['on-accent', 'accent'],
+  // A pill tinted by a tone writes in the text colour on that tone's soft fill.
   ['fg', 'accent-soft'],
-  ['ok', 'ok-soft'],
-  ['info', 'info-soft'],
-  ['warn', 'warn-soft'],
+  ['fg', 'ok-soft'],
+  ['fg', 'info-soft'],
+  ['fg', 'warn-soft'],
+  ['fg', 'danger-soft'],
+  ['fg', 'off-soft'],
+  ['fg', 'gone-soft'],
   ['warn', 'surface'],
-  ['off', 'off-soft'],
-  ['gone', 'gone-soft'],
+  // An untoned pill: muted on the sunk grey (above), as is an outline pill's tone on the surface.
+  ['ok', 'surface'],
+  ['danger', 'surface'],
   ['tooltip-fg', 'tooltip-bg'],
   ['axis', 'surface'],
 ];

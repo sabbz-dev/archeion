@@ -152,9 +152,9 @@ const isMode = (m: unknown): m is Mode => MODES.some((x) => x === m);
 
 /**
  * A parsed theme file merged over the archeion theme, or the problems that stop it.
- * `known` names every token a `tokens` entry may set. A colour the file sets in
- * `brand` drops the archeion theme's dark value for it, so its dark form is derived
- * from the new light one unless the file's `dark` sets it too.
+ * `known` names every token a `tokens` entry may set. A file that sets any `brand`
+ * colour gets its whole dark palette derived from its light one; with none, it keeps
+ * the archeion theme's own dark colours. The file's `dark` wins either way.
  */
 export function parseTheme(
   raw: unknown,
@@ -205,11 +205,13 @@ export function parseTheme(
         }
       }
   }
-  for (const k of COLOUR_KEYS) {
-    const v = base.dark[k];
-    if (v !== undefined && !theme.set!.brand.includes(k) && !theme.set!.dark.includes(k))
-      theme.dark[k] = v;
-  }
+  // A file that sets no light colour keeps the archeion theme's own dark colours; one that
+  // sets any gets its whole dark palette derived from its light one, as neutral does.
+  if (!theme.set!.brand.some(isColourKey))
+    for (const k of COLOUR_KEYS) {
+      const v = base.dark[k];
+      if (v !== undefined && !theme.set!.dark.includes(k)) theme.dark[k] = v;
+    }
   const modes = raw['modes'];
   if (modes !== undefined) {
     const list: unknown[] = Array.isArray(modes) ? modes : [];
@@ -438,21 +440,6 @@ function darkBrand(b: Brand): Record<ColourKey, string> {
   };
 }
 
-/**
- * `fg` as it is when it reads at `need`:1 on `bg`; otherwise moved away from `bg` in
- * OKLCH lightness, hue and chroma kept, step by step until it does (or can't move further).
- */
-function readable(fg: string, bg: string, need: number): string {
-  if (contrast(fg, bg) >= need) return fg;
-  const c = lch(fg);
-  const up = lch(bg).l < c.l;
-  for (let l = c.l; up ? l <= 1 : l >= 0; l += up ? 0.01 : -0.01) {
-    const hex = lchHex({ ...c, l });
-    if (contrast(hex, bg) >= need) return hex;
-  }
-  return fg;
-}
-
 /** The 8 chart slots: hues 45° apart around the accent, at one lightness per mode. */
 const SLOT = { light: { l: 0.55, c: 0.14 }, dark: { l: 0.76, c: 0.12 } } as const;
 
@@ -479,9 +466,7 @@ export function derive(theme: Theme, mode: Mode): Record<string, string> {
     faint: mix(c.muted, 0.6, c.surface),
     focus: mix(c.accent, 0.75, c.text),
     'accent-soft': mix(c.accent, 0.12, c.surface),
-    // An info pill's text on its soft fill: the accent, nudged lighter (or darker) only
-    // when the accent itself falls below 4.5:1 there.
-    info: readable(c.accent, mix(c.accent, 0.1, c.surface), 4.5),
+    info: c.accent,
     'info-soft': mix(c.accent, 0.1, c.surface),
     'ok-soft': mix(c.success, 0.1, c.surface),
     'warn-soft': mix(c.warning, 0.1, c.surface),
@@ -574,7 +559,10 @@ export const CONTRAST_PAIRS: readonly [string, string, string, number][] = [
   ['success on surface', 'ok', 'surface', 3],
   ['warning on surface', 'warn', 'surface', 4.5],
   ['danger on surface', 'danger', 'surface', 4.5],
-  ['info text on its pill', 'info', 'info-soft', 4.5],
+  // A pill tinted by a tone writes in the text colour, on that tone's soft fill.
+  ...(['ok', 'info', 'warn', 'danger', 'accent', 'off'] as const).map(
+    (t): [string, string, string, number] => [`text on a tinted ${t} pill`, 'fg', `${t}-soft`, 4.5],
+  ),
   ['chart slot 1 on surface', 'cat-1', 'surface', 3],
   ['chart slot 3 on surface', 'cat-3', 'surface', 3],
   ['chart slot 5 on surface', 'cat-5', 'surface', 3],
@@ -684,7 +672,17 @@ export function embeddedFonts(theme: Theme): ('sans' | 'mono')[] {
  * What the page's Theme dialog shows: which theme, each brand token with where it
  * comes from, the modes and the contrast results. `file` is whether theme.json was read.
  */
-export function themeSummary(theme: Theme, file: boolean): unknown {
+export interface ThemeSummary {
+  name: ThemeName;
+  file: boolean;
+  modes: Mode[];
+  brand: { key: string; value: string; from: string }[];
+  dark: { key: string; value: string; from: string }[];
+  tokens: string[];
+  contrast: ContrastResult[];
+}
+
+export function themeSummary(theme: Theme, file: boolean): ThemeSummary {
   const set = theme.set ?? { brand: [], dark: [] };
   const name: ThemeName = theme.name ?? 'custom';
   const keys = [...COLOUR_KEYS, 'fontSans', 'fontMono', 'fontSize', 'radius', 'density'] as const;

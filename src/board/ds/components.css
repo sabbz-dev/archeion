@@ -30,7 +30,9 @@
     box-shadow: 0 var(--ar-hairline) var(--ar-space-1) var(--ar-scrim);
   }
 
-  /* Pill: a short label. Tones: ok, info, warn, off, gone, accent. Variants: soft, outline, code. */
+  /* Pill: a short label. Tones: ok, info, warn, off, gone, accent. Variants: soft, outline, code.
+     A pill tinted by a tone writes in the text colour, so it reads on its tint whatever the
+     tone; the tone shows in the fill. Untoned, it's muted on the sunk grey. */
   .ar-pill {
     display: inline-block;
     font-size: var(--ar-pill-text);
@@ -40,10 +42,11 @@
     padding: var(--ar-space-1) var(--ar-space-3);
     border-radius: var(--ar-pill-radius);
     white-space: nowrap;
-    color: var(--ar-tone, var(--ar-muted));
+    color: var(--ar-pill-fg, var(--ar-muted));
     background: var(--ar-tone-soft, var(--ar-sunk));
   }
   .ar-pill[data-variant='outline'] {
+    color: var(--ar-tone, var(--ar-muted));
     background: none;
     border: var(--ar-hairline) dashed var(--ar-tone, var(--ar-line));
     text-transform: none;
@@ -79,30 +82,37 @@
   [data-tone='ok'] {
     --ar-tone: var(--ar-ok);
     --ar-tone-soft: var(--ar-ok-soft);
+    --ar-pill-fg: var(--ar-fg);
   }
   [data-tone='info'] {
     --ar-tone: var(--ar-info);
     --ar-tone-soft: var(--ar-info-soft);
+    --ar-pill-fg: var(--ar-fg);
   }
   [data-tone='warn'] {
     --ar-tone: var(--ar-warn);
     --ar-tone-soft: var(--ar-warn-soft);
+    --ar-pill-fg: var(--ar-fg);
   }
   [data-tone='off'] {
     --ar-tone: var(--ar-off);
     --ar-tone-soft: var(--ar-off-soft);
+    --ar-pill-fg: var(--ar-fg);
   }
   [data-tone='gone'] {
     --ar-tone: var(--ar-gone);
     --ar-tone-soft: var(--ar-gone-soft);
+    --ar-pill-fg: var(--ar-fg);
   }
   [data-tone='danger'] {
     --ar-tone: var(--ar-danger);
     --ar-tone-soft: var(--ar-danger-soft);
+    --ar-pill-fg: var(--ar-fg);
   }
   [data-tone='accent'] {
     --ar-tone: var(--ar-accent);
     --ar-tone-soft: var(--ar-accent-soft);
+    --ar-pill-fg: var(--ar-fg);
   }
 
   /* Dot: a small round marker in a tone. */

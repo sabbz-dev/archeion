@@ -24,6 +24,7 @@ import {
   parseTheme,
   sizes,
   themeCss,
+  themeSummary,
 } from './theme.ts';
 
 const KNOWN = boardTokens();
@@ -113,13 +114,31 @@ describe('reading theme.json', () => {
     expect(theme.tokens).toEqual({ 'cat-3': '#c2410c', 'panel-w': '28rem' });
   });
 
-  it("derives the dark form of a colour the brand sets, unless the file's dark sets it too", () => {
-    const { theme } = parse({ brand: { accent: '#0a7d5a', surface: '#fafafa' } });
-    expect(theme.dark.accent).toBeUndefined();
-    expect(theme.dark.surface).toBeUndefined();
-    expect(theme.dark.background).toBe(ARCHEION_THEME.dark.background);
-    const pinned = parse({ brand: { accent: '#0a7d5a' }, dark: { accent: '#5eead4' } });
-    expect(pinned.theme.dark.accent).toBe('#5eead4');
+  it('derives the whole dark palette once the file sets any light colour', () => {
+    const { theme } = parse({ brand: { background: '#fafaf7' } });
+    // Not one of archeion's hand-picked dark colours survives: all derived from the light brand.
+    expect(theme.dark).toEqual({});
+    expect(derive(theme, 'dark')['surface']).not.toBe(ARCHEION_THEME.dark.surface);
+    const summary = themeSummary(theme, true);
+    expect(new Set(summary.dark.map((d) => d.from))).toEqual(new Set(['derived']));
+  });
+
+  it("keeps the file's own dark colours over the derived ones", () => {
+    const { theme } = parse({ brand: { accent: '#0a7d5a' }, dark: { accent: '#5eead4' } });
+    expect(theme.dark).toEqual({ accent: '#5eead4' });
+    expect(derive(theme, 'dark')['accent']).toBe('#5eead4');
+    const summary = themeSummary(theme, true);
+    expect(summary.dark.find((d) => d.key === 'accent')?.from).toBe('theme.json');
+    expect(summary.dark.find((d) => d.key === 'background')?.from).toBe('derived');
+  });
+
+  it("keeps archeion's own dark colours when the file sets no light colour", () => {
+    const { theme } = parse({ brand: { radius: 8 }, dark: { accent: '#5eead4' } });
+    expect(theme.dark).toEqual({ ...ARCHEION_THEME.dark, accent: '#5eead4' });
+    const summary = themeSummary(theme, true);
+    expect(summary.dark.find((d) => d.key === 'background')?.from).toBe('archeion');
+    expect(summary.dark.find((d) => d.key === 'accent')?.from).toBe('theme.json');
+    expect(summary.dark.find((d) => d.key === 'success')?.from).toBe('derived');
   });
 
   it('names every problem, and keeps what parsed', () => {
@@ -219,14 +238,25 @@ describe('deriving the palette', () => {
     }
   });
 
-  it("measures a count's number on its fill, and an info pill's text, in both built-in themes", () => {
-    for (const [name, theme] of BUILT_IN) {
+  it("measures a count's number and a tinted pill's text on their fills, built-in and custom", () => {
+    const custom = parse({ brand: { accent: '#0f766e', background: '#fafaf7' } }).theme;
+    for (const [name, theme] of [...BUILT_IN, ['custom', custom] as const]) {
       const rows = contrastResults(theme).filter(
-        (c) => c.label.includes('count') || c.label.includes('info text'),
+        (c) => c.label.includes('count') || c.label.includes('tinted'),
       );
-      expect(rows.length, name).toBe(6);
+      // 2 counts and 6 tinted pills, in each of the 2 modes.
+      expect(rows.length, name).toBe(16);
       for (const c of rows) expect(c.pass, `${name} ${c.mode} ${c.label} ${c.ratio}`).toBe(true);
     }
+  });
+
+  it("writes a tinted pill's text in the text colour, and keeps the accent as it is", () => {
+    const css = readFileSync(join(import.meta.dirname, 'board/ds/components.css'), 'utf8');
+    expect(css).toContain(
+      "[data-tone='info'] {\n    --ar-tone: var(--ar-info);\n    --ar-tone-soft: var(--ar-info-soft);\n    --ar-pill-fg: var(--ar-fg);",
+    );
+    for (const mode of ['light', 'dark'] as const)
+      expect(derive(ARCHEION_THEME, mode)['info']).toBe(derive(ARCHEION_THEME, mode)['accent']);
   });
 
   it("measures a count's fill with the share tokens.css paints it at", () => {
