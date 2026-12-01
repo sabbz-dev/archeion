@@ -541,11 +541,13 @@ History:
 
 ### `cmd.theme-contrast`
 
+- **Code:** `src/theme.ts`
 - **Why:** A repo's own colours aren't tested unless the tool tests them, and a warning leaves the choice with the repo.
 
 History:
 
 - 2026-11-29 · decided · [ADR 0006 · Amended 2026-11-29: themes and brand tokens](../../docs/adr/0006-design-system.md#amended-2026-11-29-themes-and-brand-tokens) · A repo's own colours aren't tested unless the tool tests them, and a warning leaves the choice with the repo.
+- 2026-11-29 · built · [#30](https://github.com/sabbz-dev/archeion/issues/30) · In force from #30, the redesign's foundation: the theme file, the new shell and the Board.
 
 ### `cmd.page-name`
 
@@ -556,6 +558,7 @@ History:
 History:
 
 - 2026-11-30 · decided · [ADR 0004 · Amended 2026-11-30: the project's name, not a title](../../docs/adr/0004-checks-and-generated-files.md#amended-2026-11-30-the-projects-name-not-a-title) · Every repo's page carries the product's name the same way, and an old `title` fails loudly instead of being ignored.
+- 2026-11-30 · built · [#43](https://github.com/sabbz-dev/archeion/issues/43) · In force from #43, the page's frame: the project's name, tab keys and the tab strip.
 
 ## Format
 
@@ -1013,12 +1016,14 @@ History:
 
 ### `view.sources-near-keywords`
 
+- **Code:** `src/board/views/sources.js`
 - **Related:** `view.sources`, `ds.chip`
 - **Why:** They pick a keyword rather than switch something on and off, so they shouldn't look like chips (question 25).
 
 History:
 
 - 2026-12-01 · decided · [ADR 0008 · Amended 2026-12-01: the Map's chips and marks, and a chip that shows its state](../../docs/adr/0008-the-page.md#amended-2026-12-01-the-maps-chips-and-marks-and-a-chip-that-shows-its-state) · They pick a keyword rather than switch something on and off, so they shouldn't look like chips (question 25).
+- 2026-12-01 · built · [#56](https://github.com/sabbz-dev/archeion/issues/56) · In force from #56: 24-pixel targets, data-tip and near keywords as links.
 
 ### `view.as-of`
 
@@ -1080,11 +1085,13 @@ History:
 
 ### `view.page-stays`
 
+- **Code:** `src/build.ts`
 - **Why:** The redesign changes the page, not what it's built from or how it ships.
 
 History:
 
 - 2026-11-29 · decided · [ADR 0008 · 1. What stays](../../docs/adr/0008-the-page.md#1-what-stays) · The redesign changes the page, not what it's built from or how it ships.
+- 2026-11-29 · built · [#30](https://github.com/sabbz-dev/archeion/issues/30) · In force from #30, the redesign's foundation: the theme file, the new shell and the Board.
 
 ### `view.five-tabs`
 
@@ -1098,6 +1105,7 @@ History:
 
 ### `view.top-bar`
 
+- **Code:** `src/board/shell.js`
 - **Why:** The name reads as the project's page in Archeion, with Archeion's mark beside it (questions 39 to 43).
 
 History:
@@ -1106,68 +1114,84 @@ History:
 - 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: the top bar's name, tabs and As of row](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-top-bars-name-tabs-and-as-of-row) · The page's name is the project's name and the product's; on a phone it was squeezed away by the tools beside it. Before: The top bar has two rows: the title, search and the theme controls, then the tabs with As of at the right; search is always visible, and at phone width the filters open from a button there.
 - 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · The search sits in the middle of the first row, clear of the name and the tools, at every width but a phone's. Before: The top bar has two rows: the page's name, "<project> Archeion", search and the theme controls, then the tabs with As of at the right; search is always visible, at phone width the name has a line of its own, and the filters open from a button there.
 - 2026-12-01 · amended · [ADR 0008 · Amended 2026-12-01: bigger targets, one tooltip for controls, and Archeion's own look](../../docs/adr/0008-the-page.md#amended-2026-12-01-bigger-targets-one-tooltip-for-controls-and-archeions-own-look) · The name reads as the project's page in Archeion, with Archeion's mark beside it (questions 39 to 43). Before: The top bar has two rows: the page's name, "<project> Archeion", the search, centred in a three-column grid, and the theme controls, then the tabs with As of at the right; search is always visible, at phone width the name has a line of its own, and the filters open from a button there.
+- 2026-12-01 · built · [#57](https://github.com/sabbz-dev/archeion/issues/57) · In force from #57: the archeion and neutral looks, the mark and the two-word name.
 
 ### `view.mark`
 
+- **Code:** `src/board/shell.js`
 - **Related:** `view.top-bar`, `cmd.config`
 - **Why:** The default look carries Archeion's identity, and a repo can drop it (questions 39 to 41).
 
 History:
 
 - 2026-12-01 · decided · [ADR 0008 · Amended 2026-12-01: bigger targets, one tooltip for controls, and Archeion's own look](../../docs/adr/0008-the-page.md#amended-2026-12-01-bigger-targets-one-tooltip-for-controls-and-archeions-own-look) · The default look carries Archeion's identity, and a repo can drop it (questions 39 to 41).
+- 2026-12-01 · built · [#57](https://github.com/sabbz-dev/archeion/issues/57) · In force from #57: the archeion and neutral looks, the mark and the two-word name.
 
 ### `view.drawer`
 
+- **Code:** `src/board/shell.js`
 - **Why:** The rail ignored the default statuses, so it disagreed with the drawer's own badges; one count for both can't drift.
 
 History:
 
 - 2026-11-29 · decided · [ADR 0008 · 4. The filter drawer](../../docs/adr/0008-the-page.md#4-the-filter-drawer) · Filters stay one click away without taking the main column's width.
 - 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: the filter drawer](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-filter-drawer) · The rail ignored the default statuses, so it disagreed with the drawer's own badges; one count for both can't drift. Before: Filters sit in a drawer on the left that minimises to a rail showing how many filters are active: one per chosen concept, one for a keyword, and one when the status set isn't the default.
+- 2026-11-30 · built · [#41](https://github.com/sabbz-dev/archeion/issues/41) · In force from #41, the Board, drawer and rule panel round.
 
 ### `view.status-filter`
 
+- **Code:** `src/board/shell.js`
 - **Why:** Dimmed rules still cost the reader attention; hidden ones don't.
 
 History:
 
 - 2026-11-29 · decided · [ADR 0008 · 4. The filter drawer](../../docs/adr/0008-the-page.md#4-the-filter-drawer) · Dimmed rules still cost the reader attention; hidden ones don't.
+- 2026-11-29 · built · [#30](https://github.com/sabbz-dev/archeion/issues/30) · In force from #30, the redesign's foundation: the theme file, the new shell and the Board.
 
 ### `view.keywords-facet`
 
+- **Code:** `src/board/shell.js`
 - **Why:** A keyword is a way to narrow what any tab shows, not a view of its own.
 
 History:
 
 - 2026-11-29 · decided · [ADR 0008 · 4. The filter drawer](../../docs/adr/0008-the-page.md#4-the-filter-drawer) · A keyword is a way to narrow what any tab shows, not a view of its own.
+- 2026-11-29 · built · [#30](https://github.com/sabbz-dev/archeion/issues/30) · In force from #30, the redesign's foundation: the theme file, the new shell and the Board.
 
 ### `view.panel`
 
+- **Code:** `src/board/shell.js`
 - **Why:** The selected rule follows the reader from tab to tab without losing their place.
 
 History:
 
 - 2026-11-29 · decided · [ADR 0008 · 5. The rule panel](../../docs/adr/0008-the-page.md#5-the-rule-panel) · The selected rule follows the reader from tab to tab without losing their place.
+- 2026-11-29 · built · [#30](https://github.com/sabbz-dev/archeion/issues/30) · In force from #30, the redesign's foundation: the theme file, the new shell and the Board.
 
 ### `view.panel-sections`
 
+- **Code:** `src/board/shell.js`
 - **Why:** The facts ran into the statement and the History; the History's marks now match the Timeline's, so one event looks the same wherever it's shown.
 
 History:
 
 - 2026-11-29 · decided · [ADR 0008 · 5. The rule panel](../../docs/adr/0008-the-page.md#5-the-rule-panel) · Everything known about one rule in one place, with its story first.
 - 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: the rule panel and the Timeline](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-rule-panel-and-the-timeline) · The facts ran into the statement and the History; the History's marks now match the Timeline's, so one event looks the same wherever it's shown. Before: The rule panel shows, in order: History (each event with its why and source, and the wording before each amendment), Related, Connected (by link kind, at most 24 per kind), Keywords and Sources.
+- 2026-11-30 · built · [#41](https://github.com/sabbz-dev/archeion/issues/41) · In force from #41, the Board, drawer and rule panel round.
 
 ### `view.panel-sources`
 
+- **Code:** `src/board/shell.js`
 - **Why:** Where a fact comes from and lives is read per rule, so it moves from its own tab into the panel.
 
 History:
 
 - 2026-11-29 · decided · [ADR 0008 · 5. The rule panel](../../docs/adr/0008-the-page.md#5-the-rule-panel) · Where a fact comes from and lives is read per rule, so it moves from its own tab into the panel.
+- 2026-11-29 · built · [#38](https://github.com/sabbz-dev/archeion/issues/38) · In force from #38, which added the Sources tab and Health in the drawer.
 
 ### `view.board`
 
+- **Code:** `src/board/views/board.js`
 - **Why:** Opened all at once the Board was a wall of cards; collapsed, a first visit shows the whole registry at a glance.
 
 History:
@@ -1175,6 +1199,7 @@ History:
 - 2026-11-29 · decided · [ADR 0008 · 6. Board](../../docs/adr/0008-the-page.md#6-board) · The maintainer wanted the Board kept as it was, restyled.
 - 2026-11-29 · clarified · [ADR 0008 · Clarified 2026-11-29: the shell, search and the Board, as built](../../docs/adr/0008-the-page.md#clarified-2026-11-29-the-shell-search-and-the-board-as-built) · Collapsed columns stay so while the page is open, and across visits where the browser allows. Before: The Board shows concepts as collapsible columns and rules as cards, each card with its status, its values as code and a "changed since" mark.
 - 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: the Board's headers and layout](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-boards-headers-and-layout) · Opened all at once the Board was a wall of cards; collapsed, a first visit shows the whole registry at a glance. Before: The Board shows concepts as collapsible columns, remembered where the browser allows, and rules as cards, each card with its status, its values as code and a "changed since" mark.
+- 2026-11-30 · built · [#41](https://github.com/sabbz-dev/archeion/issues/41) · In force from #41, the Board, drawer and rule panel round.
 
 ### `view.status-shapes`
 
@@ -1183,9 +1208,11 @@ History:
 History:
 
 - 2026-11-29 · decided · [ADR 0008 · 6. Board](../../docs/adr/0008-the-page.md#6-board) · Colour alone fails readers who can't tell the colours apart, and fails in print.
+- 2026-11-29 · built · [#30](https://github.com/sabbz-dev/archeion/issues/30) · In force from #30, the redesign's foundation: the theme file, the new shell and the Board.
 
 ### `view.agenda`
 
+- **Code:** `src/board/views/agenda.js`
 - **Why:** Pages a reader can name replace 200 events and "Show more", in a list as wide as the Board.
 
 History:
@@ -1194,54 +1221,66 @@ History:
 - 2026-11-29 · clarified · [ADR 0008 · Clarified 2026-11-29: Agenda, as built](../../docs/adr/0008-the-page.md#clarified-2026-11-29-agenda-as-built) · The page size and how events fall into releases, settled while building it. Before: The Agenda lists events newest first, grouped by day or by release, in pages, and stops at the As of date when it's in the past.
 - 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · The Agenda follows the range like every other tab, and a release cut by the start says so. Before: The Agenda lists events newest first, grouped by day or by the first release dated on or after them, 200 to a page, and stops at the As of date when it's in the past.
 - 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: the Agenda's groups, pages and pagers](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-agendas-groups-pages-and-pagers) · Pages a reader can name replace 200 events and "Show more", in a list as wide as the Board. Before: The Agenda lists the events in the range newest first, grouped by day or by the first release dated on or after them, 200 to a page; grouped by release it lists only the releases in the range, and a release that straddles the start shows only its events in the range, marked "partly in range".
+- 2026-11-30 · built · [#47](https://github.com/sabbz-dev/archeion/issues/47) · In force from #47, the Agenda's pass: pages, groups and one control size.
 
 ### `view.agenda-groups`
 
+- **Code:** `src/board/views/agenda.js`
 - **Related:** `view.agenda`, `view.board-headers`
 - **Why:** A month or a release reads at a glance, and a reader opens only what they need.
 
 History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the Agenda's groups, pages and pagers](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-agendas-groups-pages-and-pagers) · A month or a release reads at a glance, and a reader opens only what they need.
+- 2026-11-30 · built · [#47](https://github.com/sabbz-dev/archeion/issues/47) · In force from #47, the Agenda's pass: pages, groups and one control size.
 
 ### `view.agenda-pages`
 
+- **Code:** `src/board/views/agenda.js`
 - **Related:** `view.agenda`
 - **Why:** A page a reader can name, and never more than 31 groups, however long the history.
 
 History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the Agenda's groups, pages and pagers](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-agendas-groups-pages-and-pagers) · A page a reader can name, and never more than 31 groups, however long the history.
+- 2026-11-30 · built · [#47](https://github.com/sabbz-dev/archeion/issues/47) · In force from #47, the Agenda's pass: pages, groups and one control size.
 
 ### `view.agenda-keys`
 
+- **Code:** `src/board/views/agenda.js`
 - **Related:** `view.keys`, `view.agenda-pages`
 - **Why:** `[` and `]` belong to As of, so the pages take the keys beside them.
 
 History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the Agenda's groups, pages and pagers](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-agendas-groups-pages-and-pagers) · `[` and `]` belong to As of, so the pages take the keys beside them.
+- 2026-11-30 · built · [#47](https://github.com/sabbz-dev/archeion/issues/47) · In force from #47, the Agenda's pass: pages, groups and one control size.
 
 ### `view.agenda-group-pages`
 
+- **Code:** `src/board/views/agenda.js`
 - **Related:** `view.agenda-pages`, `ds.pager`
 - **Why:** One release can hold hundreds of events; a fixed pager keeps its controls under the pointer.
 
 History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the Agenda's groups, pages and pagers](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-agendas-groups-pages-and-pagers) · One release can hold hundreds of events; a fixed pager keeps its controls under the pointer.
+- 2026-11-30 · built · [#47](https://github.com/sabbz-dev/archeion/issues/47) · In force from #47, the Agenda's pass: pages, groups and one control size.
 
 ### `view.agenda-page-size`
 
+- **Code:** `src/board/views/agenda.js`
 - **Related:** `view.agenda-group-pages`
 - **Why:** Readers scan or read; the size is theirs, and changing it keeps their place.
 
 History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the Agenda's groups, pages and pagers](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-agendas-groups-pages-and-pagers) · Readers scan or read; the size is theirs, and changing it keeps their place.
+- 2026-11-30 · built · [#47](https://github.com/sabbz-dev/archeion/issues/47) · In force from #47, the Agenda's pass: pages, groups and one control size.
 
 ### `view.map`
 
+- **Code:** `src/board/views/map.js`
 - **Why:** The Map's links take their kind's colour so its chips are its legend, and its fade matches the Hive's and the Timeline's.
 
 History:
@@ -1250,15 +1289,18 @@ History:
 - 2026-11-29 · clarified · [ADR 0008 · Clarified 2026-11-29: Map, as built](../../docs/adr/0008-the-page.md#clarified-2026-11-29-map-as-built) · The layout is fixed so the reader's sense of where things are survives filtering. Before: The Map draws every rule as a point and each concept as a region placed near the concepts it links to most, with its most connected rules at its centre; it pans, zooms, goes to a region by name, and arrow keys move to the nearest rule.
 - 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: the Hive's controls, links and selection](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-hives-controls-links-and-selection) · One pan and zoom for both graphs; a click on a point toggled its status in the filters before. Before: The Map draws every rule as a point and each concept as a region placed near the concepts it links to most, with its most connected rules at its centre, laid out once from every rule so filters never move a point; it pans, zooms, goes to a region by name, and arrow keys move to the nearest rule.
 - 2026-12-01 · amended · [ADR 0008 · Amended 2026-12-01: the Map's chips and marks, and a chip that shows its state](../../docs/adr/0008-the-page.md#amended-2026-12-01-the-maps-chips-and-marks-and-a-chip-that-shows-its-state) · The Map's links take their kind's colour so its chips are its legend, and its fade matches the Hive's and the Timeline's. Before: The Map draws every rule as a point and each concept as a region placed near the concepts it links to most, with its most connected rules at its centre, laid out once from every rule so filters never move a point; it pans and zooms with the controls the Hive shares, goes to a region by name, arrow keys move to the nearest rule, and a click on a point opens its rule.
+- 2026-12-01 · built · [#52](https://github.com/sabbz-dev/archeion/issues/52) · In force from #52, the Map's pass: chips that show their state and marks that grow with the zoom.
 
 ### `view.link-defaults`
 
+- **Code:** `src/board/views/hive.js`, `src/board/views/map.js`
 - **Why:** In isoloop every `related` link stays inside one concept, so the Hive drew only 39 links.
 
 History:
 
 - 2026-11-29 · decided · [ADR 0008 · 10. Link kinds shown by default](../../docs/adr/0008-the-page.md#10-link-kinds-shown-by-default) · All four kinds at once draw up to 2,139 links on isoloop's registry, too many to read.
 - 2026-11-29 · amended · [ADR 0008 · Amended 2026-11-29: link kinds, As of's changes and the theme dialog](../../docs/adr/0008-the-page.md#amended-2026-11-29-link-kinds-as-ofs-changes-and-the-theme-dialog) · In isoloop every `related` link stays inside one concept, so the Hive drew only 39 links. Before: Hive and Map start with `related` and same-ADR-section links on, and shared-symbol and shared-code links off; the reader turns each kind on and off.
+- 2026-11-29 · built · [#39](https://github.com/sabbz-dev/archeion/issues/39) · In force from #39: Geist, the Theme dialog, What changed and the Hive's symbol links.
 
 ### `view.as-of-steps`
 
@@ -1272,6 +1314,7 @@ History:
 
 ### `view.keys`
 
+- **Code:** `src/board/shell.js`
 - **Why:** On this page a number beside a label reads as a count.
 
 History:
@@ -1279,6 +1322,7 @@ History:
 - 2026-11-29 · decided · [ADR 0008 · 13. Keyboard and tables](../../docs/adr/0008-the-page.md#13-keyboard-and-tables) · Built for the keyboard from the start.
 - 2026-11-29 · amended · [ADR 0008 · Amended 2026-11-29: a sixth tab, and Health as a filter](../../docs/adr/0008-the-page.md#amended-2026-11-29-a-sixth-tab-and-health-as-a-filter) · Six tabs need six keys. Before: Keys: `1` to `5` choose a tab, `/` searches, `j` and `k` step through rules, `f` opens or minimises the drawer, `t` switches a chart to its table, Escape closes the panel and `?` lists every key.
 - 2026-11-30 · clarified · [ADR 0008 · Amended 2026-11-30: the top bar's name, tabs and As of row](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-top-bars-name-tabs-and-as-of-row) · On this page a number beside a label reads as a count. Before: Keys: `1` to `6` choose a tab, `/` searches, `j` and `k` step through rules, `f` opens or minimises the drawer, `t` switches a chart to its table, Escape closes the panel and `?` lists every key.
+- 2026-12-01 · built · [#54](https://github.com/sabbz-dev/archeion/issues/54) · In force from #54, the Timeline's pass, tab groups and one shared tooltip.
 
 ### `view.chart-tables`
 
@@ -1287,14 +1331,17 @@ History:
 History:
 
 - 2026-11-29 · decided · [ADR 0008 · 13. Keyboard and tables](../../docs/adr/0008-the-page.md#13-keyboard-and-tables) · A chart a screen reader or keyboard can't use hides the registry from some readers; this was planned for 0.4.0 and comes in now.
+- 2026-11-29 · built · [#33](https://github.com/sabbz-dev/archeion/issues/33) · In force from #33, the redesign's Map, the last of the three charts with a keyboard path and a table.
 
 ### `view.breakpoints`
 
+- **Code:** `src/board/shell.css`
 - **Why:** The widths where the prototype stopped fitting side by side.
 
 History:
 
 - 2026-11-29 · decided · [ADR 0008 · 14. Narrow screens and size](../../docs/adr/0008-the-page.md#14-narrow-screens-and-size) · The widths where the prototype stopped fitting side by side.
+- 2026-11-29 · built · [#30](https://github.com/sabbz-dev/archeion/issues/30) · In force from #30, the redesign's foundation: the theme file, the new shell and the Board.
 
 ### `view.scale`
 
@@ -1304,27 +1351,33 @@ History:
 
 - 2026-11-29 · decided · [ADR 0008 · 14. Narrow screens and size](../../docs/adr/0008-the-page.md#14-narrow-screens-and-size) · Planned for 0.4.0 and brought into the redesign, since adding them later means reworking it.
 - 2026-11-30 · clarified · [ADR 0008 · Amended 2026-11-30: supported widths and testing at scale](../../docs/adr/0008-the-page.md#amended-2026-11-30-supported-widths-and-testing-at-scale) · AA is made precise: the layout's floor is 400 pixels, not WCAG 1.4.10's 320. Before: The page stays responsive at 2,000 rules, and its colours meet WCAG AA in every theme and mode Archeion ships.
+- 2026-12-01 · built · [#57](https://github.com/sabbz-dev/archeion/issues/57) · In force from #57: the archeion and neutral looks, the mark and the two-word name.
 
 ### `view.widths`
 
+- **Code:** `src/smoke.ts`
 - **Related:** `view.breakpoints`, `view.scale`
 - **Why:** Most readers sit at a desk; a linked rule opened on a phone, and a zoomed desktop, must still work.
 
 History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: supported widths and testing at scale](../../docs/adr/0008-the-page.md#amended-2026-11-30-supported-widths-and-testing-at-scale) · Most readers sit at a desk; a linked rule opened on a phone, and a zoomed desktop, must still work.
+- 2026-11-30 · built · [#49](https://github.com/sabbz-dev/archeion/issues/49) · In force from #49, which added the 2,000-rule fixture and smoke at 1280, 1024 and 400.
 
 ### `view.scale-repo`
 
+- **Code:** `src/fixture.ts`, `src/smoke.ts`
 - **Related:** `view.scale`, `ds.tests`
 - **Why:** The demo fixture is too small to show paging, crowding or slowness; fixed numbers keep the runs comparable.
 
 History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: supported widths and testing at scale](../../docs/adr/0008-the-page.md#amended-2026-11-30-supported-widths-and-testing-at-scale) · The demo fixture is too small to show paging, crowding or slowness; fixed numbers keep the runs comparable.
+- 2026-11-30 · built · [#49](https://github.com/sabbz-dev/archeion/issues/49) · In force from #49, which added the 2,000-rule fixture and smoke at 1280, 1024 and 400.
 
 ### `view.theme-dialog`
 
+- **Code:** `src/board/shell.js`
 - **Why:** With two built-in looks and a custom one, the dialog says which one the page shows (question 48).
 
 History:
@@ -1332,9 +1385,11 @@ History:
 - 2026-11-29 · decided · [ADR 0008 · 15. The theme dialog](../../docs/adr/0008-the-page.md#15-the-theme-dialog) · Matching a host site is quicker with the page open and the effect visible.
 - 2026-11-29 · amended · [ADR 0008 · Amended 2026-11-29: link kinds, As of's changes and the theme dialog](../../docs/adr/0008-the-page.md#amended-2026-11-29-link-kinds-as-ofs-changes-and-the-theme-dialog) · A static page can't save a file, so the dialog shows and checks the theme, and the theme is changed in its file. Before: The page has a theme dialog that shows the theme in use as `theme.json`, lets a reader try changes live with a table of contrast results, rejects unknown keys and saves nothing.
 - 2026-12-01 · amended · [ADR 0008 · Amended 2026-12-01: bigger targets, one tooltip for controls, and Archeion's own look](../../docs/adr/0008-the-page.md#amended-2026-12-01-bigger-targets-one-tooltip-for-controls-and-archeions-own-look) · With two built-in looks and a custom one, the dialog says which one the page shows (question 48). Before: The page has a read-only theme dialog, opened from the top bar, that lists each brand token with its value and source, the dark colours as derived or set, the names of token overrides, and the contrast results in each mode.
+- 2026-12-01 · built · [#57](https://github.com/sabbz-dev/archeion/issues/57) · In force from #57: the archeion and neutral looks, the mark and the two-word name.
 
 ### `view.six-tabs`
 
+- **Code:** `src/board/shell.js`
 - **Related:** `view.modules`, `view.sources-tab`
 - **Why:** Tabs that answer related questions sit together: time (Agenda, Timeline) and links (Hive, Map) (question 30).
 
@@ -1342,24 +1397,29 @@ History:
 
 - 2026-11-29 · decided · [ADR 0008 · Amended 2026-11-29: a sixth tab, and Health as a filter](../../docs/adr/0008-the-page.md#amended-2026-11-29-a-sixth-tab-and-health-as-a-filter) · Four views of ADR 0005 had no place, and nothing was to be lost.
 - 2026-12-01 · amended · [ADR 0008 · Amended 2026-12-01: the Timeline's marks and rows, tabs in groups, and one tooltip](../../docs/adr/0008-the-page.md#amended-2026-12-01-the-timelines-marks-and-rows-tabs-in-groups-and-one-tooltip) · Tabs that answer related questions sit together: time (Agenda, Timeline) and links (Hive, Map) (question 30). Before: The page has six tabs, routed by the URL's hash: Board, Agenda, Hive, Map, Timeline and Sources, and one tab fills the main column at a time.
+- 2026-12-01 · built · [#54](https://github.com/sabbz-dev/archeion/issues/54) · In force from #54, the Timeline's pass, tab groups and one shared tooltip.
 
 ### `view.sources-tab`
 
+- **Code:** `src/board/views/sources.js`
 - **Related:** `view.six-tabs`, `view.panel-sources`
 - **Why:** The panel answers where one rule comes from; this tab answers it for the registry.
 
 History:
 
 - 2026-11-29 · decided · [ADR 0008 · Amended 2026-11-29: a sixth tab, and Health as a filter](../../docs/adr/0008-the-page.md#amended-2026-11-29-a-sixth-tab-and-health-as-a-filter) · The panel answers where one rule comes from; this tab answers it for the registry.
+- 2026-11-29 · built · [#38](https://github.com/sabbz-dev/archeion/issues/38) · In force from #38, which added the Sources tab and Health in the drawer.
 
 ### `view.health-filter`
 
+- **Code:** `src/board/shell.js`
 - **Related:** `view.drawer`
 - **Why:** Gaps such as rules without keywords are seen best on the Board or the Map, so Health filters rather than lists.
 
 History:
 
 - 2026-11-29 · decided · [ADR 0008 · Amended 2026-11-29: a sixth tab, and Health as a filter](../../docs/adr/0008-the-page.md#amended-2026-11-29-a-sixth-tab-and-health-as-a-filter) · Gaps such as rules without keywords are seen best on the Board or the Map, so Health filters rather than lists.
+- 2026-11-29 · built · [#38](https://github.com/sabbz-dev/archeion/issues/38) · In force from #38, which added the Sources tab and Health in the drawer.
 
 ### `view.as-of-changes`
 
@@ -1374,11 +1434,13 @@ History:
 
 ### `view.search`
 
+- **Code:** `src/board/shell.js`
 - **Why:** One search box replaces the old separate symbol filter.
 
 History:
 
 - 2026-11-29 · decided · [ADR 0008 · Clarified 2026-11-29: the shell, search and the Board, as built](../../docs/adr/0008-the-page.md#clarified-2026-11-29-the-shell-search-and-the-board-as-built) · One search box replaces the old separate symbol filter.
+- 2026-11-29 · built · [#30](https://github.com/sabbz-dev/archeion/issues/30) · In force from #30, the redesign's foundation: the theme file, the new shell and the Board.
 
 ### `view.changed-since`
 
@@ -1389,9 +1451,11 @@ History:
 
 - 2026-11-29 · decided · [ADR 0008 · Clarified 2026-11-29: the shell, search and the Board, as built](../../docs/adr/0008-the-page.md#clarified-2026-11-29-the-shell-search-and-the-board-as-built) · A later event that changes neither, such as `built`, doesn't change what the reader sees.
 - 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · With a range, "changed" means changed within it, as What changed does; comparing with today no longer matched what the page shows. Before: "Changed since" marks a rule whose status or statement differs from today.
+- 2026-11-30 · built · [#46](https://github.com/sabbz-dev/archeion/issues/46) · In force from #46, which made As of a range.
 
 ### `view.timeline-cells`
 
+- **Code:** `src/board/views/timeline.js`
 - **Related:** `view.timeline`
 - **Why:** Marks packed edge to edge were hard to tell apart (question 31).
 
@@ -1399,45 +1463,55 @@ History:
 
 - 2026-11-29 · decided · [ADR 0008 · Clarified 2026-11-29: Timeline, as built](../../docs/adr/0008-the-page.md#clarified-2026-11-29-timeline-as-built) · The maintainer's feedback on the live page: one rule at a time, and a counter that never crowds the marks.
 - 2026-12-01 · amended · [ADR 0008 · Amended 2026-12-01: the Timeline's marks and rows, tabs in groups, and one tooltip](../../docs/adr/0008-the-page.md#amended-2026-12-01-the-timelines-marks-and-rows-tabs-in-groups-and-one-tooltip) · Marks packed edge to edge were hard to tell apart (question 31). Before: A Timeline cell shows at most 3 rows of marks and a 4th row "+n" for the rest; each mark opens its own rule, and a selected rule's marks stay at full strength while the others fade.
+- 2026-12-01 · built · [#54](https://github.com/sabbz-dev/archeion/issues/54) · In force from #54, the Timeline's pass, tab groups and one shared tooltip.
 
 ### `view.timeline-marks`
 
+- **Code:** `src/board/views/timeline.css`, `src/board/ds/tokens.css`
 - **Related:** `view.timeline`, `view.timeline-cells`
 - **Why:** The marks read small next to the rest of the page (question 29).
 
 History:
 
 - 2026-12-01 · decided · [ADR 0008 · Amended 2026-12-01: the Timeline's marks and rows, tabs in groups, and one tooltip](../../docs/adr/0008-the-page.md#amended-2026-12-01-the-timelines-marks-and-rows-tabs-in-groups-and-one-tooltip) · The marks read small next to the rest of the page (question 29).
+- 2026-12-01 · built · [#54](https://github.com/sabbz-dev/archeion/issues/54) · In force from #54, the Timeline's pass, tab groups and one shared tooltip.
 
 ### `view.timeline-rows`
 
+- **Code:** `src/board/views/timeline.css`
 - **Related:** `view.timeline`, `view.timeline-band`
 - **Why:** Without lines in the label column a row was hard to follow from its name to its marks.
 
 History:
 
 - 2026-12-01 · decided · [ADR 0008 · Amended 2026-12-01: the Timeline's marks and rows, tabs in groups, and one tooltip](../../docs/adr/0008-the-page.md#amended-2026-12-01-the-timelines-marks-and-rows-tabs-in-groups-and-one-tooltip) · Without lines in the label column a row was hard to follow from its name to its marks.
+- 2026-12-01 · built · [#54](https://github.com/sabbz-dev/archeion/issues/54) · In force from #54, the Timeline's pass, tab groups and one shared tooltip.
 
 ### `view.board-headers`
 
+- **Code:** `src/board/views/board.js`
 - **Related:** `view.board`, `ds.count-pill`, `ds.disclosure`
 - **Why:** A collapsed concept still tells the reader what's in it, and the total stands out from the breakdown.
 
 History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the Board's headers and layout](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-boards-headers-and-layout) · A collapsed concept still tells the reader what's in it, and the total stands out from the breakdown.
+- 2026-11-30 · built · [#41](https://github.com/sabbz-dev/archeion/issues/41) · In force from #41, the Board, drawer and rule panel round.
 
 ### `view.drawer-sections`
 
+- **Code:** `src/board/shell.js`
 - **Related:** `view.drawer`, `view.board-headers`
 - **Why:** The sections used most stay open, the long ones fold away, and each says how much it filters while folded.
 
 History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the filter drawer](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-filter-drawer) · The sections used most stay open, the long ones fold away, and each says how much it filters while folded.
+- 2026-11-30 · built · [#41](https://github.com/sabbz-dev/archeion/issues/41) · In force from #41, the Board, drawer and rule panel round.
 
 ### `view.facet-counts`
 
+- **Code:** `src/board/shell.js`
 - **Related:** `view.drawer`, `view.status-filter`
 - **Why:** As of is a range now; the counts follow it as they followed the single day.
 
@@ -1445,9 +1519,11 @@ History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the filter drawer](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-filter-drawer) · A concept's full total said nothing about what picking it would show once a keyword or a search was set.
 - 2026-11-30 · clarified · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · As of is a range now; the counts follow it as they followed the single day. Before: A concept's count in the drawer is the number of rules choosing it would show, given every other filter, the search and As of, and a status's count is the same given the other filters; a concept no rule would match stays listed, faded.
+- 2026-11-30 · built · [#41](https://github.com/sabbz-dev/archeion/issues/41) · In force from #41, the Board, drawer and rule panel round.
 
 ### `view.show-in-timeline`
 
+- **Code:** `src/board/shell.js`
 - **Related:** `view.panel-sections`, `view.timeline`
 - **Why:** The Timeline's range is the page's range now; showing one rule shouldn't throw away the span the reader chose.
 
@@ -1455,45 +1531,55 @@ History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the rule panel and the Timeline](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-rule-panel-and-the-timeline) · A rule's history reads as a list in the panel and as a pattern on the Timeline; one step takes the reader from one to the other.
 - 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · The Timeline's range is the page's range now; showing one rule shouldn't throw away the span the reader chose. Before: "Show in timeline", under the last event in the rule panel, opens the Timeline grid in Events mode with the rule selected and the panel kept on it, switches the range to All when it shows none of the rule's events, and scrolls every event into view, or the most recent when they don't fit.
+- 2026-11-30 · built · [#41](https://github.com/sabbz-dev/archeion/issues/41) · In force from #41, the Board, drawer and rule panel round.
 
 ### `view.timeline-band`
 
+- **Code:** `src/board/views/timeline.css`
 - **Related:** `view.timeline-cells`
 - **Why:** With the other marks faded, the band shows at a glance which row the selected rule lives in.
 
 History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the rule panel and the Timeline](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-rule-panel-and-the-timeline) · With the other marks faded, the band shows at a glance which row the selected rule lives in.
+- 2026-11-30 · built · [#41](https://github.com/sabbz-dev/archeion/issues/41) · In force from #41, the Board, drawer and rule panel round.
 
 ### `view.no-page-scroll`
 
+- **Code:** `src/board/shell.css`
 - **Related:** `view.page-stays`
 - **Why:** Labels placed against the page made a long open Board scroll the whole shell away; the shell was always meant to fill the window.
 
 History:
 
 - 2026-11-30 · decided · [ADR 0008 · Clarified 2026-11-30: the page never scrolls as a whole](../../docs/adr/0008-the-page.md#clarified-2026-11-30-the-page-never-scrolls-as-a-whole) · Labels placed against the page made a long open Board scroll the whole shell away; the shell was always meant to fill the window.
+- 2026-11-30 · built · [#41](https://github.com/sabbz-dev/archeion/issues/41) · In force from #41, the Board, drawer and rule panel round.
 
 ### `view.tab-strip`
 
+- **Code:** `src/board/shell.css`
 - **Related:** `view.top-bar`
 - **Why:** The strip's rounded corners cut the first and last tabs' underlines, and on a phone the underline touched the As of row.
 
 History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the top bar's name, tabs and As of row](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-top-bars-name-tabs-and-as-of-row) · The strip's rounded corners cut the first and last tabs' underlines, and on a phone the underline touched the As of row.
+- 2026-11-30 · built · [#43](https://github.com/sabbz-dev/archeion/issues/43) · In force from #43, the page's frame: the project's name, tab keys and the tab strip.
 
 ### `view.tab-groups`
 
+- **Code:** `src/board/shell.js`, `src/board/ds/components.js`
 - **Related:** `view.six-tabs`, `view.tab-strip`, `view.keys`, `ds.tab-divider`
 - **Why:** Related tabs side by side, and keys that count along the strip (question 30).
 
 History:
 
 - 2026-12-01 · decided · [ADR 0008 · Amended 2026-12-01: the Timeline's marks and rows, tabs in groups, and one tooltip](../../docs/adr/0008-the-page.md#amended-2026-12-01-the-timelines-marks-and-rows-tabs-in-groups-and-one-tooltip) · Related tabs side by side, and keys that count along the strip (question 30).
+- 2026-12-01 · built · [#54](https://github.com/sabbz-dev/archeion/issues/54) · In force from #54, the Timeline's pass, tab groups and one shared tooltip.
 
 ### `view.as-of-row`
 
+- **Code:** `src/board/shell.js`
 - **Related:** `view.as-of`, `view.as-of-changes`
 - **Why:** The readout says the range in words, so the "As of" label goes; Reset replaces "Back to today", since a range has two ends.
 
@@ -1501,99 +1587,121 @@ History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the top bar's name, tabs and As of row](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-top-bars-name-tabs-and-as-of-row) · The slider jumped under the pointer while dragging, as the date and the buttons beside it changed width.
 - 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · The readout says the range in words, so the "As of" label goes; Reset replaces "Back to today", since a range has two ends. Before: In the As of row, "N changed" and "Back to today" sit on the left and "As of" and the date are right-aligned against the slider, which has a fixed width and ends the row, so it never moves; on a phone it has a fixed width of its own.
+- 2026-11-30 · built · [#46](https://github.com/sabbz-dev/archeion/issues/46) · In force from #46, which made As of a range.
 
 ### `view.as-of-range`
 
+- **Code:** `src/board/ds/range.js`
 - **Related:** `view.as-of`, `view.as-of-keys`
 - **Why:** Buckets keep a long registry and a short one equally easy to drag, and releases are the dates readers most often want.
 
 History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · Buckets keep a long registry and a short one equally easy to drag, and releases are the dates readers most often want.
+- 2026-11-30 · built · [#46](https://github.com/sabbz-dev/archeion/issues/46) · In force from #46, which made As of a range.
 
 ### `view.as-of-keys`
 
+- **Code:** `src/board/ds/range.js`
 - **Related:** `view.as-of-range`, `view.keys`
 - **Why:** Both ends of the range are reachable and named for the keyboard and screen readers.
 
 History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · Both ends of the range are reachable and named for the keyboard and screen readers.
+- 2026-11-30 · built · [#46](https://github.com/sabbz-dev/archeion/issues/46) · In force from #46, which made As of a range.
 
 ### `view.range-url`
 
+- **Code:** `src/board/shell.js`
 - **Related:** `view.as-of`
 - **Why:** A link to a range shows the reader the same span, and an untouched page has a clean URL.
 
 History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · A link to a range shows the reader the same span, and an untouched page has a clean URL.
+- 2026-11-30 · built · [#46](https://github.com/sabbz-dev/archeion/issues/46) · In force from #46, which made As of a range.
 
 ### `view.range-scope`
 
+- **Code:** `src/board/shell.js`
 - **Related:** `view.as-of`, `view.drawer`, `view.facet-counts`
 - **Why:** A range of one week shows what that week touched; it has its own Reset, so the filter count stays about the filters.
 
 History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · A range of one week shows what that week touched; it has its own Reset, so the filter count stays about the filters.
+- 2026-11-30 · built · [#46](https://github.com/sabbz-dev/archeion/issues/46) · In force from #46, which made As of a range.
 
 ### `view.range-summaries`
 
+- **Code:** `src/board/shell.js`
 - **Related:** `view.range-scope`
 - **Why:** The reader always knows the range is narrowing what they see, and how to undo it.
 
 History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · The reader always knows the range is narrowing what they see, and how to undo it.
+- 2026-11-30 · built · [#46](https://github.com/sabbz-dev/archeion/issues/46) · In force from #46, which made As of a range.
 
 ### `view.range-changes`
 
+- **Code:** `src/board/shell.js`
 - **Related:** `view.as-of`, `view.agenda`
 - **Why:** What changed answers what a span changed in facts; the Agenda already lists its events.
 
 History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · What changed answers what a span changed in facts; the Agenda already lists its events.
+- 2026-11-30 · built · [#46](https://github.com/sabbz-dev/archeion/issues/46) · In force from #46, which made As of a range.
 
 ### `view.range-panel`
 
+- **Code:** `src/board/shell.js`
 - **Related:** `view.panel-sections`, `view.range-scope`
 - **Why:** A rule's whole story stays in reach, with the range's part of it standing out.
 
 History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · A rule's whole story stays in reach, with the range's part of it standing out.
+- 2026-11-30 · built · [#46](https://github.com/sabbz-dev/archeion/issues/46) · In force from #46, which made As of a range.
 
 ### `view.range-search`
 
+- **Code:** `src/board/shell.js`
 - **Related:** `view.search`, `view.range-scope`
 - **Why:** Search still finds every rule, without pretending the ones outside the range are in it.
 
 History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · Search still finds every rule, without pretending the ones outside the range are in it.
+- 2026-11-30 · built · [#46](https://github.com/sabbz-dev/archeion/issues/46) · In force from #46, which made As of a range.
 
 ### `view.timeline-range`
 
+- **Code:** `src/board/views/timeline.js`
 - **Related:** `view.timeline`, `view.as-of-range`
 - **Why:** The Timeline's own ranges and the page's range were two controls for one question; now the presets are shortcuts for the page's range.
 
 History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · The Timeline's own ranges and the page's range were two controls for one question; now the presets are shortcuts for the page's range.
+- 2026-11-30 · built · [#46](https://github.com/sabbz-dev/archeion/issues/46) · In force from #46, which made As of a range.
 
 ### `view.zoom`
 
+- **Code:** `src/board/ds/zoom.js`
 - **Related:** `view.hive`, `view.map`, `ds.zoom`
 - **Why:** The maintainer asked for zoom and centring controls on the Hive; the rule panel opens on the right, so the controls go on the left.
 
 History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the Hive's controls, links and selection](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-hives-controls-links-and-selection) · The maintainer asked for zoom and centring controls on the Hive; the rule panel opens on the right, so the controls go on the left.
+- 2026-11-30 · built · [#50](https://github.com/sabbz-dev/archeion/issues/50) · In force from #50, the Hive's pan and zoom, link chips and selection.
 
 ### `view.hive-marks`
 
+- **Code:** `src/board/views/hive.js`
 - **Related:** `view.hive`, `view.zoom`
 - **Why:** Zoomed far in, a dot held at its full size read as a speck (question 26, changing question 11).
 
@@ -1601,36 +1709,44 @@ History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the Hive's controls, links and selection](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-hives-controls-links-and-selection) · Zooming has to open a crowded axis up rather than enlarge it, and a dashed ring too small to read looked like a stray mark.
 - 2026-12-01 · amended · [ADR 0008 · Amended 2026-12-01: the Map's chips and marks, and a chip that shows its state](../../docs/adr/0008-the-page.md#amended-2026-12-01-the-maps-chips-and-marks-and-a-chip-that-shows-its-state) · Zoomed far in, a dot held at its full size read as a speck (question 26, changing question 11). Before: As the Hive zooms its marks keep their size: lines don't thicken, labels sit past their axis's end, a dot is 42% of its slot on screen between its smallest and its full size, and a dot drawn as an outline never shrinks below `--ar-hive-ring-min`; it stays SVG, and pans and zooms at 60 frames a second on 2,000 rules.
+- 2026-12-01 · built · [#52](https://github.com/sabbz-dev/archeion/issues/52) · In force from #52, the Map's pass: chips that show their state and marks that grow with the zoom.
 
 ### `view.link-chips`
 
+- **Code:** `src/board/views/hive.js`
 - **Related:** `view.hive`, `view.link-defaults`, `ds.chip`, `ds.link-contrast`
 - **Why:** A number beside a label reads as a count, so it must be true; a chip that can draw nothing says why rather than toggling nothing.
 
 History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the Hive's controls, links and selection](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-hives-controls-links-and-selection) · A number beside a label reads as a count, so it must be true; a chip that can draw nothing says why rather than toggling nothing.
+- 2026-11-30 · built · [#50](https://github.com/sabbz-dev/archeion/issues/50) · In force from #50, the Hive's pan and zoom, link chips and selection.
 
 ### `view.common-keys`
 
+- **Code:** `src/board/views/hive.js`, `src/model.ts`
 - **Related:** `view.link-cap`, `view.link-chips`, `ds.check`
 - **Why:** The reader decides when a broad key is worth drawing, and sees what it costs first.
 
 History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the Hive's controls, links and selection](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-hives-controls-links-and-selection) · The reader decides when a broad key is worth drawing, and sees what it costs first.
+- 2026-11-30 · built · [#50](https://github.com/sabbz-dev/archeion/issues/50) · In force from #50, the Hive's pan and zoom, link chips and selection.
 
 ### `view.hive-selection`
 
+- **Code:** `src/board/views/hive.js`
 - **Related:** `view.hive`, `ds.faded`, `view.timeline-cells`
 - **Why:** A selection should keep its connections in view, as the Timeline does.
 
 History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the Hive's controls, links and selection](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-hives-controls-links-and-selection) · A selection should keep its connections in view, as the Timeline does.
+- 2026-11-30 · built · [#50](https://github.com/sabbz-dev/archeion/issues/50) · In force from #50, the Hive's pan and zoom, link chips and selection.
 
 ### `view.map-zoom-plan`
 
+- **Code:** `src/board/views/map.js`
 - **Related:** `view.map`, `view.zoom`, `ds.faded`
 - **Why:** Built in the Map pass; the point sizes it planned (question 9) became questions 26 and 27, recorded in `view.map-chips` and `view.hive-marks`, and the fade moved to `view.map`.
 
@@ -1638,27 +1754,33 @@ History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the Hive's controls, links and selection](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-hives-controls-links-and-selection) · The Map zooms at about 30 frames a second on 2,000 rules because it draws 4,629 links on every step; its dots and fade should match the Hive's.
 - 2026-12-01 · amended · [ADR 0008 · Amended 2026-12-01: the Map's chips and marks, and a chip that shows its state](../../docs/adr/0008-the-page.md#amended-2026-12-01-the-maps-chips-and-marks-and-a-chip-that-shows-its-state) · Built in the Map pass; the point sizes it planned (question 9) became questions 26 and 27, recorded in `view.map-chips` and `view.hive-marks`, and the fade moved to `view.map`. Before: In the Map's pass, its dots keep their size as it zooms, it hides its links during a zoom gesture and draws them once at the end rather than using canvas, and its selection fades to `--ar-faded`.
+- 2026-12-01 · built · [#52](https://github.com/sabbz-dev/archeion/issues/52) · In force from #52, the Map's pass: chips that show their state and marks that grow with the zoom.
 
 ### `view.map-chips`
 
+- **Code:** `src/board/views/map.js`
 - **Related:** `view.map`, `view.link-chips`, `ds.chip`, `ds.mark-grow`
 - **Why:** The Map's chips had no colour or count, so nothing said what its lines were; a point held at one size read as a speck zoomed far in (questions 23, 24 and 27, replacing question 9).
 
 History:
 
 - 2026-12-01 · decided · [ADR 0008 · Amended 2026-12-01: the Map's chips and marks, and a chip that shows its state](../../docs/adr/0008-the-page.md#amended-2026-12-01-the-maps-chips-and-marks-and-a-chip-that-shows-its-state) · The Map's chips had no colour or count, so nothing said what its lines were; a point held at one size read as a speck zoomed far in (questions 23, 24 and 27, replacing question 9).
+- 2026-12-01 · built · [#52](https://github.com/sabbz-dev/archeion/issues/52) · In force from #52, the Map's pass: chips that show their state and marks that grow with the zoom.
 
 ### `view.tooltips`
 
+- **Code:** `src/board/ds/components.js`
 - **Related:** `view.timeline`, `view.hive`, `view.map`, `view.sources`, `ds.tooltip`
 - **Why:** The browser's own tooltips were slow, unstyled and missing for the keyboard; every chart now says the same few things the same way (questions 34 and 37).
 
 History:
 
 - 2026-12-01 · decided · [ADR 0008 · Amended 2026-12-01: the Timeline's marks and rows, tabs in groups, and one tooltip](../../docs/adr/0008-the-page.md#amended-2026-12-01-the-timelines-marks-and-rows-tabs-in-groups-and-one-tooltip) · The browser's own tooltips were slow, unstyled and missing for the keyboard; every chart now says the same few things the same way (questions 34 and 37).
+- 2026-12-01 · built · [#54](https://github.com/sabbz-dev/archeion/issues/54) · In force from #54, the Timeline's pass, tab groups and one shared tooltip.
 
 ### `view.mark-targets`
 
+- **Code:** `src/board/ds/zoom.js`
 - **Related:** `view.hive`, `view.map`, `view.hive-marks`
 - **Why:** Built in #56; the keyword dots joined after a click beside a small one missed at 1024 pixels, and the hover look follows the target (question 46).
 
@@ -1666,6 +1788,7 @@ History:
 
 - 2026-12-01 · decided · [ADR 0008 · Amended 2026-12-01: the Timeline's marks and rows, tabs in groups, and one tooltip](../../docs/adr/0008-the-page.md#amended-2026-12-01-the-timelines-marks-and-rows-tabs-in-groups-and-one-tooltip) · A dot on a crowded axis is drawn far smaller than a pointer can reliably hit; WCAG 2.2 asks for 24 pixels (2.5.8) (question 35).
 - 2026-12-01 · amended · [ADR 0008 · Amended 2026-12-01: bigger targets, one tooltip for controls, and Archeion's own look](../../docs/adr/0008-the-page.md#amended-2026-12-01-bigger-targets-one-tooltip-for-controls-and-archeions-own-look) · Built in #56; the keyword dots joined after a click beside a small one missed at 1024 pixels, and the hover look follows the target (question 46). Before: Each Hive dot and Map point has an invisible hit area of at least 24 by 24 pixels, and where two overlap the nearest dot wins.
+- 2026-12-01 · built · [#56](https://github.com/sabbz-dev/archeion/issues/56) · In force from #56: 24-pixel targets, data-tip and near keywords as links.
 
 ## Design system
 
@@ -1856,39 +1979,48 @@ History:
 
 ### `ds.theme-file`
 
+- **Code:** `src/theme.ts`, `src/config.ts`
 - **Why:** A look is picked by name in `archeion.json`, and only a custom one reads a file (question 48).
 
 History:
 
 - 2026-11-29 · decided · [ADR 0006 · Amended 2026-11-29: themes and brand tokens](../../docs/adr/0006-design-system.md#amended-2026-11-29-themes-and-brand-tokens) · JSON runs no code and can be checked without a library, and a partial file keeps up with improvements to the default.
 - 2026-12-01 · amended · [ADR 0006 · Amended 2026-12-01: hit areas, data-tip, and two built-in looks](../../docs/adr/0006-design-system.md#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks) · A look is picked by name in `archeion.json`, and only a custom one reads a file (question 48). Before: A repo's theme is `.archeion/theme.json`, JSON only and optional, merged key by key over the default theme shipped in the package; CSS theme files and the `theme` key in `archeion.json` are removed.
+- 2026-12-01 · built · [#57](https://github.com/sabbz-dev/archeion/issues/57) · In force from #57: the archeion and neutral looks, the mark and the two-word name.
 
 ### `ds.theme-sections`
 
+- **Code:** `src/theme.ts`
 - **Why:** A small, checked shape covers the common case and the escape hatch.
 
 History:
 
 - 2026-11-29 · decided · [ADR 0006 · Amended 2026-11-29: themes and brand tokens](../../docs/adr/0006-design-system.md#amended-2026-11-29-themes-and-brand-tokens) · A small, checked shape covers the common case and the escape hatch.
+- 2026-11-29 · built · [#30](https://github.com/sabbz-dev/archeion/issues/30) · In force from #30, the redesign's foundation: the theme file, the new shell and the Board.
 
 ### `ds.brand-tokens`
 
+- **Code:** `src/theme.ts`
 - **Why:** Matching a site by setting 140 tokens means nobody does it; 15 takes minutes with the site open beside it.
 
 History:
 
 - 2026-11-29 · decided · [ADR 0006 · Amended 2026-11-29: themes and brand tokens](../../docs/adr/0006-design-system.md#amended-2026-11-29-themes-and-brand-tokens) · Matching a site by setting 140 tokens means nobody does it; 15 takes minutes with the site open beside it.
+- 2026-11-29 · built · [#30](https://github.com/sabbz-dev/archeion/issues/30) · In force from #30, the redesign's foundation: the theme file, the new shell and the Board.
 
 ### `ds.modes`
 
+- **Code:** `src/theme.ts`
 - **Why:** Many docs sites are light-only, and a page that turns dark there looks foreign.
 
 History:
 
 - 2026-11-29 · decided · [ADR 0006 · Amended 2026-11-29: themes and brand tokens](../../docs/adr/0006-design-system.md#amended-2026-11-29-themes-and-brand-tokens) · Many docs sites are light-only, and a page that turns dark there looks foreign.
+- 2026-11-29 · built · [#30](https://github.com/sabbz-dev/archeion/issues/30) · In force from #30, the redesign's foundation: the theme file, the new shell and the Board.
 
 ### `ds.default-theme`
 
+- **Code:** `src/theme.ts`
 - **Why:** The page carries the identity of the organisation that makes Archeion; matching a repo's docs site is opt-in (questions 38 and 44).
 
 History:
@@ -1896,59 +2028,72 @@ History:
 - 2026-11-29 · decided · [ADR 0006 · Amended 2026-11-29: themes and brand tokens](../../docs/adr/0006-design-system.md#amended-2026-11-29-themes-and-brand-tokens) · The Workbench look, one step roomier, since the first build felt packed.
 - 2026-11-29 · amended · [ADR 0006 · Amended 2026-11-29: the default font, and themes as built](../../docs/adr/0006-design-system.md#amended-2026-11-29-the-default-font-and-themes-as-built) · The page works offline and looks the same on every machine. Before: The default theme uses Geist and Geist Mono, a blue accent, a 14-pixel base size, a 6-pixel radius and roomy density, which spaces the page 1.3 times as wide as compact.
 - 2026-12-01 · amended · [ADR 0006 · Amended 2026-12-01: hit areas, data-tip, and two built-in looks](../../docs/adr/0006-design-system.md#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks) · The page carries the identity of the organisation that makes Archeion; matching a repo's docs site is opt-in (questions 38 and 44). Before: The default theme embeds Geist and Geist Mono as variable fonts, each only while the theme keeps it, and uses a blue accent, a 14-pixel base size, a 6-pixel radius and roomy density, which spaces the page 1.3 times as wide as compact.
+- 2026-12-01 · built · [#57](https://github.com/sabbz-dev/archeion/issues/57) · In force from #57: the archeion and neutral looks, the mark and the two-word name.
 
 ### `ds.themes`
 
+- **Code:** `src/config.ts`, `src/theme.ts`
 - **Related:** `ds.default-theme`, `ds.theme-file`, `cmd.config`
 - **Why:** A name lets a repo pin a look and lets the page say which one it shows (questions 48 and 49).
 
 History:
 
 - 2026-12-01 · decided · [ADR 0006 · Amended 2026-12-01: hit areas, data-tip, and two built-in looks](../../docs/adr/0006-design-system.md#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks) · A name lets a repo pin a look and lets the page say which one it shows (questions 48 and 49).
+- 2026-12-01 · built · [#57](https://github.com/sabbz-dev/archeion/issues/57) · In force from #57: the archeion and neutral looks, the mark and the two-word name.
 
 ### `ds.custom-dark`
 
+- **Code:** `src/theme.ts`
 - **Related:** `ds.themes`, `ds.modes`
 - **Why:** A custom page's two modes should match each other (question 54).
 
 History:
 
 - 2026-12-01 · decided · [ADR 0006 · Amended 2026-12-01: hit areas, data-tip, and two built-in looks](../../docs/adr/0006-design-system.md#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks) · A custom page's two modes should match each other (question 54).
+- 2026-12-01 · built · [#57](https://github.com/sabbz-dev/archeion/issues/57) · In force from #57: the archeion and neutral looks, the mark and the two-word name.
 
 ### `ds.status-colours`
 
+- **Code:** `src/theme.ts`
 - **Related:** `ds.brand-tokens`
 - **Why:** The status colours read as one set with the accent (question 52).
 
 History:
 
 - 2026-12-01 · decided · [ADR 0006 · Amended 2026-12-01: hit areas, data-tip, and two built-in looks](../../docs/adr/0006-design-system.md#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks) · The status colours read as one set with the accent (question 52).
+- 2026-12-01 · built · [#57](https://github.com/sabbz-dev/archeion/issues/57) · In force from #57: the archeion and neutral looks, the mark and the two-word name.
 
 ### `ds.host-look`
 
+- **Code:** `src/build.ts`
 - **Why:** Theming the standalone page gets most of the way; an embed brings CSS isolation and routing inside someone else's page.
 
 History:
 
 - 2026-11-29 · decided · [ADR 0006 · Amended 2026-11-29: themes and brand tokens](../../docs/adr/0006-design-system.md#amended-2026-11-29-themes-and-brand-tokens) · Theming the standalone page gets most of the way; an embed brings CSS isolation and routing inside someone else's page.
+- 2026-11-29 · built · [#30](https://github.com/sabbz-dev/archeion/issues/30) · In force from #30, the redesign's foundation: the theme file, the new shell and the Board.
 
 ### `ds.theme-derived`
 
+- **Code:** `src/theme.ts`
 - **Related:** `ds.brand-tokens`
 - **Why:** The contrast check is exact, and older browsers show the same page.
 
 History:
 
 - 2026-11-29 · decided · [ADR 0006 · Amended 2026-11-29: the default font, and themes as built](../../docs/adr/0006-design-system.md#amended-2026-11-29-the-default-font-and-themes-as-built) · The contrast check is exact, and older browsers show the same page.
+- 2026-11-29 · built · [#39](https://github.com/sabbz-dev/archeion/issues/39) · In force from #39: Geist, the Theme dialog, What changed and the Hive's symbol links.
 
 ### `ds.theme-valid`
 
+- **Code:** `src/theme.ts`
 - **Related:** `ds.theme-file`
 - **Why:** What a theme file may set must be safe to write into the page.
 
 History:
 
 - 2026-11-29 · decided · [ADR 0006 · Amended 2026-11-29: the default font, and themes as built](../../docs/adr/0006-design-system.md#amended-2026-11-29-the-default-font-and-themes-as-built) · What a theme file may set must be safe to write into the page.
+- 2026-11-29 · built · [#39](https://github.com/sabbz-dev/archeion/issues/39) · In force from #39: Geist, the Theme dialog, What changed and the Hive's symbol links.
 
 ### `ds.disclosure`
 
@@ -1959,6 +2104,7 @@ History:
 History:
 
 - 2026-11-30 · decided · [ADR 0006 · Amended 2026-11-30: a disclosure chevron, a count pill and icon sizes](../../docs/adr/0006-design-system.md#amended-2026-11-30-a-disclosure-chevron-a-count-pill-and-icon-sizes) · The Board and the drawer drew their chevrons differently; one drawing keeps them the same.
+- 2026-11-30 · built · [#41](https://github.com/sabbz-dev/archeion/issues/41) · In force from #41, the Board, drawer and rule panel round.
 
 ### `ds.count-pill`
 
@@ -1970,45 +2116,55 @@ History:
 
 - 2026-11-30 · decided · [ADR 0006 · Amended 2026-11-30: a disclosure chevron, a count pill and icon sizes](../../docs/adr/0006-design-system.md#amended-2026-11-30-a-disclosure-chevron-a-count-pill-and-icon-sizes) · Every count that stands out, on the Board, in the drawer and on the rail, looks the same.
 - 2026-12-01 · amended · [ADR 0006 · Amended 2026-12-01: hit areas, data-tip, and two built-in looks](../../docs/adr/0006-design-system.md#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks) · The accent on its own tint was 3.49 to 1 in the archeion look's dark mode (question 51). Before: Pill's `count` variant shows a number in its tone's fill with a fine border of the same tone, in the UI font with figures of one width; its fill and border are tokens set on the pill, so they follow its tone.
+- 2026-12-01 · built · [#57](https://github.com/sabbz-dev/archeion/issues/57) · In force from #57: the archeion and neutral looks, the mark and the two-word name.
 
 ### `ds.tint-text`
 
+- **Code:** `src/board/ds/components.css`, `src/theme.ts`
 - **Related:** `ds.count-pill`
 - **Why:** A tint carries the colour and the text stays readable in any theme (question 53).
 
 History:
 
 - 2026-12-01 · decided · [ADR 0006 · Amended 2026-12-01: hit areas, data-tip, and two built-in looks](../../docs/adr/0006-design-system.md#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks) · A tint carries the colour and the text stays readable in any theme (question 53).
+- 2026-12-01 · built · [#57](https://github.com/sabbz-dev/archeion/issues/57) · In force from #57: the archeion and neutral looks, the mark and the two-word name.
 
 ### `ds.range-slider`
 
+- **Code:** `src/board/ds/range.js`
 - **Related:** `ds.components`, `view.as-of-range`
 - **Why:** The date arithmetic is tested apart from the page, and the slider is a component like any other, drawn from tokens.
 
 History:
 
 - 2026-11-30 · decided · [ADR 0006 · Amended 2026-11-30: a range slider](../../docs/adr/0006-design-system.md#amended-2026-11-30-a-range-slider) · The date arithmetic is tested apart from the page, and the slider is a component like any other, drawn from tokens.
+- 2026-11-30 · built · [#46](https://github.com/sabbz-dev/archeion/issues/46) · In force from #46, which made As of a range.
 
 ### `ds.control-size`
 
+- **Code:** `src/board/ds/components.css`
 - **Related:** `ds.components`
 - **Why:** Toolbars line up across the tabs, and a tab's header is as tall as any other.
 
 History:
 
 - 2026-11-30 · decided · [ADR 0006 · Amended 2026-11-30: one control size and a pager](../../docs/adr/0006-design-system.md#amended-2026-11-30-one-control-size-and-a-pager) · Toolbars line up across the tabs, and a tab's header is as tall as any other.
+- 2026-11-30 · built · [#47](https://github.com/sabbz-dev/archeion/issues/47) · In force from #47, the Agenda's pass: pages, groups and one control size.
 
 ### `ds.pager`
 
+- **Code:** `src/board/ds/components.js`
 - **Related:** `ds.components`, `ds.control-size`
 - **Why:** One pager for every list that pages, with the slot choice tested apart from the page.
 
 History:
 
 - 2026-11-30 · decided · [ADR 0006 · Amended 2026-11-30: one control size and a pager](../../docs/adr/0006-design-system.md#amended-2026-11-30-one-control-size-and-a-pager) · One pager for every list that pages, with the slot choice tested apart from the page.
+- 2026-11-30 · built · [#47](https://github.com/sabbz-dev/archeion/issues/47) · In force from #47, the Agenda's pass: pages, groups and one control size.
 
 ### `ds.zoom`
 
+- **Code:** `src/board/ds/zoom.js`
 - **Related:** `ds.components`, `view.zoom`
 - **Why:** The Map leaves its links out while a zoom runs, and only the controller knows when one starts and stops.
 
@@ -2016,18 +2172,22 @@ History:
 
 - 2026-11-30 · decided · [ADR 0006 · Amended 2026-11-30: pan and zoom, chips, a checkbox and a fade](../../docs/adr/0006-design-system.md#amended-2026-11-30-pan-and-zoom-chips-a-checkbox-and-a-fade) · Two graphs, one behaviour, tested once.
 - 2026-12-01 · amended · [ADR 0006 · Amended 2026-12-01: a chip that shows its state, and marks that grow with the zoom](../../docs/adr/0006-design-system.md#amended-2026-12-01-a-chip-that-shows-its-state-and-marks-that-grow-with-the-zoom) · The Map leaves its links out while a zoom runs, and only the controller knows when one starts and stops. Before: `AR.zoom` is one pan and zoom controller for a chart whose marks sit in one SVG group, taking the wheel, a drag, a pinch and `+ − 0`, with its arithmetic (`AR.zoomAround`, `AR.zoomLimits`, `AR.panTo`) pure and tested; `AR.ZoomControls` floats its four icon Buttons in a chart's top-left corner at `--ar-zoom-inset`; `--ar-zoom-drag` and `--ar-zoom-keep` replace the Map's own.
+- 2026-12-01 · built · [#52](https://github.com/sabbz-dev/archeion/issues/52) · In force from #52, the Map's pass: chips that show their state and marks that grow with the zoom.
 
 ### `ds.mark-grow`
 
+- **Code:** `src/board/ds/zoom.js`
 - **Related:** `ds.zoom`, `view.hive-marks`, `view.map-chips`
 - **Why:** One rule for how far the Hive's dots and the Map's points grow, rising fastest on the first steps in (questions 26 and 27).
 
 History:
 
 - 2026-12-01 · decided · [ADR 0006 · Amended 2026-12-01: a chip that shows its state, and marks that grow with the zoom](../../docs/adr/0006-design-system.md#amended-2026-12-01-a-chip-that-shows-its-state-and-marks-that-grow-with-the-zoom) · One rule for how far the Hive's dots and the Map's points grow, rising fastest on the first steps in (questions 26 and 27).
+- 2026-12-01 · built · [#52](https://github.com/sabbz-dev/archeion/issues/52) · In force from #52, the Map's pass: chips that show their state and marks that grow with the zoom.
 
 ### `ds.chip`
 
+- **Code:** `src/board/ds/components.js`, `src/board/ds/components.css`
 - **Related:** `ds.components`, `ds.control-size`, `view.link-chips`
 - **Why:** On and off differed only by how bright the label was, which didn't read (question 22).
 
@@ -2035,9 +2195,11 @@ History:
 
 - 2026-11-30 · decided · [ADR 0006 · Amended 2026-11-30: pan and zoom, chips, a checkbox and a fade](../../docs/adr/0006-design-system.md#amended-2026-11-30-pan-and-zoom-chips-a-checkbox-and-a-fade) · The accent fill swallowed the first link kind's colour, so a chip couldn't act as a legend.
 - 2026-12-01 · amended · [ADR 0006 · Amended 2026-12-01: a chip that shows its state, and marks that grow with the zoom](../../docs/adr/0006-design-system.md#amended-2026-12-01-a-chip-that-shows-its-state-and-marks-that-grow-with-the-zoom) · On and off differed only by how bright the label was, which didn't read (question 22). Before: A chip looks like a toggle's item: sunk when off, raised on the surface in the text colour with a border and the toggle's shadow when on, never an accent fill; one chip on every tab, and one marked `aria-disabled` keeps its count, faded to `--ar-disabled-opacity`, with no hover.
+- 2026-12-01 · built · [#52](https://github.com/sabbz-dev/archeion/issues/52) · In force from #52, the Map's pass: chips that show their state and marks that grow with the zoom.
 
 ### `ds.link-contrast`
 
+- **Code:** `src/theme.ts`
 - **Related:** `ds.chart-slots`, `ds.tests`, `ds.chip`
 - **Why:** An off chip has no background of its own, and an on chip is tinted by its colour, so the pairs follow what the chip now sits on.
 
@@ -2045,9 +2207,11 @@ History:
 
 - 2026-11-30 · decided · [ADR 0006 · Amended 2026-11-30: pan and zoom, chips, a checkbox and a fade](../../docs/adr/0006-design-system.md#amended-2026-11-30-pan-and-zoom-chips-a-checkbox-and-a-fade) · A swatch on a chip and a line on the plot are graphics, which WCAG AA asks to reach 3:1 on whatever they sit on.
 - 2026-12-01 · amended · [ADR 0006 · Amended 2026-12-01: a chip that shows its state, and marks that grow with the zoom](../../docs/adr/0006-design-system.md#amended-2026-12-01-a-chip-that-shows-its-state-and-marks-that-grow-with-the-zoom) · An off chip has no background of its own, and an on chip is tinted by its colour, so the pairs follow what the chip now sits on. Before: The link kinds' colours, chart slots 1 to 4, are checked at 3:1 on the surface, on sunk and on the background in each mode, in the contrast warnings `build` and `check` give, the theme dialog, a unit test over the default and three derived themes, and the smoke test.
+- 2026-12-01 · built · [#52](https://github.com/sabbz-dev/archeion/issues/52) · In force from #52, the Map's pass: chips that show their state and marks that grow with the zoom.
 
 ### `ds.check`
 
+- **Code:** `src/board/ds/components.js`
 - **Related:** `ds.components`, `view.common-keys`
 - **Why:** No element keeps a native `title` (question 36).
 
@@ -2055,9 +2219,11 @@ History:
 
 - 2026-11-30 · decided · [ADR 0006 · Amended 2026-11-30: pan and zoom, chips, a checkbox and a fade](../../docs/adr/0006-design-system.md#amended-2026-11-30-pan-and-zoom-chips-a-checkbox-and-a-fade) · The keys too common to draw each need a box of their own.
 - 2026-12-01 · amended · [ADR 0006 · Amended 2026-12-01: hit areas, data-tip, and two built-in looks](../../docs/adr/0006-design-system.md#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks) · No element keeps a native `title` (question 36). Before: `AR.Check` is a checkbox with its label, the whole row clickable, in the accent colour, with `disabled` and `title` on the row so its tooltip shows while it's disabled.
+- 2026-12-01 · built · [#56](https://github.com/sabbz-dev/archeion/issues/56) · In force from #56: 24-pixel targets, data-tip and near keywords as links.
 
 ### `ds.faded`
 
+- **Code:** `src/board/ds/tokens.css`
 - **Related:** `ds.tokens`, `view.hive-selection`, `view.timeline-cells`
 - **Why:** The Map moved to it in its pass.
 
@@ -2065,18 +2231,22 @@ History:
 
 - 2026-11-30 · decided · [ADR 0006 · Amended 2026-11-30: pan and zoom, chips, a checkbox and a fade](../../docs/adr/0006-design-system.md#amended-2026-11-30-pan-and-zoom-chips-a-checkbox-and-a-fade) · One fade for a selection on every tab.
 - 2026-12-01 · amended · [ADR 0006 · Amended 2026-12-01: a chip that shows its state, and marks that grow with the zoom](../../docs/adr/0006-design-system.md#amended-2026-12-01-a-chip-that-shows-its-state-and-marks-that-grow-with-the-zoom) · The Map moved to it in its pass. Before: What isn't part of a selection fades to `--ar-faded`, on the Timeline and the Hive, and on the Map from its own pass.
+- 2026-12-01 · built · [#52](https://github.com/sabbz-dev/archeion/issues/52) · In force from #52, the Map's pass: chips that show their state and marks that grow with the zoom.
 
 ### `ds.tooltip`
 
+- **Code:** `src/board/ds/components.js`
 - **Related:** `ds.components`, `ds.chart-toolkit`, `view.tooltips`
 - **Why:** One tooltip, themed and reachable from the keyboard, instead of one per view and the browser's own (questions 34 and 37).
 
 History:
 
 - 2026-12-01 · decided · [ADR 0006 · Amended 2026-12-01: one tooltip, and a divider between tab groups](../../docs/adr/0006-design-system.md#amended-2026-12-01-one-tooltip-and-a-divider-between-tab-groups) · One tooltip, themed and reachable from the keyboard, instead of one per view and the browser's own (questions 34 and 37).
+- 2026-12-01 · built · [#54](https://github.com/sabbz-dev/archeion/issues/54) · In force from #54, the Timeline's pass, tab groups and one shared tooltip.
 
 ### `ds.tab-divider`
 
+- **Code:** `src/board/ds/components.js`, `src/board/ds/tokens.css`
 - **Related:** `ds.components`, `view.tab-groups`, `ds.link-contrast`
 - **Why:** The divider takes the colour of every other border on the page (from the walk-through).
 
@@ -2084,9 +2254,11 @@ History:
 
 - 2026-12-01 · decided · [ADR 0006 · Amended 2026-12-01: one tooltip, and a divider between tab groups](../../docs/adr/0006-design-system.md#amended-2026-12-01-one-tooltip-and-a-divider-between-tab-groups) · The first divider, in the faint line colour, could barely be seen (question 32).
 - 2026-12-01 · amended · [ADR 0006 · Amended 2026-12-01: hit areas, data-tip, and two built-in looks](../../docs/adr/0006-design-system.md#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks) · The divider takes the colour of every other border on the page (from the walk-through). Before: `AR.Tabs` takes a `group` on each item and the line variant draws a hairline divider in `--ar-tabs-divider` (the muted colour) before each new group, checked at 3:1 against the top bar in every theme and mode.
+- 2026-12-01 · built · [#57](https://github.com/sabbz-dev/archeion/issues/57) · In force from #57: the archeion and neutral looks, the mark and the two-word name.
 
 ### `ds.data-tip`
 
+- **Code:** `src/board/ds/components.js`, `src/board/shell.js`
 - **Related:** `ds.tooltip`, `view.tooltips`
 - **Why:** Built in #56; a control's tooltip behaves like a chart's (questions 36, 37 and 47).
 
@@ -2094,12 +2266,15 @@ History:
 
 - 2026-12-01 · decided · [ADR 0006 · Amended 2026-12-01: one tooltip, and a divider between tab groups](../../docs/adr/0006-design-system.md#amended-2026-12-01-one-tooltip-and-a-divider-between-tab-groups) · So every tooltip on the page looks and behaves alike (question 36).
 - 2026-12-01 · amended · [ADR 0006 · Amended 2026-12-01: hit areas, data-tip, and two built-in looks](../../docs/adr/0006-design-system.md#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks) · Built in #56; a control's tooltip behaves like a chart's (questions 36, 37 and 47). Before: A `data-tip` attribute, wired once by the shell to the shared tooltip, replaces every remaining native `title` on the page's controls and labels.
+- 2026-12-01 · built · [#56](https://github.com/sabbz-dev/archeion/issues/56) · In force from #56: 24-pixel targets, data-tip and near keywords as links.
 
 ### `ds.hits`
 
+- **Code:** `src/board/ds/zoom.js`
 - **Related:** `view.mark-targets`, `ds.zoom`
 - **Why:** WCAG 2.2 asks for 24-pixel targets (2.5.8), and a dot on a crowded axis is drawn far smaller (question 35).
 
 History:
 
 - 2026-12-01 · decided · [ADR 0006 · Amended 2026-12-01: hit areas, data-tip, and two built-in looks](../../docs/adr/0006-design-system.md#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks) · WCAG 2.2 asks for 24-pixel targets (2.5.8), and a dot on a crowded axis is drawn far smaller (question 35).
+- 2026-12-01 · built · [#56](https://github.com/sabbz-dev/archeion/issues/56) · In force from #56: 24-pixel targets, data-tip and near keywords as links.
