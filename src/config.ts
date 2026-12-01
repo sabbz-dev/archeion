@@ -16,6 +16,11 @@ export const CONFIG_FILE = 'archeion.json';
 /** The default Archeion folder, at the repo root. */
 export const DEFAULT_HOME = '.archeion';
 
+/** The page's looks `"theme"` may name: the two built in (src/theme.ts), or `custom` from theme.json. */
+export const THEME_NAMES = ['archeion', 'neutral', 'custom'] as const;
+export type ThemeName = (typeof THEME_NAMES)[number];
+export const isThemeName = (v: unknown): v is ThemeName => THEME_NAMES.some((n) => n === v);
+
 export interface Config {
   /** The project's name; the page and the README are called "<project> Archeion", or just "Archeion" without one. */
   project: string;
@@ -39,6 +44,10 @@ export interface Config {
   links: { cap: number };
   /** Backticked names that aren't symbols worth linking or searching by. */
   symbolsIgnore: string[];
+  /** The page's look: `archeion` (the default), `neutral`, or `custom` from theme.json. */
+  theme: ThemeName;
+  /** Whether the page shows the Archeion mark, linking to Archeion's repo, in its top bar. */
+  mark: boolean;
 }
 
 export const DEFAULTS: Config = {
@@ -52,6 +61,8 @@ export const DEFAULTS: Config = {
   packagesDir: '',
   links: { cap: 12 },
   symbolsIgnore: [],
+  theme: 'archeion',
+  mark: true,
 };
 
 /** The page's and the rules README's name: "<project> Archeion", or "Archeion" when no project is set. */
@@ -79,10 +90,19 @@ export function parseConfig(raw: unknown): Config {
   };
   for (const [k, v] of Object.entries(raw)) {
     if (k === '$schema') continue;
-    if (k === 'theme')
-      throw new Error(
-        `${CONFIG_FILE}: "theme" is gone; the page's look comes from theme.json in the Archeion folder`,
-      );
+    if (k === 'theme') {
+      if (!isThemeName(v))
+        throw new Error(
+          `${CONFIG_FILE}: "theme" must be ${THEME_NAMES.map((n) => `"${n}"`).join(', ')}; "custom" reads theme.json in the Archeion folder`,
+        );
+      out.theme = v;
+      continue;
+    }
+    if (k === 'mark') {
+      if (typeof v !== 'boolean') throw new Error(`${CONFIG_FILE}: "mark" must be true or false`);
+      out.mark = v;
+      continue;
+    }
     if (k === 'title')
       throw new Error(
         `${CONFIG_FILE}: "title" was replaced by "project" (the project's name); the page is called '<project> Archeion'`,

@@ -14,7 +14,7 @@ import {
   scriptNumberProblems,
   stripComments,
 } from './literals.ts';
-import { contrast, contrastWarnings, DEFAULT_THEME, derive } from './theme.ts';
+import { ARCHEION_THEME, contrast, contrastWarnings, derive, NEUTRAL_THEME } from './theme.ts';
 
 // --- Loading the browser scripts ---------------------------------------------
 
@@ -91,28 +91,33 @@ const TEXT_PAIRS: [string, string][] = [
 const GRAPHIC_SLOTS = ['1', '2', '3', '4', '5', '6', '7', '8', 'other'];
 const EVENT_FAMILIES = ['decision', 'change', 'delivery', 'ending', 'correction'];
 
-describe('contrast: the default theme, light and the derived dark', () => {
-  for (const mode of ['light', 'dark'] as const) {
-    const t = derive(DEFAULT_THEME, mode);
-    it(`${mode}: text pairs reach WCAG AA (4.5:1)`, () => {
-      const low = TEXT_PAIRS.map(([f, b]) => [f, b, contrast(t[f]!, t[b]!)] as const).filter(
-        ([, , c]) => c < 4.5,
-      );
-      expect(low).toEqual([]);
-    });
-    it(`${mode}: chart slots reach 3:1 against the surface`, () => {
-      const low = GRAPHIC_SLOTS.filter((s) => contrast(t[`cat-${s}`]!, t['surface']!) < 3);
-      expect(low).toEqual([]);
-    });
-    it(`${mode}: event families reach 3:1 against the surface`, () => {
-      const low = EVENT_FAMILIES.filter(
-        (f) => !t[`event-${f}`] || contrast(t[`event-${f}`]!, t['surface']!) < 3,
-      );
-      expect(low).toEqual([]);
-    });
-  }
-  it('gives no contrast warnings for the default theme', () => {
-    expect(contrastWarnings(DEFAULT_THEME)).toEqual([]);
+describe('contrast: the built-in themes, light and dark', () => {
+  for (const [name, theme] of [
+    ['archeion', ARCHEION_THEME],
+    ['neutral', NEUTRAL_THEME],
+  ] as const)
+    for (const mode of ['light', 'dark'] as const) {
+      const t = derive(theme, mode);
+      it(`${name} ${mode}: text pairs reach WCAG AA (4.5:1)`, () => {
+        const low = TEXT_PAIRS.map(([f, b]) => [f, b, contrast(t[f]!, t[b]!)] as const).filter(
+          ([, , c]) => c < 4.5,
+        );
+        expect(low).toEqual([]);
+      });
+      it(`${name} ${mode}: chart slots reach 3:1 against the surface`, () => {
+        const low = GRAPHIC_SLOTS.filter((s) => contrast(t[`cat-${s}`]!, t['surface']!) < 3);
+        expect(low).toEqual([]);
+      });
+      it(`${name} ${mode}: event families reach 3:1 against the surface`, () => {
+        const low = EVENT_FAMILIES.filter(
+          (f) => !t[`event-${f}`] || contrast(t[`event-${f}`]!, t['surface']!) < 3,
+        );
+        expect(low).toEqual([]);
+      });
+    }
+  it('gives no contrast warnings for either built-in theme', () => {
+    expect(contrastWarnings(ARCHEION_THEME)).toEqual([]);
+    expect(contrastWarnings(NEUTRAL_THEME)).toEqual([]);
   });
 });
 

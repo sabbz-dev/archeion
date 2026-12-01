@@ -52,6 +52,8 @@
     --ar-rail: 16px;
     /* Icon sizes: a drawn symbol's square (a chevron, a control's glyph). */
     --ar-icon-m: 20px;
+    /* The page's mark: drawn on a 24-pixel grid, so it is crisp only at this size. */
+    --ar-icon-l: 24px;
     /* A side panel beside a chart, and the most a square plot grows to. */
     --ar-panel: 20rem;
     --ar-plot-max: 56rem;
@@ -191,9 +193,10 @@
     --ar-tabs-bg: var(--ar-sunk);
     --ar-tabs-border: var(--ar-line);
     /* The page tabs: the gap between them, and the divider in the gap before each new
-       group (Board │ Agenda, Timeline │ Hive, Map │ Sources). */
+       group (Board │ Agenda, Timeline │ Hive, Map │ Sources), in the colour of every
+       other border: decorative, like them. */
     --ar-tabs-line-gap: var(--ar-space-7);
-    --ar-tabs-divider: var(--ar-muted);
+    --ar-tabs-divider: var(--ar-line);
     --ar-tabs-divider-height: calc(1lh + var(--ar-space-3));
     --ar-tab-on-bg: var(--ar-surface);
 

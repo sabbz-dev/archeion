@@ -58,6 +58,9 @@
     letter-spacing: 0;
     line-height: var(--ar-leading-tight);
     padding: 0 var(--ar-space-3);
+    /* The number in the text colour: the tone shows in the fill and border, and the
+       tone's own colour on its own tint can fall below 4.5:1. */
+    color: var(--ar-fg);
     background: var(--ar-count-fill);
     border: var(--ar-hairline) solid var(--ar-count-border);
   }
