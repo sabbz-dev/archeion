@@ -1,6 +1,13 @@
 # Archeion
 
-Archeion turns a repo's decision records (ADRs) into a registry of facts, one rule per fact, each with its history: when it was decided, amended, built and shipped, and why. From that registry it builds a self-contained page with interactive views: a board, an agenda, a hive plot of how rules connect, a keyword map, a timeline, and where facts come from and live in the code.
+Archeion turns a repo's decision records (ADRs) into a registry of facts, one rule per fact, each with its history: when it was decided, amended, built and shipped, and why. From that registry it builds a self-contained page with six views of it:
+
+- **Board**: the concepts as columns and their rules as cards.
+- **Agenda**: every event, newest first, by day or by release.
+- **Timeline**: the concepts as lanes across the days, with each event a mark.
+- **Hive**: one axis per concept, and the links between rules of different concepts.
+- **Map**: every rule a point, placed near the concepts it links to most.
+- **Sources**: where the rules come from and where they live: keywords, ADRs and code.
 
 It comes in three parts:
 
@@ -8,23 +15,35 @@ It comes in three parts:
 - **A small CLI**: `check` keeps the rules in step with the ADRs in CI, and `build` writes the page.
 - **An open format** for the registry that both share.
 
+**Live example:** [Archeion's own registry](https://sabbz-dev.github.io/archeion/), built from this repo's ADRs.
+
+## Contents
+
+- [Status](#status)
+- [Getting started](#getting-started)
+- [Commands](#commands)
+- [The page](#the-page)
+- [Configuration](#configuration)
+- [The format](#the-format)
+- [Licence](#licence)
+
 ## Status
 
-Previews only, on npm's `next` tag: the first is `@sabbz/archeion@0.1.0-next.0`. The code moved here from [isoloop](https://github.com/isoloop/isoloop), where it was built on that project's real registry (527 rules), with its history.
+0.1.0 is the first release, on npm's `latest` tag as `@sabbz/archeion`. The code moved here from [isoloop](https://github.com/isoloop/isoloop), where it was built on that project's real registry (527 rules), with its history.
 
-## Getting the skill
+## Getting started
 
 The skill ships in the package. From your repo's root, with Node 22.12 or later:
 
 ```sh
-npx @sabbz/archeion@next skill
+npx @sabbz/archeion skill
 ```
 
-It writes `.agents/skills/archeion/`, which Codex, Gemini CLI, GitHub Copilot and Cursor read, and also `.claude/skills/archeion/` when the repo has a `.claude/` folder or a `CLAUDE.md`. `--dir <path>` writes one skills folder of your choice instead. Commit what it writes, so everyone on the team runs the same version. Then ask your agent for `/archeion init`.
+It writes `.agents/skills/archeion/`, which Codex, Gemini CLI, GitHub Copilot and Cursor read, and also `.claude/skills/archeion/` when the repo has a `.claude/` folder or a `CLAUDE.md`. `--dir <path>` writes one skills folder of your choice instead. Commit what it writes, so everyone on the team runs the same version. Then ask your agent for `/archeion init`: it creates the Archeion folder, reads your ADRs and proposes the first rules as a pull request.
 
-The skill runs the CLI of its own version: the repo's install when there is one, otherwise `npx @sabbz/archeion@<that version>`, which adds nothing to the repo. In a Node repo you can install it instead (`npm install --save-dev --save-exact @sabbz/archeion@next`); `/archeion init` offers this. To upgrade, bump the version and run `archeion skill` again: it replaces copies nobody edited and refuses edited ones unless `--force`.
+The skill runs the CLI of its own version: the repo's install when there is one, otherwise `npx @sabbz/archeion@<that version>`, which adds nothing to the repo. In a Node repo you can install it instead (`npm install --save-dev --save-exact @sabbz/archeion`); `/archeion init` offers this. To upgrade, bump the version and run `archeion skill` again: it replaces copies nobody edited and refuses edited ones unless `--force`.
 
-## The command
+## Commands
 
 ```sh
 npx @sabbz/archeion <command>
@@ -32,10 +51,10 @@ npx @sabbz/archeion <command>
 
 | Command | What it does |
 | --- | --- |
-| `serve` | The site on localhost, on port 2724 or the next free one, rebuilt when a rule or an ADR changes. |
-| `build` | The rules `README.md` and the site: `web/index.html` (self-contained) and `web/rules.json`. `--out <dir>` and `--base <path>` for hosting it elsewhere. |
+| `serve` | The site on localhost, on port 2724 or the next free one, rebuilt when a rule or an ADR changes. `--port <n>` is the first port to try. |
+| `build` | The rules `README.md` and the site: `web/index.html` (self-contained) and `web/rules.json`. `--out <dir>` and `--base <path>` for hosting it elsewhere; `--specimen` also writes the design system's specimen page. |
 | `check` | Validates the registry: fields, ids, events, refs to ADRs and other decision documents, and `Rules:` lines, and that the README is current. It also pairs ADR changes with rule changes since the commit in `state.json`, and fails when a rule id disappears ([ADR 0007](docs/adr/0007-pairing-adr-changes-with-rule-changes.md)). `--base <rev>` pairs against a PR's base instead; `--no-rules` and `--rules-moved` are the two exemptions; `--record` writes `HEAD` to `state.json` after a pass. For CI, with the full history checked out. |
-| `ship <version>` | Marks the rules planned for `<version>` as shipped. `--dry` lists them without writing. |
+| `ship <version>` | Marks the rules planned for `<version>` as shipped, dated by the `v<version>` tag. `--date <YYYY-MM-DD>` dates them when there's no tag; `--dry` lists them without writing. |
 | `skill` | Installs or updates the skill for coding agents (see above). `check` notes a copy whose version differs from the CLI's. |
 
 Every command except `skill` takes `--root <dir>`, and every command rejects flags it doesn't know.
@@ -44,22 +63,91 @@ Everything lives in one folder, `.archeion/` by default ([ADR 0002](docs/adr/000
 
 ```
 .archeion/
-  archeion.json   config (project name, ADR folder, other source folders, GitHub repo, theme); it also marks the folder
+  archeion.json   config (see Configuration); it also marks the folder
   theme.json      optional: your own look, read when archeion.json sets "theme": "custom"
   rules/          the registry and its generated README.md
   state.json      the commit the registry matches the ADRs as of
   web/            the built site (gitignored)
 ```
 
-## Theming
+## The page
 
-`"theme"` in `archeion.json` picks the page's look:
+One self-contained HTML file: no server, no network, no fonts to fetch. The top bar holds the title, the search, the colour mode, the tabs and the range. One tab fills the main column at a time.
+
+### The tabs
+
+| Tab | Key | What it shows |
+| --- | --- | --- |
+| Board | `1` | The concepts as columns and their rules as cards, each card with its status, values and latest event. Columns start collapsed; each header counts its rules by status. |
+| Agenda | `2` | Every event in the range, newest first, by day or by release. By day shows a month at a time, by release up to 31 releases. Each day or release is a group that opens to its events, a page at a time (10, 25, 50 or 100). |
+| Timeline | `3` | The concepts as lanes across the days, release days marked, each event a mark. Events shows each event; Churn shows the amended, clarified and corrected events as a heat ramp. Presets set the range: all, 14 days, 7 days, around a release. |
+| Hive | `4` | One axis per concept, a dot per rule from its first event (centre) to its newest (tip), and links between rules of different concepts. Chips choose the link kinds: related, same ADR section, same symbol, same code file. Keys too common to draw are listed under the plot, each with a checkbox to draw it. |
+| Map | `5` | Every rule a point and every concept a region, placed near the concepts it links to most. The same registry always gives the same map. |
+| Sources | `6` | Three views: the keyword map (keywords that tag the same rules sit close together), which ADRs feed which concepts, and which code files hold the most rules. Picking a mark lists its rules. |
+
+The tabs sit in groups: the Board; the Agenda and Timeline, about time; the Hive and Map, about links; and Sources.
+
+The Hive and the Map pan and zoom: drag, scroll, pinch, or the controls in the top-left corner, which also fit everything and centre on the selected rule. Zooming spreads the marks apart rather than enlarging them.
+
+### Filters, the rule panel and the range
+
+- **Filters**: a drawer on the left, minimised to a rail. Its sections are Status, Concepts, Keywords and Health (the registry's own checks, such as concepts with no written link to another concept). Every tab follows them, and the search.
+- **The rule panel**: selecting a rule anywhere opens it on the right: its status, concept and the values it names, its statement, its related rules, and its history, each event with its date, its ref and its why. "Show in timeline" opens the Timeline on that rule.
+- **The range**: the slider in the top bar has a start and an end, from the first event to today by default, with the release days marked. The Board, Hive, Map and Sources show the rules as they stood at the end; the Agenda and Timeline show the events in between. "N changed" lists what changed across the range: new rules, ended rules, status changes and wording changes. The range is kept in the URL, as `?from=&to=`, and the tab as `#board` and so on.
+- **Tooltips**: every mark and control has one. They show on hover and on keyboard focus.
+
+### Keyboard
+
+`?` lists these on the page.
+
+| Key | What it does |
+| --- | --- |
+| `1`–`6` | Board, Agenda, Timeline, Hive, Map, Sources |
+| `/` | Search |
+| `j` `k` | Next and previous rule; opens it in the panel |
+| `f` | Open or minimise the filters |
+| `t` | On a chart: show it as a table |
+| `←` `→` `↑` `↓` | On a focused chart: move between rules or cells |
+| `Enter` | On a chart: open what the cursor is on |
+| `+` `−` `0` | On the Hive and the Map: zoom in, zoom out, fit everything |
+| `[` `]` | The range: move its end a step earlier or later |
+| `,` `.` | On the Agenda: the earlier or later page |
+| `←` `→` `Home` `End` | On a range handle: a step, Shift for the next release, the first or last day |
+| `c` | The range: open or close the list of what changed in it |
+| `Esc` | Close the panel, a dialog, or the search |
+| `?` | The list of keys |
+
+### Widths and accessibility
+
+The page is made for a desk: designed at 1180 pixels and wider, fully usable from 760, and readable and working down to 400 (a phone, or a laptop zoomed to 320%). Below 1180 the rule panel covers the page, and below 760 the filters open over it.
+
+Colours meet WCAG AA in both built-in themes, light and dark. Every chart has a keyboard path and a table (`t`), and every dot has a click target of at least 24 pixels.
+
+## Configuration
+
+`archeion.json` in the Archeion folder. Every key is optional; `archeion check` fails on one it doesn't know.
+
+| Key | What it sets | Default |
+| --- | --- | --- |
+| `project` | The project's name. The page and the rules README are called "<project> Archeion", or just "Archeion" without one. | none |
+| `theme` | The page's look: `"archeion"`, `"neutral"` or `"custom"` (see [Theming](#theming)). | `"archeion"` |
+| `mark` | `false` hides the Archeion mark, a link to this repo, from the page's top bar. | `true` |
+| `adrDir` | Where the ADRs live, relative to the repo root, as `NNNN-title.md`. | `"docs/adr"` |
+| `rulesLinesFrom` | From this ADR number on, every decision and amendment has a `Rules:` line. | `"9999"` (none) |
+| `sources` | Other folders of decision documents a ref can open, by kind: `{ "rfc": "docs/rfcs" }` makes `rfc/0001#anchor` a ref. | `{}` |
+| `github` | `{ "owner": "…", "repo": "…" }`, for links from refs; empty leaves refs unlinked. | empty |
+| `packagesDir` | Where published packages live, relative to the repo root, to read a shared version. | none |
+| `links` | `{ "cap": n }`: a key shared by more than `n` rules in view is too common to draw as links. | `{ "cap": 12 }` |
+| `symbolsIgnore` | Backticked names that aren't symbols worth linking or searching by. | `[]` |
+| `readmeIntro` | The rules README's first paragraph, in Markdown. | a generic one |
+
+### Theming
+
+`"theme"` picks the page's look:
 
 - **`"archeion"`**, the default: Archeion's own look, light and dark.
 - **`"neutral"`**: plain cool greys with the same accent and status colours.
-- **`"custom"`**: your own, from a `theme.json` in the Archeion folder, so the page looks like the rest of your docs. Set only what differs from the archeion theme; everything else is derived, including dark mode.
-
-`"mark": false` hides the Archeion mark, a link to this repo, from the page's top bar.
+- **`"custom"`**: your own, from a `theme.json` in the Archeion folder, so the page looks like the rest of your docs. Set only what differs from the archeion theme.
 
 A `theme.json` for `"custom"`:
 
@@ -76,11 +164,70 @@ A `theme.json` for `"custom"`:
 ```
 
 - **`brand`**: `background`, `surface`, `text`, `muted`, `border`, `accent`, `accentText`, `success`, `warning` and `danger` (hex colours), `fontSans` and `fontMono` (font-family lists), `fontSize` and `radius` (px), and `density` (`compact` or `roomy`).
-- **`dark`**: any of the colours again, for dark mode. Colours you leave out are derived from `brand`.
+- **`dark`**: any of the colours again, for dark mode. When `brand` sets any colour, the whole dark palette is derived from your light colours, and `dark` overrides any of them. When it sets none, the archeion theme's own dark colours stay.
 - **`modes`**: `["light"]` or `["dark"]` for a page with one mode and no switch.
 - **`tokens`**: any design token by name, such as `"cat-3": "#c2410c"`, when the brand isn't enough.
 
 The page loads no fonts itself, so name fonts your site already serves, with a fallback. `archeion check` fails on a key or value it doesn't know, and on `"custom"` without a `theme.json`; it notes a `theme.json` that a built-in theme leaves unread, and `build` and `check` warn when a colour pair falls below WCAG AA contrast.
+
+## The format
+
+The registry is JSON, one file per concept in `rules/`, plus `concepts.json` (the concepts, in order) and `keywords.json` (the keyword vocabulary). `archeion check` validates it with no library ([ADR 0003](docs/adr/0003-the-registry-format.md)). One rule, from this repo:
+
+```json
+{
+  "id": "cmd.skill-folders",
+  "statement": "`archeion skill` always writes `.agents/skills/archeion/`, also writes `.claude/skills/archeion/` when the repo root has `.claude/` or `CLAUDE.md`, and writes nothing else; `--dir <path>` names one skills folder instead, read from the repo root unless absolute, and the skill goes in `archeion/` under it. It reports each folder it wrote and why.",
+  "status": "decided",
+  "target": "0.1.0",
+  "related": ["cmd.skill"],
+  "events": [
+    {
+      "type": "decided",
+      "date": "2026-11-29",
+      "ref": "adr/0002#amended-2026-11-29-distributing-the-skill",
+      "why": "Codex, Gemini CLI, Copilot and Cursor read `.agents/skills/`; Claude Code reads only `.claude/skills/`."
+    },
+    {
+      "type": "built",
+      "date": "2026-11-29",
+      "ref": "#22",
+      "why": "archeion skill writes .agents/skills/ always, .claude/skills/ when Claude Code is found, or the one --dir folder."
+    },
+    {
+      "type": "clarified",
+      "date": "2026-11-29",
+      "ref": "adr/0002#amended-2026-11-29-installing-the-skill-as-built",
+      "why": "#22 settled what `--dir` names and where a relative path starts.",
+      "prev": "`archeion skill` always writes `.agents/skills/archeion/`, also writes `.claude/skills/archeion/` when the repo root has `.claude/` or `CLAUDE.md`, and writes nothing else; `--dir <path>` writes that one folder instead. It reports each folder it wrote and why."
+    }
+  ]
+}
+```
+
+- **`id`**: `<prefix>.<slug>`, never changed. A renamed rule gets a new id and keeps the old one in `aliases`.
+- **`statement`**: what holds, in one or two present-tense sentences, with no why.
+- **`status`**: `active`, `decided`, `proposed`, `withdrawn`, `rejected` or `superseded`. A rule that stops holding changes status; it's never deleted.
+- **Other fields**: `since` and `target` (versions), `values`, `knob`, `errors`, `code` (paths), `related`, `supersededBy`, `aliases`, `keywords`, `experimental`, and `repo` for a rule about how the repo works rather than what it ships.
+
+Each event has a `type`, a `date`, a `ref` a reader can open, and a one-line `why`:
+
+| Event | What happened | Ref |
+| --- | --- | --- |
+| `proposed` | Put forward, not yet decided. | ADR, source document, PR or issue |
+| `decided` | Decided. | ADR or source document |
+| `clarified` | Reworded, with no change to what holds; carries `prev`. | ADR or source document |
+| `amended` | Changed; carries `prev`, what held before. | ADR or source document |
+| `built` | Merged, not yet released. | PR or issue |
+| `shipped` | Released. | Release tag |
+| `corrected` | The record put right, where it said something the decision didn't. | ADR or source document |
+| `reopened` | Open again after it was settled. | PR or issue |
+| `removed` | Taken out: it no longer holds. | ADR or source document |
+| `rejected` | Considered and turned down. | ADR or source document |
+| `withdrawn` | Proposed, then dropped. | ADR or source document |
+| `superseded` | Replaced by another rule. | ADR or source document |
+
+A ref is `adr/NNNN#anchor` for an ADR heading, `<kind>/NNNN#anchor` for another source document, `#N` for a PR or issue here (`repo#N` or `owner/repo#N` elsewhere), or `vX.Y.Z` for a release tag.
 
 ## Licence
 
