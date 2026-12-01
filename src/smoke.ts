@@ -800,6 +800,11 @@ async function timelineRows(tab: Page, fail: (f: string) => void): Promise<void>
   if ((await row.count()) === 0) return;
   const label = await row.locator('th').evaluate((th) => getComputedStyle(th).borderBottomStyle);
   if (label !== 'solid') fail("a Timeline row's label has no divider under it");
+  // The first row has a divider above it as well, in the label column and the lanes.
+  const tops = await row.evaluate((tr) =>
+    [...tr.children].map((c) => getComputedStyle(c).borderTopStyle),
+  );
+  if (tops.some((t) => t !== 'solid')) fail("the Timeline's first row has no divider above it");
   const before = await row.evaluate((tr) => getComputedStyle(tr).backgroundColor);
   await row.locator('th').hover();
   const lit = await row.evaluate((tr) => getComputedStyle(tr).backgroundColor);

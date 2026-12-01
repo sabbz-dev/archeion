@@ -61,6 +61,11 @@
     /* The row's divider starts under its label, so a row reads across to its marks. */
     border-bottom: var(--ar-hairline) solid var(--ar-line);
   }
+  /* The first row has a divider above it too, label and lanes, so every row is boxed alike. */
+  .ar-timeline-grid tbody tr:first-child > th,
+  .ar-timeline-grid tbody tr:first-child > td {
+    border-top: var(--ar-hairline) solid var(--ar-line);
+  }
   /* The row under the pointer is lit across, label and lanes; the pinned label keeps
      its opaque background under the tint. */
   .ar-timeline-grid tbody tr:hover {
