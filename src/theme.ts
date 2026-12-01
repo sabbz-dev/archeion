@@ -390,8 +390,10 @@ export function derive(theme: Theme, mode: Mode): Record<string, string> {
     'danger-soft': mix(c.danger, 0.1, c.surface),
     off: c.muted,
     gone: c.muted,
-    'tooltip-bg': c.text,
-    'tooltip-fg': c.surface,
+    // A tooltip is a raised surface like a card, in the theme's own colours, light or dark.
+    'tooltip-bg': c.surface,
+    'tooltip-fg': c.text,
+    'tooltip-border': c.border,
     grid: mix(c.border, 0.65, c.surface),
     axis: c.muted,
     'event-decision': c.accent,
@@ -487,6 +489,11 @@ export const CONTRAST_PAIRS: readonly [string, string, string, number][] = [
   ['chart slot 2 on background', 'cat-2', 'bg', 3],
   ['chart slot 3 on background', 'cat-3', 'bg', 3],
   ['chart slot 4 on background', 'cat-4', 'bg', 3],
+  // A tooltip's text, and the muted lines inside it, on its background.
+  ['text in a tooltip', 'tooltip-fg', 'tooltip-bg', 4.5],
+  ['muted text in a tooltip', 'muted', 'tooltip-bg', 4.5],
+  // The divider between groups of page tabs, on the top bar (a surface).
+  ['the tab-group divider on the top bar', 'tabs-divider', 'surface', 3],
   ...(['cat-1', 'cat-2', 'cat-3', 'cat-4', 'accent'] as const).flatMap(
     (c): [string, string, string, number][] => {
       const name = c === 'accent' ? 'the accent' : `chart slot ${c.slice(4)}`;
@@ -519,6 +526,10 @@ export interface ContrastResult {
   pass: boolean;
 }
 
+/** Component colour tokens a pair may name, and the semantic token each defaults to
+ *  in tokens.css; a theme's own `tokens` override them. */
+const COMPONENT_COLOURS: Record<string, string> = { 'tabs-divider': 'muted' };
+
 /** Every pair in CONTRAST_PAIRS, measured in each mode the theme has. */
 export function contrastResults(theme: Theme): ContrastResult[] {
   const out: ContrastResult[] = [];
@@ -527,7 +538,7 @@ export function contrastResults(theme: Theme): ContrastResult[] {
     // `tint:<colour>:<under>`: a chip on, its colour at CHIP_TINT over what it sits on.
     const colour = (name: string): string | undefined => {
       const [kind, c, under] = name.split(':');
-      if (kind !== 'tint') return t[name];
+      if (kind !== 'tint') return t[name] ?? t[COMPONENT_COLOURS[name] ?? ''];
       const [top, bottom] = [t[c!], t[under!]];
       return top && bottom && HEX.test(top.slice(0, 7)) && HEX.test(bottom.slice(0, 7))
         ? over(top, CHIP_TINT, bottom)

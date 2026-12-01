@@ -35,6 +35,10 @@
   let days = null;
   let watch = null; // the ResizeObserver that refits the cells to their width
   let reveal = null; // a rule to scroll into view after the next render (Show in timeline)
+  /** The grid's events, by a mark's `data-ev`, for its tooltip; refilled on each render. */
+  let shownEvents = [];
+  /** How many hidden events a "+n" tooltip lists before "and n more". */
+  const TIP_LIST = 8; // literal-ok: a list length, not a size
 
   const addDay = (d, n) => {
     const x = new Date(d + 'T00:00:00Z');
@@ -182,6 +186,7 @@
   }
 
   function gridOf(ctx, dayList, cells, max) {
+    shownEvents = [];
     const { releases } = allDays(ctx);
     const churn = modeOf(ctx) === 'churn';
     const lanes = lanesOf(ctx);
@@ -217,14 +222,16 @@
           const open = cell === key;
           const marks = (churn ? [] : list).map((x) => {
             const name = `${x.r.id} · ${x.e.type} · ${ctx.fmtLong(d)}`;
+            shownEvents.push({ r: x.r, e: x.e, d });
+            // No `title`: the tooltip (AR.tooltip) shows on hover and on focus.
             return html`<button
               type="button"
               class="ar-timeline-mark"
               ${attrs({
                 'data-id': x.r.id,
+                'data-ev': shownEvents.length - 1,
                 'aria-current': String(ctx.selected === x.r.id),
                 'aria-label': name,
-                title: name,
                 tabindex: open ? '0' : '-1',
               })}
             >
@@ -322,6 +329,52 @@
     </section>`;
   }
 
+  /** One event, as a mark's tooltip shows it: its icon and type, rule, date, ref and why. */
+  function eventTip(ctx, x) {
+    const why = String(x.e.why || '').split('\n')[0];
+    return AR.Tip({
+      head: html`${AR.EventIcon({ type: x.e.type })}<span>${ctx.eventLabel(x.e.type)}</span>`,
+      meta: html`<code>${x.r.id}</code> ·
+        ${ctx.fmtLong(x.d)}${x.e.ref ? html` · ${ctx.refLabel(x.e.ref)}` : ''}`,
+      line: why ? md(why) : '',
+    });
+  }
+  /** A "+n" row's tooltip: the events it hides, one line each, then "and n more". */
+  function hiddenTip(ctx, box) {
+    const hidden = [...box.querySelectorAll('.ar-timeline-mark[hidden]')]
+      .map((m) => shownEvents[Number(m.getAttribute('data-ev'))])
+      .filter(Boolean);
+    if (!hidden.length) return null;
+    const rest = hidden.length - TIP_LIST;
+    return AR.Tip({
+      list: [
+        ...hidden
+          .slice(0, TIP_LIST)
+          .map(
+            (x) =>
+              html`${AR.EventIcon({ type: x.e.type })}<code>${x.r.id}</code>
+                <span>${ctx.eventLabel(x.e.type)}</span>`,
+          ),
+        ...(rest > 0 ? [html`<span class="ar-tip-meta">and ${rest} more</span>`] : []),
+      ],
+    });
+  }
+  /** What a mark, a "+n" row or a cell with hidden marks shows in the tooltip, or null. */
+  function tipFor(ctx, target) {
+    const mark = target.closest('.ar-timeline-mark');
+    if (mark) {
+      const x = shownEvents[Number(mark.getAttribute('data-ev'))];
+      return x ? { el: mark, content: eventTip(ctx, x) } : null;
+    }
+    const more = target.closest('.ar-timeline-more');
+    const cellBtn = more ? null : target.closest('.ar-timeline-cell');
+    const box = more
+      ? more.closest('.ar-timeline-marks')
+      : cellBtn?.closest('.ar-timeline-slot')?.querySelector('.ar-timeline-marks');
+    const content = box ? hiddenTip(ctx, box) : null;
+    return content ? { el: more || cellBtn, content } : null;
+  }
+
   /**
    * Fit each cell's marks to its width: at most MARK_ROWS rows, as many per row as
    * the cell holds, and "+n" on a row of its own for the rest. The selected rule's
@@ -406,8 +459,9 @@
   Rules.view({
     id: 'timeline',
     label: 'Timeline',
-    key: '5',
-    order: 50, // literal-ok: tab order
+    key: '3',
+    order: 30, // literal-ok: tab order
+    group: 'time',
     fill: true,
     head(ctx) {
       const dayList = shownDays(ctx);
@@ -461,8 +515,10 @@
       return html`${gridOf(ctx, dayList, cells, max)}${cellInfo(ctx, cells)}`;
     },
     mount(ctx) {
+      AR.tooltip.hide();
       const scroll = document.getElementById('timeline-scroll');
       if (!scroll) return;
+      AR.tooltip.wire(scroll, (t) => tipFor(ctx, t));
       watch?.disconnect();
       watch = new ResizeObserver(() => fit(scroll, ctx.selected));
       watch.observe(scroll);

@@ -6,7 +6,8 @@
 // Views get everything through `ctx`.
 //
 // A view is {
-//   id, label, key ('1'–'9', its shortcut), order,
+//   id, label, key ('1'–'9', its shortcut), order, group (tabs that share one sit
+//   together, with a divider before each new group),
 //   render(ctx) → SafeHtml        the column's body
 //   head?(ctx) → { title?, sub?, controls? }   the column's heading row
 //   fill?: true                   the body doesn't scroll (a chart sizes itself)
@@ -882,7 +883,13 @@ const Rules = (() => {
   function renderTabs() {
     $('tabs').innerHTML = String(
       AR.Tabs({
-        items: views.map((v) => ({ id: v.id, label: v.label, key: v.key, controls: 'col' })),
+        items: views.map((v) => ({
+          id: v.id,
+          label: v.label,
+          key: v.key,
+          group: v.group,
+          controls: 'col',
+        })),
         selected: current.id,
         label: 'Views',
         idPrefix: 'tab-',
@@ -1302,7 +1309,10 @@ const Rules = (() => {
           ${AR.Button({
             label: html`Show in timeline <span aria-hidden="true">→</span>`,
             variant: 'quiet',
-            attrs: { 'data-act': 'show-timeline', title: "This rule's events on the Timeline (5)" },
+            attrs: {
+              'data-act': 'show-timeline',
+              title: `This rule's events on the Timeline (${views.find((v) => v.id === 'timeline')?.key || ''})`,
+            },
           })}
         </p>`
       : '';
@@ -1369,6 +1379,8 @@ const Rules = (() => {
   }
 
   function select(id, from) {
+    // Opening or closing the panel moves the page under the tooltip: it goes.
+    AR.tooltip.hide();
     state.selected = id && byId[id] ? byId[id].id : null;
     markSelected();
     renderPanel();
@@ -1466,6 +1478,8 @@ const Rules = (() => {
   function show(id, remember) {
     const v = views.find((x) => x.id === id) || views[0];
     if (!v) return;
+    // The one tooltip belongs to the tab that showed it; a new tab starts without it.
+    if (v !== current) AR.tooltip.hide();
     current = v;
     if (remember) save('ar-view', v.id);
     try {
@@ -1589,6 +1603,8 @@ const Rules = (() => {
   function onKey(e) {
     const inField = e.target.matches('input:not([type="range"]), textarea, select');
     if (e.key === 'Escape') {
+      // A tooltip beside the pointer goes with any Escape (a keyboard one took the key first).
+      AR.tooltip.hide();
       if (dialogOpen()) return closeDialogs();
       if (inField && e.target.id === 'q' && e.target.value) {
         e.target.value = '';

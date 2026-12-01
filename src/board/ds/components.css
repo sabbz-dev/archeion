@@ -379,9 +379,11 @@
   .ar-tooltip {
     position: fixed;
     z-index: var(--ar-z-tooltip);
-    max-width: var(--ar-measure);
+    /* Never wider than the window, less its edge room on both sides (a phone). */
+    max-width: min(var(--ar-measure), calc(100vw - 2 * var(--ar-tooltip-edge)));
     background: var(--ar-tooltip-bg);
     color: var(--ar-tooltip-fg);
+    border: var(--ar-hairline) solid var(--ar-tooltip-border);
     font-size: var(--ar-text-s);
     padding: var(--ar-space-3) var(--ar-space-4);
     border-radius: var(--ar-tooltip-radius);
@@ -391,6 +393,46 @@
   .ar-tooltip[data-static] {
     position: static;
     display: inline-block;
+  }
+  /* Tip: a tooltip's content (AR.Tip, AR.RuleTip): a head, a muted line of facts and
+     counts, one line of prose cut short, or a short list. */
+  .ar-tip {
+    display: grid;
+    gap: var(--ar-space-1);
+  }
+  .ar-tip-head,
+  .ar-tip-list li {
+    display: flex;
+    align-items: center;
+    gap: var(--ar-space-2);
+    min-width: 0;
+  }
+  .ar-tip-head {
+    font-weight: var(--ar-weight-medium);
+  }
+  .ar-tip-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ar-space-1) var(--ar-space-2);
+    color: var(--ar-muted);
+    font-size: var(--ar-text-xs);
+  }
+  .ar-tip-line {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ar-tip-line p {
+    display: inline;
+    margin: 0;
+  }
+  .ar-tip-list {
+    display: grid;
+    gap: var(--ar-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
   /* EmptyState: what to show when nothing matches. */
@@ -767,7 +809,7 @@
        the first and last tabs' underlines. */
     border-radius: 0;
     padding: 0;
-    gap: var(--ar-space-7);
+    gap: var(--ar-tabs-line-gap);
     align-self: stretch;
     overflow-x: auto;
     scrollbar-width: none;
@@ -784,6 +826,20 @@
   }
   .ar-tabs[data-variant='line'] .ar-tabs-item:hover {
     color: var(--ar-fg);
+  }
+  /* A new group of tabs starts after a short divider, centred in the gap before it. */
+  .ar-tabs[data-variant='line'] .ar-tabs-item[data-group-start] {
+    position: relative;
+  }
+  .ar-tabs[data-variant='line'] .ar-tabs-item[data-group-start]::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: calc(var(--ar-tabs-line-gap) / -2);
+    height: var(--ar-tabs-divider-height);
+    border-left: var(--ar-hairline) solid var(--ar-tabs-divider);
+    translate: calc(var(--ar-hairline) / -2) -50%;
+    pointer-events: none;
   }
   .ar-tabs[data-variant='line'] .ar-tabs-item[aria-selected='true'] {
     background: none;

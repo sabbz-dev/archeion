@@ -187,6 +187,11 @@
 
     --ar-tabs-bg: var(--ar-sunk);
     --ar-tabs-border: var(--ar-line);
+    /* The page tabs: the gap between them, and the divider in the gap before each new
+       group (Board │ Agenda, Timeline │ Hive, Map │ Sources). */
+    --ar-tabs-line-gap: var(--ar-space-7);
+    --ar-tabs-divider: var(--ar-muted);
+    --ar-tabs-divider-height: calc(1lh + var(--ar-space-3));
     --ar-tab-on-bg: var(--ar-surface);
 
     --ar-field-bg: var(--ar-surface);
@@ -289,6 +294,8 @@
     --ar-tooltip-beside: var(--ar-space-5);
     --ar-tooltip-below: var(--ar-space-6);
     --ar-tooltip-edge: var(--ar-space-4);
+    /* The room between a tooltip and the element it describes, shown on keyboard focus. */
+    --ar-tooltip-gap: var(--ar-space-3);
 
     /* Keywords: a node's label below its circle, in the map's layout units. */
     --ar-keywords-label-drop: 13px;
@@ -303,8 +310,11 @@
     --ar-timeline-hatch: 4px;
     --ar-timeline-hatch-gap: 6px;
     --ar-timeline-info-max: 38%;
-    /* A Timeline mark's square: its hit area and the height of a row of marks. */
-    --ar-timeline-mark: 12px;
+    /* A Timeline mark's square: its hit area and the height of a row of marks; the
+       event icon inside it, and the gap between its rows of marks. */
+    --ar-timeline-mark: 14px;
+    --ar-timeline-icon: 12px;
+    --ar-timeline-mark-gap: var(--ar-space-1);
 
     /* Sources: the first width before the view is measured, where it turns narrow, a label's padding and mean glyph. */
     --ar-sources-start-width: 960px;

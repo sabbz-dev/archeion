@@ -132,6 +132,9 @@ async function runPass(browser: Browser, pass: Pass, report: (f: string) => void
           await rangeRuns(tab, page.path, fail);
           await agendaRuns(tab, pass.large, fail);
           await timelineRuns(tab, fail);
+          await timelineRows(tab, fail);
+          await timelineTips(tab, fail);
+          await chartTips(tab, fail);
           await hiveRuns(tab, width, pass.large, fail);
           await mapRuns(tab, width, fail);
           await sourcesRuns(tab, width, fail);
@@ -229,6 +232,61 @@ async function shellRuns(tab: Page, width: number, fail: (f: string) => void): P
     fail("the first tab's tooltip doesn't name its shortcut");
   if (/\d/.test((await first.innerText()).trim()))
     fail('a tab still shows its key beside its label');
+
+  // The tabs come in groups (Board │ Agenda, Timeline │ Hive, Map │ Sources), keyed 1–6
+  // in that order, with a divider drawn before each group after the first.
+  const strip = await tab.$$eval('#tabs [role="tab"]', (els) =>
+    els.map((el) => ({
+      id: el.getAttribute('data-view'),
+      key: el.getAttribute('aria-keyshortcuts'),
+      start: el.hasAttribute('data-group-start'),
+      divider: getComputedStyle(el, '::before').borderLeftStyle,
+    })),
+  );
+  const ORDER = ['board', 'agenda', 'timeline', 'hive', 'map', 'sources'];
+  const STARTS = new Set(['agenda', 'hive', 'sources']);
+  const shown = strip.map((t) => t.id).join(' ');
+  if (shown !== ORDER.join(' ')) fail(`the tabs run "${shown}", not "${ORDER.join(' ')}"`);
+  strip.forEach((t, i) => {
+    if (t.key !== String(i + 1)) fail(`the ${t.id} tab's shortcut is ${t.key}, not ${i + 1}`);
+    const want = STARTS.has(t.id ?? '');
+    if (t.start !== want || (t.divider === 'solid') !== want)
+      fail(`the ${t.id} tab ${want ? 'lacks' : 'has'} a group divider before it`);
+  });
+  // The divider is clearly visible: 3:1 against the top bar, and about as tall as a tab's text.
+  const look = await tab.evaluate(() => {
+    const el = document.querySelector('#tabs [data-group-start]');
+    const bar = document.querySelector('.ar-shell-top');
+    if (!el || !bar) return null;
+    const before = getComputedStyle(el, '::before');
+    const [a = 0, b = 0] = [before.borderLeftColor, getComputedStyle(bar).backgroundColor].map(
+      (c) => {
+        const channels = (c.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number);
+        const [r = 0, g = 0, bl = 0] = channels.map((v) => {
+          const x = v / 255;
+          return x <= 0.039_28 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+      },
+    );
+    return {
+      ratio: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05),
+      height: parseFloat(before.height),
+      text:
+        parseFloat(getComputedStyle(el).lineHeight) || parseFloat(getComputedStyle(el).fontSize),
+    };
+  });
+  if (look) {
+    if (look.ratio < 3)
+      fail(`the tab-group divider is ${look.ratio.toFixed(2)}:1 against the top bar, below 3:1`);
+    if (look.height < look.text)
+      fail(`the tab-group divider is ${look.height}px tall, shorter than a tab's text`);
+  }
+  await tab.locator('body').focus();
+  await tab.keyboard.press('3');
+  if ((await tab.locator('[data-view="timeline"][aria-selected="true"]').count()) !== 1)
+    fail("key 3 didn't open the Timeline tab");
+  await tab.keyboard.press('1');
 
   // The tab strip scrolls, so a rounded corner on it would clip the end tabs' underlines.
   if ((await tab.$eval('#tabs .ar-tabs', (el) => getComputedStyle(el).borderRadius)) !== '0px')
@@ -733,6 +791,167 @@ function inView(el: Element): boolean {
 }
 
 /**
+ * The Timeline's rows: a divider runs under each row's label as well as its lanes, the
+ * row under the pointer is lit across, and marks in a row sit as far apart as their rows.
+ */
+async function timelineRows(tab: Page, fail: (f: string) => void): Promise<void> {
+  await tab.click('[data-view="timeline"]');
+  const row = tab.locator('.ar-timeline-grid tbody tr').first();
+  if ((await row.count()) === 0) return;
+  const label = await row.locator('th').evaluate((th) => getComputedStyle(th).borderBottomStyle);
+  if (label !== 'solid') fail("a Timeline row's label has no divider under it");
+  // The first row has a divider above it as well, in the label column and the lanes.
+  const tops = await row.evaluate((tr) =>
+    [...tr.children].map((c) => getComputedStyle(c).borderTopStyle),
+  );
+  if (tops.some((t) => t !== 'solid')) fail("the Timeline's first row has no divider above it");
+  const before = await row.evaluate((tr) => getComputedStyle(tr).backgroundColor);
+  await row.locator('th').hover();
+  const lit = await row.evaluate((tr) => getComputedStyle(tr).backgroundColor);
+  if (lit === before) fail("hovering a Timeline row's label doesn't light the row");
+  const gaps = await tab.evaluate(() => {
+    const box = document.querySelector('.ar-timeline-marks');
+    if (!box) return null;
+    const st = getComputedStyle(box);
+    return { row: parseFloat(st.rowGap), col: parseFloat(st.columnGap) };
+  });
+  if (gaps && !(gaps.col > 0 && gaps.col === gaps.row))
+    fail(`a Timeline cell's marks are ${gaps.col}px apart in a row and ${gaps.row}px between rows`);
+  await tab.mouse.move(0, 0);
+}
+
+/**
+ * The Timeline's tooltips (AR.tooltip, no native title): a mark's shows on hover and on
+ * keyboard focus, names its rule, hides on Escape (which leaves the panel alone), and stays
+ * inside the window; a "+n" row's lists the events it hides.
+ */
+async function timelineTips(tab: Page, fail: (f: string) => void): Promise<void> {
+  await tab.click('[data-view="timeline"]');
+  await tab.click('[data-tl-range="all"]');
+  const mark = tab.locator('.ar-timeline-mark:not([hidden])').first();
+  if ((await mark.count()) === 0) return;
+  if ((await tab.locator('.ar-timeline-mark[title]').count()) > 0)
+    fail('a Timeline mark still has a native title');
+  const tip = tab.locator('#ar-tooltip');
+  const id = (await mark.getAttribute('data-id')) ?? '';
+  const inside = () =>
+    tip.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight;
+    });
+  // Scroll first: a scroll hides a pointer's tooltip, and hover() would scroll after it showed.
+  await mark.scrollIntoViewIfNeeded();
+  await tab.evaluate(() => new Promise((done) => requestAnimationFrame(() => done(null))));
+  await mark.hover();
+  if (!(await tip.isVisible())) return fail('hovering a Timeline mark shows no tooltip');
+  if (!(await tip.innerText()).includes(id)) fail(`a Timeline mark's tooltip doesn't name ${id}`);
+  // Its background is the theme's surface, so it's dark in dark mode and light in light mode.
+  const shade = await tip.evaluate((el) => {
+    const page = document.documentElement;
+    const mode =
+      page.dataset['theme'] === 'dark' ||
+      (page.dataset['theme'] !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+        ? 'dark'
+        : 'light';
+    const [r = 0, g = 0, b = 0] = (getComputedStyle(el).backgroundColor.match(/[\d.]+/g) ?? [])
+      .slice(0, 3)
+      .map(Number);
+    return { mode, lum: (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 };
+  });
+  if (shade.mode === 'dark' ? shade.lum > 0.35 : shade.lum < 0.65)
+    fail(
+      `the tooltip's background is ${shade.mode === 'dark' ? 'light' : 'dark'} in ${shade.mode} mode`,
+    );
+  if (!(await inside())) fail("a Timeline mark's tooltip runs off the window on hover");
+  await tab.mouse.move(0, 0);
+  if (await tip.isVisible()) fail('the Timeline tooltip stays after the pointer leaves');
+  // Keyboard focus shows it too: Enter lists a busy cell, Tab reaches its first mark.
+  const busy = tab.locator('.ar-timeline-slot:has(.ar-timeline-mark) .ar-timeline-cell').last();
+  await busy.focus();
+  await tab.keyboard.press('Enter');
+  await tab.keyboard.press('Tab');
+  const focused = tab.locator('.ar-timeline-mark:focus');
+  if ((await focused.count()) === 0) return fail("Tab didn't reach a listed cell's marks");
+  if (!(await tip.isVisible())) return fail('focusing a Timeline mark shows no tooltip');
+  if (!(await inside())) fail("a Timeline mark's tooltip runs off the window on focus");
+  if ((await focused.getAttribute('aria-describedby')) !== 'ar-tooltip')
+    fail("a focused Timeline mark isn't described by its tooltip");
+  // The first Escape only hides the tooltip; the mark keeps the focus.
+  await tab.keyboard.press('Escape');
+  if (await tip.isVisible()) fail("Escape doesn't hide a Timeline mark's tooltip");
+  if ((await focused.count()) === 0) fail('the Escape that hid the tooltip also moved the focus');
+  await tab.locator('body').focus();
+  const more = tab.locator('.ar-timeline-more:not([hidden])').first();
+  if ((await more.count()) > 0) {
+    await more.scrollIntoViewIfNeeded();
+    await tab.evaluate(() => new Promise((done) => requestAnimationFrame(() => done(null))));
+    await more.hover();
+    if (!(await tip.isVisible()) || (await tip.locator('li').count()) === 0)
+      fail('hovering "+n" shows no list of the events it hides');
+    await tab.mouse.move(0, 0);
+  }
+  // Changing the tab hides it, even with the pointer still where it was.
+  await mark.scrollIntoViewIfNeeded();
+  await tab.evaluate(() => new Promise((done) => requestAnimationFrame(() => done(null))));
+  await mark.hover();
+  await tab.keyboard.press('1');
+  if (await tip.isVisible()) fail('the tooltip stays after the tab changes');
+  await tab.mouse.move(0, 0);
+}
+
+/**
+ * The charts' marks use the shared tooltip, not a native one: on the Hive, the Map and
+ * each Sources view, no data mark has a `title` (attribute or SVG element), and hovering
+ * one shows the shared tooltip, inside the window.
+ */
+async function chartTips(tab: Page, fail: (f: string) => void): Promise<void> {
+  const charts = [
+    { view: 'hive', sub: '', mark: '.ar-hive-dot' },
+    { view: 'map', sub: '', mark: '.ar-map-dot' },
+    { view: 'sources', sub: 'keywords', mark: '.ar-src-kw' },
+    { view: 'sources', sub: 'adrs', mark: '.ar-chart-ribbon' },
+    { view: 'sources', sub: 'code', mark: '.ar-src-cellg' },
+  ];
+  const tip = tab.locator('#ar-tooltip');
+  for (const c of charts) {
+    if ((await tab.locator(`[data-view="${c.view}"]`).count()) === 0) continue;
+    await tab.click(`[data-view="${c.view}"]`);
+    if (c.sub) await tab.click(`[data-srcview="${c.sub}"]`);
+    const where = c.sub ? `${c.view} (${c.sub})` : c.view;
+    const native = await tab
+      .locator(`${c.mark}[title], ${c.mark} title, .ar-chart-node title, .ar-src-node title`)
+      .count();
+    if (native > 0) fail(`${native} ${where} marks still have a native title`);
+    // A mark inside the window that the pointer can reach (a zoomed or large chart has
+    // some outside it, and the panel or a label may cover others).
+    const i = await tab.$$eval(c.mark, (els) =>
+      els.findIndex((el) => {
+        const r = el.getBoundingClientRect();
+        const [x, y] = [r.left + r.width / 2, r.top + r.height / 2];
+        // On top at its centre too: not under the rule panel, a label or another mark.
+        const top = r.width > 0 && x > 0 && y > 0 && x < innerWidth && y < innerHeight;
+        const hit = top ? document.elementFromPoint(x, y) : null;
+        return !!hit && (hit === el || el.contains(hit));
+      }),
+    );
+    if (i < 0) continue;
+    await tab.locator(c.mark).nth(i).hover({ force: true });
+    if (!(await tip.isVisible())) {
+      fail(`hovering a ${where} mark shows no tooltip`);
+      continue;
+    }
+    const inside = await tip.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight;
+    });
+    if (!inside) fail(`a ${where} mark's tooltip runs off the window`);
+    await tab.mouse.move(0, 0);
+  }
+  if ((await tab.locator('[data-srcview="keywords"]').count()) > 0)
+    await tab.click('[data-srcview="keywords"]');
+}
+
+/**
  * The Timeline (ADR 0008, decision 11): the grid fills its column, the arrow keys
  * move between cells, Enter lists a cell's events, picking one opens the rule
  * panel, a single mark opens its own rule, Churn shows the heat ramp and `t`
@@ -740,6 +959,45 @@ function inView(el: Element): boolean {
  */
 async function timelineRuns(tab: Page, fail: (f: string) => void): Promise<void> {
   await tab.click('[data-view="timeline"]');
+  // A mark is a --ar-timeline-mark square holding a --ar-timeline-icon icon, and its rows
+  // of marks are --ar-timeline-mark-gap apart (Q29: 14px, 12px, one spacing step).
+  const sized = await tab.evaluate(() => {
+    const m = document.querySelector<HTMLElement>('.ar-timeline-mark');
+    const box = m?.closest<HTMLElement>('.ar-timeline-marks');
+    if (!m || !box) return null;
+    const root = getComputedStyle(document.documentElement);
+    const [wantMark = 0, wantIcon = 0, wantGap = 0] = [
+      '--ar-timeline-mark',
+      '--ar-timeline-icon',
+      '--ar-timeline-mark-gap',
+    ].map((name) => {
+      const probe = document.createElement('div');
+      probe.style.width = `var(${name})`;
+      document.body.append(probe);
+      const w = probe.getBoundingClientRect().width;
+      probe.remove();
+      return w;
+    });
+    const icon = m.querySelector('.ar-symbol-icon')?.getBoundingClientRect();
+    return {
+      mark: m.getBoundingClientRect().height,
+      icon: icon ? icon.width : 0,
+      gap: parseFloat(getComputedStyle(box).rowGap) || 0,
+      wantMark,
+      wantIcon,
+      wantGap,
+      token: root.getPropertyValue('--ar-timeline-mark').trim(),
+    };
+  });
+  if (sized) {
+    if (sized.token !== '14px') fail(`--ar-timeline-mark is ${sized.token}, not 14px`);
+    if (Math.abs(sized.mark - sized.wantMark) > 0.5)
+      fail(`a Timeline mark is ${sized.mark}px high, not ${sized.wantMark}px`);
+    if (Math.abs(sized.icon - sized.wantIcon) > 0.5)
+      fail(`a Timeline mark's icon is ${sized.icon}px, not ${sized.wantIcon}px`);
+    if (!(sized.gap > 0) || Math.abs(sized.gap - sized.wantGap) > 0.5)
+      fail(`a Timeline cell's rows of marks are ${sized.gap}px apart, not ${sized.wantGap}px`);
+  }
   // At 2000px the grid is never narrower than its column: with few days it fills
   // the column exactly; with many it is wider and scrolls.
   const size = tab.viewportSize();
@@ -1101,7 +1359,18 @@ async function hiveKeys(tab: Page, large: boolean, fail: (f: string) => void): P
 async function hiveSelection(tab: Page, fail: (f: string) => void): Promise<void> {
   const dots = tab.locator('.ar-hive-dot');
   if ((await dots.count()) < 2) return;
-  await dots.first().click({ force: true });
+  // A dot the pointer can reach: on the 2,000-rule repo the first dot sits on a crowded
+  // axis, drawn too small (by the room it has) to be clicked reliably.
+  const i = await tab.$$eval('.ar-hive-dot', (els) =>
+    els.findIndex((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2) return false;
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return hit === el;
+    }),
+  );
+  if (i < 0) return fail('no Hive dot is big enough to click');
+  await dots.nth(i).click({ force: true });
   const seen = await tab.evaluate(() => {
     const all = [...document.querySelectorAll('.ar-hive-dot')];
     // oxlint-disable-next-line unicorn/consistent-function-scoping -- it runs in the page, so it must be defined there
@@ -1375,6 +1644,23 @@ async function zoomRuns(
     fail(`the open rule panel covers ${name}'s zoom controls`);
   for (let i = 0; i < 4; i++) await tab.keyboard.press('+');
   await tab.$eval(btn('centre'), (b) => b instanceof HTMLElement && b.click());
+  // The view may still be moving: wait until the dot is where it was a frame ago (or 2s).
+  await tab.evaluate(
+    ([sel]) =>
+      new Promise((done) => {
+        const until = performance.now() + 2000; // literal-ok: a timeout, not a size
+        let last = '';
+        const step = () => {
+          const r = document.querySelector(sel ?? '')?.getBoundingClientRect();
+          const now = r ? `${Math.round(r.x * 2)},${Math.round(r.y * 2)}` : '';
+          if ((now && now === last) || performance.now() > until) return done(null);
+          last = now;
+          requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      }),
+    [`${svg} [data-id="${id ?? ''}"]`],
+  );
   const area = await tab.locator(svg).boundingBox();
   const d = await tab
     .locator(`${svg} [data-id="${id ?? ''}"]`)

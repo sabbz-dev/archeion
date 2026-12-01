@@ -229,7 +229,7 @@
         anchor,
         cls: 'ar-hive-label',
         value: g.narrow
-          ? html`${c.prefix}<title>${c.name}</title>`
+          ? html`${c.prefix}`
           : html`${c.name} <tspan class="ar-hive-count">${m.onAxis[c.id].length}</tspan>`,
         attrs: { 'data-c': c.id },
       });
@@ -258,9 +258,7 @@
           cy="${p.xy[1]}"
           r="${p.size}"
           ${AR.attrs({ 'data-id': r.id, 'data-mark': MARK[r.status] || 'ring' })}
-        >
-          <title>${r.id} (${r.status}): ${r.statement}</title>
-        </circle>`;
+        ></circle>`;
     };
     const dots = m.axes.map(
       (c) =>
@@ -398,14 +396,52 @@
     }
   }
 
-  /** Put the keyboard cursor's ring on rule `id`, or hide it. */
-  function placeCursor(id) {
+  /** A rule's tooltip on the Hive: AR.RuleTip, with its links drawn across concepts. */
+  function ruleTip(ctx, id) {
+    const r = ctx.byId[id];
+    if (!r) return null;
+    const now = ctx.asOf.ruleAt(id) || r;
+    return AR.RuleTip({
+      id,
+      status: now.status,
+      concept: ctx.cName[r.concept] || r.concept,
+      statement: now.statement,
+      links: (drawn?.adj.get(id) || []).length,
+    });
+  }
+  /** What the pointer or the focus is on, for the shared tooltip: a dot or an axis's name. */
+  function tipFor(ctx, target) {
+    if (!drawn || drawn.svg.hasAttribute('data-dragging')) return null;
+    const dot = target.closest('.ar-hive-dot');
+    if (dot) return { el: dot, content: ruleTip(ctx, dot.dataset.id) };
+    const label = target.closest('.ar-hive-label');
+    const c = label && ctx.concepts.find((x) => x.id === label.dataset.c);
+    return c
+      ? {
+          el: label,
+          content: AR.Tip({
+            head: c.name,
+            meta: `${drawn.m.onAxis[c.id].length} rule${drawn.m.onAxis[c.id].length === 1 ? '' : 's'}`,
+          }),
+        }
+      : null;
+  }
+
+  /**
+   * Put the keyboard cursor's ring on rule `id`, or hide it. `tip`: the cursor moved, so
+   * its tooltip shows (a redraw keeps the ring without bringing the tooltip back).
+   */
+  function placeCursor(id, tip = false) {
     if (!drawn) return;
     const ring = drawn.svg.querySelector('.ar-hive-cursor');
     const p = id && drawn.g.pos[id];
     if (!ring) return;
     ring.toggleAttribute('hidden', !p);
-    if (!p) return;
+    if (!p) {
+      if (AR.tooltip.described && drawn.svg.contains(AR.tooltip.described)) AR.tooltip.hide();
+      return;
+    }
+    if (tip && drawn.ctx) AR.tooltip.pin(drawn.dots.get(id), ruleTip(drawn.ctx, id));
     ring.setAttribute('cx', String(p.xy[0]));
     ring.setAttribute('cy', String(p.xy[1]));
     ring.setAttribute('r', String(p.size + AR.chart.px('space-2')));
@@ -465,8 +501,9 @@
       }
     }
     cursor = id;
-    placeCursor(id);
+    // Pan first, so the tooltip opens where the dot ends up.
     keepInView(id);
+    placeCursor(id, true);
     trace(ctx, { rule: id });
     const r = ctx.asOf.ruleAt(id) || ctx.byId[id];
     ctx.announce(`${id}, ${r.status}, ${ctx.cName[r.concept]}. ${r.statement}`);
@@ -476,8 +513,9 @@
   Rules.view({
     id: 'hive',
     label: 'Hive',
-    key: '3',
-    order: 30, // literal-ok: tab order
+    key: '4',
+    order: 40, // literal-ok: tab order
+    group: 'links',
     fill: true,
     linksInView,
     head(ctx) {
@@ -627,6 +665,7 @@
             [...svg.querySelectorAll('.ar-hive-dots')].map((d) => [d.dataset.c, d]),
           ),
           ring: svg.querySelector('.ar-hive-cursor'),
+          ctx,
         };
         Z.attach(svg);
         const v = Z.view;
@@ -661,6 +700,7 @@
         svg.addEventListener('pointerleave', () => trace(ctx));
       };
       draw();
+      AR.tooltip.wire(box, (t) => tipFor(ctx, t));
       box.addEventListener('blur', () => placeCursor(null));
       box.addEventListener('focus', () => cursor && placeCursor(cursor));
       if (typeof ResizeObserver === 'function') {

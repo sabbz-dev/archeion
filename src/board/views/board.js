@@ -52,6 +52,7 @@
     label: 'Board',
     key: '1',
     order: 10, // literal-ok: tab order
+    group: 'board',
     head(ctx) {
       const open = openSet(ctx);
       return {

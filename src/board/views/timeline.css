@@ -58,6 +58,21 @@
     padding: 0 var(--ar-space-3) 0 var(--ar-space-4);
     text-align: left;
     color: var(--ar-fg);
+    /* The row's divider starts under its label, so a row reads across to its marks. */
+    border-bottom: var(--ar-hairline) solid var(--ar-line);
+  }
+  /* The first row has a divider above it too, label and lanes, so every row is boxed alike. */
+  .ar-timeline-grid tbody tr:first-child > th,
+  .ar-timeline-grid tbody tr:first-child > td {
+    border-top: var(--ar-hairline) solid var(--ar-line);
+  }
+  /* The row under the pointer is lit across, label and lanes; the pinned label keeps
+     its opaque background under the tint. */
+  .ar-timeline-grid tbody tr:hover {
+    background: var(--ar-hover);
+  }
+  .ar-timeline-grid tbody tr:hover > th {
+    background: linear-gradient(var(--ar-hover), var(--ar-hover)), var(--ar-bg);
   }
   .ar-timeline-label {
     display: block;
@@ -139,13 +154,15 @@
     background: var(--ar-selected);
     box-shadow: inset 0 0 0 var(--ar-rule) var(--ar-accent);
   }
-  /* Marks sit in rows of --ar-timeline-mark squares, as many per row as the cell
-     holds; the script shows at most three rows and puts "+n" on a fourth. */
+  /* Marks sit in rows of --ar-timeline-mark squares, --ar-timeline-mark-gap apart
+     both ways, as many per row as the cell holds; the script shows at most three rows
+     and puts "+n" on a fourth. */
   .ar-timeline-marks {
     position: relative;
     display: grid;
     grid-template-columns: repeat(auto-fill, var(--ar-timeline-mark));
     grid-auto-rows: var(--ar-timeline-mark);
+    gap: var(--ar-timeline-mark-gap);
     justify-content: center;
     padding: var(--ar-hairline);
     pointer-events: none;
@@ -166,6 +183,8 @@
   }
   .ar-timeline-mark .ar-symbol-icon {
     flex: none;
+    width: var(--ar-timeline-icon);
+    height: var(--ar-timeline-icon);
   }
   /* A selected rule keeps its marks and every other mark fades; with nothing
      selected, hovering or focusing a mark does the same for its rule. No ring:
@@ -185,6 +204,8 @@
   /* "+n" is always a row of its own, under the marks. */
   .ar-timeline-more {
     grid-column: 1 / -1;
+    pointer-events: auto;
+    cursor: default;
     font-family: var(--ar-font-mono);
     font-size: var(--ar-text-xs);
     line-height: var(--ar-timeline-mark);
