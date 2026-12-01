@@ -865,7 +865,7 @@
   },
   {
     "id": "view.six-tabs",
-    "statement": "The page has six tabs, routed by the URL's hash: Board, Agenda, Hive, Map, Timeline and Sources, and one tab fills the main column at a time.",
+    "statement": "The page has six tabs, routed by the URL's hash, in groups by what they show: Board │ Agenda, Timeline │ Hive, Map │ Sources; one tab fills the main column at a time.",
     "values": ["6 tabs"],
     "related": ["view.modules", "view.sources-tab"],
     "status": "decided",
@@ -876,6 +876,13 @@
         "date": "2026-11-29",
         "ref": "adr/0008#amended-2026-11-29-a-sixth-tab-and-health-as-a-filter",
         "why": "Four views of ADR 0005 had no place, and nothing was to be lost."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-01",
+        "ref": "adr/0008#amended-2026-12-01-the-timelines-marks-and-rows-tabs-in-groups-and-one-tooltip",
+        "why": "Tabs that answer related questions sit together: time (Agenda, Timeline) and links (Hive, Map) (question 30).",
+        "prev": "The page has six tabs, routed by the URL's hash: Board, Agenda, Hive, Map, Timeline and Sources, and one tab fills the main column at a time."
       }
     ]
   },
@@ -968,7 +975,7 @@
   },
   {
     "id": "view.timeline-cells",
-    "statement": "A Timeline cell shows at most 3 rows of marks and a 4th row \"+n\" for the rest; each mark opens its own rule, and a selected rule's marks stay at full strength while the others fade.",
+    "statement": "A Timeline cell shows at most 3 rows of marks and a 4th row \"+n\" for the rest, its marks `--ar-timeline-mark-gap` apart both ways; each mark opens its own rule, and a selected rule's marks stay at full strength while the others fade.",
     "related": ["view.timeline"],
     "status": "decided",
     "target": "0.1.0",
@@ -978,6 +985,43 @@
         "date": "2026-11-29",
         "ref": "adr/0008#clarified-2026-11-29-timeline-as-built",
         "why": "The maintainer's feedback on the live page: one rule at a time, and a counter that never crowds the marks."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-01",
+        "ref": "adr/0008#amended-2026-12-01-the-timelines-marks-and-rows-tabs-in-groups-and-one-tooltip",
+        "why": "Marks packed edge to edge were hard to tell apart (question 31).",
+        "prev": "A Timeline cell shows at most 3 rows of marks and a 4th row \"+n\" for the rest; each mark opens its own rule, and a selected rule's marks stay at full strength while the others fade."
+      }
+    ]
+  },
+  {
+    "id": "view.timeline-marks",
+    "statement": "A Timeline mark is a 14-pixel square (`--ar-timeline-mark`) holding a 12-pixel event icon (`--ar-timeline-icon`); icons elsewhere keep `--ar-marker`.",
+    "related": ["view.timeline", "view.timeline-cells"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-01",
+        "ref": "adr/0008#amended-2026-12-01-the-timelines-marks-and-rows-tabs-in-groups-and-one-tooltip",
+        "why": "The marks read small next to the rest of the page (question 29)."
+      }
+    ]
+  },
+  {
+    "id": "view.timeline-rows",
+    "statement": "Each Timeline row is boxed: a divider runs under its name in the pinned label column as well as under its lanes, the first row has one above it too, and the row under the pointer is lit across, name and lanes.",
+    "related": ["view.timeline", "view.timeline-band"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-01",
+        "ref": "adr/0008#amended-2026-12-01-the-timelines-marks-and-rows-tabs-in-groups-and-one-tooltip",
+        "why": "Without lines in the label column a row was hard to follow from its name to its marks."
       }
     ]
   },
@@ -1097,6 +1141,21 @@
         "date": "2026-11-30",
         "ref": "adr/0008#amended-2026-11-30-the-top-bars-name-tabs-and-as-of-row",
         "why": "The strip's rounded corners cut the first and last tabs' underlines, and on a phone the underline touched the As of row."
+      }
+    ]
+  },
+  {
+    "id": "view.tab-groups",
+    "statement": "The tabs come in groups, Board │ Agenda, Timeline │ Hive, Map │ Sources, with a divider before each group after the first and no group labels; the keys follow the order, Board 1, Agenda 2, Timeline 3, Hive 4, Map 5, Sources 6, and a tab's URL is still its name.",
+    "related": ["view.six-tabs", "view.tab-strip", "view.keys", "ds.tab-divider"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-01",
+        "ref": "adr/0008#amended-2026-12-01-the-timelines-marks-and-rows-tabs-in-groups-and-one-tooltip",
+        "why": "Related tabs side by side, and keys that count along the strip (question 30)."
       }
     ]
   },
@@ -1373,6 +1432,36 @@
         "date": "2026-12-01",
         "ref": "adr/0008#amended-2026-12-01-the-maps-chips-and-marks-and-a-chip-that-shows-its-state",
         "why": "The Map's chips had no colour or count, so nothing said what its lines were; a point held at one size read as a speck zoomed far in (questions 23, 24 and 27, replacing question 9)."
+      }
+    ]
+  },
+  {
+    "id": "view.tooltips",
+    "statement": "The charts' data marks (the Timeline's marks and \"+n\" rows, the Hive's dots and shortened axis names, the Map's points, Sources' keywords, flows, nodes and files) show the shared tooltip, not a native `title`: beside the pointer on hover, under the mark on keyboard focus or the keyboard cursor, inside the window; a keyboard tooltip takes the first Escape, a pointer's goes and lets the Escape through; it goes when the tab changes or a rule is selected.",
+    "related": ["view.timeline", "view.hive", "view.map", "view.sources", "ds.tooltip"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-01",
+        "ref": "adr/0008#amended-2026-12-01-the-timelines-marks-and-rows-tabs-in-groups-and-one-tooltip",
+        "why": "The browser's own tooltips were slow, unstyled and missing for the keyboard; every chart now says the same few things the same way (questions 34 and 37)."
+      }
+    ]
+  },
+  {
+    "id": "view.mark-targets",
+    "statement": "Each Hive dot and Map point has an invisible hit area of at least 24 by 24 pixels, and where two overlap the nearest dot wins.",
+    "related": ["view.hive", "view.map", "view.hive-marks"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-01",
+        "ref": "adr/0008#amended-2026-12-01-the-timelines-marks-and-rows-tabs-in-groups-and-one-tooltip",
+        "why": "A dot on a crowded axis is drawn far smaller than a pointer can reliably hit; WCAG 2.2 asks for 24 pixels (2.5.8) (question 35)."
       }
     ]
   }

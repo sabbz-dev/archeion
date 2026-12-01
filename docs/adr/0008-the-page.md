@@ -1,6 +1,6 @@
 # ADR 0008: The page
 
-- **Status:** Accepted 2026-11-29 (#29); amended 2026-11-29 (#37); amended 2026-11-30 (#42); amended 2026-11-30 (#44); amended 2026-11-30 (#45); amended 2026-11-30 (#48); amended 2026-11-30 (#51); amended 2026-12-01 (proposed)
+- **Status:** Accepted 2026-11-29 (#29); amended 2026-11-29 (#37); amended 2026-11-30 (#42); amended 2026-11-30 (#44); amended 2026-11-30 (#45); amended 2026-11-30 (#48); amended 2026-11-30 (#51); amended 2026-12-01 (#53); amended 2026-12-01 (proposed)
 - **Date:** 2026-11-29
 - **Supersedes:** [ADR 0005](0005-views.md) (views), except its decisions 6 and 7 on As of's limits and on links, which still hold.
 
@@ -437,7 +437,7 @@ Rules: `view.hive`, `view.map`, `view.link-cap`, `view.zoom`, `view.hive-marks`,
 
 ### Amended 2026-12-01: the Map's chips and marks, and a chip that shows its state
 
-Proposed 2026-12-01, waiting for review. The Map pass, grilled in rounds (questions 22 to 27) and built in #52, with the three items the Hive's round left for it. This changes decision 9, the Map clarification and the Hive's round above: a chip shows whether it's on by its shape, the Map's chips become its legend, and on both graphs a mark grows as the reader zooms in. The chip and the growth are the design system's ([ADR 0006](0006-design-system.md), amended 2026-12-01).
+Accepted 2026-12-01 (#53). The Map pass, grilled in rounds (questions 22 to 27) and built in #52, with the three items the Hive's round left for it. This changes decision 9, the Map clarification and the Hive's round above: a chip shows whether it's on by its shape, the Map's chips become its legend, and on both graphs a mark grows as the reader zooms in. The chip and the growth are the design system's ([ADR 0006](0006-design-system.md), amended 2026-12-01).
 
 **A chip shows its state by shape (question 22).** On and off differed only by how bright the label was, which the maintainer couldn't read. Now, on every tab:
 
@@ -469,6 +469,41 @@ Proposed 2026-12-01, waiting for review. The Map pass, grilled in rounds (questi
 **Build decisions.** Settled while building (#52): the smoke test checks, on the Hive and the Map, that each link chip reads as on or off by its mark and its tint and that its mark reaches 3:1 on what's behind it, the Map's chip counts and its disabled chips, that a mark at the fit is no bigger than before and zoomed far in is bigger than normal and at most 3 times it, that a wheel zoom hides the links and brings them back, that Fit all fits every point, and the Map's fade.
 
 Rules: `view.map`, `view.map-zoom-plan`, `view.map-chips`, `view.hive-marks`, `view.sources-near-keywords`
+
+### Amended 2026-12-01: the Timeline's marks and rows, tabs in groups, and one tooltip
+
+Proposed 2026-12-01, waiting for review. The maintainer's walk-through of the Timeline, grilled in rounds (questions 29 to 37) and built in #54. This changes decisions 2, 11 and 13, the Timeline clarification and the frame amendment's tab strip and keys, and the Hive's and the Map's rounds above on their tooltips. The tooltip and the tab divider are the design system's ([ADR 0006](0006-design-system.md), amended 2026-12-01).
+
+**Bigger Timeline marks, set apart (questions 29 and 31).** A mark's square, `--ar-timeline-mark`, goes from 12 to 14 pixels, and the event icon inside it, `--ar-timeline-icon`, from 10 to 12, on the Timeline only: the icons elsewhere (the rule panel's history, the Agenda, the legends) keep `--ar-marker`. A cell's marks sit `--ar-timeline-mark-gap` (one spacing step) apart both ways, between rows and within a row, so a row holds fewer marks before "+n"; the three-rows-then-"+n" rule stays.
+
+**Rows you can follow (from the walk-through).** Each row's divider starts under its name in the pinned label column, not only under its lanes, and the first row has one above it too, so every row is boxed alike. The row under the pointer is lit across, name and lanes, with `--ar-hover`; a selected rule's band still shows over it.
+
+**Tabs in groups (question 30).** The tabs run Board │ Agenda, Timeline │ Hive, Map │ Sources: what holds, then time, then links, then where rules come from. A short divider sits in the gap before each group after the first, with no group labels. The keys follow the order: Board 1, Agenda 2, Timeline 3, Hive 4, Map 5, Sources 6, which moves Timeline from 5 and Hive and Map up one; tooltips, `aria-keyshortcuts`, the `?` list and "Show in timeline"'s hint all read the key from the tab. A tab's URL is still its name, not its number.
+
+**A divider you can see (question 32).** "I can barely see it": the divider is the muted text colour, a hairline wide and about as tall as a tab's text, and it must reach 3:1 against the top bar in every theme and mode, which the theme's contrast warnings check.
+
+**One tooltip on every chart (questions 34 and 37, and the maintainer's "the same tooltips" on the Hive, the Map and Sources).** The charts' data marks show the design system's one tooltip in place of the browser's own `title`:
+
+- **Where:** the Timeline's marks and its "+n" rows (which list the events they hide); the Hive's dots, and its axis names where a phone shortens them; the Map's points; on Sources, the keyword map's keywords, the ADR view's flows and its ADR and concept nodes, and the code view's files.
+- **What it says, short and the same everywhere:** for a rule on the Hive or the Map, its id, its status (mark and name), its concept, its link count and the first line of its statement; for an event on the Timeline, its icon and type, its rule, date and ref, and the first line of its why; on Sources, what the mark is (a keyword, an ADR's flow into a concept, an ADR or a concept, a file) and its counts.
+- **When:** beside the pointer on hover; under the mark on keyboard focus (focus that shows, not a click's) and under the keyboard cursor's mark on the Hive and the Map as the cursor moves; never off the window, at 400 pixels too. A focused or cursor mark names it in `aria-describedby`; each mark keeps its own accessible name.
+- **Escape (question 37):** a keyboard tooltip takes the first Escape, so the next does what the page does; one beside the pointer just goes, and the same Escape goes on, closing the panel a click under the pointer opened, say.
+- **It goes away** when the tab changes (question 34), when a rule is selected, and on any Escape.
+- **It follows the theme:** a raised surface in the theme's text colour with its border, dark in dark mode; it looked inverted before.
+
+**Decided for a follow-up, not built yet.**
+
+- **Bigger targets on the graphs (question 35).** Each Hive dot and Map point gets an invisible hit area of at least 24 by 24 pixels, and where two overlap the nearest dot wins, which WCAG 2.2's target size (2.5.8) asks for; a dot on a crowded axis is drawn much smaller than that.
+- **One tooltip for controls too (question 36).** A `data-tip` attribute, wired once by the shell, replaces every remaining native `title` on controls and labels: the top bar's buttons, the drawer, the panel, the zoom controls, tabs' key hints, chips, truncated labels and counts.
+
+**Build decisions.** Settled while building (#54):
+
+- The Timeline's tooltip code became the design system's (`AR.tooltip.wire`, `AR.tooltip.pin`, `AR.Tip`, `AR.RuleTip`), and the Hive, the Map (whose own tooltip it replaces) and Sources use it. Sources' tooltips read the data the chart was last drawn from, so hovering computes nothing.
+- The Hive's keyboard cursor shows its tooltip when it moves, after panning to its dot, not on a redraw.
+- The smoke test checks: the tabs' order, keys 1 to 6 and a divider before Agenda, Hive and Sources only, at 3:1 against the top bar and at least a tab's text high; a Timeline mark is 14 pixels with a 12-pixel icon and its marks a spacing step apart both ways; the first row's top divider, a label's divider and the row hover; on the Timeline, the Hive, the Map and each Sources view, that no data mark has a native title and hovering one the pointer can reach shows the tooltip inside the window; on the Timeline, that keyboard focus shows it with `aria-describedby`, that Escape hides it and leaves the focus where it was, that "+n" lists the hidden events, that a tab change hides it, and that it's dark in dark mode and light in light mode.
+- The smoke test's Centre on rule check waits until the rule's dot is where it was a frame before (or 2 seconds) before measuring its distance from the centre (question 33); it had failed once in CI by measuring mid-move. Its Hive selection check clicks a dot big enough to click, since on the 2,000-rule repo the first dot sits on a crowded axis.
+
+Rules: `view.six-tabs`, `view.tab-groups`, `view.timeline-cells`, `view.timeline-marks`, `view.timeline-rows`, `view.tooltips`, `view.mark-targets`, `ds.tooltip`, `ds.tab-divider`, `ds.data-tip`
 
 ## Consequences
 

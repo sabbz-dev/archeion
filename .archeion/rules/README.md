@@ -891,13 +891,15 @@ The tabs of the page and the links between rules. Prefix `view`.
 | `view.widths` | The page has three tiers of width: from 1180 pixels, the designed layout, polished; from 760 to 1180, fully usable with nothing hidden; below 760, down to a floor of 400 pixels, it reads and works, with no sideways scroll and every function reachable, while toolbars may wrap and a graph may fall back to its table. |  | decided | target `0.1.0` |
 | `view.scale-repo` | The smoke test also runs, at 1280 and 400 pixels in one colour mode, on a large repo that `pnpm fixture:large <dir>` generates when it runs: about 2,000 rules, at least 33 releases, one release with about 900 events, and at least 3 months, one with an event on every day; the demo fixture stays small and written by hand. |  | decided | target `0.1.0` |
 | `view.theme-dialog` | The page has a read-only theme dialog, opened from the top bar, that lists each brand token with its value and source, the dark colours as derived or set, the names of token overrides, and the contrast results in each mode. |  | decided | target `0.1.0` |
-| `view.six-tabs` | The page has six tabs, routed by the URL's hash: Board, Agenda, Hive, Map, Timeline and Sources, and one tab fills the main column at a time. | `6 tabs` | decided | target `0.1.0` |
+| `view.six-tabs` | The page has six tabs, routed by the URL's hash, in groups by what they show: Board │ Agenda, Timeline │ Hive, Map │ Sources; one tab fills the main column at a time. | `6 tabs` | decided | target `0.1.0` |
 | `view.sources-tab` | The Sources tab holds the views of the whole registry, switched in its heading: Keywords, the keyword map; ADRs, a Sankey of the rules each ADR gives each concept; and Code, a treemap of the cited paths; each with a table in place of the old keyword Glossary and "Most cited" table. |  | decided | target `0.1.0` |
 | `view.health-filter` | Health is a section of the filter drawer that lists each health check with its count; a check that names rules filters every tab to them, one check at a time, and a check that names ADR files or concepts opens a list. |  | decided | target `0.1.0` |
 | `view.as-of-changes` | With As of in the past, the As of control shows how many rules changed since that day and opens, also with `c`, a list grouped as Added since, Ended since, Status changed and Wording changed, which ignores the status filter. |  | superseded |  |
 | `view.search` | Search matches the statement, id, knob, `code`, errors, aliases, symbols, event refs and whys, and keyword labels, and every word must match. |  | decided | target `0.1.0` |
 | `view.changed-since` | The "changed in the range" badge on a Board card and the ring around a Hive dot flag a rule that differs between the As of range's start and its end, by the same net-difference test as What changed; at the default range there's no mark. |  | decided | target `0.1.0` |
-| `view.timeline-cells` | A Timeline cell shows at most 3 rows of marks and a 4th row "+n" for the rest; each mark opens its own rule, and a selected rule's marks stay at full strength while the others fade. |  | decided | target `0.1.0` |
+| `view.timeline-cells` | A Timeline cell shows at most 3 rows of marks and a 4th row "+n" for the rest, its marks `--ar-timeline-mark-gap` apart both ways; each mark opens its own rule, and a selected rule's marks stay at full strength while the others fade. |  | decided | target `0.1.0` |
+| `view.timeline-marks` | A Timeline mark is a 14-pixel square (`--ar-timeline-mark`) holding a 12-pixel event icon (`--ar-timeline-icon`); icons elsewhere keep `--ar-marker`. |  | decided | target `0.1.0` |
+| `view.timeline-rows` | Each Timeline row is boxed: a divider runs under its name in the pinned label column as well as under its lanes, the first row has one above it too, and the row under the pointer is lit across, name and lanes. |  | decided | target `0.1.0` |
 | `view.board-headers` | A Board concept's header shows its shown rules by status, each status's mark and count for the statuses present, then its total as a count badge, with a chevron that points right when closed and down when open. |  | decided | target `0.1.0` |
 | `view.drawer-sections` | The drawer's sections are accordions with the Board's header and a badge of each section's active filters, hidden at 0; Status and Concepts start open, Keywords and Health closed, and each section's state is remembered where the browser allows. |  | decided | target `0.1.0` |
 | `view.facet-counts` | A concept's count in the drawer is the number of rules choosing it would show, given every other filter, the search and the As of range, and a status's count is the same given the other filters; a concept no rule would match stays listed, faded. |  | decided | target `0.1.0` |
@@ -905,6 +907,7 @@ The tabs of the page and the links between rules. Prefix `view`.
 | `view.timeline-band` | While a rule is selected on the Timeline, its concept's row carries a faint band of the accent, and the row's day dividers take the same tint so they keep their contrast. |  | decided | target `0.1.0` |
 | `view.no-page-scroll` | The shell fills the window and only its panes scroll; each pane is the containing block of anything placed absolutely inside it, and the smoke test checks that the page itself never scrolls. |  | decided | target `0.1.0` |
 | `view.tab-strip` | The tabs have no side padding and a gap between them, on a strip with square corners so the selected tab's underline isn't clipped; on a phone they sit on a rule of their own. |  | decided | target `0.1.0` |
+| `view.tab-groups` | The tabs come in groups, Board │ Agenda, Timeline │ Hive, Map │ Sources, with a divider before each group after the first and no group labels; the keys follow the order, Board 1, Agenda 2, Timeline 3, Hive 4, Map 5, Sources 6, and a tab's URL is still its name. |  | decided | target `0.1.0` |
 | `view.as-of-row` | The As of row ends with the slider, its width from the window alone, and its readout right-aligned against it: "All time" at the default, otherwise the two dates, each "v0.1.0 · 23 Nov" on a release day, "Week of 16 Nov 2026" or "Nov 2026" on a whole bucket's edge, or "17 Nov 2026"; Reset and "N changed" sit to their left. Over 1180 pixels the readout gives way to the tabs, cut short with its full text in a tooltip; at 1180 pixels and below the range has a line of its own under the tabs; on a phone the slider (a fixed width) and the readout share that line, with Reset and "N changed" below and touch targets of at least 24 pixels. |  | decided | target `0.1.0` |
 | `view.as-of-range` | The As of track is in buckets that follow the data's span, days up to 92 days, weeks from Monday up to two years and months beyond, each inclusive; the handles may meet but not cross, a press on the track moves the nearer handle, a handle released within half a bucket of a release tick snaps to the release's date, the other handle fades while one is dragged, and a faint histogram under the track shows the events per bucket. |  | decided | target `0.1.0` |
 | `view.as-of-keys` | Each As of handle is a slider of its own, named by its `aria-valuetext` such as "Start, 17 Nov 2026"; the arrow keys move it one bucket, Shift with an arrow to the next release tick, Home and End to the earliest and the latest date, and `[` and `]` step the end handle one bucket; the start handle has no shortcut. |  | decided | target `0.1.0` |
@@ -922,6 +925,8 @@ The tabs of the page and the links between rules. Prefix `view`.
 | `view.hive-selection` | On the Hive a selected rule, its links and the rules it links to stay at full strength while every other dot, ring and axis label fades to `--ar-faded`; hovering another dot previews it and moving off returns to the selection; Escape or closing the panel clears it. |  | decided | target `0.1.0` |
 | `view.map-zoom-plan` | While a wheel or pinch zoom runs on the Map its links are left out and drawn again once it stops, rather than the Map moving to canvas; a button or key zoom keeps them drawn. |  | decided | target `0.1.0` |
 | `view.map-chips` | The Map's link chips are its legend: each has its kind's colour and counts that kind's links between the rules in view, whether it's on or off; a kind with none keeps its 0 but is disabled, with a tooltip saying there are none; and a point grows as the reader zooms in, from its zoom-1 size at the fit to at most `--ar-zoom-mark-max` (3) times it, shrinking with the map when zoomed out. |  | decided | target `0.1.0` |
+| `view.tooltips` | The charts' data marks (the Timeline's marks and "+n" rows, the Hive's dots and shortened axis names, the Map's points, Sources' keywords, flows, nodes and files) show the shared tooltip, not a native `title`: beside the pointer on hover, under the mark on keyboard focus or the keyboard cursor, inside the window; a keyboard tooltip takes the first Escape, a pointer's goes and lets the Escape through; it goes when the tab changes or a rule is selected. |  | decided | target `0.1.0` |
+| `view.mark-targets` | Each Hive dot and Map point has an invisible hit area of at least 24 by 24 pixels, and where two overlap the nearest dot wins. |  | decided | target `0.1.0` |
 
 ### `view.tabs`
 
@@ -1315,11 +1320,12 @@ History:
 ### `view.six-tabs`
 
 - **Related:** `view.modules`, `view.sources-tab`
-- **Why:** Four views of ADR 0005 had no place, and nothing was to be lost.
+- **Why:** Tabs that answer related questions sit together: time (Agenda, Timeline) and links (Hive, Map) (question 30).
 
 History:
 
 - 2026-11-29 · decided · [ADR 0008 · Amended 2026-11-29: a sixth tab, and Health as a filter](../../docs/adr/0008-the-page.md#amended-2026-11-29-a-sixth-tab-and-health-as-a-filter) · Four views of ADR 0005 had no place, and nothing was to be lost.
+- 2026-12-01 · amended · [ADR 0008 · Amended 2026-12-01: the Timeline's marks and rows, tabs in groups, and one tooltip](../../docs/adr/0008-the-page.md#amended-2026-12-01-the-timelines-marks-and-rows-tabs-in-groups-and-one-tooltip) · Tabs that answer related questions sit together: time (Agenda, Timeline) and links (Hive, Map) (question 30). Before: The page has six tabs, routed by the URL's hash: Board, Agenda, Hive, Map, Timeline and Sources, and one tab fills the main column at a time.
 
 ### `view.sources-tab`
 
@@ -1371,11 +1377,30 @@ History:
 ### `view.timeline-cells`
 
 - **Related:** `view.timeline`
-- **Why:** The maintainer's feedback on the live page: one rule at a time, and a counter that never crowds the marks.
+- **Why:** Marks packed edge to edge were hard to tell apart (question 31).
 
 History:
 
 - 2026-11-29 · decided · [ADR 0008 · Clarified 2026-11-29: Timeline, as built](../../docs/adr/0008-the-page.md#clarified-2026-11-29-timeline-as-built) · The maintainer's feedback on the live page: one rule at a time, and a counter that never crowds the marks.
+- 2026-12-01 · amended · [ADR 0008 · Amended 2026-12-01: the Timeline's marks and rows, tabs in groups, and one tooltip](../../docs/adr/0008-the-page.md#amended-2026-12-01-the-timelines-marks-and-rows-tabs-in-groups-and-one-tooltip) · Marks packed edge to edge were hard to tell apart (question 31). Before: A Timeline cell shows at most 3 rows of marks and a 4th row "+n" for the rest; each mark opens its own rule, and a selected rule's marks stay at full strength while the others fade.
+
+### `view.timeline-marks`
+
+- **Related:** `view.timeline`, `view.timeline-cells`
+- **Why:** The marks read small next to the rest of the page (question 29).
+
+History:
+
+- 2026-12-01 · decided · [ADR 0008 · Amended 2026-12-01: the Timeline's marks and rows, tabs in groups, and one tooltip](../../docs/adr/0008-the-page.md#amended-2026-12-01-the-timelines-marks-and-rows-tabs-in-groups-and-one-tooltip) · The marks read small next to the rest of the page (question 29).
+
+### `view.timeline-rows`
+
+- **Related:** `view.timeline`, `view.timeline-band`
+- **Why:** Without lines in the label column a row was hard to follow from its name to its marks.
+
+History:
+
+- 2026-12-01 · decided · [ADR 0008 · Amended 2026-12-01: the Timeline's marks and rows, tabs in groups, and one tooltip](../../docs/adr/0008-the-page.md#amended-2026-12-01-the-timelines-marks-and-rows-tabs-in-groups-and-one-tooltip) · Without lines in the label column a row was hard to follow from its name to its marks.
 
 ### `view.board-headers`
 
@@ -1441,6 +1466,15 @@ History:
 History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the top bar's name, tabs and As of row](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-top-bars-name-tabs-and-as-of-row) · The strip's rounded corners cut the first and last tabs' underlines, and on a phone the underline touched the As of row.
+
+### `view.tab-groups`
+
+- **Related:** `view.six-tabs`, `view.tab-strip`, `view.keys`, `ds.tab-divider`
+- **Why:** Related tabs side by side, and keys that count along the strip (question 30).
+
+History:
+
+- 2026-12-01 · decided · [ADR 0008 · Amended 2026-12-01: the Timeline's marks and rows, tabs in groups, and one tooltip](../../docs/adr/0008-the-page.md#amended-2026-12-01-the-timelines-marks-and-rows-tabs-in-groups-and-one-tooltip) · Related tabs side by side, and keys that count along the strip (question 30).
 
 ### `view.as-of-row`
 
@@ -1598,6 +1632,24 @@ History:
 
 - 2026-12-01 · decided · [ADR 0008 · Amended 2026-12-01: the Map's chips and marks, and a chip that shows its state](../../docs/adr/0008-the-page.md#amended-2026-12-01-the-maps-chips-and-marks-and-a-chip-that-shows-its-state) · The Map's chips had no colour or count, so nothing said what its lines were; a point held at one size read as a speck zoomed far in (questions 23, 24 and 27, replacing question 9).
 
+### `view.tooltips`
+
+- **Related:** `view.timeline`, `view.hive`, `view.map`, `view.sources`, `ds.tooltip`
+- **Why:** The browser's own tooltips were slow, unstyled and missing for the keyboard; every chart now says the same few things the same way (questions 34 and 37).
+
+History:
+
+- 2026-12-01 · decided · [ADR 0008 · Amended 2026-12-01: the Timeline's marks and rows, tabs in groups, and one tooltip](../../docs/adr/0008-the-page.md#amended-2026-12-01-the-timelines-marks-and-rows-tabs-in-groups-and-one-tooltip) · The browser's own tooltips were slow, unstyled and missing for the keyboard; every chart now says the same few things the same way (questions 34 and 37).
+
+### `view.mark-targets`
+
+- **Related:** `view.hive`, `view.map`, `view.hive-marks`
+- **Why:** A dot on a crowded axis is drawn far smaller than a pointer can reliably hit; WCAG 2.2 asks for 24 pixels (2.5.8) (question 35).
+
+History:
+
+- 2026-12-01 · decided · [ADR 0008 · Amended 2026-12-01: the Timeline's marks and rows, tabs in groups, and one tooltip](../../docs/adr/0008-the-page.md#amended-2026-12-01-the-timelines-marks-and-rows-tabs-in-groups-and-one-tooltip) · A dot on a crowded axis is drawn far smaller than a pointer can reliably hit; WCAG 2.2 asks for 24 pixels (2.5.8) (question 35).
+
 ## Design system
 
 Tokens, components, layout, type and charts behind the page. Prefix `ds`.
@@ -1635,6 +1687,9 @@ Tokens, components, layout, type and charts behind the page. Prefix `ds`.
 | `ds.link-contrast` | The link kinds' colours, chart slots 1 to 4, are checked at 3:1 on the surface and the background (a chip off and the plot), and each of them and the accent at 3:1 for the dot and 4.5:1 for the text on its own chip-on tint over the background and the surface, in each mode, in the contrast warnings `build` and `check` give, the theme dialog, a unit test over the default and three derived themes, and the smoke test. |  | decided | target `0.1.0` |
 | `ds.check` | `AR.Check` is a checkbox with its label, the whole row clickable, in the accent colour, with `disabled` and `title` on the row so its tooltip shows while it's disabled. |  | decided | target `0.1.0` |
 | `ds.faded` | What isn't part of a selection fades to `--ar-faded`, on the Timeline, the Hive and the Map. |  | decided | target `0.1.0` |
+| `ds.tooltip` | `AR.tooltip` is the page's one tooltip, one reused element: `show` beside the pointer, `showAt` under an element, `pin` for the keyboard with `aria-describedby`, and `wire(root, tipFor)` to connect a view; it stays inside the window, takes the theme's surface, text and border colours (`--ar-tooltip-bg`, `-fg`, `-border`), its text and muted lines checked at 4.5:1; `AR.Tip` and `AR.RuleTip` give its content one shape. |  | decided | target `0.1.0` |
+| `ds.tab-divider` | `AR.Tabs` takes a `group` on each item and the line variant draws a hairline divider in `--ar-tabs-divider` (the muted colour) before each new group, checked at 3:1 against the top bar in every theme and mode. |  | decided | target `0.1.0` |
+| `ds.data-tip` | A `data-tip` attribute, wired once by the shell to the shared tooltip, replaces every remaining native `title` on the page's controls and labels. |  | decided | target `0.1.0` |
 
 ### `ds.tokens`
 
@@ -1948,3 +2003,30 @@ History:
 
 - 2026-11-30 · decided · [ADR 0006 · Amended 2026-11-30: pan and zoom, chips, a checkbox and a fade](../../docs/adr/0006-design-system.md#amended-2026-11-30-pan-and-zoom-chips-a-checkbox-and-a-fade) · One fade for a selection on every tab.
 - 2026-12-01 · amended · [ADR 0006 · Amended 2026-12-01: a chip that shows its state, and marks that grow with the zoom](../../docs/adr/0006-design-system.md#amended-2026-12-01-a-chip-that-shows-its-state-and-marks-that-grow-with-the-zoom) · The Map moved to it in its pass. Before: What isn't part of a selection fades to `--ar-faded`, on the Timeline and the Hive, and on the Map from its own pass.
+
+### `ds.tooltip`
+
+- **Related:** `ds.components`, `ds.chart-toolkit`, `view.tooltips`
+- **Why:** One tooltip, themed and reachable from the keyboard, instead of one per view and the browser's own (questions 34 and 37).
+
+History:
+
+- 2026-12-01 · decided · [ADR 0006 · Amended 2026-12-01: one tooltip, and a divider between tab groups](../../docs/adr/0006-design-system.md#amended-2026-12-01-one-tooltip-and-a-divider-between-tab-groups) · One tooltip, themed and reachable from the keyboard, instead of one per view and the browser's own (questions 34 and 37).
+
+### `ds.tab-divider`
+
+- **Related:** `ds.components`, `view.tab-groups`, `ds.link-contrast`
+- **Why:** The first divider, in the faint line colour, could barely be seen (question 32).
+
+History:
+
+- 2026-12-01 · decided · [ADR 0006 · Amended 2026-12-01: one tooltip, and a divider between tab groups](../../docs/adr/0006-design-system.md#amended-2026-12-01-one-tooltip-and-a-divider-between-tab-groups) · The first divider, in the faint line colour, could barely be seen (question 32).
+
+### `ds.data-tip`
+
+- **Related:** `ds.tooltip`, `view.tooltips`
+- **Why:** So every tooltip on the page looks and behaves alike (question 36).
+
+History:
+
+- 2026-12-01 · decided · [ADR 0006 · Amended 2026-12-01: one tooltip, and a divider between tab groups](../../docs/adr/0006-design-system.md#amended-2026-12-01-one-tooltip-and-a-divider-between-tab-groups) · So every tooltip on the page looks and behaves alike (question 36).

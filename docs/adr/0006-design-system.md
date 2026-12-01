@@ -1,6 +1,6 @@
 # ADR 0006: Design system
 
-- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#19); amended 2026-11-29 (#29); amended 2026-11-29 (#37); amended 2026-11-30 (#42); amended 2026-11-30 (#45); amended 2026-11-30 (#48); amended 2026-11-30 (#51); amended 2026-12-01 (proposed)
+- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#19); amended 2026-11-29 (#29); amended 2026-11-29 (#37); amended 2026-11-30 (#42); amended 2026-11-30 (#45); amended 2026-11-30 (#48); amended 2026-11-30 (#51); amended 2026-12-01 (#53); amended 2026-12-01 (proposed)
 - **Date:** 2026-11-28
 - **From:** isoloop's [ADR 0026](https://github.com/isoloop/isoloop/blob/main/docs/adr/0026-rules-registry.md) (amended 2026-11-28: design system), grilled before any view was built.
 
@@ -172,7 +172,7 @@ Rules: `ds.zoom`, `ds.chip`, `ds.link-contrast`, `ds.check`, `ds.faded`, `view.c
 
 ### Amended 2026-12-01: a chip that shows its state, and marks that grow with the zoom
 
-Proposed 2026-12-01, waiting for review. Added for the Map's round ([ADR 0008](0008-the-page.md), amended 2026-12-01), built in #52. This changes the chip and the link-kind contrast pairs of the Hive's round above.
+Accepted 2026-12-01 (#53). Added for the Map's round ([ADR 0008](0008-the-page.md), amended 2026-12-01), built in #52. This changes the chip and the link-kind contrast pairs of the Hive's round above.
 
 - **The chip shows its state by shape.** Each chip has a mark. On, the mark is a filled dot in the chip's colour, and the chip has a border in that colour and a tint of it behind the label (`--ar-chip-on-bg`: `--ar-chip-tint`, 16%, of the colour over whatever the chip sits on) with the text at full strength. Off, the mark is an empty ring `--ar-chip-ring` wide, with no background, the `--ar-line` border and muted text. Hover on an off chip shows its on border. A chip's colour is its chart slot, else its tone, else the accent, and never a parent's. A disabled chip is faded to `--ar-disabled-opacity` with a not-allowed cursor. The toggle look, sunk off and raised on, and the tokens `--ar-chip-bg`, `--ar-chip-on-bg` and `--ar-chip-on-border` as they were, are gone.
 - **Contrast for the new chip.** The pairs for a chip off measure a link kind's colour on the surface and the background, since an off chip has no background of its own. New pairs measure each link kind's colour, and the accent, on its own tint over the background and over the surface, at 3:1 for the dot and 4.5:1 for the text. `CHIP_TINT` in the build matches `--ar-chip-tint`, and a unit test holds them together. Every pair passes for the default theme and the three derived ones in both modes; the tightest is 3.44:1. The smoke test measures each Hive and Map chip's mark on what's behind it, on and off.
@@ -181,6 +181,18 @@ Proposed 2026-12-01, waiting for review. Added for the Map's round ([ADR 0008](0
 - **`--ar-faded`** is now the fade on the Map too; `--ar-chart-faded` stays for Sources until its pass.
 
 Rules: `ds.chip`, `ds.link-contrast`, `ds.mark-grow`, `ds.zoom`, `ds.faded`
+
+### Amended 2026-12-01: one tooltip, and a divider between tab groups
+
+Proposed 2026-12-01, waiting for review. Added for the Timeline's round ([ADR 0008](0008-the-page.md), amended 2026-12-01), built in #54. This changes decision 7's chart tooltip, which becomes one tooltip for the whole page, and its colour tokens.
+
+- **`AR.tooltip` is the page's one tooltip,** a single element reused by every view, with the id `ar-tooltip` and no pointer events. `show(content, x, y)` puts it beside the pointer, `showAt(content, rect)` under an element (above when there's no room), and both keep it inside the window, `--ar-tooltip-edge` from each side, and never wider than the window less that room. `pin(el, content)` shows it for the keyboard and has `el` name it in `aria-describedby`; `hide()` takes it away. `wire(root, tipFor)` connects a view: hover, focus that shows (`:focus-visible`), a scroll that moves a pinned one with its element and hides a pointer's, and Escape, which a keyboard tooltip takes before the page and a pointer's lets through. New token: `--ar-tooltip-gap`, the room between a tooltip and the element it describes.
+- **`AR.Tip({ head, meta, line, list })`** is a tooltip's content, the same on every chart: a head naming the thing, a muted line of facts and counts, one line of prose cut short, or a short list. **`AR.RuleTip`** is a rule's: its id, its status mark and name, its concept and link count, and the first line of its statement. The specimen shows one.
+- **The tooltip takes the theme's colours.** `--ar-tooltip-bg` is the surface and `--ar-tooltip-fg` the text colour (they were the reverse, so it looked inverted in dark mode), and a new `--ar-tooltip-border` is the border colour, all derived for each mode, so a derived or custom theme follows. It keeps the shared shadow. Muted lines inside it use `--ar-muted`. New contrast pairs, "text in a tooltip" and "muted text in a tooltip", are checked at 4.5:1.
+- **A divider between groups of tabs.** `AR.Tabs` takes a `group` on each item and marks the first item of each new group; the line variant draws a hairline divider in the gap before it, as a pseudo-element, so the tab list holds only tabs. Tokens: `--ar-tabs-line-gap` (the gap between tabs, `--ar-space-7` as before), `--ar-tabs-divider` (the muted colour) and `--ar-tabs-divider-height`. A new contrast pair checks the divider at 3:1 on the top bar's surface, measured with a theme's own `tabs-divider` token when it sets one.
+- **Decided for a follow-up, not built yet: `data-tip`.** A `data-tip` attribute on any control or label, wired once by the shell to the same tooltip, replaces the remaining native `title`s, so every tooltip on the page looks and behaves alike.
+
+Rules: `ds.tooltip`, `ds.tab-divider`, `ds.data-tip`
 
 ### Alternatives considered for themes
 

@@ -651,5 +651,50 @@
         "prev": "What isn't part of a selection fades to `--ar-faded`, on the Timeline and the Hive, and on the Map from its own pass."
       }
     ]
+  },
+  {
+    "id": "ds.tooltip",
+    "statement": "`AR.tooltip` is the page's one tooltip, one reused element: `show` beside the pointer, `showAt` under an element, `pin` for the keyboard with `aria-describedby`, and `wire(root, tipFor)` to connect a view; it stays inside the window, takes the theme's surface, text and border colours (`--ar-tooltip-bg`, `-fg`, `-border`), its text and muted lines checked at 4.5:1; `AR.Tip` and `AR.RuleTip` give its content one shape.",
+    "related": ["ds.components", "ds.chart-toolkit", "view.tooltips"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-01",
+        "ref": "adr/0006#amended-2026-12-01-one-tooltip-and-a-divider-between-tab-groups",
+        "why": "One tooltip, themed and reachable from the keyboard, instead of one per view and the browser's own (questions 34 and 37)."
+      }
+    ]
+  },
+  {
+    "id": "ds.tab-divider",
+    "statement": "`AR.Tabs` takes a `group` on each item and the line variant draws a hairline divider in `--ar-tabs-divider` (the muted colour) before each new group, checked at 3:1 against the top bar in every theme and mode.",
+    "related": ["ds.components", "view.tab-groups", "ds.link-contrast"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-01",
+        "ref": "adr/0006#amended-2026-12-01-one-tooltip-and-a-divider-between-tab-groups",
+        "why": "The first divider, in the faint line colour, could barely be seen (question 32)."
+      }
+    ]
+  },
+  {
+    "id": "ds.data-tip",
+    "statement": "A `data-tip` attribute, wired once by the shell to the shared tooltip, replaces every remaining native `title` on the page's controls and labels.",
+    "related": ["ds.tooltip", "view.tooltips"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-01",
+        "ref": "adr/0006#amended-2026-12-01-one-tooltip-and-a-divider-between-tab-groups",
+        "why": "So every tooltip on the page looks and behaves alike (question 36)."
+      }
+    ]
   }
 ]
