@@ -29,6 +29,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "literals": "node scripts/literals.ts",
+    "fixture:large": "node scripts/large-fixture.ts",
     "smoke": "node src/smoke.ts",
     "changeset": "changeset",
     "prepack": "pnpm build",

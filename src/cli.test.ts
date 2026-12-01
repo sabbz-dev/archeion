@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import {
+  realpathSync,
   cpSync,
   existsSync,
   mkdirSync,
@@ -36,6 +37,15 @@ describe('finding the Archeion folder', () => {
     writeFileSync(join(other, 'archeion.json'), '{}');
     expect(findHome(root)).toBe(join(root, '.archeion'));
     expect(findHome(root, other)).toBe(other);
+  });
+
+  it("takes the repo from --root, not from where the command runs, so it reads that repo's ADRs", () => {
+    const here = demo();
+    const there = demo();
+    const ws = openWorkspace(here, join(there, '.archeion'));
+    expect(realpathSync(ws.repoRoot)).toBe(realpathSync(there));
+    expect(ws.home).toBe(join(there, '.archeion'));
+    expect(realpathSync(openWorkspace(here).repoRoot)).toBe(realpathSync(here));
   });
 
   it('names both folders when there are two and no .archeion/', () => {
@@ -102,7 +112,7 @@ describe('the command line', () => {
     expect(await run(['build'])).toBe(0);
     expect(existsSync(join(root, '.archeion/web/index.html'))).toBe(true);
     const data: unknown = JSON.parse(readFileSync(join(root, '.archeion/web/rules.json'), 'utf8'));
-    expect(data).toMatchObject({ config: { title: 'Demo rules' } });
+    expect(data).toMatchObject({ config: { title: 'Demo Archeion', project: 'Demo' } });
     expect(await run(['check'])).toBe(0);
   });
 
@@ -199,6 +209,42 @@ describe('serve', () => {
       const { value } = await reader.read();
       expect(new TextDecoder().decode(value)).toMatch(/^data: /);
       expect(await (await fetch(served.url)).text()).toContain('edited-in-test');
+      await reader.cancel();
+    } finally {
+      await served.close();
+    }
+  });
+
+  it('says so and still reloads when the system cannot watch (ENOSPC)', async () => {
+    quiet();
+    const ws = openWorkspace(demo());
+    const board = mkdtempSync(join(tmpdir(), 'archeion-board-'));
+    cpSync(BOARD_DIR, board, { recursive: true });
+    const warn = vi.fn();
+    const served = await serve(ws, {
+      port: 32780,
+      board,
+      watch: {
+        watchFn: () => {
+          throw Object.assign(new Error('ENOSPC: System limit for number of file watchers'), {
+            code: 'ENOSPC',
+          });
+        },
+        warn,
+        pollMs: 20,
+      },
+    });
+    try {
+      expect(warn).toHaveBeenCalled();
+      expect(warn.mock.calls.map((c) => String(c[0])).join('\n')).toContain('max_user_watches');
+      const events = await fetch(`${served.url}__archeion/events`);
+      const reader = events.body!.getReader();
+      await reader.read(); // ': connected'
+      const css = join(board, 'shell.css');
+      writeFileSync(css, `${readFileSync(css, 'utf8')}\n.polled-in-test {}\n`);
+      const { value } = await reader.read();
+      expect(new TextDecoder().decode(value)).toMatch(/^data: /);
+      expect(await (await fetch(served.url)).text()).toContain('polled-in-test');
       await reader.cancel();
     } finally {
       await served.close();

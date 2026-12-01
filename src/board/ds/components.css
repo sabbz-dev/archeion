@@ -1,23 +1,26 @@
 /* Components. Each class is prefixed with its component (.ar-<component>), reads
    only semantic and component tokens, and sets no outer margin. */
 @layer components {
-  /* Tabs: a row of tab or radio buttons. */
+  /* Tabs: a row of tab or radio buttons. A segmented control: the same height as a
+     Button and a Chip (one control size for every toolbar: the inset and the item's
+     padding together match a Button's padding), so toolbars line up. */
   .ar-tabs {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--ar-space-2);
+    gap: var(--ar-space-1);
     background: var(--ar-tabs-bg);
-    padding: var(--ar-space-2);
+    padding: var(--ar-space-1);
     border-radius: var(--ar-radius-l);
     border: var(--ar-hairline) solid var(--ar-tabs-border);
   }
   .ar-tabs-item {
-    font-size: var(--ar-text-m);
+    font-size: var(--ar-text-s);
     font-weight: var(--ar-weight-medium);
+    white-space: nowrap;
     border: 0;
     background: none;
     color: var(--ar-muted);
-    padding: var(--ar-space-3) var(--ar-space-6);
+    padding: var(--ar-space-1) var(--ar-space-4);
     border-radius: var(--ar-radius-m);
     cursor: pointer;
   }
@@ -27,7 +30,9 @@
     box-shadow: 0 var(--ar-hairline) var(--ar-space-1) var(--ar-scrim);
   }
 
-  /* Pill: a short label. Tones: ok, info, warn, off, gone, accent. Variants: soft, outline, code. */
+  /* Pill: a short label. Tones: ok, info, warn, off, gone, accent. Variants: soft, outline, code.
+     A pill tinted by a tone writes in the text colour, so it reads on its tint whatever the
+     tone; the tone shows in the fill. Untoned, it's muted on the sunk grey. */
   .ar-pill {
     display: inline-block;
     font-size: var(--ar-pill-text);
@@ -37,14 +42,30 @@
     padding: var(--ar-space-1) var(--ar-space-3);
     border-radius: var(--ar-pill-radius);
     white-space: nowrap;
-    color: var(--ar-tone, var(--ar-muted));
+    color: var(--ar-pill-fg, var(--ar-muted));
     background: var(--ar-tone-soft, var(--ar-sunk));
   }
   .ar-pill[data-variant='outline'] {
+    color: var(--ar-tone, var(--ar-muted));
     background: none;
     border: var(--ar-hairline) dashed var(--ar-tone, var(--ar-line));
     text-transform: none;
     letter-spacing: 0;
+  }
+  /* A count: a number that stands out, in the tone's soft fill, with figures of one width. */
+  .ar-pill[data-variant='count'] {
+    font-family: var(--ar-font-sans);
+    font-size: var(--ar-text-s);
+    font-variant-numeric: tabular-nums;
+    text-transform: none;
+    letter-spacing: 0;
+    line-height: var(--ar-leading-tight);
+    padding: 0 var(--ar-space-3);
+    /* The number in the text colour: the tone shows in the fill and border, and the
+       tone's own colour on its own tint can fall below 4.5:1. */
+    color: var(--ar-fg);
+    background: var(--ar-count-fill);
+    border: var(--ar-hairline) solid var(--ar-count-border);
   }
   .ar-pill[data-variant='code'] {
     font-family: var(--ar-font-mono);
@@ -61,26 +82,37 @@
   [data-tone='ok'] {
     --ar-tone: var(--ar-ok);
     --ar-tone-soft: var(--ar-ok-soft);
+    --ar-pill-fg: var(--ar-fg);
   }
   [data-tone='info'] {
     --ar-tone: var(--ar-info);
     --ar-tone-soft: var(--ar-info-soft);
+    --ar-pill-fg: var(--ar-fg);
   }
   [data-tone='warn'] {
     --ar-tone: var(--ar-warn);
     --ar-tone-soft: var(--ar-warn-soft);
+    --ar-pill-fg: var(--ar-fg);
   }
   [data-tone='off'] {
     --ar-tone: var(--ar-off);
     --ar-tone-soft: var(--ar-off-soft);
+    --ar-pill-fg: var(--ar-fg);
   }
   [data-tone='gone'] {
     --ar-tone: var(--ar-gone);
     --ar-tone-soft: var(--ar-gone-soft);
+    --ar-pill-fg: var(--ar-fg);
+  }
+  [data-tone='danger'] {
+    --ar-tone: var(--ar-danger);
+    --ar-tone-soft: var(--ar-danger-soft);
+    --ar-pill-fg: var(--ar-fg);
   }
   [data-tone='accent'] {
     --ar-tone: var(--ar-accent);
     --ar-tone-soft: var(--ar-accent-soft);
+    --ar-pill-fg: var(--ar-fg);
   }
 
   /* Dot: a small round marker in a tone. */
@@ -93,12 +125,17 @@
     background: var(--ar-tone, var(--ar-muted));
   }
 
-  /* Chip: a toggle button with an optional dot and count. */
+  /* Chip: a toggle button with a mark, a label and an optional count. Its colour is its
+     chart slot, its tone, or the accent. On: a filled dot, a tint of the colour behind
+     the label and a border in it. Off: an empty ring, no background, a faint border, muted
+     text. Shape tells on from off without the colour; hover on an off chip shows the
+     border it would take. */
   .ar-chip {
+    --ar-chip-c: var(--ar-swatch, var(--ar-tone, var(--ar-accent)));
     font-size: var(--ar-text-s);
     font-weight: var(--ar-weight-medium);
     border: var(--ar-hairline) solid var(--ar-chip-border);
-    background: var(--ar-chip-bg);
+    background: none;
     color: var(--ar-muted);
     padding: var(--ar-space-2) var(--ar-space-5);
     border-radius: var(--ar-radius-round);
@@ -107,10 +144,43 @@
     gap: var(--ar-space-3);
     align-items: center;
   }
+  /* A chip takes its colour from its own slot or tone only, never from a parent's. */
+  .ar-chip:not([data-slot]) {
+    --ar-swatch: initial;
+  }
+  .ar-chip:not([data-tone]) {
+    --ar-tone: initial;
+  }
+  .ar-chip-mark {
+    box-sizing: border-box;
+    flex: none;
+    width: var(--ar-dot);
+    height: var(--ar-dot);
+    border-radius: var(--ar-radius-round);
+    border: var(--ar-chip-ring) solid var(--ar-chip-c);
+  }
+  .ar-chip:hover {
+    border-color: var(--ar-chip-c);
+  }
   .ar-chip[aria-pressed='true'] {
-    border-color: var(--ar-chip-on-border);
-    color: var(--ar-fg);
+    border-color: var(--ar-chip-c);
+    color: var(--ar-chip-on-fg);
     background: var(--ar-chip-on-bg);
+  }
+  .ar-chip[aria-pressed='true'] .ar-chip-mark {
+    background: var(--ar-chip-c);
+  }
+  .ar-chip[aria-pressed='true'] .ar-chip-count {
+    color: inherit;
+  }
+  /* A chip that can't be turned on keeps its place and its count, faded, with no hover:
+     not the same as off, which is full strength and can be pressed. */
+  .ar-chip[aria-disabled='true'] {
+    cursor: not-allowed;
+    opacity: var(--ar-disabled-opacity);
+  }
+  .ar-chip[aria-disabled='true']:hover {
+    border-color: var(--ar-chip-border);
   }
   .ar-chip-count {
     font-family: var(--ar-font-mono);
@@ -137,9 +207,14 @@
   }
   button.ar-card:hover {
     border-color: var(--ar-card-border-hover);
+    background: var(--ar-hover);
+  }
+  .ar-card[aria-current='true'] {
+    border-color: var(--ar-accent);
+    box-shadow: 0 0 0 var(--ar-hairline) var(--ar-accent);
   }
   .ar-card[data-dim] {
-    opacity: 0.62;
+    opacity: var(--ar-dim-opacity);
   }
   .ar-card-top,
   .ar-card-foot {
@@ -317,9 +392,11 @@
   .ar-tooltip {
     position: fixed;
     z-index: var(--ar-z-tooltip);
-    max-width: var(--ar-measure);
+    /* Never wider than the window, less its edge room on both sides (a phone). */
+    max-width: min(var(--ar-measure), calc(100vw - 2 * var(--ar-tooltip-edge)));
     background: var(--ar-tooltip-bg);
     color: var(--ar-tooltip-fg);
+    border: var(--ar-hairline) solid var(--ar-tooltip-border);
     font-size: var(--ar-text-s);
     padding: var(--ar-space-3) var(--ar-space-4);
     border-radius: var(--ar-tooltip-radius);
@@ -329,6 +406,46 @@
   .ar-tooltip[data-static] {
     position: static;
     display: inline-block;
+  }
+  /* Tip: a tooltip's content (AR.Tip, AR.RuleTip): a head, a muted line of facts and
+     counts, one line of prose cut short, or a short list. */
+  .ar-tip {
+    display: grid;
+    gap: var(--ar-space-1);
+  }
+  .ar-tip-head,
+  .ar-tip-list li {
+    display: flex;
+    align-items: center;
+    gap: var(--ar-space-2);
+    min-width: 0;
+  }
+  .ar-tip-head {
+    font-weight: var(--ar-weight-medium);
+  }
+  .ar-tip-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ar-space-1) var(--ar-space-2);
+    color: var(--ar-muted);
+    font-size: var(--ar-text-xs);
+  }
+  .ar-tip-line {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ar-tip-line p {
+    display: inline;
+    margin: 0;
+  }
+  .ar-tip-list {
+    display: grid;
+    gap: var(--ar-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
   /* EmptyState: what to show when nothing matches. */
@@ -694,5 +811,456 @@
     stroke: var(--ar-chart-changed);
     stroke-width: var(--ar-chart-changed-width);
     paint-order: stroke;
+  }
+
+  /* Tabs, line variant: the page's tab bar, underlined like a document's own. */
+  .ar-tabs[data-variant='line'] {
+    flex-wrap: nowrap;
+    background: none;
+    border: 0;
+    /* No radius: the strip scrolls, and a scroller clips to its rounded corners, which cut
+       the first and last tabs' underlines. */
+    border-radius: 0;
+    padding: 0;
+    gap: var(--ar-tabs-line-gap);
+    align-self: stretch;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .ar-tabs[data-variant='line'] .ar-tabs-item {
+    font-size: var(--ar-text-m);
+    border-radius: 0;
+    border-bottom: var(--ar-rule) solid transparent;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ar-space-4);
+    white-space: nowrap;
+  }
+  .ar-tabs[data-variant='line'] .ar-tabs-item:hover {
+    color: var(--ar-fg);
+  }
+  /* A new group of tabs starts after a short divider, centred in the gap before it. */
+  .ar-tabs[data-variant='line'] .ar-tabs-item[data-group-start] {
+    position: relative;
+  }
+  .ar-tabs[data-variant='line'] .ar-tabs-item[data-group-start]::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: calc(var(--ar-tabs-line-gap) / -2);
+    height: var(--ar-tabs-divider-height);
+    border-left: var(--ar-hairline) solid var(--ar-tabs-divider);
+    translate: calc(var(--ar-hairline) / -2) -50%;
+    pointer-events: none;
+  }
+  .ar-tabs[data-variant='line'] .ar-tabs-item[aria-selected='true'] {
+    background: none;
+    box-shadow: none;
+    color: var(--ar-fg);
+    border-bottom-color: var(--ar-accent);
+  }
+
+  /* Mark: a status by shape and colour together. */
+  .ar-mark {
+    display: inline-block;
+    width: var(--ar-mark);
+    height: var(--ar-mark);
+    border-radius: var(--ar-radius-round);
+    flex: none;
+    vertical-align: middle;
+  }
+  .ar-mark[data-mark='solid'] {
+    background: var(--ar-ok);
+  }
+  .ar-mark[data-mark='ring'] {
+    border: var(--ar-mark-ring) solid var(--ar-accent);
+  }
+  .ar-mark[data-mark='dashed'] {
+    border: var(--ar-mark-ring) dashed var(--ar-warn);
+  }
+  .ar-mark[data-mark='struck'] {
+    border: var(--ar-hairline) solid var(--ar-danger);
+    background: linear-gradient(
+      135deg,
+      transparent 40%,
+      var(--ar-danger) 40%,
+      var(--ar-danger) 60%,
+      transparent 60%
+    );
+  }
+  .ar-mark[data-mark='square'] {
+    background: var(--ar-faint);
+    border-radius: var(--ar-radius-s);
+  }
+  .ar-mark-label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ar-space-2);
+    font-size: var(--ar-text-s);
+    color: var(--ar-muted);
+    white-space: nowrap;
+  }
+  .ar-sr {
+    position: absolute;
+    width: var(--ar-hairline);
+    height: var(--ar-hairline);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Button: a plain action. Variants: primary (accent-filled), quiet (no border); icon: square. */
+  .ar-button {
+    background: var(--ar-surface);
+    border: var(--ar-hairline) solid var(--ar-border);
+    border-radius: var(--ar-radius-m);
+    padding: var(--ar-space-2) var(--ar-space-4);
+    font-size: var(--ar-text-s);
+    white-space: nowrap;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ar-space-3);
+  }
+  .ar-button:hover {
+    background: var(--ar-hover);
+  }
+  .ar-button[data-variant='primary'] {
+    background: var(--ar-accent);
+    border-color: var(--ar-accent);
+    color: var(--ar-on-accent);
+  }
+  .ar-button[data-variant='quiet'] {
+    border-color: transparent;
+    background: none;
+    color: var(--ar-accent);
+  }
+  .ar-button[data-icon] {
+    justify-content: center;
+    min-width: var(--ar-control);
+    padding-inline: 0;
+  }
+
+  /* Pager: previous and next icon Buttons around the page's name, at the control size. */
+  .ar-pager {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ar-space-2);
+    min-width: 0;
+  }
+  .ar-pager-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--ar-text-s);
+    font-weight: var(--ar-weight-medium);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+  /* Numbered pages: a segmented group like Tabs, the current page marked as a Tabs item
+     is selected. Always the same slots (9 wide, 5 narrow), and every slot, number or
+     "…", is one width, sized for the pager's widest number (its digits, set on the
+     group as --ar-pager-digits), so the pager keeps its width while paging. */
+  .ar-pager-grow {
+    flex: 1;
+  }
+  .ar-pager-pages {
+    flex-wrap: nowrap;
+    align-items: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .ar-pager-num,
+  .ar-pager-gap {
+    flex: none;
+    width: calc(var(--ar-pager-digits) * var(--ar-digit) + 2 * var(--ar-space-2));
+    padding-inline: 0;
+    text-align: center;
+  }
+  .ar-pager-num[aria-current='page'] {
+    background: var(--ar-tab-on-bg);
+    color: var(--ar-fg);
+    box-shadow: 0 var(--ar-hairline) var(--ar-space-1) var(--ar-scrim);
+  }
+  .ar-pager-num:not([aria-current='page']):hover {
+    color: var(--ar-fg);
+  }
+  .ar-pager-gap {
+    color: var(--ar-muted);
+    font-size: var(--ar-text-s);
+  }
+  .ar-pager-pages[data-fit='narrow'] {
+    display: none;
+  }
+  @media (max-width: 760px) {
+    .ar-pager-pages[data-fit='wide'] {
+      display: none;
+    }
+    .ar-pager-pages[data-fit='narrow'] {
+      display: flex;
+    }
+  }
+  /* Page size: a native select boxed like a Button (one text line, a Button's padding
+     and border), then its unit, which narrow screens drop. */
+  .ar-pager-size {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ar-space-2);
+    margin-inline-end: var(--ar-space-3);
+    color: var(--ar-muted);
+    font-size: var(--ar-text-s);
+    white-space: nowrap;
+  }
+  .ar-pager-select {
+    font: inherit;
+    line-height: var(--ar-leading);
+    height: calc(1lh + 2 * var(--ar-space-2) + 2 * var(--ar-hairline));
+    padding: 0 var(--ar-space-2);
+    color: var(--ar-fg);
+    background: var(--ar-surface);
+    border: var(--ar-hairline) solid var(--ar-border);
+    border-radius: var(--ar-radius-m);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+  .ar-pager-select:hover {
+    background: var(--ar-hover);
+  }
+  @media (max-width: 760px) {
+    .ar-pager-unit {
+      display: none;
+    }
+  }
+  /* The chevron takes one text line, so a step is as tall as a text Button. */
+  .ar-pager-step .ar-chevron {
+    width: 1lh;
+    height: 1lh;
+  }
+  .ar-pager-step[data-dir='prev'] .ar-chevron {
+    transform: rotate(180deg);
+  }
+  .ar-button:disabled {
+    cursor: default;
+    opacity: var(--ar-disabled-opacity);
+  }
+  .ar-button:disabled:hover {
+    background: var(--ar-surface);
+  }
+
+  /* AR.hits: within a mark's hit area the pointer shows it can act there. */
+  svg[data-hit] {
+    cursor: pointer;
+  }
+
+  /* ZoomControls: icon Buttons floating in a chart's top-left corner (the rule panel opens
+     on the right), stacked like a map's controls. The chart's box is the containing block. */
+  .ar-zoom {
+    position: absolute;
+    top: var(--ar-zoom-inset);
+    left: var(--ar-zoom-inset);
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ar-space-2);
+  }
+  .ar-zoom-button[hidden] {
+    display: none;
+  }
+  .ar-zoom-icon {
+    width: 1lh;
+    height: 1lh;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--ar-chevron-stroke);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* Check: a checkbox and its label on one line, in the accent colour. */
+  .ar-check {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--ar-space-3);
+    cursor: pointer;
+  }
+  .ar-check-box {
+    margin: 0;
+    accent-color: var(--ar-accent);
+    cursor: pointer;
+  }
+  .ar-check[data-disabled] {
+    cursor: default;
+    opacity: var(--ar-disabled-opacity);
+  }
+  .ar-check[data-disabled] .ar-check-box {
+    cursor: default;
+  }
+  .ar-check-label {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--ar-space-2);
+    flex-wrap: wrap;
+  }
+
+  /* Chevron: a stroked line chevron, in the current colour. */
+  .ar-chevron {
+    width: var(--ar-chevron);
+    height: var(--ar-chevron);
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--ar-chevron-stroke);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* Disclose: a disclosure header's chevron, the first child of a button with aria-expanded.
+     Its bottom sits on the header's baseline, lifted so its centre lands on the middle of
+     the header's capitals (--ar-cap resolves in the header's font); it turns down when open.
+     A header re-rendered on a toggle sets data-turned so the turn plays as an animation. */
+  .ar-disclose {
+    flex: none;
+    color: var(--ar-accent);
+    translate: 0 calc((var(--ar-chevron) - var(--ar-cap)) / 2);
+  }
+  .ar-disclose .ar-chevron {
+    display: block;
+  }
+  [aria-expanded='true'] > .ar-disclose .ar-chevron {
+    transform: rotate(90deg);
+  }
+  [aria-expanded]:hover > .ar-disclose {
+    color: var(--ar-fg);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-turned][aria-expanded='true'] > .ar-disclose .ar-chevron {
+      animation: ar-disclose-open var(--ar-duration) ease-out;
+    }
+    [data-turned][aria-expanded='false'] > .ar-disclose .ar-chevron {
+      animation: ar-disclose-shut var(--ar-duration) ease-out;
+    }
+    @keyframes ar-disclose-open {
+      from {
+        transform: none;
+      }
+    }
+    @keyframes ar-disclose-shut {
+      from {
+        transform: rotate(90deg);
+      }
+    }
+  }
+
+  /* Kbd: a key. */
+  .ar-kbd {
+    font-family: var(--ar-font-mono);
+    font-size: var(--ar-text-s);
+    border: var(--ar-hairline) solid var(--ar-border);
+    border-bottom-width: var(--ar-rule);
+    border-radius: var(--ar-kbd-radius);
+    padding: 0 var(--ar-space-2);
+    background: var(--ar-surface);
+    color: var(--ar-fg);
+  }
+}
+
+/* ---- RangeSlider (AR.RangeSlider): one track, a start and an end handle ----
+   Positions come from the script as fractions of the track (--ar-range-a, --ar-range-b,
+   and per bar or tick --ar-range-l, --ar-range-w, --ar-range-v, --ar-range-at). The box is
+   the handles' touch target; the histogram rises from the track behind it. */
+@layer components {
+  .ar-range {
+    position: relative;
+    height: var(--ar-range-h);
+    touch-action: none;
+    user-select: none;
+    cursor: pointer;
+  }
+  /* Every position is a share of the rail, inset by half a handle and its focus ring, so a
+     handle at either end and its ring stay inside the slider's box. */
+  .ar-range-rail {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: var(--ar-range-inset);
+  }
+  .ar-range-hist {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 50%;
+    height: var(--ar-range-hist);
+    pointer-events: none;
+  }
+  .ar-range-hist i {
+    position: absolute;
+    bottom: 0;
+    left: var(--ar-range-l);
+    width: var(--ar-range-w);
+    height: calc(var(--ar-range-v) * 100%);
+    background: var(--ar-muted);
+    opacity: var(--ar-range-hist-opacity);
+  }
+  .ar-range-track {
+    position: absolute;
+    inset-inline: 0;
+    top: 50%;
+    height: var(--ar-range-track);
+    transform: translateY(-50%);
+    background: var(--ar-line);
+    border-radius: var(--ar-radius-round);
+  }
+  .ar-range-fill {
+    position: absolute;
+    inset-block: 0;
+    left: var(--ar-range-a);
+    right: calc(100% - var(--ar-range-b));
+    background: var(--ar-accent);
+    border-radius: var(--ar-radius-round);
+  }
+  .ar-range-tick {
+    position: absolute;
+    top: 50%;
+    left: var(--ar-range-at);
+    width: var(--ar-rule);
+    height: var(--ar-range-tick);
+    transform: translate(-50%, -50%);
+    background: var(--ar-ok);
+  }
+  .ar-range-handle {
+    position: absolute;
+    top: 50%;
+    width: var(--ar-range-handle);
+    height: var(--ar-range-handle);
+    transform: translate(-50%, -50%);
+    background: var(--ar-accent);
+    border: var(--ar-hairline) solid var(--ar-surface);
+    border-radius: var(--ar-radius-round);
+    transition: opacity var(--ar-duration);
+  }
+  .ar-range-handle[data-h='from'] {
+    left: var(--ar-range-a);
+  }
+  .ar-range-handle[data-h='to'] {
+    left: var(--ar-range-b);
+  }
+  /* The handle's touch target is the slider's full height. */
+  .ar-range-handle::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: var(--ar-range-h);
+    height: var(--ar-range-h);
+    transform: translate(-50%, -50%);
+  }
+  .ar-range-handle:focus-visible {
+    outline: var(--ar-rule) solid var(--ar-focus);
+    outline-offset: var(--ar-rule);
+  }
+  /* While one handle is dragged, the other fades so its place stays readable. */
+  .ar-range[data-drag='from'] .ar-range-handle[data-h='to'],
+  .ar-range[data-drag='to'] .ar-range-handle[data-h='from'] {
+    opacity: var(--ar-range-fade);
   }
 }

@@ -17,6 +17,12 @@
         "ref": "adr/0002#amended-2026-11-29-distributing-the-skill",
         "why": "The package published only `bin/` and `dist/`, so a user had no way to get the skill.",
         "prev": "A skill provides the `/archeion` slash command and does the judgement work: `init` and `update`."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#22",
+        "why": "skill/SKILL.md ships in the package with /archeion init and update, and archeion skill installs it."
       }
     ]
   },
@@ -342,6 +348,12 @@
         "ref": "adr/0002#amended-2026-11-29-how-the-skill-runs-the-cli",
         "why": "Installing is faster and works offline, but many repos with ADRs aren't Node projects, so it is offered, never required.",
         "prev": "`/archeion init` runs once: it finds the ADRs, proposes concepts, extracts the rules and records the current commit and its date in `state.json` with `archeion check --record`. With `archeion.json` already there it stops and points to `update`; `--force` starts over."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#28",
+        "why": "The skill's init stops when archeion.json exists, offers the pinned devDependency in a Node repo, and records state.json with check --record."
       }
     ]
   },
@@ -391,6 +403,12 @@
         "ref": "adr/0002#amended-2026-11-29-the-state-file",
         "why": "The pairing only sees committed rule changes, and `check --record` is the one writer of `state.json`.",
         "prev": "`/archeion update` reads the ADR changes since the commit in `state.json`, falling back to its date if that commit is gone, adds new rules and events in a PR, and moves `state.json` forward."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#28",
+        "why": "The skill's update reads ADR changes since state.json, falls back to its date, and moves state.json with check --record in the same PR."
       }
     ]
   },
@@ -399,7 +417,7 @@
     "statement": "`archeion serve` serves the page on localhost only, on port 2724 or the next free port above it, and rebuilds it and reloads open tabs when the Archeion folder (except `web/`), the ADR folder, a `sources` folder or the page's own sources change; when watching a folder fails it says so on stderr, with what to do, and checks that folder once a second instead.",
     "status": "decided",
     "values": ["port 2724", "next free port"],
-    "code": ["src/serve.ts"],
+    "code": ["src/serve.ts", "src/watch.ts"],
     "target": "0.1.0",
     "events": [
       {
@@ -433,6 +451,12 @@
         "ref": "adr/0002#amended-2026-12-01-when-watching-fails",
         "why": "The page silently stopped rebuilding when the system's limit on watched files was reached.",
         "prev": "`archeion serve` serves the page on localhost only, on port 2724 or the next free port above it, and rebuilds it and reloads open tabs when the Archeion folder (except `web/`), the ADR folder, a `sources` folder or the page's own sources change."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-01",
+        "ref": "#60",
+        "why": "`watchDir` reports a failed watcher with what to do and polls that folder once a second."
       }
     ]
   },
@@ -1066,6 +1090,7 @@
     "id": "cmd.theme-contrast",
     "statement": "`archeion build` and `archeion check` warn, and never fail, when a theme's text, muted text, accent text, status colours or chart slots fall below WCAG AA against its background or surface in a mode it supports.",
     "status": "decided",
+    "code": ["src/theme.ts"],
     "target": "0.1.0",
     "events": [
       {
@@ -1073,6 +1098,12 @@
         "date": "2026-11-29",
         "ref": "adr/0006#amended-2026-11-29-themes-and-brand-tokens",
         "why": "A repo's own colours aren't tested unless the tool tests them, and a warning leaves the choice with the repo."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#30",
+        "why": "In force from #30, the redesign's foundation: the theme file, the new shell and the Board."
       }
     ]
   },
@@ -1089,6 +1120,12 @@
         "date": "2026-11-30",
         "ref": "adr/0004#amended-2026-11-30-the-projects-name-not-a-title",
         "why": "Every repo's page carries the product's name the same way, and an old `title` fails loudly instead of being ignored."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-30",
+        "ref": "#43",
+        "why": "In force from #43, the page's frame: the project's name, tab keys and the tab strip."
       }
     ]
   }

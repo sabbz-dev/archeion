@@ -2,7 +2,7 @@
 // plus the layout primitives and the one tooltip. They take token names, never
 // values: a gap is a space step ('4'), a width is a token ('col-min').
 (function (AR) {
-  const { html, attrs, raw } = AR;
+  const { html, attrs, raw, md } = AR;
   const TOKEN = /^[a-z0-9-]+$/;
   const token = (name, what) => {
     if (!TOKEN.test(String(name))) throw new Error(`${what}: "${name}" isn't a token name`);
@@ -64,23 +64,36 @@
   // --- Components -------------------------------------------------------------
 
   /**
-   * Tabs: { items: [{ id, label }], selected, label, role: 'tab' | 'radio',
-   * key: the data attribute that carries each id (default 'view'), idPrefix }.
+   * Tabs: { items: [{ id, label, key?, controls?, title? }], selected, label,
+   * role: 'tab' | 'radio', key: the data attribute that carries each id (default
+   * 'view'), idPrefix, variant: 'line' for a tab bar underlined like the page's own }.
+   * An item's `key` is its keyboard shortcut: not drawn beside the label, but named in
+   * its tooltip ("Board (1)") and in `aria-keyshortcuts`. Items with a `group` sit with
+   * the others of their group, and a divider is drawn before each group after the first
+   * (on the item itself, so the tab list holds only tabs).
    */
-  function Tabs({ items, selected, label, role = 'tab', key = 'view', idPrefix }) {
+  function Tabs({ items, selected, label, role = 'tab', key = 'view', idPrefix, variant }) {
     return html`<div
       class="ar-tabs"
-      ${attrs({ role: role === 'tab' ? 'tablist' : 'radiogroup', 'aria-label': label })}
+      ${attrs({
+        role: role === 'tab' ? 'tablist' : 'radiogroup',
+        'aria-label': label,
+        'data-variant': variant,
+      })}
     >
       ${items.map(
-        (it) =>
+        (it, i) =>
           html`<button
             class="ar-tabs-item"
             ${attrs({
               role,
+              'data-group-start': i > 0 && Boolean(it.group) && it.group !== items[i - 1].group,
               id: idPrefix ? idPrefix + it.id : null,
               ['data-' + key]: it.id,
               'aria-selected': String(it.id === selected),
+              'aria-controls': it.controls || null,
+              'data-tip': it.title || (it.key ? `${it.label} (${it.key})` : null),
+              'aria-keyshortcuts': it.key || null,
             })}
           >
             ${it.label}
@@ -89,26 +102,200 @@
     </div>`;
   }
 
-  /** Pill: { text, tone: ok|info|warn|off|gone|accent, variant: soft|outline|code }. */
+  /** Pill: { text, tone: ok|info|warn|off|gone|danger|accent, variant: soft|outline|code|count }. */
   const Pill = ({ text, tone, variant }) =>
     html`<span class="ar-pill" ${attrs({ 'data-tone': tone, 'data-variant': variant })}
       >${text}</span
     >`;
 
+  /** The shape each status takes, so a mark reads without its colour. */
+  const MARK = {
+    active: 'solid',
+    decided: 'ring',
+    proposed: 'dashed',
+    rejected: 'struck',
+    withdrawn: 'struck',
+    superseded: 'square',
+  };
+  /**
+   * Mark: a rule's status by shape and colour together: solid for active, a ring for
+   * decided, a dashed ring for proposed, struck for rejected and withdrawn, a square
+   * for superseded. { status, label: true to show the status's name beside it }.
+   */
+  const Mark = ({ status, label = false }) => {
+    const m = html`<span
+      class="ar-mark"
+      ${attrs({ 'data-mark': MARK[status] || 'ring', 'data-status': status, 'aria-hidden': 'true' })}
+    ></span>`;
+    return label
+      ? html`<span class="ar-mark-label">${m}${status}</span>`
+      : html`${m}<span class="ar-sr">${status}</span>`;
+  };
+
+  /**
+   * Button: { label, attrs, variant: 'primary' | 'quiet', icon: true for a square
+   * button that holds one symbol (give it `attrs['aria-label']`) }.
+   */
+  const Button = ({ label, attrs: a, variant, icon = false }) =>
+    html`<button
+      type="button"
+      class="ar-button"
+      ${attrs({ 'data-variant': variant, 'data-icon': icon, ...a })}
+    >
+      ${label}
+    </button>`;
+
+  /**
+   * Chevron: a stroked line chevron, one drawing for every disclosure and collapse
+   * control. { double: true for two (the drawer's minimise, pointing left) }; a single
+   * one points right, and CSS turns it (down when open).
+   */
+  const Chevron = ({ double = false } = {}) =>
+    html`<svg class="ar-chevron" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="${double ? 'M8 3.5 3.5 8 8 12.5M12.5 3.5 8 8l4.5 4.5' : 'M6 3.5 10.5 8 6 12.5'}" />
+    </svg>`;
+
+  /**
+   * Disclose: the chevron of a disclosure header, placed as the first child of a button
+   * with aria-expanded. It points right when closed and down when open, sits on the
+   * header's baseline centred on its capitals, and turns when the button has data-turned.
+   */
+  const Disclose = () => html`<span class="ar-disclose" aria-hidden="true">${Chevron()}</span>`;
+
+  /** The slots a pager's numbers take: wide, and `compact` (narrow screens). */
+  const PAGE_SLOTS = 9; // literal-ok: a count of slots, not a size
+  const PAGE_SLOTS_COMPACT = 5; // literal-ok: a count of slots, not a size
+
+  /**
+   * The page numbers a pager lists, 0-based, with null for a gap ("…"), always in the same
+   * number of slots so the pager never changes width: every page when they fit, else the
+   * first and the last page, the current page with its neighbours (two each side; none
+   * when `compact`), and a gap on each side that hides pages. Near either end the run
+   * of pages reaches that end, so only one gap shows ("1 2 3 4 5 6 7 … 34").
+   */
+  const pageList = (current, total, compact = false) => {
+    const slots = compact ? PAGE_SLOTS_COMPACT : PAGE_SLOTS;
+    const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+    if (total <= slots) return range(0, total - 1);
+    const side = (slots - PAGE_SLOTS_COMPACT) / 2; // neighbours each side of the current page
+    const run = slots - 2; // pages in the run beside one end, after the gap and the far end
+    if (current <= run - 1 - side) return [...range(0, run - 1), null, total - 1];
+    if (current >= total - run + side) return [0, null, ...range(total - run, total - 1)];
+    return [0, null, ...range(current - side, current + side), null, total - 1];
+  };
+
+  /**
+   * Pager: steps through pages. { label (the group's name), text (what the page shows,
+   * e.g. "November 2026" or "1–25 of 844"), title?, prev and next: the attributes of each
+   * button (null for none, which disables it), keys? (its shortcuts, e.g. ', .'),
+   * pages?: { current, total, attrs: (n) => the attributes of page n's button } (0-based),
+   * which lists numbered page buttons at the start, the current one marked, and with a
+   * single page drops the numbers and the steps; sizes?: { options, current, label, unit?,
+   * attrs } (a native select of page sizes before the page's name, named `label`, with
+   * `unit` ("per page") beside it on wide screens) }. Two icon Buttons around the page's
+   * name, at the one control size; the numbers are a segmented group like Tabs, and
+   * narrow screens keep only the first, current and last.
+   */
+  const Pager = ({ label, text, title, prev, next, keys, pages, sizes }) => {
+    const [kp, kn] = (keys || '').split(' ');
+    const step = (dir, a, name, key) =>
+      html`<button
+        type="button"
+        class="ar-button ar-pager-step"
+        data-icon
+        data-dir="${dir}"
+        ${attrs({
+          ...(a || {}),
+          disabled: !a,
+          'aria-label': name,
+          'data-tip': key ? `${name} (${key})` : name,
+          'aria-keyshortcuts': key || null,
+        })}
+      >
+        ${Chevron()}
+      </button>`;
+    const numbers = (fit, compact) =>
+      html`<span
+        class="ar-tabs ar-pager-pages"
+        data-fit="${fit}"
+        style="--ar-pager-digits: ${String(pages.total).length}"
+        >${pageList(pages.current, pages.total, compact).map((n) =>
+          n === null
+            ? html`<span class="ar-pager-gap" aria-hidden="true">…</span>`
+            : html`<button
+                type="button"
+                class="ar-tabs-item ar-pager-num"
+                ${attrs({
+                  ...pages.attrs(n),
+                  'aria-current': n === pages.current ? 'page' : null,
+                  'aria-label': `Page ${n + 1}`,
+                })}
+              >
+                ${n + 1}
+              </button>`,
+        )}</span
+      >`;
+    const single = pages && pages.total <= 1;
+    const list = pages
+      ? html`${single ? '' : html`${numbers('wide', false)}${numbers('narrow', true)}`}<span
+            class="ar-pager-grow"
+          ></span>`
+      : '';
+    const size = sizes
+      ? html`<span class="ar-pager-size"
+          ><select class="ar-pager-select" ${attrs({ 'aria-label': sizes.label, ...sizes.attrs })}>
+            ${sizes.options.map(
+              (n) =>
+                html`<option ${attrs({ value: String(n), selected: n === sizes.current })}>
+                  ${n}
+                </option>`,
+            )}</select
+          >${sizes.unit ? html`<span class="ar-pager-unit">${sizes.unit}</span>` : ''}</span
+        >`
+      : '';
+    return html`<div class="ar-pager" role="group" aria-label="${label}">
+      ${list}${size}${single ? '' : step('prev', prev, 'Previous page', kp)}<span
+        class="ar-pager-text"
+        aria-live="polite"
+        ${attrs({ 'data-tip': title || null })}
+        >${text}</span
+      >${single ? '' : step('next', next, 'Next page', kn)}
+    </div>`;
+  };
+
+  /**
+   * Check: a checkbox with its label, the whole row clickable. { label (text or SafeHtml),
+   * checked, disabled, title (on the row, so it shows while disabled too), attrs (on the
+   * input) }.
+   */
+  const Check = ({ label, checked = false, disabled = false, title, attrs: a }) =>
+    html`<label class="ar-check" ${attrs({ 'data-tip': title, 'data-disabled': disabled })}
+      ><input type="checkbox" class="ar-check-box" ${attrs({ checked, disabled, ...a })} /><span
+        class="ar-check-label"
+        >${label}</span
+      ></label
+    >`;
+
+  /** Kbd: a key, as shown in shortcut lists. */
+  const Kbd = ({ key }) => html`<kbd class="ar-kbd">${key}</kbd>`;
+
   /** Dot: a small marker in a tone. */
   const Dot = ({ tone }) => html`<span class="ar-dot" ${attrs({ 'data-tone': tone })}></span>`;
 
   /**
-   * Chip: a toggle. { label, pressed, count, tone (for a dot), slot (for a chart
-   * swatch), icon (SafeHtml, in place of the dot or swatch), attrs }.
+   * Chip: a toggle. { label, pressed, count, tone or slot (its colour: a tone or a chart
+   * slot; the accent without either), icon (SafeHtml, beside the mark), attrs }. On, its
+   * mark is a filled dot and the chip is tinted and bordered in its colour; off, the mark
+   * is an empty ring on no background, so the two read apart by shape, not only colour.
    */
   const Chip = ({ label, pressed = false, count, tone, slot, icon, attrs: a }) =>
-    html`<button class="ar-chip" ${attrs({ 'aria-pressed': String(pressed), ...a })}>
-      ${icon || (tone ? Dot({ tone }) : '')}${
-        icon || slot === undefined
-          ? ''
-          : html`<span class="ar-legend-swatch" ${attrs({ 'data-slot': slot })}></span>`
-      }${label}${count === undefined ? '' : html`<span class="ar-chip-count">${count}</span>`}
+    html`<button
+      class="ar-chip"
+      ${attrs({ 'aria-pressed': String(pressed), 'data-tone': tone, 'data-slot': slot, ...a })}
+    >
+      <span class="ar-chip-mark" aria-hidden="true"></span>${icon || ''}${label}${
+        count === undefined ? '' : html`<span class="ar-chip-count">${count}</span>`
+      }
     </button>`;
 
   /**
@@ -314,7 +501,7 @@
               ${attrs({
                 'data-slot': p.slot,
                 style: `--ar-share: ${Number(p.value)}`,
-                title: `${p.label}: ${p.value} of ${total}`,
+                'data-tip': `${p.label}: ${p.value} of ${total}`,
               })}
             ></span>`,
         )}
@@ -343,17 +530,50 @@
       ${note ? html`<figcaption class="ar-chart-note">${note}</figcaption>` : ''}
     </figure>`;
 
-  /** The one tooltip: show(content, clientX, clientY) and hide(). It never covers the pointer. */
+  /**
+   * The one tooltip, reused by every view: show(content, clientX, clientY) beside the
+   * pointer, showAt(content, rect) under (or over) an element, for keyboard focus, and
+   * hide(). It never covers the pointer, never runs off the window, and has the id
+   * `ar-tooltip`, so a focused element can name it in `aria-describedby`.
+   */
   const tooltip = {
     el: null,
-    show(content, x, y) {
-      if (typeof document === 'undefined') return;
+    open() {
       if (!this.el) {
         this.el = document.createElement('div');
         this.el.className = 'ar-tooltip';
+        this.el.id = 'ar-tooltip';
         this.el.setAttribute('role', 'tooltip');
         document.body.appendChild(this.el);
       }
+      return this.el;
+    },
+    get shown() {
+      return Boolean(this.el && !this.el.hidden);
+    },
+    showAt(content, rect) {
+      if (typeof document === 'undefined') return;
+      const el = this.open();
+      el.innerHTML = String(content);
+      el.hidden = false;
+      const box = el.getBoundingClientRect();
+      const px = AR.chart.px;
+      const gap = px('tooltip-gap');
+      const edge = px('tooltip-edge');
+      const left = Math.min(rect.left, window.innerWidth - box.width - edge);
+      const below = rect.bottom + gap;
+      const top = below + box.height > window.innerHeight ? rect.top - gap - box.height : below;
+      el.style.left = Math.max(edge, left) + 'px';
+      el.style.top = Math.max(edge, top) + 'px';
+    },
+    show(content, x, y) {
+      if (typeof document === 'undefined') return;
+      // The pointer takes over from a keyboard pin.
+      this.described?.removeAttribute('aria-describedby');
+      this.described = null;
+      this.pinned = null;
+      this.tip = null;
+      this.open();
       this.el.innerHTML = String(content);
       this.el.hidden = false;
       const box = this.el.getBoundingClientRect();
@@ -368,11 +588,167 @@
     },
     hide() {
       if (this.el) this.el.hidden = true;
+      this.described?.removeAttribute('aria-describedby');
+      this.described = null;
+      this.pinned = null;
+      this.tip = null;
+    },
+    /** The `data-tip` element whose text the tooltip shows, if that's what it shows. */
+    tip: null,
+    /** The element the tooltip describes while keyboard focus or a cursor is on it. */
+    described: null,
+    /** What it shows for that element, so a scroll can move it along. */
+    pinned: null,
+    /**
+     * Shows `content` under `el` for the keyboard (focus or a view's own cursor), and has
+     * `el` name the tooltip in `aria-describedby` while it shows.
+     */
+    pin(el, content) {
+      if (!el || !content) return this.hide();
+      this.tip = null;
+      this.described?.removeAttribute('aria-describedby');
+      this.showAt(content, el.getBoundingClientRect());
+      this.described = el;
+      this.pinned = content;
+      el.setAttribute('aria-describedby', 'ar-tooltip');
+    },
+    /**
+     * Wires the tooltip to a view's root: `tipFor(target)` gives `{ el, content }` for
+     * whatever the pointer or the keyboard focus is on, or null. Hover shows it beside the
+     * pointer; `:focus-visible` focus (not a click) under the element; Escape hides it
+     * (a keyboard one before anything else handles the key); a scroll moves a pinned one
+     * along with its element and hides one that follows the pointer.
+     */
+    wire(root, tipFor) {
+      if (!root) return;
+      const find = (t) => (t instanceof Element ? tipFor(t) : null);
+      root.addEventListener('pointermove', (e) => {
+        const t = find(e.target);
+        if (!t) return this.pinned ? undefined : this.hide();
+        this.show(t.content, e.clientX, e.clientY);
+      });
+      root.addEventListener('pointerleave', () => {
+        if (!this.pinned) this.hide();
+      });
+      root.addEventListener('focusin', (e) => {
+        const t =
+          e.target instanceof Element && e.target.matches(':focus-visible') ? find(e.target) : null;
+        if (t) this.pin(t.el, t.content);
+        else this.hide();
+      });
+      root.addEventListener('focusout', (e) => {
+        if (!(e.relatedTarget instanceof Node && root.contains(e.relatedTarget))) this.hide();
+      });
+      root.addEventListener(
+        'scroll',
+        () => {
+          if (this.described && this.pinned && this.described.isConnected)
+            this.showAt(this.pinned, this.described.getBoundingClientRect());
+          else this.hide();
+        },
+        { passive: true, capture: true },
+      );
+      // Escape hides it. A keyboard one (focus or a cursor) takes the key, so the next Escape
+      // does what the page does; one beside the pointer just goes, and the key goes on
+      // (closing the panel the click under the pointer opened, say).
+      root.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape' || !this.shown) return;
+        const keyboard = Boolean(this.pinned);
+        this.hide();
+        if (keyboard) e.stopPropagation();
+      });
+    },
+    /**
+     * Wires `data-tip="…"` on any control or label under `root` (the page, once): its text
+     * shows beside the pointer on hover and under the element on `:focus-visible` focus,
+     * with the Escape and scroll rules of wire(). A view's own tooltip (wire()) wins over
+     * it: this only hides what it showed itself.
+     */
+    wireTips(root) {
+      if (!root) return;
+      const tipOf = (t) => {
+        const el = t instanceof Element ? t.closest('[data-tip]') : null;
+        return el && el.getAttribute('data-tip') ? el : null;
+      };
+      const text = (el) => html`${el.getAttribute('data-tip')}`;
+      root.addEventListener('pointermove', (e) => {
+        const el = tipOf(e.target);
+        if (el) {
+          this.show(text(el), e.clientX, e.clientY);
+          this.tip = el;
+        } else if (this.tip && !this.pinned) this.hide();
+      });
+      root.addEventListener('pointerout', (e) => {
+        if (!e.relatedTarget && this.tip && !this.pinned) this.hide();
+      });
+      root.addEventListener('focusin', (e) => {
+        const el =
+          e.target instanceof Element && e.target.matches(':focus-visible[data-tip]')
+            ? tipOf(e.target)
+            : null;
+        if (el) {
+          this.pin(el, text(el));
+          this.tip = el;
+        } else if (this.tip) this.hide();
+      });
+      root.addEventListener('focusout', (e) => {
+        if (this.tip && this.tip === e.target) this.hide();
+      });
+      root.addEventListener(
+        'scroll',
+        () => {
+          if (!this.tip) return;
+          if (this.pinned && this.described?.isConnected)
+            this.showAt(this.pinned, this.described.getBoundingClientRect());
+          else this.hide();
+        },
+        { passive: true, capture: true },
+      );
+      // The Escape rule of wire(), for a tip on a control: a keyboard one takes the key.
+      root.addEventListener(
+        'keydown',
+        (e) => {
+          if (e.key !== 'Escape' || !this.tip || !this.shown) return;
+          const keyboard = Boolean(this.pinned);
+          this.hide();
+          if (keyboard) e.stopPropagation();
+        },
+        { capture: true },
+      );
     },
   };
   /** Markup for a tooltip placed in flow, for the specimen. */
   const Tooltip = ({ content }) =>
     html`<div class="ar-tooltip" role="tooltip" data-static>${content}</div>`;
+  /**
+   * Tip: a tooltip's content, compact and the same everywhere: { head, meta, line, list }.
+   * `head` names the thing (a rule id, a keyword, a file); `meta` is one muted line of
+   * facts and counts; `line` is one line of prose, cut short; `list` is short rows.
+   */
+  const Tip = ({ head, meta, line, list }) =>
+    html`<div class="ar-tip">
+      ${head ? html`<div class="ar-tip-head">${head}</div>` : ''}
+      ${meta ? html`<div class="ar-tip-meta">${meta}</div>` : ''}
+      ${line ? html`<div class="ar-tip-line">${line}</div>` : ''}
+      ${
+        list && list.length
+          ? html`<ul class="ar-tip-list">
+              ${list.map((x) => html`<li>${x}</li>`)}
+            </ul>`
+          : ''
+      }
+    </div>`;
+  /**
+   * RuleTip: a rule's tooltip on a chart: its id, its status (mark and name), concept and
+   * link count, and the first line of its statement. { id, status, concept, statement, links }.
+   */
+  const RuleTip = ({ id, status, concept, statement, links }) =>
+    Tip({
+      head: html`<code>${id}</code>`,
+      meta: html`${Mark({ status, label: true })} ·
+      ${concept}${links === undefined ? '' : html` · ${links} link${links === 1 ? '' : 's'}`}`,
+      line: statement ? md(String(statement).split('\n')[0]) : '',
+    });
 
   Object.assign(AR, {
     Stack,
@@ -380,8 +756,18 @@
     Grid,
     Split,
     Tabs,
+    Tip,
+    RuleTip,
     Pill,
     Dot,
+    Mark,
+    Button,
+    Chevron,
+    Disclose,
+    Pager,
+    pageList,
+    Kbd,
+    Check,
     Chip,
     Card,
     Drawer,

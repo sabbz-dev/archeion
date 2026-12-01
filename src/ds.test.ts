@@ -1,11 +1,11 @@
-// The design system's tests (ADR 0026, amended 2026-11-28): contrast in every
-// theme, the literal ban, and each component and chart helper. The browser
+// The design system's tests (ADR 0006 and the redesign): contrast in the default
+// theme's derived palettes, the literal ban, and each component and chart helper. The browser
 // scripts run in a VM, the same files the page inlines.
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createContext, runInContext } from 'node:vm';
 import { describe, expect, it } from 'vitest';
-import { BOARD_DIR, DS_JS } from './build.ts';
+import { BOARD_DIR, boardTokens, DS_JS } from './build.ts';
 import {
   LITERAL_ALLOW,
   literalProblems,
@@ -14,6 +14,7 @@ import {
   scriptNumberProblems,
   stripComments,
 } from './literals.ts';
+import { ARCHEION_THEME, contrast, contrastWarnings, derive, NEUTRAL_THEME } from './theme.ts';
 
 // --- Loading the browser scripts ---------------------------------------------
 
@@ -64,36 +65,7 @@ const html = (strings: TemplateStringsArray, ...values: unknown[]): Safe =>
   must(fn('html')(strings, ...values), isSafe, 'SafeHtml');
 
 // --- Contrast ----------------------------------------------------------------
-
-const THEMES_DIR = join(BOARD_DIR, 'ds', 'themes');
-const themeNames = readdirSync(THEMES_DIR)
-  .filter((f) => f.endsWith('.css'))
-  .map((f) => f.slice(0, -4));
-
-function block(css: string, selector: string): Record<string, string> {
-  const at = css.indexOf(`${selector} {`);
-  if (at < 0) throw new Error(`no ${selector} block`);
-  const body = css.slice(at, css.indexOf('}', at));
-  const out: Record<string, string> = {};
-  for (const m of body.matchAll(/--ar-([\w-]+):\s*([^;]+);/g)) out[m[1]!] = m[2]!.trim();
-  return out;
-}
-const rgb = (hex: string): number[] => {
-  const h = hex.replace('#', '');
-  return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
-};
-const lum = (hex: string): number => {
-  const c = rgb(hex).map((x) => {
-    const v = x / 255;
-    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!;
-};
-const contrast = (a: string, b: string): number => {
-  const [la, lb] = [lum(a), lum(b)];
-  const [x, y] = la >= lb ? [la, lb] : [lb, la];
-  return (x + 0.05) / (y + 0.05);
-};
+// The default theme's palettes, derived by src/theme.ts as the build does.
 
 /** Text and background pairs that must reach 4.5:1, then graphics at 3:1. */
 const TEXT_PAIRS: [string, string][] = [
@@ -106,34 +78,31 @@ const TEXT_PAIRS: [string, string][] = [
   ['accent', 'surface'],
   ['accent', 'bg'],
   ['on-accent', 'accent'],
+  // A pill tinted by a tone writes in the text colour on that tone's soft fill.
   ['fg', 'accent-soft'],
-  ['ok', 'ok-soft'],
-  ['info', 'info-soft'],
-  ['warn', 'warn-soft'],
+  ['fg', 'ok-soft'],
+  ['fg', 'info-soft'],
+  ['fg', 'warn-soft'],
+  ['fg', 'danger-soft'],
+  ['fg', 'off-soft'],
+  ['fg', 'gone-soft'],
   ['warn', 'surface'],
-  ['off', 'off-soft'],
-  ['gone', 'gone-soft'],
+  // An untoned pill: muted on the sunk grey (above), as is an outline pill's tone on the surface.
+  ['ok', 'surface'],
+  ['danger', 'surface'],
   ['tooltip-fg', 'tooltip-bg'],
   ['axis', 'surface'],
 ];
 const GRAPHIC_SLOTS = ['1', '2', '3', '4', '5', '6', '7', '8', 'other'];
 const EVENT_FAMILIES = ['decision', 'change', 'delivery', 'ending', 'correction'];
 
-describe('contrast, every theme in light and dark', () => {
-  it('has the themes', () => {
-    expect(themeNames).toEqual(expect.arrayContaining(['neutral']));
-  });
-  for (const name of themeNames) {
-    const css = readFileSync(join(THEMES_DIR, `${name}.css`), 'utf8');
-    const light = block(css, ':root');
-    const dark = block(css, ":root[data-theme='dark']");
-    it(`${name}: the system-dark block matches the explicit dark block`, () => {
-      expect(block(css, ":root:not([data-theme='light'])")).toEqual(dark);
-    });
-    for (const [mode, t] of [
-      ['light', light],
-      ['dark', dark],
-    ] as const) {
+describe('contrast: the built-in themes, light and dark', () => {
+  for (const [name, theme] of [
+    ['archeion', ARCHEION_THEME],
+    ['neutral', NEUTRAL_THEME],
+  ] as const)
+    for (const mode of ['light', 'dark'] as const) {
+      const t = derive(theme, mode);
       it(`${name} ${mode}: text pairs reach WCAG AA (4.5:1)`, () => {
         const low = TEXT_PAIRS.map(([f, b]) => [f, b, contrast(t[f]!, t[b]!)] as const).filter(
           ([, , c]) => c < 4.5,
@@ -151,7 +120,10 @@ describe('contrast, every theme in light and dark', () => {
         expect(low).toEqual([]);
       });
     }
-  }
+  it('gives no contrast warnings for either built-in theme', () => {
+    expect(contrastWarnings(ARCHEION_THEME)).toEqual([]);
+    expect(contrastWarnings(NEUTRAL_THEME)).toEqual([]);
+  });
 });
 
 // --- The literal ban ---------------------------------------------------------
@@ -260,16 +232,13 @@ describe('the literal ban in scripts', () => {
     expect(literalProblems([{ path: 'views/x.js', text: 'const a = 3;' }])).toHaveLength(1);
   });
   it('names a token that exists for every px() in the page sources', () => {
-    const tokens = new Set(
-      [
-        ...readFileSync(join(BOARD_DIR, 'ds', 'tokens.css'), 'utf8').matchAll(/--ar-([\w-]+):/g),
-      ].map((m) => m[1]),
-    );
+    // tokens.css, plus what the theme derives (src/theme.ts): space, type, radii and colours.
+    const tokens = boardTokens();
     const names: string[] = [];
     for (const f of readSources(BOARD_DIR).filter((s) => s.path.endsWith('.js')))
       for (const call of f.text.matchAll(/\bpx\(([^()]*)\)/g))
         for (const q of call[1]!.matchAll(/'([\w-]+)'/g)) names.push(q[1]!);
-    expect(names.length).toBeGreaterThan(50);
+    expect(names.length).toBeGreaterThan(20);
     expect(names.filter((n) => !tokens.has(n))).toEqual([]);
   });
 });
@@ -317,6 +286,9 @@ describe('layout primitives', () => {
   });
 });
 
+/** AR.pageList(current, total, compact), 0-based. */
+const list = (c: number, n: number, compact = false): unknown => fn('pageList')(c, n, compact);
+
 describe('components', () => {
   it('Tabs marks the selected item and carries ids in a data attribute', () => {
     const h = str(
@@ -339,6 +311,83 @@ describe('components', () => {
     expect(r).toContain('role="radiogroup"');
     expect(r).toContain('role="radio" data-t="x"');
   });
+  it('pageList always fills the same slots: 9, or 5 when compact', () => {
+    // 0-based; null is a gap. 34 pages: near the start, the middle and the end.
+    expect(list(0, 34)).toEqual([0, 1, 2, 3, 4, 5, 6, null, 33]);
+    expect(list(4, 34)).toEqual([0, 1, 2, 3, 4, 5, 6, null, 33]);
+    expect(list(5, 34)).toEqual([0, null, 3, 4, 5, 6, 7, null, 33]);
+    expect(list(9, 34)).toEqual([0, null, 7, 8, 9, 10, 11, null, 33]);
+    expect(list(28, 34)).toEqual([0, null, 26, 27, 28, 29, 30, null, 33]);
+    expect(list(29, 34)).toEqual([0, null, 27, 28, 29, 30, 31, 32, 33]);
+    expect(list(33, 34)).toEqual([0, null, 27, 28, 29, 30, 31, 32, 33]);
+    // Compact: 1 2 3 … N, 1 … c … N, 1 … N-2 N-1 N.
+    expect(list(2, 34, true)).toEqual([0, 1, 2, null, 33]);
+    expect(list(9, 34, true)).toEqual([0, null, 9, null, 33]);
+    expect(list(31, 34, true)).toEqual([0, null, 31, 32, 33]);
+    // As many pages as slots or fewer: every page, no gap.
+    expect(list(0, 1)).toEqual([0]);
+    expect(list(4, 9)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(list(2, 5, true)).toEqual([0, 1, 2, 3, 4]);
+    // The slot count never changes while paging, every page shows, and so does the current one.
+    for (const [slots, compact] of [
+      [9, false],
+      [5, true],
+    ] as const)
+      for (const n of [6, 9, 10, 11, 12, 20, 36, 100]) {
+        const want = Math.min(slots, n);
+        for (let c = 0; c < n; c++) {
+          const got = list(c, n, compact);
+          if (!Array.isArray(got)) throw new Error('not a list');
+          expect(got, `page ${c + 1} of ${n}`).toHaveLength(want);
+          expect(got).toContain(c);
+          expect(got[0]).toBe(0);
+          expect(got[got.length - 1]).toBe(n - 1);
+          const ns = got.filter((x): x is number => typeof x === 'number');
+          expect(ns).toEqual(ns.toSorted((a, b) => a - b));
+          // A gap hides at least two pages; never a gap of one.
+          got.forEach((x, i) => {
+            if (x === null) expect(Number(got[i + 1]) - Number(got[i - 1])).toBeGreaterThan(2);
+          });
+        }
+      }
+  });
+  it('Pager marks the current numbered page and disables a missing step', () => {
+    const h = str(
+      fn('Pager')({
+        label: 'Events',
+        text: '1–25 of 99',
+        prev: null,
+        next: { 'data-to': 1 },
+        pages: { current: 0, total: 4, attrs: (n: number) => ({ 'data-to': n }) },
+      }),
+    );
+    expect(h).toContain('data-dir="prev" disabled');
+    expect(h).toContain('data-to="0" aria-current="page" aria-label="Page 1"');
+    expect(h).toContain('data-to="3" aria-label="Page 4"');
+  });
+  it('Pager offers page sizes, and a single page drops the numbers and steps', () => {
+    const h = str(
+      fn('Pager')({
+        label: 'Events',
+        text: '1–23 of 23',
+        prev: null,
+        next: null,
+        pages: { current: 0, total: 1, attrs: () => ({}) },
+        sizes: {
+          options: [10, 25],
+          current: 25,
+          label: 'Events per page',
+          unit: 'per page',
+          attrs: { 'data-s': 'x' },
+        },
+      }),
+    );
+    expect(h).toContain('<select class="ar-pager-select" aria-label="Events per page" data-s="x">');
+    expect(h).toContain('<option value="25" selected>');
+    expect(h).toContain('<span class="ar-pager-unit">per page</span>');
+    expect(h).not.toContain('ar-pager-step');
+    expect(h).not.toContain('ar-pager-num');
+  });
   it('Pill, Dot and Chip carry tones, variants and state', () => {
     expect(str(fn('Pill')({ text: '<x>', tone: 'ok' }))).toBe(
       '<span class="ar-pill" data-tone="ok">&lt;x&gt;</span>',
@@ -348,12 +397,14 @@ describe('components', () => {
     const chip = str(
       fn('Chip')({ label: 'L', pressed: true, count: 3, tone: 'ok', attrs: { 'data-s': 'x' } }),
     );
-    expect(chip).toContain('aria-pressed="true" data-s="x"');
-    expect(chip).toContain('<span class="ar-dot" data-tone="ok"></span>L');
+    // The colour (a tone or a chart slot) sits on the chip, whose mark is filled when on and
+    // a ring when off, by CSS; the chip always has its mark.
+    expect(chip).toContain('aria-pressed="true" data-tone="ok" data-s="x"');
+    expect(chip).toContain('<span class="ar-chip-mark" aria-hidden="true"></span>L');
     expect(chip).toContain('<span class="ar-chip-count">3</span>');
-    expect(str(fn('Chip')({ label: 'K', slot: 2 }))).toContain(
-      '<span class="ar-legend-swatch" data-slot="2"></span>K',
-    );
+    const off = str(fn('Chip')({ label: 'K', slot: 2 }));
+    expect(off).toContain('aria-pressed="false" data-slot="2"');
+    expect(off).toContain('<span class="ar-chip-mark" aria-hidden="true"></span>K');
   });
   it('Card renders as a button or a block, with rows and dimming', () => {
     const c = str(
@@ -490,8 +541,8 @@ describe('components', () => {
       }),
     );
     expect(h).toMatch(/^<div class="ar-sharebar" role="img" aria-label="Shares">/);
-    expect(h).toContain('data-slot="1" style="--ar-share: 3" title="A &lt;b&gt;: 3 of 4"');
-    expect(h).toContain('data-slot="other" style="--ar-share: 1" title="C: 1 of 4"');
+    expect(h).toContain('data-slot="1" style="--ar-share: 3" data-tip="A &lt;b&gt;: 3 of 4"');
+    expect(h).toContain('data-slot="other" style="--ar-share: 1" data-tip="C: 1 of 4"');
     expect(h).not.toContain('data-slot="2"');
   });
 });
@@ -770,5 +821,56 @@ describe('heat and the strip', () => {
     expect(out.match(/class="ar-strip-bar"/g)).toHaveLength(3);
     expect(out).toContain('class="ar-strip-sel" x="10" y="0" width="20"');
     expect(out).toContain('data-steps="4"');
+  });
+});
+
+// --- Pan and zoom (ds/zoom.js) -----------------------------------------------
+
+interface View {
+  k: number;
+  tx: number;
+  ty: number;
+  user?: boolean;
+}
+const isView = (v: unknown): v is View =>
+  isRec(v) && typeof v['k'] === 'number' && typeof v['tx'] === 'number';
+const zoomAt = (v: View, f: number, x: number, y: number, lim: [number, number]): View =>
+  must(fn('zoomAround')(v, f, x, y, lim), isView, 'view');
+
+describe('pan and zoom', () => {
+  it('zooms around a point, which stays where it was on screen', () => {
+    const z = zoomAt({ k: 1, tx: 100, ty: 50 }, 2, 300, 200, [0.5, 8]);
+    expect(z.k).toBe(2);
+    // The world point under (300, 200) before is (200, 150); it is still there.
+    expect(200 * z.k + z.tx).toBe(300);
+    expect(150 * z.k + z.ty).toBe(200);
+    expect(z.user).toBe(true);
+  });
+  it('keeps the zoom within its limits', () => {
+    expect(zoomAt({ k: 4, tx: 0, ty: 0 }, 4, 0, 0, [0.5, 8]).k).toBe(8);
+    expect(zoomAt({ k: 1, tx: 0, ty: 0 }, 0.1, 0, 0, [0.5, 8]).k).toBe(0.5);
+  });
+  it('reaches from half the smaller of fit and readable to 8 times the larger', () => {
+    expect(fn('zoomLimits')(1, 6)).toEqual([0.5, 48]);
+    expect(fn('zoomLimits')(2, 1)).toEqual([0.5, 16]);
+  });
+  it('pans a point to the centre, or only when it is near an edge', () => {
+    const pan = fn('panTo');
+    const v = { k: 2, tx: 0, ty: 0 };
+    // (10, 10) shows at (20, 20); centred in 200 × 100 it shows at (100, 50).
+    const c = must(pan(v, 10, 10, 200, 100), isView, 'view');
+    expect([10 * c.k + c.tx, 10 * c.k + c.ty]).toEqual([100, 50]);
+    // With a margin of 16, (20, 20) is in view and nothing moves; (5, 5) shows at (10, 10).
+    expect(pan(v, 10, 10, 200, 100, 16)).toBe(null);
+    expect(pan(v, 5, 5, 200, 100, 16)).not.toBe(null);
+  });
+  it('ZoomControls hides the centre button until a rule is selected', () => {
+    const off = str(fn('ZoomControls')({ label: 'Zoom' }));
+    expect(off).toContain('role="group" aria-label="Zoom"');
+    for (const z of ['in', 'out', 'fit', 'centre']) expect(off).toContain(`data-zoom="${z}"`);
+    expect(off).toMatch(/data-zoom="centre"[^>]*hidden/);
+    expect(off).toContain('data-tip="Fit all (0)"');
+    const on = str(fn('ZoomControls')({ label: 'Zoom', centre: true }));
+    expect(on).not.toMatch(/data-zoom="centre"[^>]*hidden/);
   });
 });

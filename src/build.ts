@@ -3,9 +3,9 @@
 // with the raw data. The page is board/shell.html with board/shell.css and
 // shell.js, then every view's CSS and JS from board/views/ (by file name), the
 // registry and the derived model inlined.
-import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
-import { isAbsolute, join, relative, resolve } from 'node:path';
-import { cfg, readText, type Workspace } from './config.ts';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, relative, resolve } from 'node:path';
+import { cfg, pageName, readText, type Workspace } from './config.ts';
 import { buildModel, buildSources } from './model.ts';
 import {
   type Adr,
@@ -26,6 +26,16 @@ import {
   type Sources,
   rulesOf,
 } from './registry.ts';
+import {
+  DEFAULT_THEME,
+  embeddedFonts,
+  knownTokens,
+  loadTheme,
+  type Theme,
+  THEME_FILE,
+  themeCss,
+  themeSummary,
+} from './theme.ts';
 
 /** The site's folder in the Archeion folder; gitignored. */
 export const WEB_DIR = 'web';
@@ -62,7 +72,7 @@ export function renderReadme(
   sources: Sources = new Map(),
 ): string {
   const all = rulesOf(reg);
-  const out: string[] = [`# ${cfg().title}`, '', cfg().readmeIntro, ''];
+  const out: string[] = [`# ${pageName(cfg())}`, '', cfg().readmeIntro, ''];
   const concepts = conceptsOf(reg);
   for (const c of concepts) {
     const rules = all.filter((x) => x.concept === c.id).map((x) => x.rule);
@@ -138,7 +148,13 @@ export function boardData(
     hasRules: a.rulesIds.length > 0,
   }));
   return {
-    config: { title: cfg().title, rulesDir: rulesDir(), adrDir: cfg().adrDir },
+    config: {
+      title: pageName(cfg()),
+      project: cfg().project,
+      mark: cfg().mark,
+      rulesDir: rulesDir(),
+      adrDir: cfg().adrDir,
+    },
     concepts: conceptsOf(reg),
     rules: all.map(({ concept, rule }) => Object.assign({}, rule, { concept })),
     refs,
@@ -152,8 +168,6 @@ export interface BoardSources {
   shell: string;
   css: string[];
   js: string[];
-  /** The theme's webfont stylesheet, if it has one. */
-  fontHref?: string;
 }
 
 const read = (p: string) => readText(p);
@@ -163,44 +177,61 @@ const inDir = (dir: string, ext: string) => {
   return files.map((f) => read(join(dir, f)));
 };
 
-/** The design system's files, in order (ADR 0026, amended 2026-11-28). */
+/** The design system's files, in order (ADR 0006). The theme's CSS goes right after tokens.css. */
 export const DS_CSS = ['tokens.css', 'base.css', 'layout.css', 'components.css'];
-export const DS_JS = ['html.js', 'components.js', 'chart.js', 'events.js'];
+export const DS_JS = ['html.js', 'components.js', 'chart.js', 'events.js', 'range.js', 'zoom.js'];
+
+/** Every token name a theme's `tokens` section may set, from the page's tokens.css. */
+export function boardTokens(dir: string = BOARD_DIR): Set<string> {
+  return knownTokens(read(join(dir, 'ds', 'tokens.css')));
+}
+
+/**
+ * The theme archeion.json's `"theme"` names: a built-in one, or theme.json over the
+ * archeion theme; with its problems (failing `check`) and notes (a theme.json it ignores).
+ */
+export function workspaceTheme(
+  ws: Workspace,
+  dir: string = BOARD_DIR,
+): { theme: Theme; problems: string[]; notes: string[] } {
+  return loadTheme(ws.home, boardTokens(dir), ws.config.theme);
+}
+
+/** The default theme's embedded fonts (ds/fonts/), one variable file per family. */
+const FONT_FILES = {
+  sans: { family: 'Geist', file: 'Geist-Variable.woff2' },
+  mono: { family: 'Geist Mono', file: 'GeistMono-Variable.woff2' },
+} as const;
+
+/** `@font-face` rules with the fonts inlined as data URIs, for the families the theme keeps from the default. */
+export function fontFaceCss(theme: Theme, dir: string = BOARD_DIR): string {
+  return embeddedFonts(theme)
+    .map((k) => {
+      const { family, file } = FONT_FILES[k];
+      const data = readFileSync(join(dir, 'ds', 'fonts', file)).toString('base64');
+      return `@font-face {\n  font-family: '${family}';\n  src: url(data:font/woff2;base64,${data}) format('woff2');\n  font-weight: 100 900;\n  font-style: normal;\n  font-display: swap;\n}`;
+    })
+    .join('\n');
+}
 
 /**
  * Reads the page's sources from `dir` (board/ by default): the design system with
- * the theme after its tokens, the shell, then every view in views/ by file name,
- * or the specimen in their place.
+ * the theme's CSS after its tokens, the shell, then every view in views/ by file
+ * name, or the specimen in their place.
  */
 export function readBoardSources(
-  opts: { dir?: string; theme?: string; home?: string; specimen?: boolean } = {},
+  opts: { dir?: string; theme?: Theme; specimen?: boolean } = {},
 ): BoardSources {
   const dir = opts.dir ?? BOARD_DIR;
-  const theme = opts.theme ?? 'neutral';
   const ds = join(dir, 'ds');
-  // A built-in name, or a `.css` file relative to the Archeion folder (its
-  // `.json` next to it may name a webfont).
-  const own = theme.endsWith('.css');
-  const themeCss = own
-    ? isAbsolute(theme)
-      ? theme
-      : resolve(opts.home ?? '.', theme)
-    : join(ds, 'themes', `${theme}.css`);
-  if (!existsSync(themeCss))
-    throw new Error(own ? `no theme file ${theme}` : `no built-in theme "${theme}"`);
-  const themeJson = own ? themeCss.replace(/\.css$/, '.json') : join(ds, 'themes', `${theme}.json`);
-  const meta: unknown = existsSync(themeJson) ? JSON.parse(read(themeJson)) : {};
-  const fontHref =
-    typeof meta === 'object' && meta !== null && typeof Reflect.get(meta, 'fontHref') === 'string'
-      ? String(Reflect.get(meta, 'fontHref'))
-      : undefined;
   const [tokens, ...rest] = DS_CSS.map((f) => read(join(ds, f)));
   const views = join(dir, 'views');
-  const src: BoardSources = {
+  return {
     shell: read(join(dir, 'shell.html')),
     css: [
+      fontFaceCss(opts.theme ?? DEFAULT_THEME, dir),
       tokens!,
-      read(themeCss),
+      themeCss(opts.theme ?? DEFAULT_THEME),
       ...rest,
       read(join(dir, 'shell.css')),
       ...(opts.specimen ? [read(join(dir, 'specimen.css'))] : inDir(views, '.css')),
@@ -211,29 +242,25 @@ export function readBoardSources(
       ...(opts.specimen ? [read(join(dir, 'specimen.js'))] : inDir(views, '.js')),
     ],
   };
-  if (fontHref) src.fontHref = fontHref;
-  return src;
 }
 
 const escHtml = (s: string) =>
   s.replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[m]!);
 
-const FONT_MARK = '<!--FONT-->';
-
-/** The page with the title, font, styles, data and scripts inlined; `</` escaped so no value can close a script. */
-export function renderBoard(src: BoardSources, data: unknown, title: string = cfg().title): string {
+/** The page with the title, styles, data and scripts inlined; `</` escaped so no value can close a script. */
+export function renderBoard(
+  src: BoardSources,
+  data: unknown,
+  title: string = pageName(cfg()),
+): string {
   const js = src.js.join('\n') + '\nRules.start();\n';
   if (!DATA_MARK.test(js)) throw new Error('board/shell.js: no /*RULES_DATA*/ null placeholder');
   for (const mark of [TITLE_MARK, STYLES_MARK, SCRIPTS_MARK])
     if (!src.shell.includes(mark)) throw new Error(`board/shell.html: no ${mark} placeholder`);
   const json = JSON.stringify(data).replace(/</g, '\\u003c');
   const script = js.replace(DATA_MARK, () => json).replace(/<\/script/gi, '<\\/script');
-  const font = src.fontHref
-    ? `<link rel="preconnect" href="https://fonts.googleapis.com" />\n    <link rel="stylesheet" href="${escHtml(src.fontHref)}" />`
-    : '';
   return src.shell
     .replace(TITLE_MARK, () => escHtml(title))
-    .replace(FONT_MARK, () => font)
     .replace(STYLES_MARK, () => src.css.join('\n'))
     .replace(SCRIPTS_MARK, () => script);
 }
@@ -245,6 +272,19 @@ export interface BuildOptions {
   base?: string;
   /** Also write the design system's specimen page. */
   specimen?: boolean;
+}
+
+/**
+ * Tells the page about the theme: which colour modes it has, so a single-mode
+ * theme hides the switch, and what the Theme dialog shows (`file` is whether a
+ * theme.json exists).
+ */
+export function withTheme(data: unknown, theme: Theme, file: boolean): void {
+  if (typeof data !== 'object' || data === null) return;
+  const config: unknown = Reflect.get(data, 'config');
+  if (typeof config !== 'object' || config === null) return;
+  Reflect.set(config, 'modes', theme.modes);
+  Reflect.set(config, 'theme', themeSummary(theme, file));
 }
 
 /** The page for the current workspace, ready to serve or write. */
@@ -259,13 +299,12 @@ export function renderSite(
   const adrs = readAdrs(ws.repoRoot);
   const data = boardData(reg, adrs, readSources(ws.repoRoot));
   if (opts.base && typeof data === 'object' && data !== null) Reflect.set(data, 'base', opts.base);
-  const src = readBoardSources({
-    ...(opts.board === undefined ? {} : { dir: opts.board }),
-    theme: cfg().theme,
-    home: ws.home,
-    specimen: opts.specimen ?? false,
-  });
-  const title = opts.specimen ? `${cfg().title} · specimen` : cfg().title;
+  const dir = opts.board ?? BOARD_DIR;
+  // A theme.json with problems fails `check`; the page falls back to what parsed.
+  const { theme } = workspaceTheme(ws, dir);
+  withTheme(data, theme, ws.config.theme === 'custom' && existsSync(join(ws.home, THEME_FILE)));
+  const src = readBoardSources({ dir, theme, specimen: opts.specimen ?? false });
+  const title = opts.specimen ? `${pageName(cfg())} · specimen` : pageName(cfg());
   return { html: renderBoard(src, data, title), data };
 }
 

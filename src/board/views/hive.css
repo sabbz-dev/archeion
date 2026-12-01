@@ -1,58 +1,90 @@
-/* The Hive tab (owner: hive). Sizes, colours and opacities come from tokens;
-   the SVG is drawn at its box's size, so strokes and text are real pixels. */
+/* The Hive tab (owner: hive). Sizes, colours and opacities come from tokens; the
+   SVG fills its box and is drawn at its size, so at zoom 1 strokes and text are real
+   pixels. The zoom moves the world group: strokes don't scale, dots take their radius
+   from --ar-hive-r (on screen, per axis) over --ar-hive-k (the zoom), and the labels
+   sit outside the world. Nothing outside the SVG changes on hover, so the plot never
+   moves under the pointer. */
 @layer views {
-  /* Never the scroll anchor: when the info box grows, the browser keeps the
-     plot still instead of the panel, so the dot under the pointer stays put. */
-  .ar-hive-side {
-    min-width: 0;
-    overflow-anchor: none;
-  }
-  .ar-hive-info {
-    font-size: var(--ar-text-s);
-    padding: var(--ar-space-5);
-    border: var(--ar-hairline) solid var(--ar-line);
-    border-radius: var(--ar-radius-l);
-    background: var(--ar-surface);
-    --ar-gap: var(--ar-space-3);
-  }
-  .ar-hive-id {
-    font-family: var(--ar-font-mono);
-    color: var(--ar-muted);
-    overflow-wrap: anywhere;
-  }
-  .ar-hive-hint {
-    color: var(--ar-muted);
-  }
-  .ar-hive-h {
-    font-size: var(--ar-text-xs);
-    font-weight: var(--ar-weight-bold);
-    text-transform: uppercase;
-    letter-spacing: var(--ar-tracking-caps);
-    color: var(--ar-muted);
-  }
-  .ar-hive-side .ar-chip {
-    width: 100%;
-    justify-content: flex-start;
-    text-align: left;
-  }
-  .ar-hive-kind {
+  .ar-hive-wrap {
+    position: relative;
     flex: 1;
+    min-height: 0;
     min-width: 0;
-  }
-  .ar-hive-note {
-    display: block;
-    font-size: var(--ar-text-xs);
-    color: var(--ar-muted);
+    display: flex;
   }
   .ar-hive-plot {
-    width: 100%;
+    flex: 1;
+    min-height: 0;
     min-width: 0;
+    overflow: hidden;
+    overflow-anchor: none;
+  }
+  .ar-hive-plot:focus-visible {
+    outline: var(--ar-rule) solid var(--ar-focus);
+    outline-offset: calc(-1 * var(--ar-rule));
+  }
+  .ar-hive-plot svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    --ar-hive-k: 1;
+  }
+  .ar-hive-plot svg[data-dragging] {
+    cursor: grabbing;
+  }
+  .ar-hive-world :is(line, path, circle) {
+    vector-effect: non-scaling-stroke;
+  }
+  .ar-hive-note {
+    flex: none;
+    font-size: var(--ar-text-xs);
+    color: var(--ar-muted);
+    padding: var(--ar-space-3) var(--ar-space-6) var(--ar-space-4);
+    border-top: var(--ar-hairline) solid var(--ar-line);
+    max-height: var(--ar-list-max);
+    overflow: auto;
+  }
+  .ar-hive-note summary {
+    cursor: pointer;
+  }
+  /* The keys too common to draw: one checkbox each, in columns. */
+  .ar-hive-keys {
+    list-style: none;
+    margin: 0;
+    padding: var(--ar-space-3) 0 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(var(--ar-col-min), 1fr));
+    gap: var(--ar-space-2) var(--ar-space-5);
+    color: var(--ar-fg);
+  }
+  .ar-hive-keys code {
+    overflow-wrap: anywhere;
+  }
+  .ar-hive-key-meta {
+    color: var(--ar-muted);
+  }
+  .ar-hive-kinds {
+    --ar-gap: var(--ar-space-2);
+  }
+  .ar-hive-table {
+    overflow: auto;
+    padding: var(--ar-space-4) var(--ar-space-6);
+  }
+  .ar-hive-row {
+    cursor: pointer;
+  }
+  .ar-hive-row:hover,
+  .ar-hive-row[aria-current='true'] {
+    background: var(--ar-hover);
   }
 
   /* Axes and their labels. */
   .ar-hive-axis {
     stroke: var(--ar-line);
-    stroke-width: var(--ar-rule);
+    stroke-width: var(--ar-hairline);
   }
   .ar-hive-axis-hit {
     stroke: transparent;
@@ -74,7 +106,7 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Links: faint at rest, strong when their dot or axis is in focus. */
+  /* Links: faint at rest, strong when their rule or axis is traced. */
   .ar-hive-link {
     fill: none;
     stroke: var(--ar-swatch, var(--ar-cat-other));
@@ -82,28 +114,78 @@
     stroke-opacity: var(--ar-opacity-dim);
     pointer-events: none;
   }
-  .ar-chart-body svg[data-focus] .ar-hive-link {
+  .ar-hive-plot svg[data-focus] .ar-hive-link {
     stroke-opacity: var(--ar-opacity-faint);
   }
-  .ar-chart-body svg[data-focus] .ar-hive-link[data-hot] {
+  .ar-hive-plot svg[data-focus] .ar-hive-link[data-hot] {
     stroke-opacity: var(--ar-opacity-strong);
     stroke-width: var(--ar-rule);
   }
 
-  /* Dots: toned by status, outlined against the links, dimmed when they no longer hold. */
+  /* Dots: the status by shape and colour, as Mark shows it. */
   .ar-hive-dot {
-    stroke: var(--ar-surface);
-    stroke-width: var(--ar-hairline);
     cursor: pointer;
+    stroke-width: var(--ar-hairline);
+    r: calc(var(--ar-hive-r) / var(--ar-hive-k));
   }
-  .ar-hive-dot[data-dim] {
+  /* Outline marks (a ring, a dashed ring) never shrink below the size at which a ring and
+     its dashes still read as one, however crowded the axis. */
+  .ar-hive-dot:is([data-mark='ring'], [data-mark='dashed']) {
+    r: calc(max(var(--ar-hive-r), var(--ar-hive-ring-min)) / var(--ar-hive-k));
+  }
+  .ar-hive-dot[data-mark='solid'] {
+    fill: var(--ar-ok);
+    stroke: var(--ar-surface);
+  }
+  .ar-hive-dot[data-mark='ring'] {
+    fill: var(--ar-surface);
+    stroke: var(--ar-accent);
+    stroke-width: var(--ar-rule);
+  }
+  .ar-hive-dot[data-mark='dashed'] {
+    fill: var(--ar-surface);
+    stroke: var(--ar-warn);
+    stroke-width: var(--ar-rule);
+    stroke-dasharray: var(--ar-rule) var(--ar-hairline);
+  }
+  .ar-hive-dot[data-mark='struck'] {
+    fill: var(--ar-danger);
     fill-opacity: var(--ar-opacity-dim);
+    stroke: var(--ar-danger);
   }
-  .ar-chart-body svg[data-focus] .ar-hive-dot {
-    fill-opacity: var(--ar-opacity-dim);
+  .ar-hive-dot[data-mark='square'] {
+    fill: var(--ar-faint);
+    stroke: var(--ar-surface);
   }
-  .ar-chart-body svg[data-focus] .ar-hive-dot[data-hot] {
-    fill-opacity: 1;
+  /* A selected or hovered rule (or axis) keeps its dots, links and labels at full strength;
+     everything else fades, as on the Timeline. */
+  .ar-hive-plot svg[data-focus] :is(.ar-hive-dot, .ar-hive-changed),
+  .ar-hive-plot svg[data-focus] .ar-hive-label:not([data-hot]) {
+    opacity: var(--ar-faded);
+  }
+  .ar-hive-plot svg[data-focus] .ar-hive-dot[data-hot] {
+    opacity: 1;
+  }
+  .ar-hive-dot[data-sel] {
     stroke: var(--ar-fg);
+    stroke-width: var(--ar-rule);
+  }
+
+  /* "Changed since" while As of shows an earlier day: a ring around the dot. */
+  .ar-hive-changed {
+    r: calc((var(--ar-hive-r) + var(--ar-space-1)) / var(--ar-hive-k));
+    fill: none;
+    stroke: var(--ar-chart-changed);
+    stroke-width: var(--ar-hairline);
+    pointer-events: none;
+  }
+
+  /* The keyboard cursor. */
+  .ar-hive-cursor {
+    r: calc((var(--ar-hive-r) + var(--ar-space-2)) / var(--ar-hive-k));
+    fill: none;
+    stroke: var(--ar-focus);
+    stroke-width: var(--ar-rule);
+    pointer-events: none;
   }
 }

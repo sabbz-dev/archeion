@@ -67,7 +67,7 @@
     "id": "view.hive",
     "statement": "The Hive tab draws one axis per concept and a dot per rule, ordered by first event date and coloured by status, with links that cross concepts as curves between axes; it opens fitted and centred in its column, and pans and zooms.",
     "status": "decided",
-    "code": ["src/board/views/hive.js", "src/board/views/hive.css"],
+    "code": ["src/board/views/hive.js"],
     "target": "0.1.0",
     "related": ["view.links", "view.tabs"],
     "events": [
@@ -110,7 +110,7 @@
     "id": "view.keywords",
     "statement": "The Keywords tab holds the keyword glossary, each keyword with its definition and its rules by concept, and the keyword map, which joins keywords that tag the same rules.",
     "status": "superseded",
-    "code": ["src/board/views/keywords.js", "src/model.ts"],
+    "code": ["src/board/shell.js", "src/model.ts"],
     "related": ["fmt.keywords", "view.tabs"],
     "events": [
       {
@@ -203,6 +203,7 @@
     "statement": "On Sources, the keywords listed near a keyword are plain link-style buttons, the keyword and its count, with no ring or dot.",
     "related": ["view.sources", "ds.chip"],
     "status": "decided",
+    "code": ["src/board/views/sources.js"],
     "target": "0.1.0",
     "events": [
       {
@@ -210,6 +211,12 @@
         "date": "2026-12-01",
         "ref": "adr/0008#amended-2026-12-01-the-maps-chips-and-marks-and-a-chip-that-shows-its-state",
         "why": "They pick a keyword rather than switch something on and off, so they shouldn't look like chips (question 25)."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-01",
+        "ref": "#56",
+        "why": "In force from #56: 24-pixel targets, data-tip and near keywords as links."
       }
     ]
   },
@@ -351,6 +358,7 @@
     "id": "view.page-stays",
     "statement": "The page stays one self-contained HTML file with the registry inlined, with no UI framework or chart library and colours and sizes only from tokens; the build-time model and `rules.json` don't change.",
     "status": "decided",
+    "code": ["src/build.ts"],
     "target": "0.1.0",
     "events": [
       {
@@ -358,6 +366,12 @@
         "date": "2026-11-29",
         "ref": "adr/0008#1-what-stays",
         "why": "The redesign changes the page, not what it's built from or how it ships."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#30",
+        "why": "In force from #30, the redesign's foundation: the theme file, the new shell and the Board."
       }
     ]
   },
@@ -385,6 +399,7 @@
     "id": "view.top-bar",
     "statement": "The top bar has two rows: Archeion's mark and the page's name, \"<project> Archeion\" with both words bold and \"Archeion\" muted, the search, centred in a three-column grid, and the theme controls, then the tabs with As of at the right; search is always visible, at phone width the name has a line of its own, and the filters open from a button there.",
     "status": "decided",
+    "code": ["src/board/shell.js"],
     "target": "0.1.0",
     "events": [
       {
@@ -413,6 +428,12 @@
         "ref": "adr/0008#amended-2026-12-01-bigger-targets-one-tooltip-for-controls-and-archeions-own-look",
         "why": "The name reads as the project's page in Archeion, with Archeion's mark beside it (questions 39 to 43).",
         "prev": "The top bar has two rows: the page's name, \"<project> Archeion\", the search, centred in a three-column grid, and the theme controls, then the tabs with As of at the right; search is always visible, at phone width the name has a line of its own, and the filters open from a button there."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-01",
+        "ref": "#57",
+        "why": "In force from #57: the archeion and neutral looks, the mark and the two-word name."
       }
     ]
   },
@@ -421,6 +442,7 @@
     "statement": "Archeion's mark sits before the page's name at every width, its brackets in the text colour and its tablets in the accent, linking to Archeion's repository in a new tab as \"Built with Archeion\"; `\"mark\": false` in `archeion.json` hides it.",
     "related": ["view.top-bar", "cmd.config"],
     "status": "decided",
+    "code": ["src/board/shell.js"],
     "target": "0.1.0",
     "events": [
       {
@@ -428,6 +450,12 @@
         "date": "2026-12-01",
         "ref": "adr/0008#amended-2026-12-01-bigger-targets-one-tooltip-for-controls-and-archeions-own-look",
         "why": "The default look carries Archeion's identity, and a repo can drop it (questions 39 to 41)."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-01",
+        "ref": "#57",
+        "why": "In force from #57: the archeion and neutral looks, the mark and the two-word name."
       }
     ]
   },
@@ -435,6 +463,7 @@
     "id": "view.drawer",
     "statement": "Filters sit in a drawer on the left that minimises to a rail showing how many filter items are active: the total of the drawer's section badges, each status turned on, each concept chosen, a keyword and a Health check.",
     "status": "decided",
+    "code": ["src/board/shell.js"],
     "target": "0.1.0",
     "events": [
       {
@@ -449,6 +478,12 @@
         "ref": "adr/0008#amended-2026-11-30-the-filter-drawer",
         "why": "The rail ignored the default statuses, so it disagreed with the drawer's own badges; one count for both can't drift.",
         "prev": "Filters sit in a drawer on the left that minimises to a rail showing how many filters are active: one per chosen concept, one for a keyword, and one when the status set isn't the default."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-30",
+        "ref": "#41",
+        "why": "In force from #41, the Board, drawer and rule panel round."
       }
     ]
   },
@@ -456,6 +491,7 @@
     "id": "view.status-filter",
     "statement": "The default status set is active, decided and proposed, and a hidden status is filtered out rather than shown dimmed.",
     "status": "decided",
+    "code": ["src/board/shell.js"],
     "target": "0.1.0",
     "events": [
       {
@@ -463,6 +499,12 @@
         "date": "2026-11-29",
         "ref": "adr/0008#4-the-filter-drawer",
         "why": "Dimmed rules still cost the reader attention; hidden ones don't."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#30",
+        "why": "In force from #30, the redesign's foundation: the theme file, the new shell and the Board."
       }
     ]
   },
@@ -470,6 +512,7 @@
     "id": "view.keywords-facet",
     "statement": "Keywords are a facet in the filter drawer, with their definitions and a find box, listing only keywords that tag a visible rule; choosing one narrows every tab.",
     "status": "decided",
+    "code": ["src/board/shell.js"],
     "target": "0.1.0",
     "events": [
       {
@@ -477,6 +520,12 @@
         "date": "2026-11-29",
         "ref": "adr/0008#4-the-filter-drawer",
         "why": "A keyword is a way to narrow what any tab shows, not a view of its own."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#30",
+        "why": "In force from #30, the redesign's foundation: the theme file, the new shell and the Board."
       }
     ]
   },
@@ -484,6 +533,7 @@
     "id": "view.panel",
     "statement": "Choosing a rule on any tab opens it in one panel on the right, beside the main column on a wide screen and over the page below 1180 pixels; Escape closes it, and every rule has a link of its own.",
     "status": "decided",
+    "code": ["src/board/shell.js"],
     "target": "0.1.0",
     "events": [
       {
@@ -491,6 +541,12 @@
         "date": "2026-11-29",
         "ref": "adr/0008#5-the-rule-panel",
         "why": "The selected rule follows the reader from tab to tab without losing their place."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#30",
+        "why": "In force from #30, the redesign's foundation: the theme file, the new shell and the Board."
       }
     ]
   },
@@ -498,6 +554,7 @@
     "id": "view.panel-sections",
     "statement": "The rule panel shows the rule's facts in a card of their own, then, in order: History (each event with the Timeline's mark for its type, its why and source, and the wording before each amendment, then \"Show in timeline\"), Related, Connected (by link kind, at most 24 per kind), Keywords and Sources.",
     "status": "decided",
+    "code": ["src/board/shell.js"],
     "target": "0.1.0",
     "events": [
       {
@@ -512,6 +569,12 @@
         "ref": "adr/0008#amended-2026-11-30-the-rule-panel-and-the-timeline",
         "why": "The facts ran into the statement and the History; the History's marks now match the Timeline's, so one event looks the same wherever it's shown.",
         "prev": "The rule panel shows, in order: History (each event with its why and source, and the wording before each amendment), Related, Connected (by link kind, at most 24 per kind), Keywords and Sources."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-30",
+        "ref": "#41",
+        "why": "In force from #41, the Board, drawer and rule panel round."
       }
     ]
   },
@@ -519,6 +582,7 @@
     "id": "view.panel-sources",
     "statement": "The rule panel's Sources section lists the ADR sections the rule was decided in, its `code` paths, and the health checks that name it, or \"no warnings\".",
     "status": "decided",
+    "code": ["src/board/shell.js"],
     "target": "0.1.0",
     "events": [
       {
@@ -526,6 +590,12 @@
         "date": "2026-11-29",
         "ref": "adr/0008#5-the-rule-panel",
         "why": "Where a fact comes from and lives is read per rule, so it moves from its own tab into the panel."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#38",
+        "why": "In force from #38, which added the Sources tab and Health in the drawer."
       }
     ]
   },
@@ -533,6 +603,7 @@
     "id": "view.board",
     "statement": "The Board shows concepts as collapsible columns, every one collapsed at first and the open ones remembered where the browser allows, laid out as masonry in columns at least 22rem wide; rules are cards, each with its status, its values as code and a \"changed since\" mark.",
     "status": "decided",
+    "code": ["src/board/views/board.js"],
     "target": "0.1.0",
     "events": [
       {
@@ -554,6 +625,12 @@
         "ref": "adr/0008#amended-2026-11-30-the-boards-headers-and-layout",
         "why": "Opened all at once the Board was a wall of cards; collapsed, a first visit shows the whole registry at a glance.",
         "prev": "The Board shows concepts as collapsible columns, remembered where the browser allows, and rules as cards, each card with its status, its values as code and a \"changed since\" mark."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-30",
+        "ref": "#41",
+        "why": "In force from #41, the Board, drawer and rule panel round."
       }
     ]
   },
@@ -568,6 +645,12 @@
         "date": "2026-11-29",
         "ref": "adr/0008#6-board",
         "why": "Colour alone fails readers who can't tell the colours apart, and fails in print."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#30",
+        "why": "In force from #30, the redesign's foundation: the theme file, the new shell and the Board."
       }
     ]
   },
@@ -575,6 +658,7 @@
     "id": "view.agenda",
     "statement": "The Agenda lists the events in the range newest first, grouped by day or by the first release dated on or after them, in a list that fills its column; grouped by release it lists only the releases in the range, and a release that straddles the start shows only its events in the range, marked \"partly in range\"; a row marks its event type with the Timeline's mark.",
     "status": "decided",
+    "code": ["src/board/views/agenda.js"],
     "target": "0.1.0",
     "events": [
       {
@@ -603,6 +687,12 @@
         "ref": "adr/0008#amended-2026-11-30-the-agendas-groups-pages-and-pagers",
         "why": "Pages a reader can name replace 200 events and \"Show more\", in a list as wide as the Board.",
         "prev": "The Agenda lists the events in the range newest first, grouped by day or by the first release dated on or after them, 200 to a page; grouped by release it lists only the releases in the range, and a release that straddles the start shows only its events in the range, marked \"partly in range\"."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-30",
+        "ref": "#47",
+        "why": "In force from #47, the Agenda's pass: pages, groups and one control size."
       }
     ]
   },
@@ -611,6 +701,7 @@
     "statement": "Each Agenda day or release is an accordion with the Board's header (the chevron, the title, its events counted by type with the Timeline's marks and a count badge), all collapsed at first and remembered for each grouping when the browser allows; \"Expand all\" opens the groups on the page shown and \"Collapse all\" closes every group.",
     "related": ["view.agenda", "view.board-headers"],
     "status": "decided",
+    "code": ["src/board/views/agenda.js"],
     "target": "0.1.0",
     "events": [
       {
@@ -618,6 +709,12 @@
         "date": "2026-11-30",
         "ref": "adr/0008#amended-2026-11-30-the-agendas-groups-pages-and-pagers",
         "why": "A month or a release reads at a glance, and a reader opens only what they need."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-30",
+        "ref": "#47",
+        "why": "In force from #47, the Agenda's pass: pages, groups and one control size."
       }
     ]
   },
@@ -626,6 +723,7 @@
     "statement": "By day an Agenda page is one calendar month with events, so at most 31 days; by release it holds at most 31 releases and is labelled by their span, its number in the tooltip. The newest page shows first and stays while it exists, and a pager in the column's heading steps to older pages with ‹ and newer ones with ›.",
     "related": ["view.agenda"],
     "status": "decided",
+    "code": ["src/board/views/agenda.js"],
     "target": "0.1.0",
     "events": [
       {
@@ -633,6 +731,12 @@
         "date": "2026-11-30",
         "ref": "adr/0008#amended-2026-11-30-the-agendas-groups-pages-and-pagers",
         "why": "A page a reader can name, and never more than 31 groups, however long the history."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-30",
+        "ref": "#47",
+        "why": "In force from #47, the Agenda's pass: pages, groups and one control size."
       }
     ]
   },
@@ -641,6 +745,7 @@
     "statement": "`,` steps the Agenda to its older page and `.` to its newer one, and `j` and `k` step through the rules of the events shown, the current page of each open group, without opening a group or changing a page.",
     "related": ["view.keys", "view.agenda-pages"],
     "status": "decided",
+    "code": ["src/board/views/agenda.js"],
     "target": "0.1.0",
     "events": [
       {
@@ -648,6 +753,12 @@
         "date": "2026-11-30",
         "ref": "adr/0008#amended-2026-11-30-the-agendas-groups-pages-and-pagers",
         "why": "`[` and `]` belong to As of, so the pages take the keys beside them."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-30",
+        "ref": "#47",
+        "why": "In force from #47, the Agenda's pass: pages, groups and one control size."
       }
     ]
   },
@@ -656,6 +767,7 @@
     "statement": "An open Agenda group with more than 10 events shows them a page at a time, with a pager under them: numbered pages, always in 9 slots of one width (5 below 760 pixels) so the pager never changes width, then the page size, the span such as \"1–25 of 844\", and ‹ and ›; a group with one page has no numbers and no steps, and a group's page is kept in memory only.",
     "related": ["view.agenda-pages", "ds.pager"],
     "status": "decided",
+    "code": ["src/board/views/agenda.js"],
     "target": "0.1.0",
     "events": [
       {
@@ -663,6 +775,12 @@
         "date": "2026-11-30",
         "ref": "adr/0008#amended-2026-11-30-the-agendas-groups-pages-and-pagers",
         "why": "One release can hold hundreds of events; a fixed pager keeps its controls under the pointer."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-30",
+        "ref": "#47",
+        "why": "In force from #47, the Agenda's pass: pages, groups and one control size."
       }
     ]
   },
@@ -671,6 +789,7 @@
     "statement": "The Agenda's page size is 10, 25, 50 or 100 events, 25 by default, one for the whole Agenda and remembered when the browser allows; changing it takes each group to the page that holds the first event it was showing.",
     "related": ["view.agenda-group-pages"],
     "status": "decided",
+    "code": ["src/board/views/agenda.js"],
     "target": "0.1.0",
     "events": [
       {
@@ -678,6 +797,12 @@
         "date": "2026-11-30",
         "ref": "adr/0008#amended-2026-11-30-the-agendas-groups-pages-and-pagers",
         "why": "Readers scan or read; the size is theirs, and changing it keeps their place."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-30",
+        "ref": "#47",
+        "why": "In force from #47, the Agenda's pass: pages, groups and one control size."
       }
     ]
   },
@@ -685,6 +810,7 @@
     "id": "view.map",
     "statement": "The Map draws every rule as a point and each concept as a region placed near the concepts it links to most, with its most connected rules at its centre, laid out once from every rule so filters never move a point; it draws each link in its kind's colour, pans and zooms with the controls the Hive shares, fits every point at every width, goes to a region by name, arrow keys move to the nearest rule, a click on a point opens its rule, and a selection fades the rest to `--ar-faded`.",
     "status": "decided",
+    "code": ["src/board/views/map.js"],
     "target": "0.1.0",
     "events": [
       {
@@ -713,6 +839,12 @@
         "ref": "adr/0008#amended-2026-12-01-the-maps-chips-and-marks-and-a-chip-that-shows-its-state",
         "why": "The Map's links take their kind's colour so its chips are its legend, and its fade matches the Hive's and the Timeline's.",
         "prev": "The Map draws every rule as a point and each concept as a region placed near the concepts it links to most, with its most connected rules at its centre, laid out once from every rule so filters never move a point; it pans and zooms with the controls the Hive shares, goes to a region by name, arrow keys move to the nearest rule, and a click on a point opens its rule."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-01",
+        "ref": "#52",
+        "why": "In force from #52, the Map's pass: chips that show their state and marks that grow with the zoom."
       }
     ]
   },
@@ -720,6 +852,7 @@
     "id": "view.link-defaults",
     "statement": "The Hive starts with `related`, same-ADR-section and shared-symbol links on and shared-`code` links off, remembered under a new key; the Map starts with `related` and same-ADR-section links on; the reader turns each kind on and off.",
     "status": "decided",
+    "code": ["src/board/views/hive.js", "src/board/views/map.js"],
     "target": "0.1.0",
     "events": [
       {
@@ -734,6 +867,12 @@
         "ref": "adr/0008#amended-2026-11-29-link-kinds-as-ofs-changes-and-the-theme-dialog",
         "why": "In isoloop every `related` link stays inside one concept, so the Hive drew only 39 links.",
         "prev": "Hive and Map start with `related` and same-ADR-section links on, and shared-symbol and shared-code links off; the reader turns each kind on and off."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#39",
+        "why": "In force from #39: Geist, the Theme dialog, What changed and the Hive's symbol links."
       }
     ]
   },
@@ -761,6 +900,7 @@
     "id": "view.keys",
     "statement": "Keys: `1` to `6` choose a tab, `/` searches, `j` and `k` step through rules, `f` opens or minimises the drawer, `t` switches a chart to its table, Escape closes the panel and `?` lists every key; a tab names its key in its tooltip and `aria-keyshortcuts`, with no hint drawn beside its label.",
     "status": "decided",
+    "code": ["src/board/shell.js"],
     "target": "0.1.0",
     "events": [
       {
@@ -782,6 +922,12 @@
         "ref": "adr/0008#amended-2026-11-30-the-top-bars-name-tabs-and-as-of-row",
         "why": "On this page a number beside a label reads as a count.",
         "prev": "Keys: `1` to `6` choose a tab, `/` searches, `j` and `k` step through rules, `f` opens or minimises the drawer, `t` switches a chart to its table, Escape closes the panel and `?` lists every key."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-01",
+        "ref": "#54",
+        "why": "In force from #54, the Timeline's pass, tab groups and one shared tooltip."
       }
     ]
   },
@@ -796,6 +942,12 @@
         "date": "2026-11-29",
         "ref": "adr/0008#13-keyboard-and-tables",
         "why": "A chart a screen reader or keyboard can't use hides the registry from some readers; this was planned for 0.4.0 and comes in now."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#33",
+        "why": "In force from #33, the redesign's Map, the last of the three charts with a keyboard path and a table."
       }
     ]
   },
@@ -803,6 +955,7 @@
     "id": "view.breakpoints",
     "statement": "Below 1180 pixels the rule panel covers the page, and below 760 pixels the drawer opens over the page behind a scrim.",
     "status": "decided",
+    "code": ["src/board/shell.css"],
     "target": "0.1.0",
     "events": [
       {
@@ -810,6 +963,12 @@
         "date": "2026-11-29",
         "ref": "adr/0008#14-narrow-screens-and-size",
         "why": "The widths where the prototype stopped fitting side by side."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#30",
+        "why": "In force from #30, the redesign's foundation: the theme file, the new shell and the Board."
       }
     ]
   },
@@ -831,6 +990,12 @@
         "ref": "adr/0008#amended-2026-11-30-supported-widths-and-testing-at-scale",
         "why": "AA is made precise: the layout's floor is 400 pixels, not WCAG 1.4.10's 320.",
         "prev": "The page stays responsive at 2,000 rules, and its colours meet WCAG AA in every theme and mode Archeion ships."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-01",
+        "ref": "#57",
+        "why": "In force from #57: the archeion and neutral looks, the mark and the two-word name."
       }
     ]
   },
@@ -839,6 +1004,7 @@
     "statement": "The page has three tiers of width: from 1180 pixels, the designed layout, polished; from 760 to 1180, fully usable with nothing hidden; below 760, down to a floor of 400 pixels, it reads and works, with no sideways scroll and every function reachable, while toolbars may wrap and a graph may fall back to its table.",
     "related": ["view.breakpoints", "view.scale"],
     "status": "decided",
+    "code": ["src/smoke.ts"],
     "target": "0.1.0",
     "events": [
       {
@@ -846,6 +1012,12 @@
         "date": "2026-11-30",
         "ref": "adr/0008#amended-2026-11-30-supported-widths-and-testing-at-scale",
         "why": "Most readers sit at a desk; a linked rule opened on a phone, and a zoomed desktop, must still work."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-30",
+        "ref": "#49",
+        "why": "In force from #49, which added the 2,000-rule fixture and smoke at 1280, 1024 and 400."
       }
     ]
   },
@@ -854,6 +1026,7 @@
     "statement": "The smoke test also runs, at 1280 and 400 pixels in one colour mode, on a large repo that `pnpm fixture:large <dir>` generates when it runs: about 2,000 rules, at least 33 releases, one release with about 900 events, and at least 3 months, one with an event on every day; the demo fixture stays small and written by hand.",
     "related": ["view.scale", "ds.tests"],
     "status": "decided",
+    "code": ["src/fixture.ts", "src/smoke.ts"],
     "target": "0.1.0",
     "events": [
       {
@@ -861,6 +1034,12 @@
         "date": "2026-11-30",
         "ref": "adr/0008#amended-2026-11-30-supported-widths-and-testing-at-scale",
         "why": "The demo fixture is too small to show paging, crowding or slowness; fixed numbers keep the runs comparable."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-30",
+        "ref": "#49",
+        "why": "In force from #49, which added the 2,000-rule fixture and smoke at 1280, 1024 and 400."
       }
     ]
   },
@@ -868,6 +1047,7 @@
     "id": "view.theme-dialog",
     "statement": "The page has a read-only theme dialog, opened from the top bar, that names the look in use (Archeion, Neutral or Custom) and lists each brand token with its value and source (`archeion`, `neutral`, `theme.json` or `derived`), the dark colours, the names of token overrides, and the contrast results in each mode.",
     "status": "decided",
+    "code": ["src/board/shell.js"],
     "target": "0.1.0",
     "events": [
       {
@@ -889,6 +1069,12 @@
         "ref": "adr/0008#amended-2026-12-01-bigger-targets-one-tooltip-for-controls-and-archeions-own-look",
         "why": "With two built-in looks and a custom one, the dialog says which one the page shows (question 48).",
         "prev": "The page has a read-only theme dialog, opened from the top bar, that lists each brand token with its value and source, the dark colours as derived or set, the names of token overrides, and the contrast results in each mode."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-01",
+        "ref": "#57",
+        "why": "In force from #57: the archeion and neutral looks, the mark and the two-word name."
       }
     ]
   },
@@ -896,6 +1082,7 @@
     "id": "view.six-tabs",
     "statement": "The page has six tabs, routed by the URL's hash, in groups by what they show: Board │ Agenda, Timeline │ Hive, Map │ Sources; one tab fills the main column at a time.",
     "values": ["6 tabs"],
+    "code": ["src/board/shell.js"],
     "related": ["view.modules", "view.sources-tab"],
     "status": "decided",
     "target": "0.1.0",
@@ -912,6 +1099,12 @@
         "ref": "adr/0008#amended-2026-12-01-the-timelines-marks-and-rows-tabs-in-groups-and-one-tooltip",
         "why": "Tabs that answer related questions sit together: time (Agenda, Timeline) and links (Hive, Map) (question 30).",
         "prev": "The page has six tabs, routed by the URL's hash: Board, Agenda, Hive, Map, Timeline and Sources, and one tab fills the main column at a time."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-01",
+        "ref": "#54",
+        "why": "In force from #54, the Timeline's pass, tab groups and one shared tooltip."
       }
     ]
   },
@@ -920,6 +1113,7 @@
     "statement": "The Sources tab holds the views of the whole registry, switched in its heading: Keywords, the keyword map; ADRs, a Sankey of the rules each ADR gives each concept; and Code, a treemap of the cited paths; each with a table in place of the old keyword Glossary and \"Most cited\" table.",
     "related": ["view.six-tabs", "view.panel-sources"],
     "status": "decided",
+    "code": ["src/board/views/sources.js"],
     "target": "0.1.0",
     "events": [
       {
@@ -927,6 +1121,12 @@
         "date": "2026-11-29",
         "ref": "adr/0008#amended-2026-11-29-a-sixth-tab-and-health-as-a-filter",
         "why": "The panel answers where one rule comes from; this tab answers it for the registry."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#38",
+        "why": "In force from #38, which added the Sources tab and Health in the drawer."
       }
     ]
   },
@@ -935,6 +1135,7 @@
     "statement": "Health is a section of the filter drawer that lists each health check with its count; a check that names rules filters every tab to them, one check at a time, and a check that names ADR files or concepts opens a list.",
     "related": ["view.drawer"],
     "status": "decided",
+    "code": ["src/board/shell.js"],
     "target": "0.1.0",
     "events": [
       {
@@ -942,6 +1143,12 @@
         "date": "2026-11-29",
         "ref": "adr/0008#amended-2026-11-29-a-sixth-tab-and-health-as-a-filter",
         "why": "Gaps such as rules without keywords are seen best on the Board or the Map, so Health filters rather than lists."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#38",
+        "why": "In force from #38, which added the Sources tab and Health in the drawer."
       }
     ]
   },
@@ -970,6 +1177,7 @@
     "id": "view.search",
     "statement": "Search matches the statement, id, knob, `code`, errors, aliases, symbols, event refs and whys, and keyword labels, and every word must match.",
     "status": "decided",
+    "code": ["src/board/shell.js"],
     "target": "0.1.0",
     "events": [
       {
@@ -977,6 +1185,12 @@
         "date": "2026-11-29",
         "ref": "adr/0008#clarified-2026-11-29-the-shell-search-and-the-board-as-built",
         "why": "One search box replaces the old separate symbol filter."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#30",
+        "why": "In force from #30, the redesign's foundation: the theme file, the new shell and the Board."
       }
     ]
   },
@@ -999,6 +1213,12 @@
         "ref": "adr/0008#amended-2026-11-30-as-of-is-a-range",
         "why": "With a range, \"changed\" means changed within it, as What changed does; comparing with today no longer matched what the page shows.",
         "prev": "\"Changed since\" marks a rule whose status or statement differs from today."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-30",
+        "ref": "#46",
+        "why": "In force from #46, which made As of a range."
       }
     ]
   },
@@ -1007,6 +1227,7 @@
     "statement": "A Timeline cell shows at most 3 rows of marks and a 4th row \"+n\" for the rest, its marks `--ar-timeline-mark-gap` apart both ways; each mark opens its own rule, and a selected rule's marks stay at full strength while the others fade.",
     "related": ["view.timeline"],
     "status": "decided",
+    "code": ["src/board/views/timeline.js"],
     "target": "0.1.0",
     "events": [
       {
@@ -1021,6 +1242,12 @@
         "ref": "adr/0008#amended-2026-12-01-the-timelines-marks-and-rows-tabs-in-groups-and-one-tooltip",
         "why": "Marks packed edge to edge were hard to tell apart (question 31).",
         "prev": "A Timeline cell shows at most 3 rows of marks and a 4th row \"+n\" for the rest; each mark opens its own rule, and a selected rule's marks stay at full strength while the others fade."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-01",
+        "ref": "#54",
+        "why": "In force from #54, the Timeline's pass, tab groups and one shared tooltip."
       }
     ]
   },
@@ -1029,6 +1256,7 @@
     "statement": "A Timeline mark is a 14-pixel square (`--ar-timeline-mark`) holding a 12-pixel event icon (`--ar-timeline-icon`); icons elsewhere keep `--ar-marker`.",
     "related": ["view.timeline", "view.timeline-cells"],
     "status": "decided",
+    "code": ["src/board/views/timeline.css", "src/board/ds/tokens.css"],
     "target": "0.1.0",
     "events": [
       {
@@ -1036,6 +1264,12 @@
         "date": "2026-12-01",
         "ref": "adr/0008#amended-2026-12-01-the-timelines-marks-and-rows-tabs-in-groups-and-one-tooltip",
         "why": "The marks read small next to the rest of the page (question 29)."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-01",
+        "ref": "#54",
+        "why": "In force from #54, the Timeline's pass, tab groups and one shared tooltip."
       }
     ]
   },
@@ -1044,6 +1278,7 @@
     "statement": "Each Timeline row is boxed: a divider runs under its name in the pinned label column as well as under its lanes, the first row has one above it too, and the row under the pointer is lit across, name and lanes.",
     "related": ["view.timeline", "view.timeline-band"],
     "status": "decided",
+    "code": ["src/board/views/timeline.css"],
     "target": "0.1.0",
     "events": [
       {
@@ -1051,6 +1286,12 @@
         "date": "2026-12-01",
         "ref": "adr/0008#amended-2026-12-01-the-timelines-marks-and-rows-tabs-in-groups-and-one-tooltip",
         "why": "Without lines in the label column a row was hard to follow from its name to its marks."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-01",
+        "ref": "#54",
+        "why": "In force from #54, the Timeline's pass, tab groups and one shared tooltip."
       }
     ]
   },
@@ -1059,6 +1300,7 @@
     "statement": "A Board concept's header shows its shown rules by status, each status's mark and count for the statuses present, then its total as a count badge, with a chevron that points right when closed and down when open.",
     "related": ["view.board", "ds.count-pill", "ds.disclosure"],
     "status": "decided",
+    "code": ["src/board/views/board.js"],
     "target": "0.1.0",
     "events": [
       {
@@ -1066,6 +1308,12 @@
         "date": "2026-11-30",
         "ref": "adr/0008#amended-2026-11-30-the-boards-headers-and-layout",
         "why": "A collapsed concept still tells the reader what's in it, and the total stands out from the breakdown."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-30",
+        "ref": "#41",
+        "why": "In force from #41, the Board, drawer and rule panel round."
       }
     ]
   },
@@ -1074,6 +1322,7 @@
     "statement": "The drawer's sections are accordions with the Board's header and a badge of each section's active filters, hidden at 0; Status and Concepts start open, Keywords and Health closed, and each section's state is remembered where the browser allows.",
     "related": ["view.drawer", "view.board-headers"],
     "status": "decided",
+    "code": ["src/board/shell.js"],
     "target": "0.1.0",
     "events": [
       {
@@ -1081,6 +1330,12 @@
         "date": "2026-11-30",
         "ref": "adr/0008#amended-2026-11-30-the-filter-drawer",
         "why": "The sections used most stay open, the long ones fold away, and each says how much it filters while folded."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-30",
+        "ref": "#41",
+        "why": "In force from #41, the Board, drawer and rule panel round."
       }
     ]
   },
@@ -1089,6 +1344,7 @@
     "statement": "A concept's count in the drawer is the number of rules choosing it would show, given every other filter, the search and the As of range, and a status's count is the same given the other filters; a concept no rule would match stays listed, faded.",
     "related": ["view.drawer", "view.status-filter"],
     "status": "decided",
+    "code": ["src/board/shell.js"],
     "target": "0.1.0",
     "events": [
       {
@@ -1103,6 +1359,12 @@
         "ref": "adr/0008#amended-2026-11-30-as-of-is-a-range",
         "why": "As of is a range now; the counts follow it as they followed the single day.",
         "prev": "A concept's count in the drawer is the number of rules choosing it would show, given every other filter, the search and As of, and a status's count is the same given the other filters; a concept no rule would match stays listed, faded."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-30",
+        "ref": "#41",
+        "why": "In force from #41, the Board, drawer and rule panel round."
       }
     ]
   },
@@ -1111,6 +1373,7 @@
     "statement": "\"Show in timeline\", under the last event in the rule panel, opens the Timeline grid in Events mode with the rule selected and the panel kept on it; it keeps the As of range when the rule has an event in it, and otherwise widens the range just enough to take in the rule's events, to whole buckets, never back to the default; it scrolls every event into view, or the most recent when they don't fit.",
     "related": ["view.panel-sections", "view.timeline"],
     "status": "decided",
+    "code": ["src/board/shell.js"],
     "target": "0.1.0",
     "events": [
       {
@@ -1125,6 +1388,12 @@
         "ref": "adr/0008#amended-2026-11-30-as-of-is-a-range",
         "why": "The Timeline's range is the page's range now; showing one rule shouldn't throw away the span the reader chose.",
         "prev": "\"Show in timeline\", under the last event in the rule panel, opens the Timeline grid in Events mode with the rule selected and the panel kept on it, switches the range to All when it shows none of the rule's events, and scrolls every event into view, or the most recent when they don't fit."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-30",
+        "ref": "#41",
+        "why": "In force from #41, the Board, drawer and rule panel round."
       }
     ]
   },
@@ -1133,6 +1402,7 @@
     "statement": "While a rule is selected on the Timeline, its concept's row carries a faint band of the accent, and the row's day dividers take the same tint so they keep their contrast.",
     "related": ["view.timeline-cells"],
     "status": "decided",
+    "code": ["src/board/views/timeline.css"],
     "target": "0.1.0",
     "events": [
       {
@@ -1140,6 +1410,12 @@
         "date": "2026-11-30",
         "ref": "adr/0008#amended-2026-11-30-the-rule-panel-and-the-timeline",
         "why": "With the other marks faded, the band shows at a glance which row the selected rule lives in."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-30",
+        "ref": "#41",
+        "why": "In force from #41, the Board, drawer and rule panel round."
       }
     ]
   },
@@ -1148,6 +1424,7 @@
     "statement": "The shell fills the window and only its panes scroll; each pane is the containing block of anything placed absolutely inside it, and the smoke test checks that the page itself never scrolls.",
     "related": ["view.page-stays"],
     "status": "decided",
+    "code": ["src/board/shell.css"],
     "target": "0.1.0",
     "events": [
       {
@@ -1155,6 +1432,12 @@
         "date": "2026-11-30",
         "ref": "adr/0008#clarified-2026-11-30-the-page-never-scrolls-as-a-whole",
         "why": "Labels placed against the page made a long open Board scroll the whole shell away; the shell was always meant to fill the window."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-30",
+        "ref": "#41",
+        "why": "In force from #41, the Board, drawer and rule panel round."
       }
     ]
   },
@@ -1163,6 +1446,7 @@
     "statement": "The tabs have no side padding and a gap between them, on a strip with square corners so the selected tab's underline isn't clipped; on a phone they sit on a rule of their own.",
     "related": ["view.top-bar"],
     "status": "decided",
+    "code": ["src/board/shell.css"],
     "target": "0.1.0",
     "events": [
       {
@@ -1170,6 +1454,12 @@
         "date": "2026-11-30",
         "ref": "adr/0008#amended-2026-11-30-the-top-bars-name-tabs-and-as-of-row",
         "why": "The strip's rounded corners cut the first and last tabs' underlines, and on a phone the underline touched the As of row."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-30",
+        "ref": "#43",
+        "why": "In force from #43, the page's frame: the project's name, tab keys and the tab strip."
       }
     ]
   },
@@ -1178,6 +1468,7 @@
     "statement": "The tabs come in groups, Board │ Agenda, Timeline │ Hive, Map │ Sources, with a divider before each group after the first and no group labels; the keys follow the order, Board 1, Agenda 2, Timeline 3, Hive 4, Map 5, Sources 6, and a tab's URL is still its name.",
     "related": ["view.six-tabs", "view.tab-strip", "view.keys", "ds.tab-divider"],
     "status": "decided",
+    "code": ["src/board/shell.js", "src/board/ds/components.js"],
     "target": "0.1.0",
     "events": [
       {
@@ -1185,6 +1476,12 @@
         "date": "2026-12-01",
         "ref": "adr/0008#amended-2026-12-01-the-timelines-marks-and-rows-tabs-in-groups-and-one-tooltip",
         "why": "Related tabs side by side, and keys that count along the strip (question 30)."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-01",
+        "ref": "#54",
+        "why": "In force from #54, the Timeline's pass, tab groups and one shared tooltip."
       }
     ]
   },
@@ -1193,6 +1490,7 @@
     "statement": "The As of row ends with the slider, its width from the window alone, and its readout right-aligned against it: \"All time\" at the default, otherwise the two dates, each \"v0.1.0 · 23 Nov\" on a release day, \"Week of 16 Nov 2026\" or \"Nov 2026\" on a whole bucket's edge, or \"17 Nov 2026\"; Reset and \"N changed\" sit to their left. Over 1180 pixels the readout gives way to the tabs, cut short with its full text in a tooltip; at 1180 pixels and below the range has a line of its own under the tabs; on a phone the slider (a fixed width) and the readout share that line, with Reset and \"N changed\" below and touch targets of at least 24 pixels.",
     "related": ["view.as-of", "view.as-of-changes"],
     "status": "decided",
+    "code": ["src/board/shell.js"],
     "target": "0.1.0",
     "events": [
       {
@@ -1207,6 +1505,12 @@
         "ref": "adr/0008#amended-2026-11-30-as-of-is-a-range",
         "why": "The readout says the range in words, so the \"As of\" label goes; Reset replaces \"Back to today\", since a range has two ends.",
         "prev": "In the As of row, \"N changed\" and \"Back to today\" sit on the left and \"As of\" and the date are right-aligned against the slider, which has a fixed width and ends the row, so it never moves; on a phone it has a fixed width of its own."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-30",
+        "ref": "#46",
+        "why": "In force from #46, which made As of a range."
       }
     ]
   },
@@ -1215,6 +1519,7 @@
     "statement": "The As of track is in buckets that follow the data's span, days up to 92 days, weeks from Monday up to two years and months beyond, each inclusive; the handles may meet but not cross, a press on the track moves the nearer handle, a handle released within half a bucket of a release tick snaps to the release's date, the other handle fades while one is dragged, and a faint histogram under the track shows the events per bucket.",
     "related": ["view.as-of", "view.as-of-keys"],
     "status": "decided",
+    "code": ["src/board/ds/range.js"],
     "target": "0.1.0",
     "events": [
       {
@@ -1222,6 +1527,12 @@
         "date": "2026-11-30",
         "ref": "adr/0008#amended-2026-11-30-as-of-is-a-range",
         "why": "Buckets keep a long registry and a short one equally easy to drag, and releases are the dates readers most often want."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-30",
+        "ref": "#46",
+        "why": "In force from #46, which made As of a range."
       }
     ]
   },
@@ -1230,6 +1541,7 @@
     "statement": "Each As of handle is a slider of its own, named by its `aria-valuetext` such as \"Start, 17 Nov 2026\"; the arrow keys move it one bucket, Shift with an arrow to the next release tick, Home and End to the earliest and the latest date, and `[` and `]` step the end handle one bucket; the start handle has no shortcut.",
     "related": ["view.as-of-range", "view.keys"],
     "status": "decided",
+    "code": ["src/board/ds/range.js"],
     "target": "0.1.0",
     "events": [
       {
@@ -1237,6 +1549,12 @@
         "date": "2026-11-30",
         "ref": "adr/0008#amended-2026-11-30-as-of-is-a-range",
         "why": "Both ends of the range are reachable and named for the keyboard and screen readers."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-30",
+        "ref": "#46",
+        "why": "In force from #46, which made As of a range."
       }
     ]
   },
@@ -1245,6 +1563,7 @@
     "statement": "The range lives in the URL as `?from=YYYY-MM-DD&to=YYYY-MM-DD`, each left out at its default, not in the browser's storage; a dated `to` stays fixed, and without one the end is the latest event.",
     "related": ["view.as-of"],
     "status": "decided",
+    "code": ["src/board/shell.js"],
     "target": "0.1.0",
     "events": [
       {
@@ -1252,6 +1571,12 @@
         "date": "2026-11-30",
         "ref": "adr/0008#amended-2026-11-30-as-of-is-a-range",
         "why": "A link to a range shows the reader the same span, and an untouched page has a clean URL."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-30",
+        "ref": "#46",
+        "why": "In force from #46, which made As of a range."
       }
     ]
   },
@@ -1260,6 +1585,7 @@
     "statement": "The range hides rules as a filter does: the Board, Hive, Map and Sources show the rules as they stood at the end date with at least one event in the range, links join only rules both shown, and the drawer's shown count, the column summaries and the facet counts follow it, but it isn't counted in the filter badges or on the rail, and \"Clear every filter\" leaves it alone.",
     "related": ["view.as-of", "view.drawer", "view.facet-counts"],
     "status": "decided",
+    "code": ["src/board/shell.js"],
     "target": "0.1.0",
     "events": [
       {
@@ -1267,6 +1593,12 @@
         "date": "2026-11-30",
         "ref": "adr/0008#amended-2026-11-30-as-of-is-a-range",
         "why": "A range of one week shows what that week touched; it has its own Reset, so the filter count stays about the filters."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-30",
+        "ref": "#46",
+        "why": "In force from #46, which made As of a range."
       }
     ]
   },
@@ -1275,6 +1607,7 @@
     "statement": "A column's summary names the range when it isn't the default, such as \"38 rules with events 17–23 Nov · 12 concepts\", and a range with no events shows each tab's empty state, \"Nothing happened between 17 and 18 Nov\", with a Reset link.",
     "related": ["view.range-scope"],
     "status": "decided",
+    "code": ["src/board/shell.js"],
     "target": "0.1.0",
     "events": [
       {
@@ -1282,6 +1615,12 @@
         "date": "2026-11-30",
         "ref": "adr/0008#amended-2026-11-30-as-of-is-a-range",
         "why": "The reader always knows the range is narrowing what they see, and how to undo it."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-30",
+        "ref": "#46",
+        "why": "In force from #46, which made As of a range."
       }
     ]
   },
@@ -1290,6 +1629,7 @@
     "statement": "\"N changed\" and its list are the net difference between the state at the start of the range and at its end, grouped as \"New in the range\", \"Ended in the range\", \"Status changed\" and \"Wording changed\"; a rule changed and changed back doesn't count, the count is hidden at the default range, and with only the end moved the start is the state at the end of the first day.",
     "related": ["view.as-of", "view.agenda"],
     "status": "decided",
+    "code": ["src/board/shell.js"],
     "target": "0.1.0",
     "events": [
       {
@@ -1297,6 +1637,12 @@
         "date": "2026-11-30",
         "ref": "adr/0008#amended-2026-11-30-as-of-is-a-range",
         "why": "What changed answers what a span changed in facts; the Agenda already lists its events."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-30",
+        "ref": "#46",
+        "why": "In force from #46, which made As of a range."
       }
     ]
   },
@@ -1305,6 +1651,7 @@
     "statement": "The rule panel's History shows every event and fades those outside the range, and a rule with no event in the range still opens, from search, `/` or a link, with \"No events in …\" and \"As it stood on …\" as one quiet line.",
     "related": ["view.panel-sections", "view.range-scope"],
     "status": "decided",
+    "code": ["src/board/shell.js"],
     "target": "0.1.0",
     "events": [
       {
@@ -1312,6 +1659,12 @@
         "date": "2026-11-30",
         "ref": "adr/0008#amended-2026-11-30-as-of-is-a-range",
         "why": "A rule's whole story stays in reach, with the range's part of it standing out."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-30",
+        "ref": "#46",
+        "why": "In force from #46, which made As of a range."
       }
     ]
   },
@@ -1320,6 +1673,7 @@
     "statement": "Search lists the rules in the range first, then, under the column heading, \"N more outside the range\", faded, at most 24 ids and then \"+n\", including rules that didn't exist yet at the end.",
     "related": ["view.search", "view.range-scope"],
     "status": "decided",
+    "code": ["src/board/shell.js"],
     "target": "0.1.0",
     "events": [
       {
@@ -1327,6 +1681,12 @@
         "date": "2026-11-30",
         "ref": "adr/0008#amended-2026-11-30-as-of-is-a-range",
         "why": "Search still finds every rule, without pretending the ones outside the range are in it."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-30",
+        "ref": "#46",
+        "why": "In force from #46, which made As of a range."
       }
     ]
   },
@@ -1335,6 +1695,7 @@
     "statement": "The Timeline's grid spans exactly the range and ends at the last event day, not the calendar date; its presets set both handles, the last 14 or 7 days with events, from the release before vX to the release after it, or all of it, the preset that matches the range shows as selected, and a range dragged by hand selects none.",
     "related": ["view.timeline", "view.as-of-range"],
     "status": "decided",
+    "code": ["src/board/views/timeline.js"],
     "target": "0.1.0",
     "events": [
       {
@@ -1342,6 +1703,12 @@
         "date": "2026-11-30",
         "ref": "adr/0008#amended-2026-11-30-as-of-is-a-range",
         "why": "The Timeline's own ranges and the page's range were two controls for one question; now the presets are shortcuts for the page's range."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-30",
+        "ref": "#46",
+        "why": "In force from #46, which made As of a range."
       }
     ]
   },
@@ -1350,6 +1717,7 @@
     "statement": "The Hive and the Map share one pan and zoom: Zoom in, Zoom out, Fit all and Centre on rule float in the plot's top-left corner (the open panel may cover them at 400 pixels); the wheel, a drag and a pinch work, `+ − 0` zoom anywhere on the tab, Centre on rule shows only while a rule on the plot is selected, a selection or the keyboard cursor pans only when its dot nears an edge, and the view lasts while the page is open, outside the URL, fitting again when the Hive's axes change.",
     "related": ["view.hive", "view.map", "ds.zoom"],
     "status": "decided",
+    "code": ["src/board/ds/zoom.js"],
     "target": "0.1.0",
     "events": [
       {
@@ -1357,6 +1725,12 @@
         "date": "2026-11-30",
         "ref": "adr/0008#amended-2026-11-30-the-hives-controls-links-and-selection",
         "why": "The maintainer asked for zoom and centring controls on the Hive; the rule panel opens on the right, so the controls go on the left."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-30",
+        "ref": "#50",
+        "why": "In force from #50, the Hive's pan and zoom, link chips and selection."
       }
     ]
   },
@@ -1365,6 +1739,7 @@
     "statement": "As the Hive zooms its lines don't thicken and its labels sit past their axis's end; a dot takes the room its slot gives it, 42% of the slot on screen, between its smallest size and a cap that rises from its full size at the fit to `--ar-zoom-mark-max` (3) times it zoomed far in (`AR.markGrow`); a dot drawn as an outline never shrinks below `--ar-hive-ring-min` and keeps its ring's width; it stays SVG, and pans and zooms at 60 frames a second on 2,000 rules.",
     "related": ["view.hive", "view.zoom"],
     "status": "decided",
+    "code": ["src/board/views/hive.js"],
     "target": "0.1.0",
     "events": [
       {
@@ -1379,6 +1754,12 @@
         "ref": "adr/0008#amended-2026-12-01-the-maps-chips-and-marks-and-a-chip-that-shows-its-state",
         "why": "Zoomed far in, a dot held at its full size read as a speck (question 26, changing question 11).",
         "prev": "As the Hive zooms its marks keep their size: lines don't thicken, labels sit past their axis's end, a dot is 42% of its slot on screen between its smallest and its full size, and a dot drawn as an outline never shrinks below `--ar-hive-ring-min`; it stays SVG, and pans and zooms at 60 frames a second on 2,000 rules."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-01",
+        "ref": "#52",
+        "why": "In force from #52, the Map's pass: chips that show their state and marks that grow with the zoom."
       }
     ]
   },
@@ -1387,6 +1768,7 @@
     "statement": "A Hive link kind's chip counts its links across concepts in view, ticked keys included, whether it's on or off; a kind with none is disabled with its 0 and a tooltip counting its links inside concepts, unless its only links across concepts come from keys too common to draw, which keeps it enabled so they can be ticked; the chips are the plot's legend.",
     "related": ["view.hive", "view.link-defaults", "ds.chip", "ds.link-contrast"],
     "status": "decided",
+    "code": ["src/board/views/hive.js"],
     "target": "0.1.0",
     "events": [
       {
@@ -1394,6 +1776,12 @@
         "date": "2026-11-30",
         "ref": "adr/0008#amended-2026-11-30-the-hives-controls-links-and-selection",
         "why": "A number beside a label reads as a count, so it must be true; a chip that can draw nothing says why rather than toggling nothing."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-30",
+        "ref": "#50",
+        "why": "In force from #50, the Hive's pan and zoom, link chips and selection."
       }
     ]
   },
@@ -1402,6 +1790,7 @@
     "statement": "The build ships each key over the link cap with its rules' ids; the Hive lists the keys still over the cap among the rules in view, biggest first, each with a checkbox and its rules and links in view, leaves out a key whose rules in view sit on one axis, and draws a ticked key's pairs across concepts in its kind's colour while that kind is on, keeping the ticks in memory only.",
     "related": ["view.link-cap", "view.link-chips", "ds.check"],
     "status": "decided",
+    "code": ["src/board/views/hive.js", "src/model.ts"],
     "target": "0.1.0",
     "events": [
       {
@@ -1409,6 +1798,12 @@
         "date": "2026-11-30",
         "ref": "adr/0008#amended-2026-11-30-the-hives-controls-links-and-selection",
         "why": "The reader decides when a broad key is worth drawing, and sees what it costs first."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-30",
+        "ref": "#50",
+        "why": "In force from #50, the Hive's pan and zoom, link chips and selection."
       }
     ]
   },
@@ -1417,6 +1812,7 @@
     "statement": "On the Hive a selected rule, its links and the rules it links to stay at full strength while every other dot, ring and axis label fades to `--ar-faded`; hovering another dot previews it and moving off returns to the selection; Escape or closing the panel clears it.",
     "related": ["view.hive", "ds.faded", "view.timeline-cells"],
     "status": "decided",
+    "code": ["src/board/views/hive.js"],
     "target": "0.1.0",
     "events": [
       {
@@ -1424,6 +1820,12 @@
         "date": "2026-11-30",
         "ref": "adr/0008#amended-2026-11-30-the-hives-controls-links-and-selection",
         "why": "A selection should keep its connections in view, as the Timeline does."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-30",
+        "ref": "#50",
+        "why": "In force from #50, the Hive's pan and zoom, link chips and selection."
       }
     ]
   },
@@ -1432,6 +1834,7 @@
     "statement": "While a wheel or pinch zoom runs on the Map its links are left out and drawn again once it stops, rather than the Map moving to canvas; a button or key zoom keeps them drawn.",
     "related": ["view.map", "view.zoom", "ds.faded"],
     "status": "decided",
+    "code": ["src/board/views/map.js"],
     "target": "0.1.0",
     "events": [
       {
@@ -1446,6 +1849,12 @@
         "ref": "adr/0008#amended-2026-12-01-the-maps-chips-and-marks-and-a-chip-that-shows-its-state",
         "why": "Built in the Map pass; the point sizes it planned (question 9) became questions 26 and 27, recorded in `view.map-chips` and `view.hive-marks`, and the fade moved to `view.map`.",
         "prev": "In the Map's pass, its dots keep their size as it zooms, it hides its links during a zoom gesture and draws them once at the end rather than using canvas, and its selection fades to `--ar-faded`."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-01",
+        "ref": "#52",
+        "why": "In force from #52, the Map's pass: chips that show their state and marks that grow with the zoom."
       }
     ]
   },
@@ -1454,6 +1863,7 @@
     "statement": "The Map's link chips are its legend: each has its kind's colour and counts that kind's links between the rules in view, whether it's on or off; a kind with none keeps its 0 but is disabled, with a tooltip saying there are none; and a point grows as the reader zooms in, from its zoom-1 size at the fit to at most `--ar-zoom-mark-max` (3) times it, shrinking with the map when zoomed out.",
     "related": ["view.map", "view.link-chips", "ds.chip", "ds.mark-grow"],
     "status": "decided",
+    "code": ["src/board/views/map.js"],
     "target": "0.1.0",
     "events": [
       {
@@ -1461,6 +1871,12 @@
         "date": "2026-12-01",
         "ref": "adr/0008#amended-2026-12-01-the-maps-chips-and-marks-and-a-chip-that-shows-its-state",
         "why": "The Map's chips had no colour or count, so nothing said what its lines were; a point held at one size read as a speck zoomed far in (questions 23, 24 and 27, replacing question 9)."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-01",
+        "ref": "#52",
+        "why": "In force from #52, the Map's pass: chips that show their state and marks that grow with the zoom."
       }
     ]
   },
@@ -1469,6 +1885,7 @@
     "statement": "The charts' data marks (the Timeline's marks and \"+n\" rows, the Hive's dots and shortened axis names, the Map's points, Sources' keywords, flows, nodes and files) show the shared tooltip, not a native `title`: beside the pointer on hover, under the mark on keyboard focus or the keyboard cursor, inside the window; a keyboard tooltip takes the first Escape, a pointer's goes and lets the Escape through; it goes when the tab changes or a rule is selected.",
     "related": ["view.timeline", "view.hive", "view.map", "view.sources", "ds.tooltip"],
     "status": "decided",
+    "code": ["src/board/ds/components.js"],
     "target": "0.1.0",
     "events": [
       {
@@ -1476,6 +1893,12 @@
         "date": "2026-12-01",
         "ref": "adr/0008#amended-2026-12-01-the-timelines-marks-and-rows-tabs-in-groups-and-one-tooltip",
         "why": "The browser's own tooltips were slow, unstyled and missing for the keyboard; every chart now says the same few things the same way (questions 34 and 37)."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-01",
+        "ref": "#54",
+        "why": "In force from #54, the Timeline's pass, tab groups and one shared tooltip."
       }
     ]
   },
@@ -1484,6 +1907,7 @@
     "statement": "Each Hive dot, Map point and Sources keyword dot answers a pointer within 12 pixels of its centre, a 24-pixel target, however small it's drawn: hover, trace, tooltip and click go to the nearest dot, the pointer shows as a hand, and a dot reached from beside it carries the hover look of one pointed at (`data-hit-hover`).",
     "related": ["view.hive", "view.map", "view.hive-marks"],
     "status": "decided",
+    "code": ["src/board/ds/zoom.js"],
     "target": "0.1.0",
     "events": [
       {
@@ -1498,6 +1922,12 @@
         "ref": "adr/0008#amended-2026-12-01-bigger-targets-one-tooltip-for-controls-and-archeions-own-look",
         "why": "Built in #56; the keyword dots joined after a click beside a small one missed at 1024 pixels, and the hover look follows the target (question 46).",
         "prev": "Each Hive dot and Map point has an invisible hit area of at least 24 by 24 pixels, and where two overlap the nearest dot wins."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-01",
+        "ref": "#56",
+        "why": "In force from #56: 24-pixel targets, data-tip and near keywords as links."
       }
     ]
   }

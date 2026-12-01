@@ -1,203 +1,986 @@
-/* The shell's own styles (owner: shell): the page frame, the rule drawer's
-   history and the event-type colours. Everything else comes from the design
-   system in ds/. */
+/* The shell (ADR 0005 and the redesign): the two-row top bar, the filter drawer and
+   its rail, one column at a time, and the rule panel. Tokens only. */
 @layer views {
+  [hidden] {
+    display: none !important;
+  }
+  html,
+  body {
+    height: 100%;
+  }
+  body {
+    -webkit-font-smoothing: antialiased;
+  }
+  #ar-app {
+    height: 100%;
+  }
   .ar-shell {
-    padding-block: var(--ar-space-7) var(--ar-space-10);
+    height: 100%;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ar-shell-muted {
+    color: var(--ar-muted);
+    font-size: var(--ar-text-s);
+  }
+  .ar-shell-grow {
+    flex: 1;
+  }
+  .ar-shell-label {
+    font-size: var(--ar-text-s);
+    font-weight: var(--ar-weight-bold);
+    text-transform: uppercase;
+    letter-spacing: var(--ar-tracking-caps);
+    color: var(--ar-muted);
+  }
+
+  /* ---- The top bar: two rows ---- */
+  .ar-shell-top {
+    background: var(--ar-surface);
+    border-bottom: var(--ar-hairline) solid var(--ar-border);
     padding-left: var(--ar-gutter);
     padding-right: var(--ar-gutter-end);
   }
-  .ar-shell-head {
-    --ar-align: flex-end;
-    --ar-justify: space-between;
+  .ar-shell-row {
+    display: flex;
+    align-items: center;
+    gap: var(--ar-space-5);
+    min-height: var(--ar-bar);
   }
-  .ar-shell-title {
-    font-size: var(--ar-text-xl);
+  .ar-shell-row[data-row='2'] {
+    min-height: var(--ar-bar-row2);
+    gap: var(--ar-space-6);
+  }
+  .ar-shell-brand {
+    display: flex;
+    align-items: baseline;
+    gap: var(--ar-space-4);
+    white-space: nowrap;
+  }
+  .ar-shell-brand b {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
     font-weight: var(--ar-weight-bold);
     letter-spacing: var(--ar-tracking-tight);
   }
-  .ar-shell-sub {
+  /* The subtitle (counts); only the brand's own spans, not the title's. */
+  .ar-shell-brand > span {
     color: var(--ar-muted);
-    max-width: var(--ar-measure);
-  }
-  .ar-shell-note {
     font-size: var(--ar-text-s);
-    color: var(--ar-muted);
-    border-top: var(--ar-hairline) solid var(--ar-line);
-    padding-top: var(--ar-space-5);
   }
-  .ar-shell-id {
-    font-family: var(--ar-font-mono);
-    font-size: var(--ar-text-s);
-    color: var(--ar-muted);
-    overflow-wrap: anywhere;
-  }
-  .ar-shell-statement {
-    font-size: var(--ar-text-l);
-    font-weight: var(--ar-weight-medium);
-    line-height: var(--ar-leading-tight);
-    text-wrap: balance;
-  }
-  .ar-shell-why {
+  /* "Archeion" after the project's name: bold like the name, in the muted colour. */
+  .ar-shell-title-tool {
     color: var(--ar-muted);
   }
-  .ar-shell-why b {
+  /* Archeion's mark: the brackets in the text colour, the stacked tablets in the
+     accent, so it follows the theme and the mode. */
+  .ar-shell-mark {
+    display: inline-flex;
+    flex: none;
+    align-self: center;
+    width: var(--ar-icon-l);
+    height: var(--ar-icon-l);
     color: var(--ar-fg);
-    font-weight: var(--ar-weight-medium);
   }
-  .ar-shell-event {
+  .ar-shell-mark svg {
+    width: 100%;
+    height: 100%;
+  }
+  .ar-shell-mark-bracket {
+    fill: currentColor;
+  }
+  .ar-shell-mark-glyph {
+    fill: var(--ar-accent);
+  }
+  .ar-shell-search {
+    flex: 1;
+    min-width: 0;
+    max-width: var(--ar-search-max);
+    position: relative;
+  }
+  .ar-shell-search input {
+    width: 100%;
+    min-height: var(--ar-control);
+    padding: var(--ar-space-2) var(--ar-space-4) var(--ar-space-2) var(--ar-space-9);
+    background: var(--ar-bg);
+    border: var(--ar-hairline) solid var(--ar-border);
+    border-radius: var(--ar-radius-m);
+  }
+  .ar-shell-slash {
+    position: absolute;
+    left: var(--ar-space-4);
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--ar-muted);
     font-family: var(--ar-font-mono);
     font-size: var(--ar-text-s);
-    font-weight: var(--ar-weight-medium);
-    text-transform: lowercase;
-    color: var(--ar-tone, var(--ar-muted));
+    border: var(--ar-hairline) solid var(--ar-border);
+    border-radius: var(--ar-kbd-radius);
+    padding: 0 var(--ar-space-1);
+    line-height: var(--ar-leading-tight);
+    pointer-events: none;
   }
-  .ar-shell-history {
-    list-style: none;
+  .ar-shell-tools {
+    display: flex;
+    gap: var(--ar-space-4);
+    align-items: center;
+    margin-left: auto;
+  }
+  .ar-shell-tools .ar-tabs {
+    flex-wrap: nowrap;
+  }
+  #filters-btn {
+    display: none;
+  }
+  /* The filter count (the rail, the phone's Filters button) is the design system's count
+     pill, like the section and concept badges. */
+  .ar-shell-count {
+    min-width: var(--ar-space-7);
+    text-align: center;
+  }
+  /* The count is the total of the active filter items (the default statuses count), the sum
+     of the drawer's section badges; with none at all it hides rather than read "0". */
+  .ar-shell-count[data-zero] {
+    display: none;
+  }
+  #tabs {
+    align-self: stretch;
+    display: flex;
+    min-width: 0;
+  }
+  .ar-shell-asof {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: var(--ar-space-4);
+    min-width: 0;
+    font-size: var(--ar-text-s);
+  }
+  .ar-shell-asof label {
+    color: var(--ar-muted);
+    white-space: nowrap;
+  }
+  /* The range slider ends the row, flush with the top row's last control. Its width comes
+     from the window's alone (a share of it, between two tokens), never from what's beside
+     it, so it changes only when the window is resized and never when the range, the
+     readout or the buttons change. The tabs keep their width; the readout gives way. */
+  .ar-shell-asof .ar-range {
+    flex: none;
+    width: clamp(var(--ar-asof-min), var(--ar-asof-share), var(--ar-asof-max));
+  }
+  /* The row is right-aligned: the readout ("All time", "17 Nov 2026 → today") sits just
+     before the slider, one gap from it, and Reset and "N changed", which appear once the range
+     leaves its default, sit in front of it. The slider has a fixed width and ends the row, so
+     a longer readout moves what's on its left, never the slider itself. */
+  .ar-shell-asof-acts {
+    display: flex;
+    gap: var(--ar-space-2);
+    align-items: center;
+  }
+  .ar-shell-asof-acts:not(:has(> :not([hidden]))) {
+    display: none;
+  }
+  .ar-shell-asof output {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-family: var(--ar-font-mono);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .ar-shell-asof-acts {
+    flex: none;
+  }
+  /* On a wide screen the top row is three columns: the brand on the left, the tools on the
+     right, and the search centred in the bar between them, at most --ar-search-max wide and
+     narrower when the sides need the room. The second row keeps the tabs at their width and
+     gives the range the rest. */
+  @media (min-width: 761px) {
+    .ar-shell-row:not([data-row]) {
+      display: grid;
+      grid-template-columns: 1fr minmax(0, var(--ar-search-max)) 1fr;
+    }
+    .ar-shell-row:not([data-row]) .ar-shell-search {
+      width: 100%;
+      max-width: none;
+    }
+    .ar-shell-row:not([data-row]) .ar-shell-tools {
+      justify-self: end;
+    }
+    #tabs {
+      flex: none;
+    }
+    .ar-shell-asof {
+      flex: 1;
+      justify-content: flex-end;
+    }
+  }
+  /* At 1180px and below (where the panel covers the page), the tabs, both buttons, the
+     whole readout and the slider no longer fit on one line: the range takes its own line
+     under the tabs, as on a phone, with the buttons and the readout on its left. Above it,
+     a long readout ("Week of … → Week of …") may still be cut short; its title is whole. */
+  @media (min-width: 761px) and (max-width: 1180px) {
+    .ar-shell-row[data-row='2'] {
+      flex-wrap: wrap;
+      gap: 0 var(--ar-space-6);
+    }
+    #tabs {
+      flex-basis: 100%;
+      min-height: var(--ar-bar-row2);
+      border-bottom: var(--ar-hairline) solid var(--ar-border);
+    }
+    /* As tall as a control from the start, so the line doesn't grow, and the slider
+       doesn't move, when Reset and "N changed" appear. */
+    .ar-shell-asof {
+      margin-left: 0;
+      flex-basis: 100%;
+      min-height: var(--ar-control);
+      padding-block: var(--ar-space-2);
+      box-sizing: content-box;
+    }
+  }
+
+  /* ---- The body: drawer | column | panel ---- */
+  .ar-shell-body {
+    min-height: 0;
+    display: grid;
+    grid-template-columns: var(--ar-drawer-w) minmax(0, 1fr) auto;
+    position: relative;
+  }
+  .ar-shell-body[data-drawer='min'] {
+    grid-template-columns: var(--ar-rail-w) minmax(0, 1fr) auto;
+  }
+  .ar-shell-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--ar-space-4) var(--ar-space-5);
+    padding: var(--ar-space-4) var(--ar-space-6);
+    border-bottom: var(--ar-hairline) solid var(--ar-line);
+    min-height: var(--ar-bar-row2);
+  }
+  /* Every pane that scrolls is positioned, so it is the containing block of anything
+     absolutely positioned inside it (the screen-reader labels beside status marks): that
+     content scrolls and clips with the pane. Otherwise its containing block is the page,
+     and a label far down a pane makes the document taller than the viewport, so the whole
+     shell scrolls. The shell fills the viewport and only its panes scroll. */
+  .ar-shell-scroll {
+    position: relative;
+    overflow: auto;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .ar-shell-drawer {
+    background: var(--ar-surface);
+    border-right: var(--ar-hairline) solid var(--ar-border);
+    min-height: 0;
     display: flex;
     flex-direction: column;
   }
-  .ar-shell-history-item {
-    display: grid;
-    grid-template-columns: var(--ar-rail) minmax(0, 1fr);
-    gap: 0 var(--ar-space-5);
+  .ar-shell-drawer .ar-shell-bar {
+    padding-inline: var(--ar-space-5);
+    flex-wrap: nowrap;
+  }
+  .ar-shell-drawer .ar-shell-bar .ar-button {
+    margin-left: auto;
+    min-height: var(--ar-control);
+  }
+  .ar-shell-shown {
+    font-size: var(--ar-text-s);
+    font-variant-numeric: tabular-nums;
+    color: var(--ar-muted);
+  }
+  .ar-shell-drawer-full {
+    display: contents;
   }
   .ar-shell-rail {
+    display: none;
+  }
+  .ar-shell-body[data-drawer='min'] .ar-shell-drawer-full {
+    display: none;
+  }
+  .ar-shell-body[data-drawer='min'] .ar-shell-rail {
     display: flex;
     flex-direction: column;
     align-items: center;
+    padding-top: var(--ar-space-4);
   }
-  .ar-shell-rail i {
-    width: var(--ar-marker);
-    height: var(--ar-marker);
-    border-radius: var(--ar-radius-round);
-    border: var(--ar-rule) solid var(--ar-accent);
-    background: var(--ar-surface);
-    margin-top: var(--ar-space-3);
-    flex: none;
+  .ar-shell-rail button {
+    background: none;
+    border: var(--ar-hairline) solid transparent;
+    border-radius: var(--ar-radius-m);
+    cursor: pointer;
+    padding: var(--ar-space-4) 0;
+    width: calc(var(--ar-rail-w) - var(--ar-space-4));
+    display: grid;
+    justify-items: center;
+    gap: var(--ar-space-4);
+    color: var(--ar-muted);
   }
-  .ar-shell-rail span {
-    flex: 1;
-    width: var(--ar-rule);
-    background: var(--ar-line);
-    margin: var(--ar-space-1) 0;
+  .ar-shell-rail button:hover {
+    background: var(--ar-hover);
+    border-color: var(--ar-line);
+    color: var(--ar-fg);
   }
-  .ar-shell-history-item:last-child .ar-shell-rail span {
-    display: none;
+  .ar-shell-vertical {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font-size: var(--ar-text-s);
+    font-weight: var(--ar-weight-bold);
+    letter-spacing: var(--ar-tracking-caps);
   }
-  .ar-shell-history-body {
-    padding-bottom: var(--ar-space-6);
+  .ar-shell-icon {
+    width: var(--ar-text-l);
+    height: var(--ar-text-l);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--ar-symbol-stroke);
+    stroke-linecap: round;
+  }
+  .ar-shell-filters {
+    padding: var(--ar-space-5);
+    display: grid;
+    gap: var(--ar-space-6);
+    align-content: start;
+  }
+  /* A section's header: the Board's pattern (chevron, name, count badge on one baseline),
+     with the section's action link at the far end. */
+  .ar-shell-fhead {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--ar-space-4);
+  }
+  .ar-shell-fhead h3 {
     min-width: 0;
   }
-  .ar-shell-history-line {
-    --ar-align: baseline;
+  .ar-shell-ftoggle {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--ar-space-4);
+    background: none;
+    border: 0;
+    padding: var(--ar-space-2) 0;
+    cursor: pointer;
+    text-align: left;
+    font-size: var(--ar-text-m);
+    font-weight: var(--ar-weight-bold);
+    color: var(--ar-fg);
   }
-  .ar-shell-date,
-  .ar-shell-ref {
+  .ar-shell-fhead .ar-button {
+    padding: 0;
+  }
+  .ar-shell-fbody {
+    margin-top: var(--ar-space-2);
+  }
+  .ar-shell-fitem {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: var(--ar-space-4);
+    align-items: center;
+    width: 100%;
+    text-align: left;
+    background: none;
+    border: 0;
+    border-radius: var(--ar-radius-m);
+    padding: var(--ar-space-2) var(--ar-space-2);
+    cursor: pointer;
+  }
+  .ar-shell-fitem:hover {
+    background: var(--ar-hover);
+  }
+  .ar-shell-fitem[aria-pressed='false'] {
+    color: var(--ar-muted);
+  }
+  .ar-shell-fitem[aria-pressed='false'] .ar-mark {
+    opacity: var(--ar-opacity-dim);
+  }
+  /* A concept no rule would match given the other filters: still listed, faded. */
+  .ar-shell-fitem[data-empty] {
+    opacity: var(--ar-later-opacity);
+  }
+  /* Health: a check that names no rules opens a list instead of filtering. */
+  .ar-shell-fitem:disabled,
+  .ar-shell-fitem[data-static] {
+    cursor: default;
+    color: var(--ar-muted);
+  }
+  .ar-shell-fitem:disabled:hover,
+  .ar-shell-fitem[data-static]:hover {
+    background: none;
+  }
+  .ar-shell-fdetails summary {
+    list-style: none;
+  }
+  .ar-shell-fdetails summary::-webkit-details-marker {
+    display: none;
+  }
+  .ar-shell-fdetails ul {
+    margin: var(--ar-space-2) 0 var(--ar-space-3) var(--ar-space-7);
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ar-space-2);
+    font-size: var(--ar-text-s);
+  }
+  .ar-shell-fdetails .ar-shell-link[aria-pressed='true'] {
+    border-color: var(--ar-accent);
+    background: var(--ar-selected);
+  }
+  .ar-shell-n {
     font-family: var(--ar-font-mono);
     font-size: var(--ar-text-s);
     color: var(--ar-muted);
     font-variant-numeric: tabular-nums;
   }
-  a.ar-shell-ref {
-    color: var(--ar-accent);
-    text-decoration: none;
+  .ar-shell-box {
+    width: var(--ar-mark);
+    height: var(--ar-mark);
+    border-radius: var(--ar-hairline);
+    border: var(--ar-hairline) solid var(--ar-muted);
   }
-  a.ar-shell-ref:hover {
-    text-decoration: underline;
+  .ar-shell-fitem[aria-pressed='true'] .ar-shell-box {
+    background: var(--ar-accent);
+    border-color: var(--ar-accent);
+    box-shadow: inset 0 0 0 var(--ar-rule) var(--ar-surface);
+  }
+  .ar-shell-kwq {
+    width: 100%;
+    margin-bottom: var(--ar-space-4);
+    padding: var(--ar-space-2) var(--ar-space-4);
+    border: var(--ar-hairline) solid var(--ar-border);
+    border-radius: var(--ar-radius-m);
+    background: var(--ar-bg);
+    font-size: var(--ar-text-s);
+  }
+  .ar-shell-kws {
+    --ar-gap: var(--ar-space-2);
+  }
+  .ar-shell-kws .ar-chip {
+    padding: var(--ar-space-1) var(--ar-space-4);
+  }
+
+  /* ---- The column ---- */
+  .ar-shell-col {
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .ar-shell-col .ar-shell-bar {
+    background: var(--ar-bg);
+  }
+  /* A column's title and its summary sit on one baseline; the pair is centred in the bar
+     with the controls. */
+  .ar-shell-title {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--ar-space-2) var(--ar-space-5);
+    min-width: 0;
+  }
+  .ar-shell-h1 {
+    font-size: var(--ar-text-l);
+    font-weight: var(--ar-weight-bold);
+    letter-spacing: var(--ar-tracking-tight);
+  }
+  .ar-shell-col-body {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+  }
+  .ar-shell-col-body[data-fill] {
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .ar-shell-empty {
+    color: var(--ar-muted);
+    padding: var(--ar-space-9) var(--ar-space-6);
+    display: grid;
+    gap: var(--ar-space-4);
+    justify-items: start;
+    max-width: var(--ar-measure);
+  }
+  .ar-shell-empty b {
+    color: var(--ar-fg);
+  }
+
+  /* ---- The rule panel ---- */
+  .ar-shell-panel {
+    width: var(--ar-panel-w);
+    min-height: 0;
+    background: var(--ar-surface);
+    border-left: var(--ar-hairline) solid var(--ar-border);
+    display: flex;
+    flex-direction: column;
+  }
+  .ar-shell-panel .ar-shell-bar .ar-button {
+    margin-left: auto;
+  }
+  .ar-shell-detail {
+    padding: var(--ar-space-6);
+    display: grid;
+    gap: var(--ar-space-6);
+    align-content: start;
+  }
+  .ar-shell-rule-id {
+    font-family: var(--ar-font-mono);
+    font-size: var(--ar-text-l);
+    font-weight: var(--ar-weight-medium);
+    overflow-wrap: anywhere;
+  }
+  .ar-shell-lead {
+    line-height: var(--ar-leading);
+  }
+  .ar-shell-asof-note {
+    font-size: var(--ar-text-s);
+    color: var(--ar-accent);
+    border: var(--ar-hairline) solid var(--ar-accent);
+    border-radius: var(--ar-radius-m);
+    padding: var(--ar-space-2) var(--ar-space-4);
+  }
+  /* The rule's facts are a card of their own: the sunk fill, the card's radius and padding,
+     a label column and a value column, every row one line high. */
+  .ar-shell-facts {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--ar-space-3) var(--ar-space-5);
+    font-size: var(--ar-text-s);
+    line-height: var(--ar-leading);
+    background: var(--ar-facts-bg);
+    border-radius: var(--ar-card-radius);
+    padding: var(--ar-card-pad);
+  }
+  /* Status: the mark, the status and its tags on one baseline. The mark is centred on the
+     status's capitals; the tags are compact (small text, tight padding, no taller than the
+     line), so the row is as high as the others. Scoped here: Board cards keep their tags. */
+  .ar-shell-status {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--ar-space-3);
+  }
+  .ar-shell-status .ar-mark-label {
+    align-items: baseline;
+  }
+  .ar-shell-status .ar-mark {
+    translate: 0 calc((var(--ar-mark) - var(--ar-cap)) / 2);
+  }
+  .ar-shell-status .ar-pill {
+    font-size: var(--ar-text-xs);
+    line-height: var(--ar-leading-tight);
+    padding: 0 var(--ar-space-2);
+  }
+  .ar-shell-facts dt {
+    color: var(--ar-muted);
+  }
+  .ar-shell-facts dd {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .ar-shell-section {
+    display: grid;
+    gap: var(--ar-space-4);
+  }
+  /* A section's label, with an action (Jump to timeline) at the far end on its baseline. */
+  .ar-shell-section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--ar-space-4);
+  }
+  .ar-shell-section-head .ar-button {
+    padding: 0;
+  }
+  .ar-shell-links {
+    --ar-gap: var(--ar-space-2);
+  }
+  .ar-shell-link {
+    font-family: var(--ar-font-mono);
+    font-size: var(--ar-text-s);
+    background: var(--ar-sunk);
+    border: var(--ar-hairline) solid var(--ar-line);
+    border-radius: var(--ar-radius-s);
+    padding: 0 var(--ar-space-2);
+    cursor: pointer;
+    color: var(--ar-fg);
+  }
+  .ar-shell-link:hover {
+    border-color: var(--ar-accent);
+  }
+  .ar-shell-kind {
+    font-size: var(--ar-text-s);
+    color: var(--ar-muted);
+  }
+  .ar-shell-history {
+    list-style: none;
+  }
+  .ar-shell-history-item {
+    position: relative;
+    padding: 0 0 var(--ar-space-5) var(--ar-space-6);
+    border-left: var(--ar-hairline) solid var(--ar-border);
+    margin-left: var(--ar-space-2);
+  }
+  .ar-shell-history-item:last-child {
+    border-left-color: transparent;
+  }
+  /* Each event's mark is the Timeline's (AR.EventIcon), on the line: a zero-width first
+     item of the event's first line, its bottom on that line's baseline, moved left onto
+     the line and lifted so its centre meets the middle of the line's capitals. Its
+     surface background keeps the line from crossing it. */
+  .ar-shell-history-mark {
+    width: 0;
+    margin-right: calc(-1 * var(--ar-space-4));
+  }
+  .ar-shell-history-mark .ar-symbol-icon {
+    display: block;
+    background: var(--ar-surface);
+    translate: calc(-1 * var(--ar-space-6) - var(--ar-hairline) / 2 - var(--ar-marker) / 2)
+      calc((var(--ar-marker) - var(--ar-cap)) / 2);
+  }
+  /* Show in timeline: a small link under the last event, in the events' text column
+     (the list's indent, line and item padding). */
+  .ar-shell-history-more {
+    padding-left: calc(var(--ar-space-2) + var(--ar-hairline) + var(--ar-space-6));
+  }
+  .ar-shell-history-more .ar-button {
+    padding: 0;
+    font-size: var(--ar-text-s);
+  }
+  .ar-shell-history-item[data-out] {
+    opacity: var(--ar-later-opacity);
+  }
+  /* The search's rules with no event in the range, after the tab's own: a quiet line of
+     faded ids under the column's heading. */
+  .ar-shell-outside {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--ar-space-2) var(--ar-space-4);
+    padding: var(--ar-space-3) var(--ar-gutter);
+    border-bottom: var(--ar-hairline) solid var(--ar-border);
+    font-size: var(--ar-text-s);
+  }
+  .ar-shell-outside[hidden] {
+    display: none;
+  }
+  .ar-shell-outside .ar-shell-link {
+    opacity: var(--ar-later-opacity);
+  }
+  .ar-shell-outside .ar-shell-link:hover,
+  .ar-shell-outside .ar-shell-link:focus-visible {
+    opacity: 1;
+  }
+  /* The range after a tab's own summary, off the default. */
+  .ar-shell-range-note {
+    color: var(--ar-muted);
+    font-size: var(--ar-text-s);
+  }
+  .ar-shell-history-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--ar-space-4);
+    align-items: baseline;
+    font-size: var(--ar-text-s);
+  }
+  .ar-shell-history-head b {
+    font-family: var(--ar-font-mono);
+  }
+  .ar-shell-date {
+    color: var(--ar-muted);
+    font-family: var(--ar-font-mono);
   }
   .ar-shell-prev {
+    margin-top: var(--ar-space-2);
     font-size: var(--ar-text-s);
     color: var(--ar-muted);
     border-left: var(--ar-rule) solid var(--ar-line);
     padding-left: var(--ar-space-4);
   }
-  .ar-shell-related {
+  .ar-shell-sources {
+    display: grid;
+    gap: var(--ar-space-4);
+    font-size: var(--ar-text-s);
+  }
+  .ar-shell-sources ul {
+    padding-left: var(--ar-space-6);
+  }
+  .ar-shell-health {
+    color: var(--ar-warn);
+  }
+  .ar-shell-event {
     font-family: var(--ar-font-mono);
     font-size: var(--ar-text-s);
-    border: var(--ar-hairline) solid var(--ar-line);
-    background: var(--ar-surface);
-    color: var(--ar-accent);
-    border-radius: var(--ar-radius-s);
-    padding: var(--ar-space-1) var(--ar-space-4);
-    cursor: pointer;
+    color: var(--ar-tone, var(--ar-muted));
   }
 
-  /* As of: the point stepper, its summary and the Changes panel. */
-  .ar-shell-asof {
-    --ar-gap: var(--ar-space-4);
-    padding: var(--ar-space-5) var(--ar-space-6);
-    border: var(--ar-hairline) solid var(--ar-line);
-    border-radius: var(--ar-radius-l);
+  /* ---- Overlays: the key list and the scrim ---- */
+  .ar-shell-dialog {
+    position: fixed;
+    z-index: var(--ar-z-tooltip);
+    top: calc(var(--ar-bar) + var(--ar-space-4));
+    right: var(--ar-gutter-end);
+    width: min(var(--ar-dialog-w), calc(100vw - 2 * var(--ar-gutter)));
+    max-height: calc(100vh - var(--ar-bar) - var(--ar-space-9));
+    overflow: auto;
     background: var(--ar-surface);
+    border: var(--ar-hairline) solid var(--ar-border);
+    border-radius: var(--ar-radius-l);
+    box-shadow: var(--ar-shadow);
+    padding: var(--ar-space-6);
+    display: grid;
+    gap: var(--ar-space-5);
   }
-  .ar-shell-asof-label {
+  .ar-shell-dialog h2 {
+    font-size: var(--ar-text-l);
+  }
+  .ar-shell-keys {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--ar-space-2) var(--ar-space-5);
     font-size: var(--ar-text-s);
-    font-weight: var(--ar-weight-medium);
+  }
+  .ar-shell-keys dd {
     color: var(--ar-muted);
-    letter-spacing: var(--ar-tracking-caps);
-    text-transform: uppercase;
   }
-  .ar-shell-asof .ar-stepper {
-    flex: 1 1 var(--ar-field-min);
+
+  /* ---- The Theme dialog (read-only) ---- */
+  #theme {
+    width: min(var(--ar-dialog-wide), calc(100vw - 2 * var(--ar-gutter)));
   }
-  .ar-shell-asof-summary {
+  .ar-shell-theme-table {
+    width: 100%;
+    border-collapse: collapse;
     font-size: var(--ar-text-s);
+  }
+  .ar-shell-theme-table caption {
+    text-align: start;
+    font-weight: var(--ar-weight-bold);
+    padding-bottom: var(--ar-space-2);
+  }
+  .ar-shell-theme-table th,
+  .ar-shell-theme-table td {
+    text-align: start;
+    font-weight: var(--ar-weight-regular);
+    padding: var(--ar-space-1) var(--ar-space-3);
+    border-bottom: var(--ar-hairline) solid var(--ar-border);
+    vertical-align: middle;
+  }
+  .ar-shell-theme-table thead th {
     color: var(--ar-muted);
-    font-variant-numeric: tabular-nums;
+    font-size: var(--ar-text-xs);
+  }
+  .ar-shell-theme-table tr[data-fail] {
+    color: var(--ar-danger);
+  }
+  #theme-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ar-space-2);
+  }
+  .ar-shell-icon-fill {
+    fill: currentColor;
+  }
+  .ar-shell-swatch {
+    display: inline-block;
+    width: var(--ar-space-5);
+    height: var(--ar-space-5);
+    margin-inline-end: var(--ar-space-2);
+    vertical-align: middle;
+    border-radius: var(--ar-radius-s);
+    border: var(--ar-hairline) solid var(--ar-border);
+    background: var(--ar-swatch);
+  }
+
+  /* ---- What changed (As of) ---- */
+  #asof-changes[aria-pressed='true'] {
+    background: var(--ar-accent);
+    color: var(--ar-on-accent);
+    border-color: var(--ar-accent);
   }
   .ar-shell-changes {
-    border-top: var(--ar-hairline) solid var(--ar-line);
-    padding-top: var(--ar-space-6);
+    display: grid;
+    gap: var(--ar-space-7);
+    max-width: var(--ar-changes-max);
+    padding: var(--ar-space-6);
   }
-  .ar-shell-change-concept {
-    font-size: var(--ar-text-m);
-    font-weight: var(--ar-weight-bold);
+  .ar-shell-changes h2 {
+    display: flex;
+    align-items: baseline;
+    gap: var(--ar-space-3);
   }
-  .ar-shell-change-list {
+  .ar-shell-changes h2 .ar-shell-muted {
+    font-family: var(--ar-font-mono);
+    font-weight: var(--ar-weight-regular);
+    text-transform: none;
+    letter-spacing: normal;
+  }
+  .ar-shell-changes ul {
     list-style: none;
+    margin: var(--ar-space-3) 0 0;
     padding: 0;
+    display: grid;
+    gap: var(--ar-space-2);
   }
   .ar-shell-change {
-    padding-bottom: var(--ar-space-5);
-    border-bottom: var(--ar-hairline) solid var(--ar-line);
-    min-width: 0;
+    display: grid;
+    gap: var(--ar-space-2);
+    width: 100%;
+    text-align: start;
+    font: inherit;
+    color: inherit;
+    background: var(--ar-surface);
+    border: var(--ar-hairline) solid var(--ar-border);
+    border-radius: var(--ar-radius-m);
+    padding: var(--ar-space-4) var(--ar-space-5);
+    cursor: pointer;
   }
-  .ar-shell-change-id {
-    font-family: var(--ar-font-mono);
+  .ar-shell-change:hover {
+    background: var(--ar-hover);
+  }
+  .ar-shell-change[aria-current='true'] {
+    border-color: var(--ar-accent);
+    background: var(--ar-selected);
+  }
+  .ar-shell-change-top {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--ar-space-3);
+    font-size: var(--ar-text-s);
+  }
+  .ar-shell-change-note {
     font-size: var(--ar-text-s);
     color: var(--ar-accent);
-    background: none;
-    border: 0;
-    padding: 0;
-    cursor: pointer;
-    overflow-wrap: anywhere;
   }
-  .ar-shell-change-arrow {
-    color: var(--ar-muted);
-  }
-  .ar-shell-change-text {
-    font-size: var(--ar-text-s);
-    max-width: var(--ar-measure);
-    overflow-wrap: anywhere;
-  }
-  .ar-shell-change-events {
-    font-size: var(--ar-text-xs);
-    color: var(--ar-muted);
-  }
-  /* The keyword filters: a fold of chips, and the filters in force. */
-  .ar-shell-kw {
-    display: flex;
-    flex-direction: column;
-    gap: var(--ar-space-4);
-  }
-  .ar-shell-kw-summary {
-    cursor: pointer;
+  .ar-shell-change-then {
     font-size: var(--ar-text-s);
     color: var(--ar-muted);
-    width: max-content;
+    text-decoration: line-through;
+    text-decoration-color: var(--ar-border);
   }
-  .ar-shell-kw[open] > .ar-shell-kw-summary {
-    margin-bottom: var(--ar-space-4);
+  .ar-shell-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: var(--ar-z-scrim);
+    background: var(--ar-scrim);
+  }
+
+  /* ---- Narrower screens: the panel covers the page, then the drawer does too ---- */
+  @media (max-width: 1180px) {
+    .ar-shell-panel:not([hidden]) {
+      position: fixed;
+      z-index: var(--ar-z-drawer);
+      right: 0;
+      top: 0;
+      bottom: 0;
+      width: min(var(--ar-panel-w), var(--ar-panel-cover));
+      box-shadow: var(--ar-shadow);
+      padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0)
+        env(safe-area-inset-bottom, 0) 0;
+    }
+  }
+  @media (max-width: 760px) {
+    .ar-shell-row {
+      flex-wrap: wrap;
+      gap: var(--ar-space-4);
+      padding-block: var(--ar-space-2);
+    }
+    .ar-shell-brand span {
+      display: none;
+    }
+    /* The page's name takes a line of its own, so the tools beside it can't squeeze it
+       away; it is cut short only when it is wider than the screen. */
+    .ar-shell-brand {
+      flex: 1 0 100%;
+      min-width: 0;
+    }
+    .ar-shell-tools {
+      gap: var(--ar-space-2);
+      margin-left: 0;
+    }
+    .ar-shell-search {
+      order: 3;
+      flex-basis: 100%;
+      max-width: none;
+    }
+    .ar-shell-row[data-row='2'] {
+      gap: 0 var(--ar-space-5);
+      padding-block: 0;
+    }
+    /* The tabs sit on a rule of their own, as they do on the top bar's edge on a wide
+       screen, so the selected tab's underline doesn't touch the As of row below. */
+    #tabs {
+      flex-basis: 100%;
+      min-height: var(--ar-bar-row2);
+      border-bottom: var(--ar-hairline) solid var(--ar-border);
+    }
+    /* On a phone the range takes its own full-width line under the tabs: the readout on
+       the left, cut short with an ellipsis when it's long (its full text is its title),
+       and the slider at a fixed width on the right, so the readout never resizes it.
+       Reset and "N changed" take the line below. */
+    .ar-shell-asof {
+      margin-left: 0;
+      flex-basis: 100%;
+      padding-block: var(--ar-space-1) var(--ar-space-3);
+    }
+    .ar-shell-asof output {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ar-shell-asof .ar-range {
+      flex: none;
+      width: var(--ar-asof-phone);
+    }
+    #filters-btn {
+      display: inline-flex;
+    }
+    .ar-shell-btn-text {
+      display: none;
+    }
+    .ar-shell-asof {
+      flex-wrap: wrap;
+      row-gap: var(--ar-space-2);
+    }
+    /* On a phone the slider fills its own line; the buttons take the line below it. */
+    .ar-shell-asof-acts {
+      order: 1;
+      flex-basis: 100%;
+    }
+    .ar-shell-body,
+    .ar-shell-body[data-drawer='min'] {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .ar-shell-body[data-drawer='min'] .ar-shell-drawer {
+      display: none;
+    }
+    .ar-shell-body[data-drawer='open'] .ar-shell-drawer {
+      position: fixed;
+      z-index: var(--ar-z-drawer);
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: min(var(--ar-drawer-w), var(--ar-drawer-cover));
+      box-shadow: var(--ar-shadow);
+      padding: env(safe-area-inset-top, 0) 0 env(safe-area-inset-bottom, 0)
+        env(safe-area-inset-left, 0);
+    }
+    .ar-shell-col .ar-shell-bar {
+      padding-left: var(--ar-gutter);
+      padding-right: var(--ar-gutter-end);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition: none !important;
+    }
   }
 }

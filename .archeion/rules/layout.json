@@ -73,6 +73,7 @@
     "id": "layout.docs",
     "statement": "The README is Archeion's only documentation, and Archeion's own registry page is published to GitHub Pages from `main` by `.github/workflows/pages.yml` as the live example it links to.",
     "status": "decided",
+    "code": ["README.md", ".github/workflows/pages.yml"],
     "target": "0.1.0",
     "events": [
       {
@@ -80,6 +81,12 @@
         "date": "2026-12-01",
         "ref": "adr/0002#amended-2026-12-01-the-readme-and-a-live-page",
         "why": "There's no website yet, so the README and a real page are what people read and try."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-01",
+        "ref": "#58",
+        "why": "The README rewritten for 0.1.0, and the Pages workflow that publishes Archeion's own registry."
       }
     ]
   }

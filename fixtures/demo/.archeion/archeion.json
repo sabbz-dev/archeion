@@ -1,5 +1,5 @@
 {
-  "title": "Demo rules",
+  "project": "Demo",
   "adrDir": "docs/adr",
   "sources": {
     "rfc": "docs/rfcs"
