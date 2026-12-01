@@ -1291,6 +1291,7 @@ async function hiveRuns(
   await tab.keyboard.press('t');
   if ((await plot.count()) !== 1) fail("t didn't bring the Hive's plot back");
   await zoomRuns(tab, 'hive', width, fail);
+  await hiveCentreBeforeRedraw(tab, fail);
   await markSizes(tab, 'hive', fail);
 }
 
@@ -1479,18 +1480,36 @@ async function hiveKeys(tab: Page, large: boolean, fail: (f: string) => void): P
 async function hiveSelection(tab: Page, fail: (f: string) => void): Promise<void> {
   const dots = tab.locator('.ar-hive-dot');
   if ((await dots.count()) < 2) return;
+  // The step before closes the note under the plot, so the plot's box grows and the Hive
+  // is redrawn for it a frame later, every dot moving (13px on the 2,000-rule repo at
+  // 400px). Picking a dot before that redraw and clicking it during it missed the dot, or
+  // hit one already replaced. Wait until the drawing has held still for a frame.
+  await tab.evaluate(
+    () =>
+      new Promise((done) => {
+        const until = performance.now() + 2000; // literal-ok: a timeout, not a size
+        let last: Element | null = null;
+        const step = () => {
+          const now = document.querySelector('#ar-hive-plot svg');
+          if ((now && now === last) || performance.now() > until) return done(null);
+          last = now;
+          requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      }),
+  );
   // A dot the pointer can reach: on the 2,000-rule repo the first dot sits on a crowded
   // axis, drawn too small (by the room it has) to be clicked reliably.
-  const i = await tab.$$eval('.ar-hive-dot', (els) =>
-    els.findIndex((el) => {
-      const r = el.getBoundingClientRect();
+  const id = await tab.$$eval('.ar-hive-dot', (els) => {
+    const el = els.find((d) => {
+      const r = d.getBoundingClientRect();
       if (r.width < 2 || r.height < 2) return false;
-      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-      return hit === el;
-    }),
-  );
-  if (i < 0) return fail('no Hive dot is big enough to click');
-  await dots.nth(i).click({ force: true });
+      return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === d;
+    });
+    return el ? el.getAttribute('data-id') : null;
+  });
+  if (!id) return fail('no Hive dot is big enough to click');
+  await tab.locator(`.ar-hive-dot[data-id="${id}"]`).click({ force: true });
   const seen = await tab.evaluate(() => {
     const all = [...document.querySelectorAll('.ar-hive-dot')];
     // oxlint-disable-next-line unicorn/consistent-function-scoping -- it runs in the page, so it must be defined there
@@ -1912,6 +1931,57 @@ async function markSizes(
     fail(
       `zoomed far in, ${name}'s marks grow past ${far.max} times normal (${far.r.toFixed(1)}px)`,
     );
+  await tab.keyboard.press('0');
+}
+
+/**
+ * Centre on rule in the frame between the box changing size and the Hive's redraw for it.
+ * Where the rule panel sits beside the plot (1180px and wider), opening it narrows the
+ * plot's box at once, but the plot is redrawn for the new size by a ResizeObserver a frame
+ * later. A zoom or a Centre on rule in that gap once measured in the new size while the
+ * redraw mapped the view from the old one, leaving the dot off centre (by 154px for the
+ * demo's api.versioned-paths at 1280px, the CI failure). The click, the zooms and the
+ * centre run here in one task, before any frame, so the gap is hit every time.
+ */
+async function hiveCentreBeforeRedraw(tab: Page, fail: (f: string) => void): Promise<void> {
+  const svg = '#ar-hive-plot svg';
+  const dot = `${svg} .ar-hive-dot`;
+  if ((await tab.locator(dot).count()) === 0) return;
+  await tab.keyboard.press('0');
+  const id = await tab.locator(dot).last().getAttribute('data-id');
+  const centre = '.ar-hive-wrap [data-zoom="centre"]';
+  await tab.evaluate(
+    ([d, c]) => {
+      const dots = document.querySelectorAll(d ?? '');
+      dots[dots.length - 1]?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      const view = document.getElementById('view');
+      for (let i = 0; i < 4; i++)
+        view?.dispatchEvent(new KeyboardEvent('keydown', { key: '+', bubbles: true }));
+      const b = document.querySelector(c ?? '');
+      if (b instanceof HTMLElement) b.click();
+    },
+    [dot, centre],
+  );
+  // Two frames: the ResizeObserver's redraw, then the paint after it.
+  await tab.evaluate(
+    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+  );
+  const area = await tab.locator(svg).boundingBox();
+  const d = await tab
+    .locator(`${svg} [data-id="${id ?? ''}"]`)
+    .first()
+    .boundingBox();
+  if (area && d) {
+    const off = Math.hypot(
+      d.x + d.width / 2 - (area.x + area.width / 2),
+      d.y + d.height / 2 - (area.y + area.height / 2),
+    );
+    if (off > 4)
+      fail(
+        `Centre on rule before the Hive's redraw left ${id} ${Math.round(off)}px from its centre`,
+      );
+  }
+  await tab.keyboard.press('Escape');
   await tab.keyboard.press('0');
 }
 
