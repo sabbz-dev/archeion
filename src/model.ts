@@ -21,6 +21,8 @@ export interface CommonKey {
   kind: Exclude<LinkKind, 'related'>;
   key: string;
   rules: number;
+  /** The rules sharing the key, so the page can judge the cap on the rules in view. */
+  ids: string[];
 }
 
 export interface Model {
@@ -253,7 +255,7 @@ export function deriveLinks(
     for (const [key, list] of members) {
       if (list.length < 2) continue;
       if (list.length > opts.cap) {
-        tooCommon.push({ kind, key, rules: list.length });
+        tooCommon.push({ kind, key, rules: list.length, ids: list });
         continue;
       }
       const w = 1 / (list.length - 1);
@@ -412,7 +414,7 @@ export function healthChecks(
     {
       id: 'no-keywords',
       title: 'No keywords',
-      hint: 'Rules not tagged with any keyword yet, so they don’t show on the Keywords tab.',
+      hint: 'Rules not tagged with any keyword yet, so the Keywords filter and the keyword map miss them.',
       rules: live.filter(({ rule }) => !rule.keywords?.length).map(({ rule }) => rule.id),
     },
     {

@@ -1,0 +1,150 @@
+/* The Map: concepts as regions, rules as points, links as lines. Tokens only.
+   Strokes don't scale with the zoom; labels keep their size as the map zooms. */
+@layer views {
+  .ar-map-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+  }
+  .ar-map {
+    /* The zoom, which the labels and points read; the view sets it on their groups. */
+    --ar-map-k: 1;
+    --ar-map-grow: 1;
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    background: var(--ar-bg);
+  }
+  .ar-map:focus-visible {
+    outline: var(--ar-rule) solid var(--ar-focus);
+    outline-offset: calc(var(--ar-rule) * -1);
+  }
+  .ar-map[data-dragging] {
+    cursor: grabbing;
+  }
+  .ar-map-region {
+    fill: var(--ar-sunk);
+    stroke: var(--ar-line);
+    stroke-width: var(--ar-hairline);
+    vector-effect: non-scaling-stroke;
+  }
+  .ar-map-region[data-empty='true'] {
+    opacity: var(--ar-later-opacity);
+  }
+  /* A link in its kind's colour, the chips' legend (Q23). While a wheel or pinch zoom runs
+     the links are left out, and drawn once when it stops (Q10). */
+  .ar-map-edge {
+    fill: none;
+    stroke: var(--ar-swatch, var(--ar-cat-other));
+    stroke-width: var(--ar-hairline);
+    vector-effect: non-scaling-stroke;
+    opacity: var(--ar-map-edge-opacity);
+  }
+  .ar-map[data-zooming] .ar-map-edges {
+    display: none;
+  }
+  .ar-map[data-sel] .ar-map-edge {
+    opacity: var(--ar-faded);
+  }
+  .ar-map .ar-map-edge[data-on] {
+    stroke-width: var(--ar-rule);
+    opacity: 1;
+  }
+  /* A point's size on screen (Q27, amending Q9): --ar-map-r times the zoom, the room it has,
+     capped at --ar-map-r times --ar-map-grow, which rises from 1 at the fit to 3 zoomed far
+     in. Zoomed out it shrinks with the map, so the regions stay apart; in the world's
+     units that's --ar-map-r times the smaller of 1 and grow ÷ zoom. */
+  .ar-map-dot {
+    --ar-map-rr: calc(var(--ar-map-r) * min(1, var(--ar-map-grow) / var(--ar-map-k)));
+    cursor: pointer;
+    stroke-width: var(--ar-map-ring);
+    vector-effect: non-scaling-stroke;
+  }
+  .ar-map-dot[data-rule-status='active'] {
+    fill: var(--ar-ok);
+    stroke: var(--ar-ok);
+  }
+  .ar-map-dot[data-rule-status='decided'] {
+    fill: var(--ar-surface);
+    stroke: var(--ar-accent);
+  }
+  .ar-map-dot[data-rule-status='proposed'] {
+    fill: var(--ar-surface);
+    stroke: var(--ar-warn);
+    stroke-dasharray: var(--ar-map-dash);
+  }
+  .ar-map-dot[data-rule-status='rejected'],
+  .ar-map-dot[data-rule-status='withdrawn'] {
+    fill: var(--ar-danger-soft);
+    stroke: var(--ar-danger);
+  }
+  circle.ar-map-dot {
+    r: var(--ar-map-rr);
+  }
+  rect.ar-map-dot {
+    x: calc(var(--ar-map-x) - var(--ar-map-rr));
+    y: calc(var(--ar-map-y) - var(--ar-map-rr));
+    width: calc(var(--ar-map-rr) * 2);
+    height: calc(var(--ar-map-rr) * 2);
+  }
+  .ar-map-dot[data-rule-status='superseded'] {
+    fill: var(--ar-faint);
+    stroke: var(--ar-faint);
+  }
+  .ar-map[data-sel] .ar-map-dot {
+    opacity: var(--ar-faded);
+  }
+  .ar-map[data-sel] .ar-map-dot[data-on] {
+    opacity: 1;
+  }
+  .ar-map .ar-map-dot[data-on='self'] {
+    stroke: var(--ar-fg);
+    stroke-width: var(--ar-map-ring-on);
+  }
+  .ar-map .ar-map-dot[data-kbd] {
+    stroke: var(--ar-focus);
+    stroke-width: var(--ar-map-ring-on);
+    opacity: 1;
+  }
+  .ar-map-label {
+    fill: var(--ar-fg);
+    font-family: var(--ar-font-sans);
+    font-weight: var(--ar-weight-bold);
+    font-size: calc(var(--ar-text-xs) / var(--ar-map-k));
+    cursor: pointer;
+    paint-order: stroke;
+    stroke: var(--ar-chart-halo);
+    stroke-width: var(--ar-map-halo);
+    vector-effect: non-scaling-stroke;
+    stroke-linejoin: round;
+  }
+  .ar-map-n {
+    fill: var(--ar-muted);
+    font-family: var(--ar-font-mono);
+    font-weight: var(--ar-weight-regular);
+  }
+  .ar-map-table {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: var(--ar-space-5) var(--ar-space-6);
+  }
+  .ar-map-statement {
+    display: block;
+    margin-top: var(--ar-space-1);
+    color: var(--ar-muted);
+    font-size: var(--ar-text-s);
+  }
+  .ar-map-table code {
+    overflow-wrap: anywhere;
+  }
+  .ar-map-table tr[data-id] {
+    cursor: pointer;
+  }
+  .ar-map-table tr[aria-current='true'] {
+    background: var(--ar-selected);
+  }
+}

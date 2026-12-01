@@ -1,8 +1,9 @@
 // The `archeion` command (ADR 0002): serve, build, check, ship and skill. Every
 // command rejects flags it doesn't know, so a typo never runs as something else.
 import { parseArgs } from 'node:util';
-import { runBuild } from './build.ts';
+import { runBuild, workspaceTheme } from './build.ts';
 import { runCheck } from './check.ts';
+import { contrastWarnings } from './theme.ts';
 import { openWorkspace, repoRootOf } from './config.ts';
 import { gitIn } from './git.ts';
 import { recordState, runPairing } from './pairing.ts';
@@ -118,7 +119,9 @@ export async function main(argv: string[]): Promise<number> {
     });
     const problems = [...runCheck(ws), ...pairing.problems];
     const ci = process.env['GITHUB_ACTIONS'] === 'true';
-    for (const n of [...pairing.notes, ...skillNotes(ws.repoRoot)])
+    const look = workspaceTheme(ws);
+    const themeNotes = [...look.notes, ...contrastWarnings(look.theme)];
+    for (const n of [...pairing.notes, ...skillNotes(ws.repoRoot), ...themeNotes])
       console.log(ci ? `::notice::${n}` : `note    ${n}`);
     for (const p of problems)
       console.log(ci ? `::error file=${p.file}::${p.message}` : `error   ${p.file}: ${p.message}`);
@@ -146,6 +149,8 @@ export async function main(argv: string[]): Promise<number> {
     if (typeof v['base'] === 'string') opts.base = v['base'];
     if (v['specimen'] === true) opts.specimen = true;
     for (const f of runBuild(ws, opts)) console.log(`archeion build wrote ${f}`);
+    const look = workspaceTheme(ws);
+    for (const w of [...look.notes, ...contrastWarnings(look.theme)]) console.warn(`warning: ${w}`);
     return 0;
   }
 

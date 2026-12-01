@@ -1,5 +1,12 @@
 /* The specimen page (owner: specimen). */
 @layer views {
+  [data-specimen] {
+    padding: var(--ar-space-6);
+  }
+  /* The specimen's "Off, hovered" chip: the hover state, shown without the pointer. */
+  .ar-chip[data-specimen-hover] {
+    border-color: var(--ar-chip-c);
+  }
   .ar-specimen-h {
     font-size: var(--ar-text-l);
     font-weight: var(--ar-weight-bold);
@@ -29,5 +36,9 @@
     border-radius: var(--ar-radius-m);
     padding: var(--ar-space-4);
     font-size: var(--ar-text-s);
+  }
+  /* ZoomControls float over a chart; here they sit in flow. */
+  .ar-specimen-zoom .ar-zoom {
+    position: static;
   }
 }

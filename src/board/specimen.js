@@ -19,6 +19,9 @@ Rules.view({
       'accent-soft',
       'on-accent',
       'focus',
+      'hover',
+      'selected',
+      'faint',
       'ok',
       'ok-soft',
       'info',
@@ -29,8 +32,11 @@ Rules.view({
       'off-soft',
       'gone',
       'gone-soft',
+      'danger',
+      'danger-soft',
       'tooltip-bg',
       'tooltip-fg',
+      'tooltip-border',
       'grid',
       'axis',
     ];
@@ -77,7 +83,7 @@ Rules.view({
     };
     // literal-ok-end
     const { px } = AR.chart;
-    const TONES = ['ok', 'info', 'warn', 'off', 'gone', 'accent'];
+    const TONES = ['ok', 'info', 'warn', 'off', 'gone', 'danger', 'accent'];
     const section = (title, body) =>
       html`<section class="ar-stack ar-specimen-section">
         <h2 class="ar-specimen-h">${title}</h2>
@@ -245,6 +251,7 @@ Rules.view({
 
     return AR.Stack({
       gap: '9',
+      attrs: { 'data-specimen': '' },
       children: [
         section(
           'Semantic colours',
@@ -342,6 +349,95 @@ Rules.view({
           }),
         ),
         section(
+          'Tabs, line variant',
+          AR.Tabs({
+            items: [
+              { id: 'a', label: 'Board', key: '1' },
+              { id: 'b', label: 'Agenda', key: '2' },
+            ],
+            selected: 'a',
+            label: 'Sample tab bar',
+            key: 'specimen-line',
+            variant: 'line',
+          }),
+        ),
+        section(
+          'Status marks',
+          AR.Cluster({
+            gap: '6',
+            children: ['active', 'decided', 'proposed', 'rejected', 'withdrawn', 'superseded'].map(
+              (status) => AR.Mark({ status, label: true }),
+            ),
+          }),
+        ),
+        section(
+          'Buttons and keys',
+          AR.Cluster({
+            gap: '4',
+            children: [
+              AR.Button({ label: 'Button' }),
+              AR.Button({ label: 'Primary', variant: 'primary' }),
+              AR.Button({ label: 'Quiet', variant: 'quiet' }),
+              AR.Button({ label: '?', icon: true, attrs: { 'aria-label': 'Help' } }),
+              AR.Kbd({ key: '/' }),
+              AR.Kbd({ key: 'Esc' }),
+            ],
+          }),
+        ),
+        section(
+          'Pager',
+          AR.Cluster({
+            gap: '6',
+            children: [
+              AR.Pager({
+                label: 'Sample months',
+                text: 'November 2026',
+                title: 'Page 1 of 3',
+                prev: { 'data-specimen-page': 'older' },
+                next: null,
+                keys: ', .',
+              }),
+              AR.Pager({
+                label: 'Sample events',
+                text: '26–50 of 844',
+                prev: { 'data-specimen-page': 'first' },
+                next: { 'data-specimen-page': 'third' },
+              }),
+            ],
+          }),
+        ),
+        section(
+          'Pager, numbered pages',
+          AR.Pager({
+            label: 'Sample numbered pages',
+            text: '226–250 of 844',
+            prev: { 'data-specimen-page': 'back' },
+            next: { 'data-specimen-page': 'on' },
+            pages: { current: 9, total: 34, attrs: (n) => ({ 'data-specimen-page': n }) }, // literal-ok: sample data, page 10 of 34
+            sizes: {
+              options: [10, 25, 50, 100], // literal-ok: sample data, page sizes
+              current: 25, // literal-ok: sample data, a page size
+              label: 'Events per page',
+              unit: 'per page',
+              attrs: { 'data-specimen-size': '' },
+            },
+          }),
+        ),
+        section(
+          'Zoom controls',
+          AR.Cluster({
+            gap: '6',
+            children: [
+              html`<div class="ar-specimen-zoom">
+                ${AR.ZoomControls({ label: 'Sample zoom' })}
+              </div>`,
+              html`<div class="ar-specimen-zoom">
+                ${AR.ZoomControls({ label: 'Sample zoom, a rule selected', centre: true })}
+              </div>`,
+            ],
+          }),
+        ),
+        section(
           'Pills and dots',
           AR.Cluster({
             gap: '3',
@@ -355,28 +451,41 @@ Rules.view({
         ),
         section(
           'Chips',
-          AR.Cluster({
-            gap: '3',
+          AR.Stack({
+            gap: '4',
             children: [
-              AR.Chip({
-                label: 'Pressed',
-                pressed: true,
-                count: SAMPLE.chips[0],
-                tone: 'ok',
-                attrs: { 'data-specimen': '1' },
+              html`<p>
+                On: a filled dot, a tint and a border in the chip's colour. Off: an empty ring, no
+                background. Hover on an off chip shows the border it would take; a disabled chip is
+                faded and can't be pressed.
+              </p>`,
+              AR.Cluster({
+                gap: '3',
+                children: [
+                  AR.Chip({ label: 'On', pressed: true, count: SAMPLE.chips[0], slot: 1 }),
+                  AR.Chip({ label: 'Off', count: SAMPLE.chips[1], slot: 2 }),
+                  AR.Chip({
+                    label: 'Off, hovered',
+                    count: SAMPLE.chips[2],
+                    slot: 3, // literal-ok: a chart slot, not a size
+                    attrs: { 'data-specimen-hover': '' },
+                  }),
+                  AR.Chip({
+                    label: 'Disabled',
+                    count: 0,
+                    slot: 4, // literal-ok: a chart slot, not a size
+                    attrs: { 'aria-disabled': 'true' },
+                  }),
+                ],
               }),
-              AR.Chip({
-                label: 'Not pressed',
-                count: SAMPLE.chips[1],
-                tone: 'warn',
-                attrs: { 'data-specimen': '1' },
-              }),
-              AR.Chip({
-                label: 'With a chart swatch',
-                pressed: true,
-                count: SAMPLE.chips[2],
-                slot: 2,
-                attrs: { 'data-specimen': '1' },
+              AR.Cluster({
+                gap: '3',
+                children: [
+                  AR.Chip({ label: 'A tone, on', pressed: true, tone: 'ok' }),
+                  AR.Chip({ label: 'A tone, off', tone: 'warn' }),
+                  AR.Chip({ label: 'The accent, on', pressed: true }),
+                  AR.Chip({ label: 'The accent, off' }),
+                ],
               }),
             ],
           }),
@@ -430,7 +539,19 @@ Rules.view({
             ],
           }),
         ),
-        section('Tooltip', AR.Tooltip({ content: 'A tooltip, placed in flow here.' })),
+        section(
+          'Tooltip',
+          html`${AR.Tooltip({ content: 'A tooltip, placed in flow here.' })}
+          ${AR.Tooltip({
+            content: AR.RuleTip({
+              id: 'storage.append-only',
+              status: 'active',
+              concept: 'Storage',
+              statement: 'Events are appended, never rewritten.',
+              links: 3, // literal-ok: a count of links
+            }),
+          })}`,
+        ),
         section('Empty state', AR.EmptyState({ text: 'No rules match.' })),
         section(
           'Field and toolbar',
@@ -467,6 +588,22 @@ Rules.view({
                 selected: 'b',
               }),
             ],
+          }),
+        ),
+        section(
+          'Range slider',
+          AR.RangeSlider({
+            id: 'specimen-range',
+            label: 'A range',
+            ax: AR.range.axis({
+              first: SAMPLE.dates[0],
+              last: SAMPLE.dates[1],
+              dates: SAMPLE.dates,
+              releases: [{ date: SAMPLE.dates[1], label: 'v0.1.0' }],
+            }),
+            from: SAMPLE.dates[0],
+            to: SAMPLE.dates[1],
+            text: (edge, d) => `${edge === 'from' ? 'Start' : 'End'}, ${d}`,
           }),
         ),
         section(

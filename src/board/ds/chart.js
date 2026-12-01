@@ -394,7 +394,7 @@
       ${attrs({ 'aria-label': `${label}: none, ${HEAT_LABELS.join(', ')}` })}
     >
       <span>none</span><i data-heat="0"></i>${HEAT_LABELS.map(
-        (l, i) => html`<i data-heat="${i + 1}" title="${l}"></i>`,
+        (l, i) => html`<i data-heat="${i + 1}" data-tip="${l}"></i>`,
       )}<span>${HEAT_LABELS[HEAT_LABELS.length - 1]}</span>
     </div>`;
 

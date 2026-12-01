@@ -8,7 +8,7 @@ beforeEach(() => {
     repoRoot: '/repo',
     home: '/repo/docs',
     config: parseConfig({
-      title: 'Test rules',
+      project: 'Test',
       rulesLinesFrom: '0026',
       github: { owner: 'acme', repo: 'repo' },
     }),

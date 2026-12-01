@@ -1,42 +1,27 @@
-/* Design tokens (ADR 0006, decision 1), in three layers:
-   1. primitives: raw values for space, radius, type, motion and stacking;
-   2. semantic tokens: what a value is for (background, text, accent, status, chart slots).
-      Each theme in themes/ sets them for light and dark, and nothing else;
-   3. component tokens: what one component uses, built from the semantic layer.
-   Components and views read only layers 2 and 3. This file and themes/ are the only
-   places a literal value may appear (the literal ban, `pnpm literals`).
-   The `ar` prefix comes from the product's name, Archeion; a rename is one mechanical pass. */
+/* Design tokens (ADR 0006, decision 1, and the redesign's theming), in three layers:
+   1. the brand: the dozen values a repo's .archeion/theme.json sets (colours, fonts, base
+      size, radius, density). `archeion build` derives the semantic colours for light and
+      dark and the size primitives from it (src/theme.ts) and puts them right after this
+      file, as plain values;
+   2. semantic tokens: what a value is for (background, text, accent, status, chart slots),
+      all derived from the brand; a theme's `tokens` section may override any of them;
+   3. component tokens: what one component uses, built from the layers above, here.
+   Components and views read only layers 2 and 3. This file is the only page source a
+   literal value may appear in (the literal ban, `pnpm literals`).
+   The `ar` prefix comes from the product's name, Archeion. */
 @layer reset, tokens, base, layout, components, views;
 
 @layer tokens {
   :root {
-    /* 1. Primitives. */
-    --ar-space-0: 0;
-    --ar-space-1: 2px;
-    --ar-space-2: 4px;
-    --ar-space-3: 6px;
-    --ar-space-4: 8px;
-    --ar-space-5: 12px;
-    --ar-space-6: 16px;
-    --ar-space-7: 20px;
-    --ar-space-8: 24px;
-    --ar-space-9: 32px;
-    --ar-space-10: 48px;
+    /* 1. Primitives. Space (space-0 to space-10), radii (radius-s, -m, -l) and the type
+       steps are derived from the theme's density, radius and base size. */
 
-    --ar-radius-s: 4px;
-    --ar-radius-m: 6px;
-    --ar-radius-l: 8px;
     --ar-radius-round: 999px;
 
     --ar-hairline: 1px;
     --ar-rule: 2px;
 
-    /* The type scale: 5 steps. Data views stay at m or below. */
-    --ar-text-xs: 11px;
-    --ar-text-s: 12px;
-    --ar-text-m: 14px;
-    --ar-text-l: 17px;
-    --ar-text-xl: 26px;
+    /* The type scale's 5 steps (text-xs to text-xl) come from the theme's base size. */
     --ar-leading-tight: 1.3;
     --ar-leading: 1.5;
     --ar-weight-regular: 400;
@@ -65,6 +50,10 @@
     --ar-dot: 8px;
     --ar-marker: 10px;
     --ar-rail: 16px;
+    /* Icon sizes: a drawn symbol's square (a chevron, a control's glyph). */
+    --ar-icon-m: 20px;
+    /* The page's mark: drawn on a 24-pixel grid, so it is crisp only at this size. */
+    --ar-icon-l: 24px;
     /* A side panel beside a chart, and the most a square plot grows to. */
     --ar-panel: 20rem;
     --ar-plot-max: 56rem;
@@ -73,31 +62,142 @@
     --ar-opacity-faint: 0.08;
     --ar-opacity-dim: 0.3;
     --ar-opacity-strong: 0.9;
-
-    /* 2. Semantic: the fonts' defaults; a theme may override --ar-font-sans. */
-    --ar-font-sans: var(--ar-font-system);
-    --ar-font-mono: var(--ar-font-mono-system);
+    /* What isn't part of a selection fades to this (the Timeline's and the Hive's marks). */
+    --ar-faded: var(--ar-opacity-dim);
 
     /* 3. Component tokens. */
+    /* The shell: the top bar's row height, the filter drawer and its rail, the rule panel,
+       and the widths below which the panel and then the drawer cover the page. */
+    --ar-bar: calc(var(--ar-text-m) * 3.2);
+    --ar-bar-row2: calc(var(--ar-bar) * 0.9);
+    --ar-drawer-w: 17rem;
+    --ar-rail-w: 3rem;
+    --ar-panel-w: 30rem;
+    --ar-panel-cover: 92vw;
+    --ar-drawer-cover: 88vw;
+    --ar-search-max: 36rem;
+    /* The range slider's width on a wide screen: a share of the window, between these two.
+       The smallest is reached only at 960px, below 1181px, the narrowest width with the
+       range on one line beside the tabs (shell.css); at 1181px, with both buttons, the slider
+       (354px) and a readout of 193px fit beside the tabs. */
+    --ar-asof-min: 18rem;
+    --ar-asof-share: 30vw;
+    --ar-asof-max: 40rem;
+    /* At phone width the range slider's fixed width; the readout takes what's left. */
+    --ar-asof-phone: 48vw;
+    /* The range slider: its height is the handles' touch target (at least 24px); the track,
+       the handles, the release ticks (green, as the Timeline's release lines) and the
+       histogram of events per bucket above the track.
+       The handle not being dragged fades to --ar-range-fade. */
+    --ar-range-h: 24px;
+    --ar-range-track: 4px;
+    --ar-range-handle: 14px;
+    --ar-range-tick: 22px;
+    --ar-range-hist: 11px;
+    --ar-range-fade: var(--ar-opacity-dim);
+    /* The histogram is faint: a hint of where the events are, not a chart. */
+    --ar-range-hist-opacity: 0.16;
+    /* The rail's inset at each end: half the touch target, which is more than half a handle
+       plus its focus ring and the ring's offset, so neither reaches past the slider's box. */
+    --ar-range-inset: calc(var(--ar-range-h) / 2);
+    --ar-dialog-w: 32rem;
+    --ar-dialog-wide: 40rem;
+    /* The What changed list's widest line length. */
+    --ar-changes-max: 56rem;
+    --ar-concept-radius: var(--ar-radius-l);
+    --ar-board-col: 22rem;
+    /* The Timeline's band across the selected rule's concept row: a translucent tint of the
+       accent, so the hatching of later days shows through it. Its strength is the one knob:
+       the row's day dividers take the same tint, so they keep their contrast with the
+       banded cells (an untinted divider all but vanished on the light band). */
+    --ar-timeline-band-mix: 8%;
+    --ar-timeline-band: color-mix(
+      in srgb,
+      var(--ar-accent) var(--ar-timeline-band-mix),
+      transparent
+    );
+    --ar-timeline-band-line: color-mix(
+      in srgb,
+      var(--ar-accent) var(--ar-timeline-band-mix),
+      var(--ar-line)
+    );
+    /* A disclosure chevron: a column's open/close and the filter drawer's minimise. */
+    --ar-chevron: var(--ar-icon-m);
+    --ar-chevron-stroke: var(--ar-symbol-stroke);
+    --ar-agenda-max: 56rem;
+    /* Pan and zoom (the Hive and the Map): how far a press moves before it pans, how near an
+       edge a rule may come before the chart pans to it, and where the controls float. */
+    --ar-zoom-drag: 4px;
+    --ar-zoom-keep: var(--ar-space-9);
+    /* How many times its normal size a Hive or Map mark may reach, zoomed far in (AR.markGrow). */
+    --ar-zoom-mark-max: 3;
+    /* The least a Hive or Map mark's hit area spans, however small it's drawn (WCAG 2.2,
+       2.5.8 target size, AA): the pointer acts on the nearest mark within half of it. */
+    --ar-hit-min: 24px;
+    --ar-zoom-inset: var(--ar-space-4);
+    /* The Hive: the gap between dots at which an axis reads well, which sets how far it zooms in. */
+    --ar-hive-min-gap: 7px;
+    /* The smallest radius of a Hive dot drawn as an outline (a ring, a dashed ring). */
+    --ar-hive-ring-min: 3px;
+    /* The Map: lengths in px at zoom 1 (the dot pitch, a region's padding, the gap between
+       regions and the band above one for its name), the zoom below which the map starts on
+       its largest region instead of fitting everything, and how points and lines are drawn. */
+    --ar-map-pitch: 9px;
+    --ar-map-region-pad: 14px;
+    --ar-map-region-gap: 12px;
+    --ar-map-label-band: 16px;
+    --ar-map-label-gap: 5px;
+    --ar-map-fit-pad: var(--ar-space-7);
+    --ar-map-min-gap: 7px;
+    --ar-map-dot-min: 2.6px;
+    --ar-map-dot-max: 4.7px;
+    --ar-map-ring: 1.4px;
+    --ar-map-ring-on: 2.4px;
+    --ar-map-dash: 2px 1.5px;
+    --ar-map-halo: 3px;
+    --ar-map-edge-opacity: 0.4;
+    /* The zoom, set on the map by its script; labels divide by it to keep their size. */
+    --ar-map-k: 1;
+    /* Status marks: shape and colour both carry a rule's status. */
+    --ar-mark: 0.72em;
+    /* The cap height of the font where it's used (unresolved here, so it resolves in place):
+       a symbol beside text is centred on the text's capitals, not on its line box. */
+    --ar-cap: 1cap;
+    --ar-mark-ring: var(--ar-rule);
+    --ar-kbd-radius: var(--ar-radius-s);
+    --ar-later-opacity: 0.55;
+    --ar-dim-opacity: 0.72;
+    /* A control that does nothing here (a pager at its first or last page). */
+    --ar-disabled-opacity: 0.4;
+    /* One figure's width (figures are tabular where counted), to size a slot by digits. */
+    --ar-digit: 1ch;
     --ar-gutter: max(var(--ar-space-6), env(safe-area-inset-left, 0px));
     --ar-gutter-end: max(var(--ar-space-6), env(safe-area-inset-right, 0px));
 
     --ar-card-bg: var(--ar-surface);
     --ar-card-border: var(--ar-line);
-    --ar-card-border-hover: var(--ar-accent);
-    --ar-card-radius: var(--ar-radius-l);
-    --ar-card-pad: var(--ar-space-5);
+    --ar-card-border-hover: var(--ar-border);
+    --ar-card-radius: var(--ar-radius-m);
+    --ar-card-pad: var(--ar-space-4) var(--ar-space-5);
 
     --ar-pill-radius: var(--ar-radius-s);
     --ar-pill-text: var(--ar-text-xs);
 
-    --ar-chip-bg: var(--ar-surface);
+    /* A chip on is tinted by this share of its colour, over whatever it sits on (src/theme.ts
+       measures its contrast with the same share); its mark's ring is a rule wide. */
+    --ar-chip-tint: 16%;
+    --ar-chip-ring: var(--ar-rule);
     --ar-chip-border: var(--ar-line);
-    --ar-chip-on-bg: var(--ar-accent-soft);
-    --ar-chip-on-border: var(--ar-accent);
+    --ar-chip-on-fg: var(--ar-fg);
 
     --ar-tabs-bg: var(--ar-sunk);
     --ar-tabs-border: var(--ar-line);
+    /* The page tabs: the gap between them, and the divider in the gap before each new
+       group (Board │ Agenda, Timeline │ Hive, Map │ Sources), in the colour of every
+       other border: decorative, like them. */
+    --ar-tabs-line-gap: var(--ar-space-7);
+    --ar-tabs-divider: var(--ar-line);
+    --ar-tabs-divider-height: calc(1lh + var(--ar-space-3));
     --ar-tab-on-bg: var(--ar-surface);
 
     --ar-field-bg: var(--ar-surface);
@@ -158,7 +258,7 @@
     --ar-dash: 4 3;
 
     /* Heat: a 5-step sequential ramp from the surface to --ar-heat, for counts. */
-    --ar-heat: var(--ar-warn);
+    --ar-heat: var(--ar-accent);
     --ar-heat-0: var(--ar-sunk);
     --ar-heat-1: color-mix(in srgb, var(--ar-heat) 20%, var(--ar-surface));
     --ar-heat-2: color-mix(in srgb, var(--ar-heat) 38%, var(--ar-surface));
@@ -200,31 +300,27 @@
     --ar-tooltip-beside: var(--ar-space-5);
     --ar-tooltip-below: var(--ar-space-6);
     --ar-tooltip-edge: var(--ar-space-4);
+    /* The room between a tooltip and the element it describes, shown on keyboard focus. */
+    --ar-tooltip-gap: var(--ar-space-3);
 
     /* Keywords: a node's label below its circle, in the map's layout units. */
     --ar-keywords-label-drop: 13px;
 
-    /* Timeline: the narrowest plot, room inside a day, the width a day's label needs. */
-    --ar-timeline-min-width: 240px;
-    --ar-timeline-day-pad: var(--ar-space-3);
-    --ar-timeline-day-label: 26px;
-    --ar-timeline-day-label-rise: var(--ar-space-4);
-    /* Release lines: labels closer than this are lifted; the line's overshoot, the label's inset and baseline. */
-    --ar-timeline-release-apart: 56px;
-    --ar-timeline-release-lift: var(--ar-space-5);
-    --ar-timeline-release-overshoot: var(--ar-space-2);
-    --ar-timeline-release-inset: 3px;
-    --ar-timeline-release-baseline: var(--ar-space-5);
-    --ar-timeline-release-stop: var(--ar-space-7);
-    /* Churn: slack beside the grid, the cell width that shows a count, and the totals row under it. */
-    --ar-timeline-churn-slack: var(--ar-space-2);
-    --ar-timeline-count-min: var(--ar-space-7);
-    --ar-timeline-totals-gap: var(--ar-space-3);
-    --ar-timeline-totals-label: 14px;
-    --ar-timeline-daybar-max: 30px;
-    --ar-timeline-daybar-base: 40px;
-    --ar-timeline-daybar-label: 52px;
-    --ar-timeline-totals-height: 58px;
+    /* Timeline (ADR 0008, decision 11): a table of concept lanes by day. A day's column,
+       a lane's height, the widest lane label (narrower on a phone), the hatching of the
+       days after As of, and the most of the column the selected cell's events take. */
+    --ar-timeline-day: 2.6rem;
+    --ar-timeline-lane: 2.4rem;
+    --ar-timeline-label-max: 12rem;
+    --ar-timeline-label-max-narrow: 6rem;
+    --ar-timeline-hatch: 4px;
+    --ar-timeline-hatch-gap: 6px;
+    --ar-timeline-info-max: 38%;
+    /* A Timeline mark's square: its hit area and the height of a row of marks; the
+       event icon inside it, and the gap between its rows of marks. */
+    --ar-timeline-mark: 14px;
+    --ar-timeline-icon: 12px;
+    --ar-timeline-mark-gap: var(--ar-space-1);
 
     /* Sources: the first width before the view is measured, where it turns narrow, a label's padding and mean glyph. */
     --ar-sources-start-width: 960px;
@@ -267,5 +363,19 @@
     --ar-specimen-ring: 200px;
     --ar-specimen-ring-radius: 70px;
     --ar-specimen-heat-cell: 30px;
+  }
+
+  /* A count pill (Pill's count variant): its tone mixed with the surface, a step stronger than
+     the tone's soft fill, and a fine border in the tone, so it stands out on a sunk (grey)
+     panel. Set on the pill, where its tone is known. */
+  .ar-pill[data-variant='count'] {
+    --ar-count-fill: color-mix(in srgb, var(--ar-tone, var(--ar-muted)) 20%, var(--ar-surface));
+    --ar-count-border: color-mix(in srgb, var(--ar-tone, var(--ar-muted)) 45%, var(--ar-surface));
+  }
+
+  /* A chip on: --ar-chip-tint of its colour over whatever it sits on. Set on the chip, where
+     its colour (--ar-chip-c) is known. */
+  .ar-chip {
+    --ar-chip-on-bg: color-mix(in srgb, var(--ar-chip-c) var(--ar-chip-tint), transparent);
   }
 }

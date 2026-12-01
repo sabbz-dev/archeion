@@ -1,185 +1,340 @@
-/* The Timeline tab (owner: timeline). Lanes on the left, the plot scrolling beside
-   them, and for Churn a totals column on the right. */
+/* The Timeline: a table of concept lanes by day (ADR 0008, decision 11). Tokens only. */
 @layer views {
-  .ar-timeline {
-    --ar-timeline-label-w: var(--ar-lane-label);
-    min-width: 0;
-  }
-  .ar-timeline-sum {
-    color: var(--ar-muted);
-    max-width: var(--ar-measure);
-  }
-  .ar-timeline-sum b {
-    color: var(--ar-fg);
-    font-variant-numeric: tabular-nums;
-  }
-  .ar-timeline-range {
-    font-size: var(--ar-text-s);
-    color: var(--ar-muted);
-  }
-  .ar-timeline-strip {
-    min-width: 0;
-  }
-  .ar-timeline-chart {
-    display: grid;
-    grid-template-columns: var(--ar-timeline-label-w) minmax(0, 1fr);
-    border: var(--ar-hairline) solid var(--ar-line);
-    border-radius: var(--ar-radius-l);
-    background: var(--ar-surface);
-    min-width: 0;
-  }
-  .ar-timeline-chart[data-totals] {
-    grid-template-columns: var(--ar-timeline-label-w) minmax(0, 1fr) var(--ar-total-col);
-  }
-  .ar-timeline-labels,
-  .ar-timeline-totals {
-    min-width: 0;
-  }
-  .ar-timeline-labels {
-    border-right: var(--ar-hairline) solid var(--ar-line);
-  }
-  .ar-timeline-totals {
-    border-left: var(--ar-hairline) solid var(--ar-line);
-  }
   .ar-timeline-scroll {
-    overflow-x: auto;
-    min-width: 0;
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 0 var(--ar-space-4) var(--ar-space-4) 0;
   }
-  .ar-timeline-svg {
-    display: block;
-  }
-  .ar-timeline-label,
-  .ar-timeline-total {
-    display: flex;
-    align-items: center;
-    gap: var(--ar-space-3);
-    padding: 0 var(--ar-space-4);
+  /* The grid fills its column: the label column has a set width and the days
+     share the rest equally, each at least --ar-timeline-day wide. Below that the
+     grid is wider than the column and scrolls sideways, with the labels pinned.
+     --ar-tl-days is the number of days shown, set on the table. */
+  .ar-timeline-grid {
+    --ar-tl-label: var(--ar-timeline-label-max);
+    width: 100%;
+    min-width: calc(var(--ar-tl-label) + var(--ar-tl-days) * var(--ar-timeline-day));
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0;
     font-size: var(--ar-text-s);
+  }
+  .ar-timeline-grid th {
+    font-weight: var(--ar-weight-medium);
+    color: var(--ar-muted);
+    background: var(--ar-bg);
+  }
+  .ar-timeline-grid thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    min-width: var(--ar-timeline-day);
+    padding: var(--ar-space-2) 0 var(--ar-space-1);
+    font-family: var(--ar-font-mono);
+    font-size: var(--ar-text-xs);
+    text-align: center;
+    vertical-align: bottom;
+  }
+  .ar-timeline-month {
+    display: block;
+    color: var(--ar-faint);
+  }
+  .ar-timeline-grid thead th[data-release] {
+    color: var(--ar-ok);
+  }
+  .ar-timeline-grid thead th[data-release] .ar-timeline-month {
+    color: var(--ar-ok);
+    font-weight: var(--ar-weight-bold);
+  }
+  .ar-timeline-grid thead th:first-child {
+    left: 0;
+    z-index: 3;
+    width: var(--ar-tl-label);
+  }
+  .ar-timeline-grid tbody th {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    padding: 0 var(--ar-space-3) 0 var(--ar-space-4);
+    text-align: left;
+    color: var(--ar-fg);
+    /* The row's divider starts under its label, so a row reads across to its marks. */
+    border-bottom: var(--ar-hairline) solid var(--ar-line);
+  }
+  /* The first row has a divider above it too, label and lanes, so every row is boxed alike. */
+  .ar-timeline-grid tbody tr:first-child > th,
+  .ar-timeline-grid tbody tr:first-child > td {
     border-top: var(--ar-hairline) solid var(--ar-line);
-    overflow: hidden;
   }
-  .ar-timeline-label[data-head] {
-    border-top: 0;
-    align-items: flex-end;
-    padding-bottom: var(--ar-space-3);
+  /* The row under the pointer is lit across, label and lanes; the pinned label keeps
+     its opaque background under the tint. */
+  .ar-timeline-grid tbody tr:hover {
+    background: var(--ar-hover);
   }
-  .ar-timeline-name {
-    flex: 1 1 auto;
-    min-width: 0;
+  .ar-timeline-grid tbody tr:hover > th {
+    background: linear-gradient(var(--ar-hover), var(--ar-hover)), var(--ar-bg);
+  }
+  .ar-timeline-label {
+    display: block;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .ar-timeline-prefix {
-    display: none;
-    flex: 1 1 auto;
+  .ar-timeline-n {
+    margin-left: var(--ar-space-2);
     font-family: var(--ar-font-mono);
-  }
-  .ar-timeline-count,
-  .ar-timeline-total {
+    font-weight: var(--ar-weight-regular);
     color: var(--ar-muted);
-    font-variant-numeric: tabular-nums;
   }
-  .ar-timeline-total-bar {
-    height: var(--ar-space-3);
-    width: calc(var(--ar-fill, 0) * var(--ar-total-bar));
-    border-radius: var(--ar-radius-s);
-    background: var(--ar-heat);
+  /* The selected rule's concept row: a band of --ar-timeline-band across the grid,
+     whenever one of its marks is the selection. The pinned label keeps its opaque
+     background under the band. One rule to remove or tune. */
+  .ar-timeline-grid tbody tr:has(.ar-timeline-mark[aria-current='true']) {
+    background: var(--ar-timeline-band);
   }
-  .ar-timeline-band {
-    fill: var(--ar-lane-band);
-    stroke: none;
+  .ar-timeline-grid tbody tr:has(.ar-timeline-mark[aria-current='true']) > th {
+    background: linear-gradient(var(--ar-timeline-band), var(--ar-timeline-band)), var(--ar-bg);
   }
-  .ar-timeline-hit {
-    fill: transparent;
-    stroke: none;
+  /* The row's dividers take the band's tint too, so they keep their contrast; a release
+     day's line keeps its own colour. */
+  .ar-timeline-grid tbody tr:has(.ar-timeline-mark[aria-current='true']) > td {
+    border-bottom-color: var(--ar-timeline-band-line);
   }
-  .ar-timeline-mark {
+  .ar-timeline-grid tbody tr:has(.ar-timeline-mark[aria-current='true']) > td:not([data-release]) {
+    border-left-color: var(--ar-timeline-band-line);
+  }
+  /* A cell is at least a lane high and grows when its marks need a "+n" row. */
+  .ar-timeline-grid td {
+    position: relative;
+    height: var(--ar-timeline-lane);
+    padding: 0;
+    vertical-align: middle;
+    border-left: var(--ar-hairline) solid var(--ar-line);
+    border-bottom: var(--ar-hairline) solid var(--ar-line);
+  }
+  .ar-timeline-grid td[data-release] {
+    border-left: var(--ar-rule) solid var(--ar-ok);
+  }
+  .ar-timeline-grid td[data-after] {
+    background: repeating-linear-gradient(
+      45deg,
+      transparent 0 var(--ar-timeline-hatch),
+      var(--ar-sunk) var(--ar-timeline-hatch) var(--ar-timeline-hatch-gap)
+    );
+  }
+  /* A cell is two layers: the cell button fills it (its empty area and "+n"
+     list the cell's events), and each event's mark is a button above it that
+     opens its rule. */
+  .ar-timeline-slot {
+    display: contents;
+  }
+  .ar-timeline-cell {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    padding: var(--ar-hairline);
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
     cursor: pointer;
   }
-  .ar-timeline-mark:hover .ar-symbol {
-    stroke: var(--ar-fg);
-    stroke-width: var(--ar-rule);
+  .ar-timeline-cell:hover {
+    background: var(--ar-hover);
   }
-  .ar-timeline-release {
-    stroke: var(--ar-release-line);
-    stroke-width: var(--ar-hairline);
-    stroke-dasharray: var(--ar-dash);
+  .ar-timeline-cell:focus-visible {
+    outline: var(--ar-rule) solid var(--ar-focus);
+    outline-offset: calc(var(--ar-rule) * -1);
   }
-  .ar-timeline-release-label {
-    fill: var(--ar-fg);
-    font-size: var(--ar-text-xs);
-    font-weight: var(--ar-weight-bold);
+  .ar-timeline-cell[aria-pressed='true'] {
+    background: var(--ar-selected);
+    box-shadow: inset 0 0 0 var(--ar-rule) var(--ar-accent);
   }
-  .ar-timeline-daybar {
-    fill: var(--ar-heat);
-    stroke: none;
+  /* Marks sit in rows of --ar-timeline-mark squares, --ar-timeline-mark-gap apart
+     both ways, as many per row as the cell holds; the script shows at most three rows
+     and puts "+n" on a fourth. */
+  .ar-timeline-marks {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, var(--ar-timeline-mark));
+    grid-auto-rows: var(--ar-timeline-mark);
+    gap: var(--ar-timeline-mark-gap);
+    justify-content: center;
+    padding: var(--ar-hairline);
+    pointer-events: none;
   }
-  .ar-timeline-date {
+  .ar-timeline-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ar-radius-s);
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+  .ar-timeline-mark .ar-symbol-icon {
+    flex: none;
+    width: var(--ar-timeline-icon);
+    height: var(--ar-timeline-icon);
+  }
+  /* A selected rule keeps its marks and every other mark fades; with nothing
+     selected, hovering or focusing a mark does the same for its rule. No ring:
+     the fade alone shows which marks belong to the rule. */
+  .ar-timeline-grid:has(.ar-timeline-mark[aria-current='true'])
+    .ar-timeline-mark:not([aria-current='true']),
+  .ar-timeline-grid:not(:has(.ar-timeline-mark[aria-current='true'])):has(
+      .ar-timeline-mark[data-lit]
+    )
+    .ar-timeline-mark:not([data-lit]) {
+    opacity: var(--ar-faded);
+  }
+  .ar-timeline-mark:focus-visible {
+    outline: var(--ar-rule) solid var(--ar-focus);
+    outline-offset: 0;
+  }
+  /* "+n" is always a row of its own, under the marks. */
+  .ar-timeline-more {
+    grid-column: 1 / -1;
+    pointer-events: auto;
+    cursor: default;
     font-family: var(--ar-font-mono);
     font-size: var(--ar-text-xs);
+    line-height: var(--ar-timeline-mark);
+    text-align: center;
+    color: var(--ar-muted);
   }
-  .ar-timeline-tip-list {
-    list-style: none;
-    padding: 0;
+  .ar-timeline-grid[data-tl-view='churn'] .ar-timeline-cell {
+    font-family: var(--ar-font-mono);
+  }
+  .ar-timeline-cell[data-heat='1'],
+  .ar-timeline-heat[data-heat='1'] {
+    background: var(--ar-heat-1);
+  }
+  .ar-timeline-cell[data-heat='2'],
+  .ar-timeline-heat[data-heat='2'] {
+    background: var(--ar-heat-2);
+  }
+  .ar-timeline-cell[data-heat='3'],
+  .ar-timeline-heat[data-heat='3'] {
+    background: var(--ar-heat-3);
+  }
+  .ar-timeline-cell[data-heat='4'],
+  .ar-timeline-heat[data-heat='4'] {
+    background: var(--ar-heat-4);
+    color: var(--ar-heat-on-high);
+  }
+  .ar-timeline-cell[data-heat='5'],
+  .ar-timeline-heat[data-heat='5'] {
+    background: var(--ar-heat-5);
+    color: var(--ar-heat-on-high);
+  }
+  .ar-timeline-ramp {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ar-space-1);
+    font-size: var(--ar-text-xs);
+  }
+  .ar-timeline-heat {
+    display: inline-block;
+    width: var(--ar-marker);
+    height: var(--ar-marker);
+    border: var(--ar-hairline) solid var(--ar-line);
+    border-radius: var(--ar-radius-s);
+  }
+  .ar-timeline-legend {
+    font-size: var(--ar-text-xs);
+  }
+  .ar-timeline-legend .ar-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ar-space-1);
+  }
+
+  /* The selected cell's events, under the grid. */
+  .ar-timeline-info {
+    flex: none;
+    max-height: var(--ar-timeline-info-max);
+    overflow: auto;
+    border-top: var(--ar-hairline) solid var(--ar-border);
+    background: var(--ar-surface);
+  }
+  .ar-timeline-info-head {
+    position: sticky;
+    top: 0;
+    display: flex;
+    justify-content: space-between;
+    gap: var(--ar-space-4);
     margin: 0;
-  }
-  .ar-timeline-h {
-    font-size: var(--ar-text-m);
+    padding: var(--ar-space-2) var(--ar-space-4);
+    border-bottom: var(--ar-hairline) solid var(--ar-line);
+    background: var(--ar-surface);
+    font-size: var(--ar-text-s);
     font-weight: var(--ar-weight-bold);
   }
-  .ar-timeline-rows {
-    display: flex;
-    flex-direction: column;
-    border: var(--ar-hairline) solid var(--ar-line);
-    border-radius: var(--ar-radius-l);
-    background: var(--ar-surface);
-    overflow: hidden;
+  .ar-timeline-events {
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
-  .ar-timeline-row {
+  .ar-timeline-event {
     display: grid;
-    grid-template-columns: var(--ar-type-col) minmax(0, 1fr);
-    gap: var(--ar-space-2) var(--ar-space-6);
-    padding: var(--ar-space-5) var(--ar-space-6);
+    grid-template-columns: var(--ar-lane-label) 1fr;
+    gap: var(--ar-space-3);
+    width: 100%;
+    padding: var(--ar-space-2) var(--ar-space-4);
     border: 0;
-    border-top: var(--ar-hairline) solid var(--ar-line);
+    border-bottom: var(--ar-hairline) solid var(--ar-line);
     background: none;
+    color: inherit;
+    font: inherit;
+    font-size: var(--ar-text-s);
     text-align: left;
     cursor: pointer;
   }
-  .ar-timeline-row:first-child {
-    border-top: 0;
+  .ar-timeline-event:hover {
+    background: var(--ar-hover);
   }
-  .ar-timeline-row:hover {
-    background: var(--ar-sunk);
+  .ar-timeline-event[aria-current='true'] {
+    background: var(--ar-selected);
   }
-  .ar-timeline-why {
-    display: block;
+  .ar-timeline-type {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ar-space-2);
     color: var(--ar-muted);
   }
-  .ar-timeline-table summary {
-    cursor: pointer;
-    color: var(--ar-muted);
-    font-size: var(--ar-text-s);
+  .ar-timeline-rid {
+    font-family: var(--ar-font-mono);
+    color: var(--ar-fg);
   }
-  @media (max-width: 640px) {
-    .ar-timeline {
-      --ar-timeline-label-w: var(--ar-lane-label-narrow);
+  .ar-timeline-none {
+    margin: 0;
+    padding: var(--ar-space-3) var(--ar-space-4);
+    color: var(--ar-muted);
+  }
+  .ar-timeline-table {
+    padding: var(--ar-space-6);
+    overflow: auto;
+  }
+
+  @media (max-width: 760px) {
+    .ar-timeline-grid {
+      --ar-tl-label: var(--ar-timeline-label-max-narrow);
     }
-    .ar-timeline-name {
-      display: none;
+    .ar-timeline-grid tbody th {
+      padding-left: var(--ar-space-2);
     }
-    .ar-timeline-prefix {
-      display: inline;
-    }
-    .ar-timeline-chart[data-totals] {
-      grid-template-columns: var(--ar-timeline-label-w) minmax(0, 1fr) var(--ar-lane-label-narrow);
-    }
-    .ar-timeline-total-bar {
-      display: none;
-    }
-    .ar-timeline-row {
-      grid-template-columns: minmax(0, 1fr);
+    .ar-timeline-event {
+      grid-template-columns: 1fr;
     }
   }
 }
