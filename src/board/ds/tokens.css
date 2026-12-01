@@ -190,8 +190,8 @@
     /* The page tabs: the gap between them, and the divider in the gap before each new
        group (Board │ Agenda, Timeline │ Hive, Map │ Sources). */
     --ar-tabs-line-gap: var(--ar-space-7);
-    --ar-tabs-divider: var(--ar-line);
-    --ar-tabs-divider-height: 1.2em;
+    --ar-tabs-divider: var(--ar-muted);
+    --ar-tabs-divider-height: calc(1lh + var(--ar-space-3));
     --ar-tab-on-bg: var(--ar-surface);
 
     --ar-field-bg: var(--ar-surface);
@@ -294,6 +294,8 @@
     --ar-tooltip-beside: var(--ar-space-5);
     --ar-tooltip-below: var(--ar-space-6);
     --ar-tooltip-edge: var(--ar-space-4);
+    /* The room between a tooltip and the element it describes, shown on keyboard focus. */
+    --ar-tooltip-gap: var(--ar-space-3);
 
     /* Keywords: a node's label below its circle, in the map's layout units. */
     --ar-keywords-label-drop: 13px;

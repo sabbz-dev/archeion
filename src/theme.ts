@@ -487,6 +487,8 @@ export const CONTRAST_PAIRS: readonly [string, string, string, number][] = [
   ['chart slot 2 on background', 'cat-2', 'bg', 3],
   ['chart slot 3 on background', 'cat-3', 'bg', 3],
   ['chart slot 4 on background', 'cat-4', 'bg', 3],
+  // The divider between groups of page tabs, on the top bar (a surface).
+  ['the tab-group divider on the top bar', 'tabs-divider', 'surface', 3],
   ...(['cat-1', 'cat-2', 'cat-3', 'cat-4', 'accent'] as const).flatMap(
     (c): [string, string, string, number][] => {
       const name = c === 'accent' ? 'the accent' : `chart slot ${c.slice(4)}`;
@@ -519,6 +521,10 @@ export interface ContrastResult {
   pass: boolean;
 }
 
+/** Component colour tokens a pair may name, and the semantic token each defaults to
+ *  in tokens.css; a theme's own `tokens` override them. */
+const COMPONENT_COLOURS: Record<string, string> = { 'tabs-divider': 'muted' };
+
 /** Every pair in CONTRAST_PAIRS, measured in each mode the theme has. */
 export function contrastResults(theme: Theme): ContrastResult[] {
   const out: ContrastResult[] = [];
@@ -527,7 +533,7 @@ export function contrastResults(theme: Theme): ContrastResult[] {
     // `tint:<colour>:<under>`: a chip on, its colour at CHIP_TINT over what it sits on.
     const colour = (name: string): string | undefined => {
       const [kind, c, under] = name.split(':');
-      if (kind !== 'tint') return t[name];
+      if (kind !== 'tint') return t[name] ?? t[COMPONENT_COLOURS[name] ?? ''];
       const [top, bottom] = [t[c!], t[under!]];
       return top && bottom && HEX.test(top.slice(0, 7)) && HEX.test(bottom.slice(0, 7))
         ? over(top, CHIP_TINT, bottom)

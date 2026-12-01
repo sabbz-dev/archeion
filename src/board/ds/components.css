@@ -379,7 +379,8 @@
   .ar-tooltip {
     position: fixed;
     z-index: var(--ar-z-tooltip);
-    max-width: var(--ar-measure);
+    /* Never wider than the window, less its edge room on both sides (a phone). */
+    max-width: min(var(--ar-measure), calc(100vw - 2 * var(--ar-tooltip-edge)));
     background: var(--ar-tooltip-bg);
     color: var(--ar-tooltip-fg);
     font-size: var(--ar-text-s);

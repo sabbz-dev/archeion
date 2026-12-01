@@ -530,17 +530,45 @@
       ${note ? html`<figcaption class="ar-chart-note">${note}</figcaption>` : ''}
     </figure>`;
 
-  /** The one tooltip: show(content, clientX, clientY) and hide(). It never covers the pointer. */
+  /**
+   * The one tooltip, reused by every view: show(content, clientX, clientY) beside the
+   * pointer, showAt(content, rect) under (or over) an element, for keyboard focus, and
+   * hide(). It never covers the pointer, never runs off the window, and has the id
+   * `ar-tooltip`, so a focused element can name it in `aria-describedby`.
+   */
   const tooltip = {
     el: null,
-    show(content, x, y) {
-      if (typeof document === 'undefined') return;
+    open() {
       if (!this.el) {
         this.el = document.createElement('div');
         this.el.className = 'ar-tooltip';
+        this.el.id = 'ar-tooltip';
         this.el.setAttribute('role', 'tooltip');
         document.body.appendChild(this.el);
       }
+      return this.el;
+    },
+    get shown() {
+      return Boolean(this.el && !this.el.hidden);
+    },
+    showAt(content, rect) {
+      if (typeof document === 'undefined') return;
+      const el = this.open();
+      el.innerHTML = String(content);
+      el.hidden = false;
+      const box = el.getBoundingClientRect();
+      const px = AR.chart.px;
+      const gap = px('tooltip-gap');
+      const edge = px('tooltip-edge');
+      const left = Math.min(rect.left, window.innerWidth - box.width - edge);
+      const below = rect.bottom + gap;
+      const top = below + box.height > window.innerHeight ? rect.top - gap - box.height : below;
+      el.style.left = Math.max(edge, left) + 'px';
+      el.style.top = Math.max(edge, top) + 'px';
+    },
+    show(content, x, y) {
+      if (typeof document === 'undefined') return;
+      this.open();
       this.el.innerHTML = String(content);
       this.el.hidden = false;
       const box = this.el.getBoundingClientRect();

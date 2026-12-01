@@ -23,6 +23,9 @@ import {
 
 const KNOWN = boardTokens();
 const parse = (raw: unknown) => parseTheme(raw, KNOWN);
+/** The tab-group divider's contrast results for a theme.json. */
+const divider = (raw: unknown) =>
+  contrastResults(parse(raw).theme).filter((c) => c.label.includes('tab-group divider'));
 
 describe('reading theme.json', () => {
   it('merges a partial theme over the default, key by key', () => {
@@ -146,6 +149,14 @@ describe('deriving the palette', () => {
     }
   });
 
+  it('measures the tab-group divider on the top bar at 3:1, and follows a theme override', () => {
+    const base = divider({});
+    expect(base.map((c) => c.mode).toSorted()).toEqual(['dark', 'light']);
+    for (const c of base) expect(c.pass, `${c.mode} ${c.ratio}`).toBe(true);
+    const faint = divider({ tokens: { 'tabs-divider': '#f4f4f4' } });
+    expect(faint.some((c) => !c.pass)).toBe(true);
+  });
+
   it("measures a chip's tint with the share tokens.css paints it at", () => {
     const css = readFileSync(join(import.meta.dirname, 'board/ds/tokens.css'), 'utf8');
     const m = /--ar-chip-tint:\s*([\d.]+)%/.exec(css);
@@ -195,6 +206,10 @@ describe('contrast warnings', () => {
         /^theme\.json: muted text on surface in light mode is 2\.\d\d:1, below the 4\.5:1/,
       ),
       expect.stringMatching(/^theme\.json: muted text on background in light mode is/),
+      // The tab-group divider is the muted colour unless a theme sets its own.
+      expect.stringMatching(
+        /^theme\.json: the tab-group divider on the top bar in light mode is 2\.\d\d:1, below the 3:1/,
+      ),
     ]);
   });
 });

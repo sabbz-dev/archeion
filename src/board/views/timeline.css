@@ -58,6 +58,16 @@
     padding: 0 var(--ar-space-3) 0 var(--ar-space-4);
     text-align: left;
     color: var(--ar-fg);
+    /* The row's divider starts under its label, so a row reads across to its marks. */
+    border-bottom: var(--ar-hairline) solid var(--ar-line);
+  }
+  /* The row under the pointer is lit across, label and lanes; the pinned label keeps
+     its opaque background under the tint. */
+  .ar-timeline-grid tbody tr:hover {
+    background: var(--ar-hover);
+  }
+  .ar-timeline-grid tbody tr:hover > th {
+    background: linear-gradient(var(--ar-hover), var(--ar-hover)), var(--ar-bg);
   }
   .ar-timeline-label {
     display: block;
@@ -139,14 +149,15 @@
     background: var(--ar-selected);
     box-shadow: inset 0 0 0 var(--ar-rule) var(--ar-accent);
   }
-  /* Marks sit in rows of --ar-timeline-mark squares, as many per row as the cell
-     holds; the script shows at most three rows and puts "+n" on a fourth. */
+  /* Marks sit in rows of --ar-timeline-mark squares, --ar-timeline-mark-gap apart
+     both ways, as many per row as the cell holds; the script shows at most three rows
+     and puts "+n" on a fourth. */
   .ar-timeline-marks {
     position: relative;
     display: grid;
     grid-template-columns: repeat(auto-fill, var(--ar-timeline-mark));
     grid-auto-rows: var(--ar-timeline-mark);
-    row-gap: var(--ar-timeline-mark-gap);
+    gap: var(--ar-timeline-mark-gap);
     justify-content: center;
     padding: var(--ar-hairline);
     pointer-events: none;
@@ -188,6 +199,8 @@
   /* "+n" is always a row of its own, under the marks. */
   .ar-timeline-more {
     grid-column: 1 / -1;
+    pointer-events: auto;
+    cursor: default;
     font-family: var(--ar-font-mono);
     font-size: var(--ar-text-xs);
     line-height: var(--ar-timeline-mark);
@@ -318,5 +331,36 @@
     .ar-timeline-event {
       grid-template-columns: 1fr;
     }
+  }
+
+  /* A mark's tooltip (AR.tooltip): the event's icon and type, its rule, date and ref,
+     and the first line of its why; a "+n" row's lists the events it hides. */
+  .ar-timeline-tip {
+    display: grid;
+    gap: var(--ar-space-1);
+  }
+  .ar-timeline-tip-head,
+  .ar-timeline-tip-list li {
+    display: flex;
+    align-items: center;
+    gap: var(--ar-space-2);
+  }
+  .ar-timeline-tip-head {
+    font-weight: var(--ar-weight-medium);
+  }
+  .ar-timeline-tip-meta {
+    font-size: var(--ar-text-xs);
+  }
+  .ar-timeline-tip-why {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ar-timeline-tip-list {
+    display: grid;
+    gap: var(--ar-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 }
