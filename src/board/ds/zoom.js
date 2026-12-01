@@ -20,6 +20,28 @@
   /** A wheel zoom counts as over once no notch has come for this long, in ms. */
   const SETTLE = 160; // literal-ok: a duration, not a size
 
+  /**
+   * How much bigger than normal a chart's marks may grow at zoom `z`, the zoom relative to
+   * the fitted one (Q26, Q27): 1 at the fit and below, then the square root of `z`, so a
+   * mark is twice its size at 4 times the fit, up to --ar-zoom-mark-max (3) from 9 times.
+   * Room still limits a mark; this only lifts its cap as the reader zooms in.
+   */
+  function markGrow(z) {
+    return Math.max(1, Math.min(markMax(), Math.sqrt(Math.max(z, 0))));
+  }
+  /** --ar-zoom-mark-max, read once: it's a size rule, not a colour, so no theme changes it. */
+  let markMaxRead = null;
+  function markMax() {
+    if (markMaxRead !== null) return markMaxRead;
+    if (typeof document === 'undefined' || typeof getComputedStyle !== 'function') return 1;
+    const v = getComputedStyle(document.documentElement)
+      .getPropertyValue('--ar-zoom-mark-max')
+      .trim();
+    const max = Number(v);
+    if (!v || !Number.isFinite(max)) throw new Error(`AR.markGrow: --ar-zoom-mark-max is "${v}"`);
+    return (markMaxRead = max);
+  }
+
   /** The view after zooming by `f` around the point (x, y), its scale kept within [lo, hi]. */
   function zoomAround(view, f, x, y, [lo, hi]) {
     const k = Math.max(lo, Math.min(hi, view.k * f));
@@ -278,5 +300,14 @@
     return true;
   }
 
-  Object.assign(AR, { zoom, zoomAround, zoomLimits, panTo, ZoomControls, zoomKey, zoomPress });
+  Object.assign(AR, {
+    zoom,
+    markGrow,
+    zoomAround,
+    zoomLimits,
+    panTo,
+    ZoomControls,
+    zoomKey,
+    zoomPress,
+  });
 })((globalThis.AR ??= {}));

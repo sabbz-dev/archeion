@@ -9,6 +9,7 @@
   .ar-map {
     /* The zoom, which the labels and points read; the view sets it on their groups. */
     --ar-map-k: 1;
+    --ar-map-grow: 1;
     display: block;
     width: 100%;
     height: 100%;
@@ -52,10 +53,12 @@
     stroke-width: var(--ar-rule);
     opacity: 1;
   }
-  /* A point keeps the size it has at zoom 1 when the map zooms in (Q9): --ar-map-r over
-     the zoom past 1; zoomed out it shrinks with the map, so the regions stay apart. */
+  /* A point's size on screen (Q27, amending Q9): --ar-map-r times the zoom, the room it has,
+     capped at --ar-map-r times --ar-map-grow, which rises from 1 at the fit to 3 zoomed far
+     in. Zoomed out it shrinks with the map, so the regions stay apart; in the world's
+     units that's --ar-map-r times the smaller of 1 and grow ÷ zoom. */
   .ar-map-dot {
-    --ar-map-rr: calc(var(--ar-map-r) / max(var(--ar-map-k), 1));
+    --ar-map-rr: calc(var(--ar-map-r) * min(1, var(--ar-map-grow) / var(--ar-map-k)));
     cursor: pointer;
     stroke-width: var(--ar-map-ring);
     vector-effect: non-scaling-stroke;

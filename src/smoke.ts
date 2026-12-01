@@ -915,6 +915,7 @@ async function hiveRuns(
   await tab.keyboard.press('t');
   if ((await plot.count()) !== 1) fail("t didn't bring the Hive's plot back");
   await zoomRuns(tab, 'hive', width, fail);
+  await markSizes(tab, 'hive', fail);
 }
 
 /**
@@ -1198,17 +1199,12 @@ async function mapChips(tab: Page, fail: (f: string) => void): Promise<void> {
 }
 
 /**
- * The map's marks as it zooms (Q9, Q10): past zoom 1, zooming in spreads the points
- * without growing them; a wheel zoom leaves the links out while it runs and draws them
- * again once it stops; Fit all brings every point inside the map at any width.
+ * The map's marks as it zooms (Q27, Q10): their size (markSizes); a wheel zoom leaves the
+ * links out while it runs and draws them again once it stops; Fit all brings every point
+ * inside the map at any width.
  */
 async function mapZoomMarks(tab: Page, fail: (f: string) => void): Promise<void> {
   const svg = '#ar-map';
-  const scale = (): Promise<number> =>
-    tab.$eval(`${svg} .ar-map-world`, (el) => {
-      const m = /scale\(([\d.]+)\)/.exec(el.getAttribute('transform') ?? '');
-      return m ? Number(m[1]) : Number.NaN;
-    });
   await tab.keyboard.press('0');
   // Every point inside the map once it's fitted.
   const out = await tab.$eval(svg, (s) => {
@@ -1219,16 +1215,7 @@ async function mapZoomMarks(tab: Page, fail: (f: string) => void): Promise<void>
     }).length;
   });
   if (out > 0) fail(`after Fit all, ${out} points on the map lie outside it`);
-  for (let i = 0; i < 30 && (await scale()) < 1; i++) await tab.keyboard.press('+');
-  const size = () => tab.$eval(`${svg} circle.ar-map-dot`, (d) => d.getBoundingClientRect().width);
-  if ((await scale()) >= 1 && (await tab.locator(`${svg} circle.ar-map-dot`).count()) > 0) {
-    const a = await size();
-    await tab.keyboard.press('+');
-    await tab.keyboard.press('+');
-    const b = await size();
-    if (Math.abs(a - b) > 0.5)
-      fail(`zooming the map in grew its points (${a.toFixed(1)} → ${b.toFixed(1)}px)`);
-  }
+  await markSizes(tab, 'map', fail);
   await tab.keyboard.press('0');
   if ((await tab.locator(`${svg} .ar-map-edge`).count()) > 0) {
     const box = await tab.locator(svg).boundingBox();
@@ -1265,6 +1252,63 @@ async function mapSelection(tab: Page, fail: (f: string) => void): Promise<void>
   if (Math.abs(faded - want) > 1e-3)
     fail(`a map point outside the selection fades to ${faded}, not --ar-faded (${want})`);
   await tab.keyboard.press('Escape');
+}
+
+/**
+ * A mark's size as the plot zooms (Q26, Q27): at the fit it's no bigger than its normal size
+ * (the Hive's dot, the Map's point at zoom 1, shrunk with a map fitted below 1); zoomed as far
+ * in as the controls go, it's bigger than normal and at most --ar-zoom-mark-max (3) times it.
+ */
+async function markSizes(
+  tab: Page,
+  view: 'hive' | 'map',
+  fail: (f: string) => void,
+): Promise<void> {
+  const svg = view === 'hive' ? '#ar-hive-plot svg' : '#ar-map';
+  const dot =
+    view === 'hive' ? `${svg} .ar-hive-dot[data-mark='solid']` : `${svg} circle.ar-map-dot`;
+  if ((await tab.locator(dot).count()) === 0) return;
+  const name = view === 'hive' ? 'the Hive' : 'the map';
+  /** The first such mark's radius on screen, its normal radius, the zoom and the cap's factor. */
+  const measure = () =>
+    tab.$eval(
+      dot,
+      (d, v) => {
+        const root = getComputedStyle(document.documentElement);
+        const len = (n: string) => parseFloat(root.getPropertyValue(n));
+        const normal =
+          v === 'hive'
+            ? len('--ar-dot') / 2 + len('--ar-space-1')
+            : parseFloat(getComputedStyle(d).getPropertyValue('--ar-map-r'));
+        const world = d
+          .closest('svg')
+          ?.querySelector(v === 'hive' ? '.ar-hive-world' : '.ar-map-world');
+        const m = /scale\(([\d.]+)\)/.exec(world?.getAttribute('transform') ?? '');
+        return {
+          r: d.getBoundingClientRect().width / 2,
+          normal,
+          k: m ? Number(m[1]) : Number.NaN,
+          max: Number(root.getPropertyValue('--ar-zoom-mark-max')),
+        };
+      },
+      view,
+    );
+  await tab.keyboard.press('0');
+  const fit = await measure();
+  const atFit = view === 'hive' ? fit.normal : fit.normal * Math.min(fit.k, 1);
+  if (fit.r > atFit + 0.5)
+    fail(`at the fit, ${name}'s marks are ${fit.r.toFixed(1)}px, not ${atFit.toFixed(1)}px`);
+  for (let i = 0; i < 40; i++) await tab.keyboard.press('+');
+  const far = await measure();
+  if (!(far.r > far.normal + 0.25))
+    fail(
+      `zoomed far in, ${name}'s marks stay ${far.r.toFixed(1)}px (normal ${far.normal.toFixed(1)}px)`,
+    );
+  if (far.r > far.normal * far.max + 0.5)
+    fail(
+      `zoomed far in, ${name}'s marks grow past ${far.max} times normal (${far.r.toFixed(1)}px)`,
+    );
+  await tab.keyboard.press('0');
 }
 
 /** Two zoom scales that are the same, to rounding. */

@@ -127,6 +127,8 @@
        edge a rule may come before the chart pans to it, and where the controls float. */
     --ar-zoom-drag: 4px;
     --ar-zoom-keep: var(--ar-space-9);
+    /* How many times its normal size a Hive or Map mark may reach, zoomed far in (AR.markGrow). */
+    --ar-zoom-mark-max: 3;
     --ar-zoom-inset: var(--ar-space-4);
     /* The Hive: the gap between dots at which an axis reads well, which sets how far it zooms in. */
     --ar-hive-min-gap: 7px;

@@ -191,15 +191,21 @@
       const svg = $map();
       const world = svg && svg.querySelector('.ar-map-world');
       if (!world) return;
-      world.setAttribute(
-        'transform',
-        `translate(${n1(view.tx)} ${n1(view.ty)}) scale(${view.k.toFixed(4)})`, // literal-ok: decimal places
-      );
-      // Only the labels and the points read the zoom, so only they restyle as it changes;
-      // the links keep their width with non-scaling strokes.
       const k = view.k.toFixed(4); // literal-ok: decimal places
+      const dots = svg.querySelector('.ar-map-dots');
+      // A pan keeps the zoom, so only the zoom's change restyles the labels and points (the
+      // links keep their width with non-scaling strokes); the box is read before anything
+      // is written, so the read doesn't force a layout.
+      const zoomed = dots && dots.style.getPropertyValue('--ar-map-k') !== k;
+      const box = zoomed ? svg.getBoundingClientRect() : null;
+      world.setAttribute('transform', `translate(${n1(view.tx)} ${n1(view.ty)}) scale(${k})`);
+      if (!zoomed) return;
       svg.querySelector('.ar-map-labels')?.style.setProperty('--ar-map-k', k);
-      svg.querySelector('.ar-map-dots')?.style.setProperty('--ar-map-k', k);
+      // A point's cap rises from its normal size at the fit (or at zoom 1, when the fit is
+      // closer than that) up to AR.markGrow's 3 times, zoomed far in (Q27).
+      const ref = Math.max(1, fitView(box.width, box.height).k);
+      dots.style.setProperty('--ar-map-k', k);
+      dots.style.setProperty('--ar-map-grow', AR.markGrow(view.k / ref).toFixed(4)); // literal-ok: decimal places
     },
     // While a wheel or pinch zoom runs, the links hide and come back once it stops: redrawing
     // thousands of them at every step is what slows a zoom down (Q10).
