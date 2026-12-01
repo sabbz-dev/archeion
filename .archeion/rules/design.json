@@ -536,7 +536,7 @@
   },
   {
     "id": "ds.zoom",
-    "statement": "`AR.zoom` is one pan and zoom controller for a chart whose marks sit in one SVG group, taking the wheel, a drag, a pinch and `+ − 0`, with its arithmetic (`AR.zoomAround`, `AR.zoomLimits`, `AR.panTo`) pure and tested; `AR.ZoomControls` floats its four icon Buttons in a chart's top-left corner at `--ar-zoom-inset`; `--ar-zoom-drag` and `--ar-zoom-keep` replace the Map's own.",
+    "statement": "`AR.zoom` is one pan and zoom controller for a chart whose marks sit in one SVG group, taking the wheel, a drag, a pinch and `+ − 0`, with its arithmetic (`AR.zoomAround`, `AR.zoomLimits`, `AR.panTo`) pure and tested and a `gesture` hook told when a wheel or pinch zoom starts and stops; `AR.ZoomControls` floats its four icon Buttons in a chart's top-left corner at `--ar-zoom-inset`; `--ar-zoom-drag` and `--ar-zoom-keep` replace the Map's own.",
     "related": ["ds.components", "view.zoom"],
     "status": "decided",
     "target": "0.1.0",
@@ -546,12 +546,34 @@
         "date": "2026-11-30",
         "ref": "adr/0006#amended-2026-11-30-pan-and-zoom-chips-a-checkbox-and-a-fade",
         "why": "Two graphs, one behaviour, tested once."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-01",
+        "ref": "adr/0006#amended-2026-12-01-a-chip-that-shows-its-state-and-marks-that-grow-with-the-zoom",
+        "why": "The Map leaves its links out while a zoom runs, and only the controller knows when one starts and stops.",
+        "prev": "`AR.zoom` is one pan and zoom controller for a chart whose marks sit in one SVG group, taking the wheel, a drag, a pinch and `+ − 0`, with its arithmetic (`AR.zoomAround`, `AR.zoomLimits`, `AR.panTo`) pure and tested; `AR.ZoomControls` floats its four icon Buttons in a chart's top-left corner at `--ar-zoom-inset`; `--ar-zoom-drag` and `--ar-zoom-keep` replace the Map's own."
+      }
+    ]
+  },
+  {
+    "id": "ds.mark-grow",
+    "statement": "`AR.markGrow(z)` is how much bigger than normal a chart's mark may grow at zoom `z` relative to the fit: the square root of `z`, at least 1 and at most `--ar-zoom-mark-max` (3).",
+    "related": ["ds.zoom", "view.hive-marks", "view.map-chips"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-01",
+        "ref": "adr/0006#amended-2026-12-01-a-chip-that-shows-its-state-and-marks-that-grow-with-the-zoom",
+        "why": "One rule for how far the Hive's dots and the Map's points grow, rising fastest on the first steps in (questions 26 and 27)."
       }
     ]
   },
   {
     "id": "ds.chip",
-    "statement": "A chip looks like a toggle's item: sunk when off, raised on the surface in the text colour with a border and the toggle's shadow when on, never an accent fill; one chip on every tab, and one marked `aria-disabled` keeps its count, faded to `--ar-disabled-opacity`, with no hover.",
+    "statement": "A chip shows its state by shape: on, a filled dot in its colour, a border in it and a tint of it (`--ar-chip-tint`) behind the label at full strength; off, an empty ring with no background, the line border and muted text; hover on an off chip shows its on border; its colour is its chart slot, else its tone, else the accent; one chip on every tab, and one marked `aria-disabled` keeps its count, faded to `--ar-disabled-opacity`, with a not-allowed cursor and no hover.",
     "related": ["ds.components", "ds.control-size", "view.link-chips"],
     "status": "decided",
     "target": "0.1.0",
@@ -561,12 +583,19 @@
         "date": "2026-11-30",
         "ref": "adr/0006#amended-2026-11-30-pan-and-zoom-chips-a-checkbox-and-a-fade",
         "why": "The accent fill swallowed the first link kind's colour, so a chip couldn't act as a legend."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-01",
+        "ref": "adr/0006#amended-2026-12-01-a-chip-that-shows-its-state-and-marks-that-grow-with-the-zoom",
+        "why": "On and off differed only by how bright the label was, which didn't read (question 22).",
+        "prev": "A chip looks like a toggle's item: sunk when off, raised on the surface in the text colour with a border and the toggle's shadow when on, never an accent fill; one chip on every tab, and one marked `aria-disabled` keeps its count, faded to `--ar-disabled-opacity`, with no hover."
       }
     ]
   },
   {
     "id": "ds.link-contrast",
-    "statement": "The link kinds' colours, chart slots 1 to 4, are checked at 3:1 on the surface, on sunk and on the background in each mode, in the contrast warnings `build` and `check` give, the theme dialog, a unit test over the default and three derived themes, and the smoke test.",
+    "statement": "The link kinds' colours, chart slots 1 to 4, are checked at 3:1 on the surface and the background (a chip off and the plot), and each of them and the accent at 3:1 for the dot and 4.5:1 for the text on its own chip-on tint over the background and the surface, in each mode, in the contrast warnings `build` and `check` give, the theme dialog, a unit test over the default and three derived themes, and the smoke test.",
     "related": ["ds.chart-slots", "ds.tests", "ds.chip"],
     "status": "decided",
     "target": "0.1.0",
@@ -576,6 +605,13 @@
         "date": "2026-11-30",
         "ref": "adr/0006#amended-2026-11-30-pan-and-zoom-chips-a-checkbox-and-a-fade",
         "why": "A swatch on a chip and a line on the plot are graphics, which WCAG AA asks to reach 3:1 on whatever they sit on."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-01",
+        "ref": "adr/0006#amended-2026-12-01-a-chip-that-shows-its-state-and-marks-that-grow-with-the-zoom",
+        "why": "An off chip has no background of its own, and an on chip is tinted by its colour, so the pairs follow what the chip now sits on.",
+        "prev": "The link kinds' colours, chart slots 1 to 4, are checked at 3:1 on the surface, on sunk and on the background in each mode, in the contrast warnings `build` and `check` give, the theme dialog, a unit test over the default and three derived themes, and the smoke test."
       }
     ]
   },
@@ -596,7 +632,7 @@
   },
   {
     "id": "ds.faded",
-    "statement": "What isn't part of a selection fades to `--ar-faded`, on the Timeline and the Hive, and on the Map from its own pass.",
+    "statement": "What isn't part of a selection fades to `--ar-faded`, on the Timeline, the Hive and the Map.",
     "related": ["ds.tokens", "view.hive-selection", "view.timeline-cells"],
     "status": "decided",
     "target": "0.1.0",
@@ -606,6 +642,13 @@
         "date": "2026-11-30",
         "ref": "adr/0006#amended-2026-11-30-pan-and-zoom-chips-a-checkbox-and-a-fade",
         "why": "One fade for a selection on every tab."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-01",
+        "ref": "adr/0006#amended-2026-12-01-a-chip-that-shows-its-state-and-marks-that-grow-with-the-zoom",
+        "why": "The Map moved to it in its pass.",
+        "prev": "What isn't part of a selection fades to `--ar-faded`, on the Timeline and the Hive, and on the Map from its own pass."
       }
     ]
   }

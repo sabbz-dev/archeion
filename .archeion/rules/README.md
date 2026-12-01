@@ -858,6 +858,7 @@ The tabs of the page and the links between rules. Prefix `view`.
 | `view.keywords` | The Keywords tab holds the keyword glossary, each keyword with its definition and its rules by concept, and the keyword map, which joins keywords that tag the same rules. |  | superseded |  |
 | `view.timeline` | The Timeline tab is a table, one row per concept and one column per day sharing the column's width with release days marked, in two modes: Events, each mark coloured by one of five event families, and Churn, a 5-step heat ramp of `amended`, `clarified` and `corrected` events. |  | decided | target `0.1.0` |
 | `view.sources` | The Sources tab shows which ADRs feed which concepts, a treemap of the `code` paths rules cite, and a Health list of where the registry is weak. |  | superseded |  |
+| `view.sources-near-keywords` | On Sources, the keywords listed near a keyword are plain link-style buttons, the keyword and its count, with no ring or dot. |  | decided | target `0.1.0` |
 | `view.as-of` | As of is one slider with two handles, a start and an end, and every tab follows the range; by default it runs from the earliest event to the latest and hides nothing. |  | decided | target `0.1.0` |
 | `view.as-of-limits` | "As of" places a whole day at once, since events have no time; earlier wording comes from `prev`, which is free text; only the statement and the status have a history. |  | decided | target `0.1.0` |
 | `view.links` | Links between rules are derived when the page is built, in four kinds: `related` and `supersededBy`, the same ADR section, a shared symbol, and a shared `code` path. | `4 kinds` | decided | target `0.1.0` |
@@ -880,7 +881,7 @@ The tabs of the page and the links between rules. Prefix `view`.
 | `view.agenda-keys` | `,` steps the Agenda to its older page and `.` to its newer one, and `j` and `k` step through the rules of the events shown, the current page of each open group, without opening a group or changing a page. |  | decided | target `0.1.0` |
 | `view.agenda-group-pages` | An open Agenda group with more than 10 events shows them a page at a time, with a pager under them: numbered pages, always in 9 slots of one width (5 below 760 pixels) so the pager never changes width, then the page size, the span such as "1–25 of 844", and ‹ and ›; a group with one page has no numbers and no steps, and a group's page is kept in memory only. |  | decided | target `0.1.0` |
 | `view.agenda-page-size` | The Agenda's page size is 10, 25, 50 or 100 events, 25 by default, one for the whole Agenda and remembered when the browser allows; changing it takes each group to the page that holds the first event it was showing. |  | decided | target `0.1.0` |
-| `view.map` | The Map draws every rule as a point and each concept as a region placed near the concepts it links to most, with its most connected rules at its centre, laid out once from every rule so filters never move a point; it pans and zooms with the controls the Hive shares, goes to a region by name, arrow keys move to the nearest rule, and a click on a point opens its rule. |  | decided | target `0.1.0` |
+| `view.map` | The Map draws every rule as a point and each concept as a region placed near the concepts it links to most, with its most connected rules at its centre, laid out once from every rule so filters never move a point; it draws each link in its kind's colour, pans and zooms with the controls the Hive shares, fits every point at every width, goes to a region by name, arrow keys move to the nearest rule, a click on a point opens its rule, and a selection fades the rest to `--ar-faded`. |  | decided | target `0.1.0` |
 | `view.link-defaults` | The Hive starts with `related`, same-ADR-section and shared-symbol links on and shared-`code` links off, remembered under a new key; the Map starts with `related` and same-ADR-section links on; the reader turns each kind on and off. |  | decided | target `0.1.0` |
 | `view.as-of-steps` | The As of slider steps over the days that have events; `[` and `]` step it, and "Back to today" shows whenever it isn't today. |  | superseded |  |
 | `view.keys` | Keys: `1` to `6` choose a tab, `/` searches, `j` and `k` step through rules, `f` opens or minimises the drawer, `t` switches a chart to its table, Escape closes the panel and `?` lists every key; a tab names its key in its tooltip and `aria-keyshortcuts`, with no hint drawn beside its label. |  | decided | target `0.1.0` |
@@ -915,11 +916,12 @@ The tabs of the page and the links between rules. Prefix `view`.
 | `view.range-search` | Search lists the rules in the range first, then, under the column heading, "N more outside the range", faded, at most 24 ids and then "+n", including rules that didn't exist yet at the end. |  | decided | target `0.1.0` |
 | `view.timeline-range` | The Timeline's grid spans exactly the range and ends at the last event day, not the calendar date; its presets set both handles, the last 14 or 7 days with events, from the release before vX to the release after it, or all of it, the preset that matches the range shows as selected, and a range dragged by hand selects none. |  | decided | target `0.1.0` |
 | `view.zoom` | The Hive and the Map share one pan and zoom: Zoom in, Zoom out, Fit all and Centre on rule float in the plot's top-left corner (the open panel may cover them at 400 pixels); the wheel, a drag and a pinch work, `+ − 0` zoom anywhere on the tab, Centre on rule shows only while a rule on the plot is selected, a selection or the keyboard cursor pans only when its dot nears an edge, and the view lasts while the page is open, outside the URL, fitting again when the Hive's axes change. |  | decided | target `0.1.0` |
-| `view.hive-marks` | As the Hive zooms its marks keep their size: lines don't thicken, labels sit past their axis's end, a dot is 42% of its slot on screen between its smallest and its full size, and a dot drawn as an outline never shrinks below `--ar-hive-ring-min`; it stays SVG, and pans and zooms at 60 frames a second on 2,000 rules. |  | decided | target `0.1.0` |
+| `view.hive-marks` | As the Hive zooms its lines don't thicken and its labels sit past their axis's end; a dot takes the room its slot gives it, 42% of the slot on screen, between its smallest size and a cap that rises from its full size at the fit to `--ar-zoom-mark-max` (3) times it zoomed far in (`AR.markGrow`); a dot drawn as an outline never shrinks below `--ar-hive-ring-min` and keeps its ring's width; it stays SVG, and pans and zooms at 60 frames a second on 2,000 rules. |  | decided | target `0.1.0` |
 | `view.link-chips` | A Hive link kind's chip counts its links across concepts in view, ticked keys included, whether it's on or off; a kind with none is disabled with its 0 and a tooltip counting its links inside concepts, unless its only links across concepts come from keys too common to draw, which keeps it enabled so they can be ticked; the chips are the plot's legend. |  | decided | target `0.1.0` |
 | `view.common-keys` | The build ships each key over the link cap with its rules' ids; the Hive lists the keys still over the cap among the rules in view, biggest first, each with a checkbox and its rules and links in view, leaves out a key whose rules in view sit on one axis, and draws a ticked key's pairs across concepts in its kind's colour while that kind is on, keeping the ticks in memory only. |  | decided | target `0.1.0` |
 | `view.hive-selection` | On the Hive a selected rule, its links and the rules it links to stay at full strength while every other dot, ring and axis label fades to `--ar-faded`; hovering another dot previews it and moving off returns to the selection; Escape or closing the panel clears it. |  | decided | target `0.1.0` |
-| `view.map-zoom-plan` | In the Map's pass, its dots keep their size as it zooms, it hides its links during a zoom gesture and draws them once at the end rather than using canvas, and its selection fades to `--ar-faded`. |  | decided | target `0.1.0` |
+| `view.map-zoom-plan` | While a wheel or pinch zoom runs on the Map its links are left out and drawn again once it stops, rather than the Map moving to canvas; a button or key zoom keeps them drawn. |  | decided | target `0.1.0` |
+| `view.map-chips` | The Map's link chips are its legend: each has its kind's colour and counts that kind's links between the rules in view, whether it's on or off; a kind with none keeps its 0 but is disabled, with a tooltip saying there are none; and a point grows as the reader zooms in, from its zoom-1 size at the fit to at most `--ar-zoom-mark-max` (3) times it, shrinking with the map when zoomed out. |  | decided | target `0.1.0` |
 
 ### `view.tabs`
 
@@ -998,6 +1000,15 @@ History:
 - 2026-11-28 · decided · [ADR 0005 · 5. Sources](../../docs/adr/0005-views.md#5-sources) · It shows where facts come from, where they live in the code, and what the registry is missing.
 - 2026-11-28 · built · [isoloop/isoloop#515](https://github.com/isoloop/isoloop/issues/515) · The Sources tab, with Code and Health, is in force from this PR.
 - 2026-11-29 · superseded · [ADR 0008 · 5. The rule panel](../../docs/adr/0008-the-page.md#5-the-rule-panel) · Sources became a section of the rule panel; the ADR-to-concept view, the code treemap and the registry-wide Health list aren't carried over.
+
+### `view.sources-near-keywords`
+
+- **Related:** `view.sources`, `ds.chip`
+- **Why:** They pick a keyword rather than switch something on and off, so they shouldn't look like chips (question 25).
+
+History:
+
+- 2026-12-01 · decided · [ADR 0008 · Amended 2026-12-01: the Map's chips and marks, and a chip that shows its state](../../docs/adr/0008-the-page.md#amended-2026-12-01-the-maps-chips-and-marks-and-a-chip-that-shows-its-state) · They pick a keyword rather than switch something on and off, so they shouldn't look like chips (question 25).
 
 ### `view.as-of`
 
@@ -1211,13 +1222,14 @@ History:
 
 ### `view.map`
 
-- **Why:** One pan and zoom for both graphs; a click on a point toggled its status in the filters before.
+- **Why:** The Map's links take their kind's colour so its chips are its legend, and its fade matches the Hive's and the Timeline's.
 
 History:
 
 - 2026-11-29 · decided · [ADR 0008 · 9. Map](../../docs/adr/0008-the-page.md#9-map) · The connections as a page of their own, taken from the Map prototype.
 - 2026-11-29 · clarified · [ADR 0008 · Clarified 2026-11-29: Map, as built](../../docs/adr/0008-the-page.md#clarified-2026-11-29-map-as-built) · The layout is fixed so the reader's sense of where things are survives filtering. Before: The Map draws every rule as a point and each concept as a region placed near the concepts it links to most, with its most connected rules at its centre; it pans, zooms, goes to a region by name, and arrow keys move to the nearest rule.
 - 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: the Hive's controls, links and selection](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-hives-controls-links-and-selection) · One pan and zoom for both graphs; a click on a point toggled its status in the filters before. Before: The Map draws every rule as a point and each concept as a region placed near the concepts it links to most, with its most connected rules at its centre, laid out once from every rule so filters never move a point; it pans, zooms, goes to a region by name, and arrow keys move to the nearest rule.
+- 2026-12-01 · amended · [ADR 0008 · Amended 2026-12-01: the Map's chips and marks, and a chip that shows its state](../../docs/adr/0008-the-page.md#amended-2026-12-01-the-maps-chips-and-marks-and-a-chip-that-shows-its-state) · The Map's links take their kind's colour so its chips are its legend, and its fade matches the Hive's and the Timeline's. Before: The Map draws every rule as a point and each concept as a region placed near the concepts it links to most, with its most connected rules at its centre, laid out once from every rule so filters never move a point; it pans and zooms with the controls the Hive shares, goes to a region by name, arrow keys move to the nearest rule, and a click on a point opens its rule.
 
 ### `view.link-defaults`
 
@@ -1533,11 +1545,12 @@ History:
 ### `view.hive-marks`
 
 - **Related:** `view.hive`, `view.zoom`
-- **Why:** Zooming has to open a crowded axis up rather than enlarge it, and a dashed ring too small to read looked like a stray mark.
+- **Why:** Zoomed far in, a dot held at its full size read as a speck (question 26, changing question 11).
 
 History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the Hive's controls, links and selection](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-hives-controls-links-and-selection) · Zooming has to open a crowded axis up rather than enlarge it, and a dashed ring too small to read looked like a stray mark.
+- 2026-12-01 · amended · [ADR 0008 · Amended 2026-12-01: the Map's chips and marks, and a chip that shows its state](../../docs/adr/0008-the-page.md#amended-2026-12-01-the-maps-chips-and-marks-and-a-chip-that-shows-its-state) · Zoomed far in, a dot held at its full size read as a speck (question 26, changing question 11). Before: As the Hive zooms its marks keep their size: lines don't thicken, labels sit past their axis's end, a dot is 42% of its slot on screen between its smallest and its full size, and a dot drawn as an outline never shrinks below `--ar-hive-ring-min`; it stays SVG, and pans and zooms at 60 frames a second on 2,000 rules.
 
 ### `view.link-chips`
 
@@ -1569,11 +1582,21 @@ History:
 ### `view.map-zoom-plan`
 
 - **Related:** `view.map`, `view.zoom`, `ds.faded`
-- **Why:** The Map zooms at about 30 frames a second on 2,000 rules because it draws 4,629 links on every step; its dots and fade should match the Hive's.
+- **Why:** Built in the Map pass; the point sizes it planned (question 9) became questions 26 and 27, recorded in `view.map-chips` and `view.hive-marks`, and the fade moved to `view.map`.
 
 History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the Hive's controls, links and selection](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-hives-controls-links-and-selection) · The Map zooms at about 30 frames a second on 2,000 rules because it draws 4,629 links on every step; its dots and fade should match the Hive's.
+- 2026-12-01 · amended · [ADR 0008 · Amended 2026-12-01: the Map's chips and marks, and a chip that shows its state](../../docs/adr/0008-the-page.md#amended-2026-12-01-the-maps-chips-and-marks-and-a-chip-that-shows-its-state) · Built in the Map pass; the point sizes it planned (question 9) became questions 26 and 27, recorded in `view.map-chips` and `view.hive-marks`, and the fade moved to `view.map`. Before: In the Map's pass, its dots keep their size as it zooms, it hides its links during a zoom gesture and draws them once at the end rather than using canvas, and its selection fades to `--ar-faded`.
+
+### `view.map-chips`
+
+- **Related:** `view.map`, `view.link-chips`, `ds.chip`, `ds.mark-grow`
+- **Why:** The Map's chips had no colour or count, so nothing said what its lines were; a point held at one size read as a speck zoomed far in (questions 23, 24 and 27, replacing question 9).
+
+History:
+
+- 2026-12-01 · decided · [ADR 0008 · Amended 2026-12-01: the Map's chips and marks, and a chip that shows its state](../../docs/adr/0008-the-page.md#amended-2026-12-01-the-maps-chips-and-marks-and-a-chip-that-shows-its-state) · The Map's chips had no colour or count, so nothing said what its lines were; a point held at one size read as a speck zoomed far in (questions 23, 24 and 27, replacing question 9).
 
 ## Design system
 
@@ -1606,11 +1629,12 @@ Tokens, components, layout, type and charts behind the page. Prefix `ds`.
 | `ds.range-slider` | `AR.range` is the range's date arithmetic with no DOM (the bucketed axis, picking and snapping, stepping, the readout's labels and the URL), and `AR.RangeSlider` draws a two-handle slider in a rail inset by half its touch target, with release ticks in the release green and a histogram whose bars are the square root of their share of the busiest bucket, sized by the `--ar-range-*` and `--ar-asof-*` tokens. |  | decided | target `0.1.0` |
 | `ds.control-size` | A toolbar's controls are one height: Button, Chip, Tabs, and the Pager's steps and page size select; Tabs take the top bar's colour mode selector's size, a `--ar-space-1` inset and `--ar-text-s` items with `--ar-space-1` by `--ar-space-4` padding, and the tab bar keeps its own; the smoke test checks every tab's toolbar against the top bar. |  | decided | target `0.1.0` |
 | `ds.pager` | `AR.Pager` steps through pages with a ‹ and a › icon Button around the page's label, its `pages` option lists numbered pages chosen by `AR.pageList` (always 9 slots, 5 when compact, each one width from `--ar-digit` and the largest page's digits) and drops the numbers and steps for a single page, and its `sizes` option adds a native page size select; `--ar-disabled-opacity` fades a step at its end. |  | decided | target `0.1.0` |
-| `ds.zoom` | `AR.zoom` is one pan and zoom controller for a chart whose marks sit in one SVG group, taking the wheel, a drag, a pinch and `+ − 0`, with its arithmetic (`AR.zoomAround`, `AR.zoomLimits`, `AR.panTo`) pure and tested; `AR.ZoomControls` floats its four icon Buttons in a chart's top-left corner at `--ar-zoom-inset`; `--ar-zoom-drag` and `--ar-zoom-keep` replace the Map's own. |  | decided | target `0.1.0` |
-| `ds.chip` | A chip looks like a toggle's item: sunk when off, raised on the surface in the text colour with a border and the toggle's shadow when on, never an accent fill; one chip on every tab, and one marked `aria-disabled` keeps its count, faded to `--ar-disabled-opacity`, with no hover. |  | decided | target `0.1.0` |
-| `ds.link-contrast` | The link kinds' colours, chart slots 1 to 4, are checked at 3:1 on the surface, on sunk and on the background in each mode, in the contrast warnings `build` and `check` give, the theme dialog, a unit test over the default and three derived themes, and the smoke test. |  | decided | target `0.1.0` |
+| `ds.zoom` | `AR.zoom` is one pan and zoom controller for a chart whose marks sit in one SVG group, taking the wheel, a drag, a pinch and `+ − 0`, with its arithmetic (`AR.zoomAround`, `AR.zoomLimits`, `AR.panTo`) pure and tested and a `gesture` hook told when a wheel or pinch zoom starts and stops; `AR.ZoomControls` floats its four icon Buttons in a chart's top-left corner at `--ar-zoom-inset`; `--ar-zoom-drag` and `--ar-zoom-keep` replace the Map's own. |  | decided | target `0.1.0` |
+| `ds.mark-grow` | `AR.markGrow(z)` is how much bigger than normal a chart's mark may grow at zoom `z` relative to the fit: the square root of `z`, at least 1 and at most `--ar-zoom-mark-max` (3). |  | decided | target `0.1.0` |
+| `ds.chip` | A chip shows its state by shape: on, a filled dot in its colour, a border in it and a tint of it (`--ar-chip-tint`) behind the label at full strength; off, an empty ring with no background, the line border and muted text; hover on an off chip shows its on border; its colour is its chart slot, else its tone, else the accent; one chip on every tab, and one marked `aria-disabled` keeps its count, faded to `--ar-disabled-opacity`, with a not-allowed cursor and no hover. |  | decided | target `0.1.0` |
+| `ds.link-contrast` | The link kinds' colours, chart slots 1 to 4, are checked at 3:1 on the surface and the background (a chip off and the plot), and each of them and the accent at 3:1 for the dot and 4.5:1 for the text on its own chip-on tint over the background and the surface, in each mode, in the contrast warnings `build` and `check` give, the theme dialog, a unit test over the default and three derived themes, and the smoke test. |  | decided | target `0.1.0` |
 | `ds.check` | `AR.Check` is a checkbox with its label, the whole row clickable, in the accent colour, with `disabled` and `title` on the row so its tooltip shows while it's disabled. |  | decided | target `0.1.0` |
-| `ds.faded` | What isn't part of a selection fades to `--ar-faded`, on the Timeline and the Hive, and on the Map from its own pass. |  | decided | target `0.1.0` |
+| `ds.faded` | What isn't part of a selection fades to `--ar-faded`, on the Timeline, the Hive and the Map. |  | decided | target `0.1.0` |
 
 ### `ds.tokens`
 
@@ -1870,29 +1894,41 @@ History:
 ### `ds.zoom`
 
 - **Related:** `ds.components`, `view.zoom`
-- **Why:** Two graphs, one behaviour, tested once.
+- **Why:** The Map leaves its links out while a zoom runs, and only the controller knows when one starts and stops.
 
 History:
 
 - 2026-11-30 · decided · [ADR 0006 · Amended 2026-11-30: pan and zoom, chips, a checkbox and a fade](../../docs/adr/0006-design-system.md#amended-2026-11-30-pan-and-zoom-chips-a-checkbox-and-a-fade) · Two graphs, one behaviour, tested once.
+- 2026-12-01 · amended · [ADR 0006 · Amended 2026-12-01: a chip that shows its state, and marks that grow with the zoom](../../docs/adr/0006-design-system.md#amended-2026-12-01-a-chip-that-shows-its-state-and-marks-that-grow-with-the-zoom) · The Map leaves its links out while a zoom runs, and only the controller knows when one starts and stops. Before: `AR.zoom` is one pan and zoom controller for a chart whose marks sit in one SVG group, taking the wheel, a drag, a pinch and `+ − 0`, with its arithmetic (`AR.zoomAround`, `AR.zoomLimits`, `AR.panTo`) pure and tested; `AR.ZoomControls` floats its four icon Buttons in a chart's top-left corner at `--ar-zoom-inset`; `--ar-zoom-drag` and `--ar-zoom-keep` replace the Map's own.
+
+### `ds.mark-grow`
+
+- **Related:** `ds.zoom`, `view.hive-marks`, `view.map-chips`
+- **Why:** One rule for how far the Hive's dots and the Map's points grow, rising fastest on the first steps in (questions 26 and 27).
+
+History:
+
+- 2026-12-01 · decided · [ADR 0006 · Amended 2026-12-01: a chip that shows its state, and marks that grow with the zoom](../../docs/adr/0006-design-system.md#amended-2026-12-01-a-chip-that-shows-its-state-and-marks-that-grow-with-the-zoom) · One rule for how far the Hive's dots and the Map's points grow, rising fastest on the first steps in (questions 26 and 27).
 
 ### `ds.chip`
 
 - **Related:** `ds.components`, `ds.control-size`, `view.link-chips`
-- **Why:** The accent fill swallowed the first link kind's colour, so a chip couldn't act as a legend.
+- **Why:** On and off differed only by how bright the label was, which didn't read (question 22).
 
 History:
 
 - 2026-11-30 · decided · [ADR 0006 · Amended 2026-11-30: pan and zoom, chips, a checkbox and a fade](../../docs/adr/0006-design-system.md#amended-2026-11-30-pan-and-zoom-chips-a-checkbox-and-a-fade) · The accent fill swallowed the first link kind's colour, so a chip couldn't act as a legend.
+- 2026-12-01 · amended · [ADR 0006 · Amended 2026-12-01: a chip that shows its state, and marks that grow with the zoom](../../docs/adr/0006-design-system.md#amended-2026-12-01-a-chip-that-shows-its-state-and-marks-that-grow-with-the-zoom) · On and off differed only by how bright the label was, which didn't read (question 22). Before: A chip looks like a toggle's item: sunk when off, raised on the surface in the text colour with a border and the toggle's shadow when on, never an accent fill; one chip on every tab, and one marked `aria-disabled` keeps its count, faded to `--ar-disabled-opacity`, with no hover.
 
 ### `ds.link-contrast`
 
 - **Related:** `ds.chart-slots`, `ds.tests`, `ds.chip`
-- **Why:** A swatch on a chip and a line on the plot are graphics, which WCAG AA asks to reach 3:1 on whatever they sit on.
+- **Why:** An off chip has no background of its own, and an on chip is tinted by its colour, so the pairs follow what the chip now sits on.
 
 History:
 
 - 2026-11-30 · decided · [ADR 0006 · Amended 2026-11-30: pan and zoom, chips, a checkbox and a fade](../../docs/adr/0006-design-system.md#amended-2026-11-30-pan-and-zoom-chips-a-checkbox-and-a-fade) · A swatch on a chip and a line on the plot are graphics, which WCAG AA asks to reach 3:1 on whatever they sit on.
+- 2026-12-01 · amended · [ADR 0006 · Amended 2026-12-01: a chip that shows its state, and marks that grow with the zoom](../../docs/adr/0006-design-system.md#amended-2026-12-01-a-chip-that-shows-its-state-and-marks-that-grow-with-the-zoom) · An off chip has no background of its own, and an on chip is tinted by its colour, so the pairs follow what the chip now sits on. Before: The link kinds' colours, chart slots 1 to 4, are checked at 3:1 on the surface, on sunk and on the background in each mode, in the contrast warnings `build` and `check` give, the theme dialog, a unit test over the default and three derived themes, and the smoke test.
 
 ### `ds.check`
 
@@ -1906,8 +1942,9 @@ History:
 ### `ds.faded`
 
 - **Related:** `ds.tokens`, `view.hive-selection`, `view.timeline-cells`
-- **Why:** One fade for a selection on every tab.
+- **Why:** The Map moved to it in its pass.
 
 History:
 
 - 2026-11-30 · decided · [ADR 0006 · Amended 2026-11-30: pan and zoom, chips, a checkbox and a fade](../../docs/adr/0006-design-system.md#amended-2026-11-30-pan-and-zoom-chips-a-checkbox-and-a-fade) · One fade for a selection on every tab.
+- 2026-12-01 · amended · [ADR 0006 · Amended 2026-12-01: a chip that shows its state, and marks that grow with the zoom](../../docs/adr/0006-design-system.md#amended-2026-12-01-a-chip-that-shows-its-state-and-marks-that-grow-with-the-zoom) · The Map moved to it in its pass. Before: What isn't part of a selection fades to `--ar-faded`, on the Timeline and the Hive, and on the Map from its own pass.

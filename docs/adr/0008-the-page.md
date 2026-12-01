@@ -1,6 +1,6 @@
 # ADR 0008: The page
 
-- **Status:** Accepted 2026-11-29 (#29); amended 2026-11-29 (#37); amended 2026-11-30 (#42); amended 2026-11-30 (#44); amended 2026-11-30 (#45); amended 2026-11-30 (#48); amended 2026-11-30 (proposed)
+- **Status:** Accepted 2026-11-29 (#29); amended 2026-11-29 (#37); amended 2026-11-30 (#42); amended 2026-11-30 (#44); amended 2026-11-30 (#45); amended 2026-11-30 (#48); amended 2026-11-30 (#51); amended 2026-12-01 (proposed)
 - **Date:** 2026-11-29
 - **Supersedes:** [ADR 0005](0005-views.md) (views), except its decisions 6 and 7 on As of's limits and on links, which still hold.
 
@@ -384,7 +384,7 @@ Rules: `view.widths`, `view.scale`, `view.scale-repo`
 
 ### Amended 2026-11-30: the Hive's controls, links and selection
 
-Proposed 2026-11-30, waiting for review. The maintainer's walk-through of the Hive, grilled in rounds (questions 1 to 21) and built in #50. This changes decisions 8, 9 and 10, the Hive and Map clarifications, and [ADR 0005](0005-views.md)'s decision 7 on keys over the link cap: the Hive pans and zooms, the Map's controls move, a link kind's chip follows what is in view, and a key too common to draw is judged on the rules in view and can be drawn on request. The zoom controller, the chip, the checkbox and the fade are the design system's ([ADR 0006](0006-design-system.md), amended 2026-11-30).
+Accepted 2026-12-01 (#51). The maintainer's walk-through of the Hive, grilled in rounds (questions 1 to 21) and built in #50. This changes decisions 8, 9 and 10, the Hive and Map clarifications, and [ADR 0005](0005-views.md)'s decision 7 on keys over the link cap: the Hive pans and zooms, the Map's controls move, a link kind's chip follows what is in view, and a key too common to draw is judged on the rules in view and can be drawn on request. The zoom controller, the chip, the checkbox and the fade are the design system's ([ADR 0006](0006-design-system.md), amended 2026-11-30).
 
 **Pan and zoom, on the Hive and the Map.**
 
@@ -422,7 +422,7 @@ Proposed 2026-11-30, waiting for review. The maintainer's walk-through of the Hi
 
 **The Map, as built here.** The Map uses the same controls in the same corner, with Fit all as an icon. A click on a Map dot opens its rule; before, the dot's status attribute made the click toggle that status in the filters.
 
-**Decided for the Map pass, not built yet.**
+**Decided for the Map pass.** Built in #52 ([amended 2026-12-01](#amended-2026-12-01-the-maps-chips-and-marks-and-a-chip-that-shows-its-state)), with question 9 replaced there by questions 26 and 27.
 
 - The Map's dots keep their size as it zooms, as the Hive's do (question 9).
 - During a zoom gesture the Map hides its links and draws them once at the end, rather than moving to canvas: at 2,000 rules its zoom runs at about 30 frames a second, because it draws 4,629 links again on every step (question 10).
@@ -434,6 +434,41 @@ Proposed 2026-11-30, waiting for review. The maintainer's walk-through of the Hi
 - The smoke test pans and zooms both tabs at every width: the controls' corner, each button and key, Fit all, and Centre on rule within 4 pixels. On the Hive it also checks the chips' counts against their state, the disabled chips and their tooltips, the link colours' contrast, ticking and unticking a key, and the selection's fade and Escape. Judging keys on the rules in view is checked in unit tests, since the page alone can't tell the smoke test which filter brings a key under the cap.
 
 Rules: `view.hive`, `view.map`, `view.link-cap`, `view.zoom`, `view.hive-marks`, `view.link-chips`, `view.common-keys`, `view.hive-selection`, `view.map-zoom-plan`
+
+### Amended 2026-12-01: the Map's chips and marks, and a chip that shows its state
+
+Proposed 2026-12-01, waiting for review. The Map pass, grilled in rounds (questions 22 to 27) and built in #52, with the three items the Hive's round left for it. This changes decision 9, the Map clarification and the Hive's round above: a chip shows whether it's on by its shape, the Map's chips become its legend, and on both graphs a mark grows as the reader zooms in. The chip and the growth are the design system's ([ADR 0006](0006-design-system.md), amended 2026-12-01).
+
+**A chip shows its state by shape (question 22).** On and off differed only by how bright the label was, which the maintainer couldn't read. Now, on every tab:
+
+- **On:** a filled dot in the chip's colour, a tint of that colour behind the label, a border in it, and the text at full strength.
+- **Off:** an empty ring in place of the dot, no background, the faint line border, and muted text.
+- Hovering an off chip shows the border it would take. A disabled chip stays faded with a not-allowed cursor, which keeps it apart from off.
+- The state reads by shape, a filled dot or an empty ring, without the colour.
+
+**The Map's chips are its legend (question 23).** Each link kind's chip on the Map has its kind's colour and counts that kind's links between the rules in view, whether the chip is on or off. The Map draws each link in its kind's colour, as the Hive does. The head's link count still counts only the kinds turned on.
+
+**An empty kind can't be turned on (question 24).** A Map kind with no links between the rules in view keeps its chip and its 0 but is disabled, as the Hive's are: it shows as off, a click does nothing, and its tooltip reads "No related links between the rules in view". The Map has no keys too common to draw, so the Hive's exception for them (question 21) doesn't arise.
+
+**Marks grow as the reader zooms in (questions 26 and 27).** Zoomed far in, a dot held at its normal size read as a speck.
+
+- A mark still takes the room it has, but its cap rises with the zoom: its normal size times the square root of the zoom relative to the fit, from 1 at the fit and below to at most `--ar-zoom-mark-max`, 3, from 9 times the fit. The square root grows fastest on the first steps in.
+- **The Hive:** a dot's cap rises this way. A dot drawn as an outline keeps `--ar-hive-ring-min` as its floor, and its ring keeps its stroke width, so a large ring still reads as a ring. A dot is what the pointer hits, so its target grows with it. Links stay thin. This changes the Hive's round, where a dot never grew past its full size (question 11).
+- **The Map:** a point is its size at zoom 1 times the smaller of the zoom and that cap, the fit counted as zoom 1 when it's closer than that. Zoomed out it still shrinks with the map, so the regions stay apart; at the fit it's as before. This replaces question 9, where a point kept its zoom-1 size.
+
+**The Map, as built.**
+
+- While a wheel or pinch zoom runs, the links are left out, and they're drawn again 160 milliseconds after the last step (question 10). A button or a key zooms in one step, and the links stay drawn.
+- A selection fades the rest to `--ar-faded`, as on the Hive and the Timeline.
+- Fit all fits every point inside the map at every width, 400 pixels included, which the third width tier needs.
+- Only a change of zoom restyles the points and the region names; a pan moves the drawing and nothing else.
+- On the 2,000-rule repo the Map zooms at 16.6 milliseconds a frame at the median and pans at 60 frames a second; the Hive does both at 60 frames a second.
+
+**Decided for the Sources pass, not built yet (question 25).** The keywords listed near a keyword on Sources become plain link-style buttons, the keyword and its count, with no ring or dot: they pick a keyword rather than switch something on and off, so they shouldn't look like chips.
+
+**Build decisions.** Settled while building (#52): the smoke test checks, on the Hive and the Map, that each link chip reads as on or off by its mark and its tint and that its mark reaches 3:1 on what's behind it, the Map's chip counts and its disabled chips, that a mark at the fit is no bigger than before and zoomed far in is bigger than normal and at most 3 times it, that a wheel zoom hides the links and brings them back, that Fit all fits every point, and the Map's fade.
+
+Rules: `view.map`, `view.map-zoom-plan`, `view.map-chips`, `view.hive-marks`, `view.sources-near-keywords`
 
 ## Consequences
 
