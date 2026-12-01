@@ -46,8 +46,13 @@
   /** A count with thousands grouped, as the page writes counts in prose. */
   const num = (n) => n.toLocaleString('en');
 
-  /** A dot's radius on screen at zoom k: it grows back to its full size as its axis spreads out. */
-  const dotAt = (g, c, k) => Math.max(g.dotMin, Math.min(g.dotMax, g.slot[c] * k * 0.42)); // literal-ok: a dot's share of its slot
+  /**
+   * A dot's radius on screen at zoom k (1 is the fitted plot): it grows with the room its axis
+   * gives it, up to its normal size at the fit, and past it as the reader zooms in, up to
+   * AR.markGrow's cap (3 times, from 9 times the fit), so zoomed far in a dot isn't a speck.
+   */
+  const dotAt = (g, c, k) =>
+    Math.max(g.dotMin, Math.min(g.dotMax * AR.markGrow(k), g.slot[c] * k * 0.42)); // literal-ok: a dot's share of its slot
   /** The pan and zoom, for the whole time the page is open; zoom 1 is the fitted plot. */
   const Z = AR.zoom({
     fit: (w, h) => ({ k: 1, tx: w / 2, ty: h / 2 }),

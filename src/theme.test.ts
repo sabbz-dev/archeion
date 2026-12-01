@@ -10,7 +10,9 @@ import { boardTokens } from './build.ts';
 import { run } from './cli.ts';
 import { parseConfig } from './config.ts';
 import {
+  CHIP_TINT,
   contrast,
+  contrastResults,
   contrastWarnings,
   DEFAULT_THEME,
   derive,
@@ -118,7 +120,9 @@ describe('deriving the palette', () => {
   });
 
   it("keeps the link kinds' colours at 3:1 on a chip on or off and on the plot, for several brands", () => {
-    // The default theme and themes derived from other accents and backgrounds.
+    // The default theme and themes derived from other accents and backgrounds. A chip off
+    // has no background (its ring sits on the surface or the background); a chip on is
+    // tinted by its own colour, and its dot and text must still read on that tint.
     const brands = [
       {},
       { brand: { accent: '#0f766e' } },
@@ -130,13 +134,22 @@ describe('deriving the palette', () => {
       for (const mode of ['light', 'dark'] as const) {
         const t = derive(theme, mode);
         for (const i of [1, 2, 3, 4])
-          for (const on of ['surface', 'sunk', 'bg'])
+          for (const on of ['surface', 'bg'])
             expect(
               contrast(t[`cat-${i}`]!, t[on]!),
               `${JSON.stringify(b)} ${mode} cat-${i} on ${on}`,
             ).toBeGreaterThanOrEqual(3);
       }
+      const chips = contrastResults(theme).filter((c) => c.label.includes('chip'));
+      expect(chips.length).toBeGreaterThan(0);
+      for (const c of chips) expect(c.pass, `${JSON.stringify(b)} ${c.mode} ${c.label}`).toBe(true);
     }
+  });
+
+  it("measures a chip's tint with the share tokens.css paints it at", () => {
+    const css = readFileSync(join(import.meta.dirname, 'board/ds/tokens.css'), 'utf8');
+    const m = /--ar-chip-tint:\s*([\d.]+)%/.exec(css);
+    expect(m && Number(m[1]) / 100).toBe(CHIP_TINT);
   });
 
   it('sets the size primitives from density, base size and radius', () => {

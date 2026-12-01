@@ -7,6 +7,9 @@
     min-height: 0;
   }
   .ar-map {
+    /* The zoom, which the labels and points read; the view sets it on their groups. */
+    --ar-map-k: 1;
+    --ar-map-grow: 1;
     display: block;
     width: 100%;
     height: 100%;
@@ -31,22 +34,31 @@
   .ar-map-region[data-empty='true'] {
     opacity: var(--ar-later-opacity);
   }
+  /* A link in its kind's colour, the chips' legend (Q23). While a wheel or pinch zoom runs
+     the links are left out, and drawn once when it stops (Q10). */
   .ar-map-edge {
     fill: none;
-    stroke: var(--ar-muted);
+    stroke: var(--ar-swatch, var(--ar-cat-other));
     stroke-width: var(--ar-hairline);
     vector-effect: non-scaling-stroke;
     opacity: var(--ar-map-edge-opacity);
   }
+  .ar-map[data-zooming] .ar-map-edges {
+    display: none;
+  }
   .ar-map[data-sel] .ar-map-edge {
-    opacity: var(--ar-chart-faded);
+    opacity: var(--ar-faded);
   }
   .ar-map .ar-map-edge[data-on] {
-    stroke: var(--ar-chart-edge-on);
     stroke-width: var(--ar-rule);
     opacity: 1;
   }
+  /* A point's size on screen (Q27, amending Q9): --ar-map-r times the zoom, the room it has,
+     capped at --ar-map-r times --ar-map-grow, which rises from 1 at the fit to 3 zoomed far
+     in. Zoomed out it shrinks with the map, so the regions stay apart; in the world's
+     units that's --ar-map-r times the smaller of 1 and grow ÷ zoom. */
   .ar-map-dot {
+    --ar-map-rr: calc(var(--ar-map-r) * min(1, var(--ar-map-grow) / var(--ar-map-k)));
     cursor: pointer;
     stroke-width: var(--ar-map-ring);
     vector-effect: non-scaling-stroke;
@@ -69,12 +81,21 @@
     fill: var(--ar-danger-soft);
     stroke: var(--ar-danger);
   }
+  circle.ar-map-dot {
+    r: var(--ar-map-rr);
+  }
+  rect.ar-map-dot {
+    x: calc(var(--ar-map-x) - var(--ar-map-rr));
+    y: calc(var(--ar-map-y) - var(--ar-map-rr));
+    width: calc(var(--ar-map-rr) * 2);
+    height: calc(var(--ar-map-rr) * 2);
+  }
   .ar-map-dot[data-rule-status='superseded'] {
     fill: var(--ar-faint);
     stroke: var(--ar-faint);
   }
   .ar-map[data-sel] .ar-map-dot {
-    opacity: var(--ar-chart-faded);
+    opacity: var(--ar-faded);
   }
   .ar-map[data-sel] .ar-map-dot[data-on] {
     opacity: 1;

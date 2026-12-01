@@ -898,7 +898,7 @@ async function hiveRuns(
     fail(`turning a Hive link kind on or off changed the chips' counts (${counted.join(', ')})`);
   for (const k of usable) await tab.click(`[data-hive-kind="${k}"]`);
   await hiveEmptyKinds(tab, fail);
-  await hiveColours(tab, fail);
+  await linkColours(tab, 'hive', fail);
   await hiveKeys(tab, large, fail);
   await hiveSelection(tab, fail);
   await tab.locator('#ar-hive-plot').focus();
@@ -915,19 +915,39 @@ async function hiveRuns(
   await tab.keyboard.press('t');
   if ((await plot.count()) !== 1) fail("t didn't bring the Hive's plot back");
   await zoomRuns(tab, 'hive', width, fail);
+  await markSizes(tab, 'hive', fail);
 }
 
 /**
- * The link kinds' colours read on everything they sit on (grill Q12): each chip's swatch
- * against the chip, on and off, and each drawn link against the plot, at 3:1 or more.
+ * The link kinds' colours read on everything they sit on (grill Q12, Q22): each chip's
+ * mark against what the chip paints over, its own tint when on and the bar behind it when
+ * off, and each drawn link against the plot, at 3:1 or more. The chips tell on from off by
+ * shape: on, the mark is filled and the chip tinted; off, the mark is an empty ring and the
+ * chip has no background.
  */
-async function hiveColours(tab: Page, fail: (f: string) => void): Promise<void> {
-  const low = await tab.evaluate(() => {
+async function linkColours(
+  tab: Page,
+  view: 'hive' | 'map',
+  fail: (f: string) => void,
+): Promise<void> {
+  const sel =
+    view === 'hive'
+      ? { chip: '[data-hive-kind]', plot: '#ar-hive-plot', link: '.ar-hive-link' }
+      : { chip: '[data-act="map-kind"]', plot: '#ar-map', link: '.ar-map-edge' };
+  const low = await tab.evaluate((at) => {
     // oxlint-disable-next-line unicorn/consistent-function-scoping -- it runs in the page, so it must be defined there
-    const rgb = (s: string): number[] | null => {
+    const rgba = (s: string): number[] | null => {
       const m = /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)/.exec(s);
-      if (!m || (m[4] !== undefined && Number(m[4]) === 0)) return null;
-      return [m[1], m[2], m[3]].map(Number);
+      if (m)
+        return [Number(m[1]), Number(m[2]), Number(m[3]), m[4] === undefined ? 1 : Number(m[4])];
+      // A color-mix() result, which the browser gives as color(srgb r g b / a), each 0–1.
+      const c = /color\(srgb ([\d.e-]+) ([\d.e-]+) ([\d.e-]+)(?: \/ ([\d.e-]+))?\)/.exec(s);
+      if (!c) return null;
+      return [Number(c[1]) * 255, Number(c[2]) * 255, Number(c[3]) * 255, Number(c[4] ?? 1)];
+    };
+    const rgb = (s: string): number[] | null => {
+      const c = rgba(s);
+      return c && c[3]! > 0 ? c.slice(0, 3) : null;
     };
     // oxlint-disable-next-line unicorn/consistent-function-scoping -- it runs in the page, so it must be defined there
     const lum = (c: number[]) => {
@@ -941,30 +961,48 @@ async function hiveColours(tab: Page, fail: (f: string) => void): Promise<void> 
       const [x, y] = [lum(a), lum(b)].toSorted((p, q) => q - p);
       return (x! + 0.05) / (y! + 0.05);
     };
-    /** The first painted background at or above `el`. */
+    /** What shows at `el`: its background and those under it, see-through ones blended in. */
     const behind = (el: Element | null): number[] | null => {
+      const layers: number[][] = [];
       for (let e = el; e; e = e.parentElement) {
-        const c = rgb(getComputedStyle(e).backgroundColor);
-        if (c) return c;
+        const c = rgba(getComputedStyle(e).backgroundColor);
+        if (!c || c[3] === 0) continue;
+        layers.push(c);
+        if (c[3] === 1) break;
       }
-      return null;
+      if (!layers.length || layers[layers.length - 1]![3] !== 1) return null;
+      return layers.reduceRight<number[]>(
+        (under, top) => [0, 1, 2].map((i) => top[i]! * top[3]! + under[i]! * (1 - top[3]!)),
+        layers[layers.length - 1]!.slice(0, 3),
+      );
     };
     const out: string[] = [];
-    for (const chip of document.querySelectorAll('[data-hive-kind]')) {
-      const sw = chip.querySelector('.ar-legend-swatch');
-      const c = sw && rgb(getComputedStyle(sw).backgroundColor);
+    for (const chip of document.querySelectorAll(at.chip)) {
+      const name = chip.getAttribute('data-hive-kind') ?? chip.getAttribute('data-kind');
+      const on = chip.getAttribute('aria-pressed') === 'true';
+      const mark = chip.querySelector('.ar-chip-mark');
+      if (!mark) {
+        out.push(`the ${name} chip has no mark`);
+        continue;
+      }
+      const ms = getComputedStyle(mark);
+      const fill = rgb(ms.backgroundColor);
+      const tint = rgb(getComputedStyle(chip).backgroundColor);
+      if (on && (!fill || !tint)) out.push(`the ${name} chip is on but its dot isn't filled`);
+      if (!on && (fill || tint)) out.push(`the ${name} chip is off but isn't an empty ring`);
+      const c = rgb(ms.borderTopColor);
       const bg = behind(chip);
       if (c && bg && ratio(c, bg) < 3)
-        out.push(`${chip.getAttribute('data-hive-kind')} chip ${ratio(c, bg).toFixed(2)}:1`);
+        out.push(`the ${name} chip's mark is ${ratio(c, bg).toFixed(2)}:1`);
     }
-    const plot = behind(document.getElementById('ar-hive-plot'));
-    for (const l of [...document.querySelectorAll('.ar-hive-link')].slice(0, 50)) {
+    const plot = behind(document.querySelector(at.plot));
+    for (const l of [...document.querySelectorAll(at.link)].slice(0, 50)) {
       const c = rgb(getComputedStyle(l).stroke);
-      if (c && plot && ratio(c, plot) < 3) out.push(`a link ${ratio(c, plot).toFixed(2)}:1`);
+      if (c && plot && ratio(c, plot) < 3) out.push(`a link is ${ratio(c, plot).toFixed(2)}:1`);
     }
     return [...new Set(out)];
-  });
-  for (const l of low) fail(`a Hive link colour is below 3:1: ${l}`);
+  }, sel);
+  for (const l of low) fail(`${view === 'hive' ? 'the Hive' : 'the map'}'s link colours: ${l}`);
 }
 
 /**
@@ -1102,11 +1140,175 @@ async function mapRuns(tab: Page, width: number, fail: (f: string) => void): Pro
   if (await tab.locator('#panel').isHidden()) fail("Enter didn't open the rule in the panel");
   await tab.keyboard.press('Escape');
   await zoomRuns(tab, 'map', width, fail);
+  await mapChips(tab, fail);
+  await linkColours(tab, 'map', fail);
+  await mapZoomMarks(tab, fail);
+  await mapSelection(tab, fail);
   await tab.keyboard.press('t');
   if ((await tab.locator('.ar-map-table tr[data-id]').count()) !== dots)
     fail("the table doesn't list every point on the map");
   await tab.keyboard.press('t');
   if ((await tab.locator('#ar-map').count()) !== 1) fail("t didn't bring the map back");
+}
+
+/**
+ * The map's link chips are its legend (Q23): each has its kind's mark and a count of that
+ * kind's links between the rules in view, which turning a kind on or off doesn't change.
+ */
+async function mapChips(tab: Page, fail: (f: string) => void): Promise<void> {
+  const chips = '[data-act="map-kind"]';
+  const counts = (): Promise<string[]> =>
+    tab.$$eval(chips, (els) =>
+      els.map((e) => e.querySelector('.ar-chip-count')?.textContent?.trim() ?? ''),
+    );
+  const before = await counts();
+  if (!before.length) return fail('the map has no link chips');
+  if (before.some((c) => !/^\d+$/.test(c)))
+    fail(`a map link chip has no count: ${before.join(', ')}`);
+  const slots = await tab.$$eval(chips, (els) => els.map((e) => e.getAttribute('data-slot')));
+  if (slots.some((s) => !s)) fail("a map link chip isn't in its kind's colour");
+  // A kind with no links in view (Q24): its chip keeps its 0, is disabled and shown as off,
+  // says why in its tooltip, and a click doesn't turn it on.
+  const state = await tab.$$eval(chips, (els) =>
+    els.map((e) => ({
+      kind: e.getAttribute('data-kind') ?? '',
+      count: e.querySelector('.ar-chip-count')?.textContent?.trim() ?? '',
+      disabled: e.getAttribute('aria-disabled') === 'true',
+      pressed: e.getAttribute('aria-pressed') === 'true',
+      title: e.getAttribute('title') ?? '',
+    })),
+  );
+  for (const c of state) {
+    if ((c.count === '0') !== c.disabled)
+      fail(`the map's ${c.kind} chip shows ${c.count} but is ${c.disabled ? '' : 'not '}disabled`);
+    if (!c.disabled) continue;
+    if (c.pressed) fail(`the map's disabled ${c.kind} chip shows as on`);
+    if (!/^No .* links between the rules in view$/.test(c.title))
+      fail(`the map's disabled ${c.kind} chip has no tooltip saying why: "${c.title}"`);
+    await tab.click(`${chips}[data-kind="${c.kind}"]`, { force: true });
+    if ((await tab.getAttribute(`${chips}[data-kind="${c.kind}"]`, 'aria-pressed')) === 'true')
+      fail(`clicking the map's disabled ${c.kind} chip turned it on`);
+  }
+  const live = state.find((c) => !c.disabled);
+  if (!live) return;
+  const one = `${chips}[data-kind="${live.kind}"]`;
+  await tab.click(one);
+  if ((await counts()).join('|') !== before.join('|'))
+    fail(`turning a map link kind on or off changed the chips' counts (${before.join(', ')})`);
+  await tab.click(one);
+}
+
+/**
+ * The map's marks as it zooms (Q27, Q10): their size (markSizes); a wheel zoom leaves the
+ * links out while it runs and draws them again once it stops; Fit all brings every point
+ * inside the map at any width.
+ */
+async function mapZoomMarks(tab: Page, fail: (f: string) => void): Promise<void> {
+  const svg = '#ar-map';
+  await tab.keyboard.press('0');
+  // Every point inside the map once it's fitted.
+  const out = await tab.$eval(svg, (s) => {
+    const b = s.getBoundingClientRect();
+    return [...s.querySelectorAll('.ar-map-dot')].filter((d) => {
+      const r = d.getBoundingClientRect();
+      return r.left < b.left || r.top < b.top || r.right > b.right || r.bottom > b.bottom;
+    }).length;
+  });
+  if (out > 0) fail(`after Fit all, ${out} points on the map lie outside it`);
+  await markSizes(tab, 'map', fail);
+  await tab.keyboard.press('0');
+  if ((await tab.locator(`${svg} .ar-map-edge`).count()) > 0) {
+    const box = await tab.locator(svg).boundingBox();
+    if (box) {
+      await tab.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await tab.mouse.wheel(0, -120);
+      const hidden = await tab.$eval(
+        `${svg} .ar-map-edges`,
+        (g) => getComputedStyle(g).display === 'none',
+      );
+      if (!hidden) fail("the map's links stayed drawn during a wheel zoom");
+      await tab.waitForTimeout(400);
+      const back = await tab.$eval(
+        `${svg} .ar-map-edges`,
+        (g) => getComputedStyle(g).display !== 'none',
+      );
+      if (!back) fail("the map's links didn't come back after a wheel zoom");
+      await tab.mouse.move(0, 0);
+    }
+  }
+  await tab.keyboard.press('0');
+}
+
+/** A selection on the map fades the rest to the design system's --ar-faded, as the Hive does. */
+async function mapSelection(tab: Page, fail: (f: string) => void): Promise<void> {
+  const dots = tab.locator('#ar-map .ar-map-dot');
+  if ((await dots.count()) < 2) return;
+  await dots.last().click({ force: true });
+  const { faded, want } = await tab.$eval('#ar-map', (s) => {
+    const token = Number(getComputedStyle(s).getPropertyValue('--ar-faded'));
+    const d = s.querySelector('.ar-map-dot:not([data-on])');
+    return { faded: d ? Number(getComputedStyle(d).opacity) : token, want: token };
+  });
+  if (Math.abs(faded - want) > 1e-3)
+    fail(`a map point outside the selection fades to ${faded}, not --ar-faded (${want})`);
+  await tab.keyboard.press('Escape');
+}
+
+/**
+ * A mark's size as the plot zooms (Q26, Q27): at the fit it's no bigger than its normal size
+ * (the Hive's dot, the Map's point at zoom 1, shrunk with a map fitted below 1); zoomed as far
+ * in as the controls go, it's bigger than normal and at most --ar-zoom-mark-max (3) times it.
+ */
+async function markSizes(
+  tab: Page,
+  view: 'hive' | 'map',
+  fail: (f: string) => void,
+): Promise<void> {
+  const svg = view === 'hive' ? '#ar-hive-plot svg' : '#ar-map';
+  const dot =
+    view === 'hive' ? `${svg} .ar-hive-dot[data-mark='solid']` : `${svg} circle.ar-map-dot`;
+  if ((await tab.locator(dot).count()) === 0) return;
+  const name = view === 'hive' ? 'the Hive' : 'the map';
+  /** The first such mark's radius on screen, its normal radius, the zoom and the cap's factor. */
+  const measure = () =>
+    tab.$eval(
+      dot,
+      (d, v) => {
+        const root = getComputedStyle(document.documentElement);
+        const len = (n: string) => parseFloat(root.getPropertyValue(n));
+        const normal =
+          v === 'hive'
+            ? len('--ar-dot') / 2 + len('--ar-space-1')
+            : parseFloat(getComputedStyle(d).getPropertyValue('--ar-map-r'));
+        const world = d
+          .closest('svg')
+          ?.querySelector(v === 'hive' ? '.ar-hive-world' : '.ar-map-world');
+        const m = /scale\(([\d.]+)\)/.exec(world?.getAttribute('transform') ?? '');
+        return {
+          r: d.getBoundingClientRect().width / 2,
+          normal,
+          k: m ? Number(m[1]) : Number.NaN,
+          max: Number(root.getPropertyValue('--ar-zoom-mark-max')),
+        };
+      },
+      view,
+    );
+  await tab.keyboard.press('0');
+  const fit = await measure();
+  const atFit = view === 'hive' ? fit.normal : fit.normal * Math.min(fit.k, 1);
+  if (fit.r > atFit + 0.5)
+    fail(`at the fit, ${name}'s marks are ${fit.r.toFixed(1)}px, not ${atFit.toFixed(1)}px`);
+  for (let i = 0; i < 40; i++) await tab.keyboard.press('+');
+  const far = await measure();
+  if (!(far.r > far.normal + 0.25))
+    fail(
+      `zoomed far in, ${name}'s marks stay ${far.r.toFixed(1)}px (normal ${far.normal.toFixed(1)}px)`,
+    );
+  if (far.r > far.normal * far.max + 0.5)
+    fail(
+      `zoomed far in, ${name}'s marks grow past ${far.max} times normal (${far.r.toFixed(1)}px)`,
+    );
+  await tab.keyboard.press('0');
 }
 
 /** Two zoom scales that are the same, to rounding. */
