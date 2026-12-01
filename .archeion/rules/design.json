@@ -734,7 +734,7 @@
   },
   {
     "id": "ds.zoom",
-    "statement": "`AR.zoom` is one pan and zoom controller for a chart whose marks sit in one SVG group, taking the wheel, a drag, a pinch and `+ − 0`, with its arithmetic (`AR.zoomAround`, `AR.zoomLimits`, `AR.panTo`) pure and tested and a `gesture` hook told when a wheel or pinch zoom starts and stops; `AR.ZoomControls` floats its four icon Buttons in a chart's top-left corner at `--ar-zoom-inset`; `--ar-zoom-drag` and `--ar-zoom-keep` replace the Map's own.",
+    "statement": "`AR.zoom` is one pan and zoom controller for a chart whose marks sit in one SVG group, taking the wheel, a drag, a pinch and `+ − 0`, with its arithmetic (`AR.zoomAround`, `AR.zoomLimits`, `AR.panTo`) pure and tested, a `gesture` hook told when a wheel or pinch zoom starts and stops, and an optional `box()` source, the size a chart's view is measured in, so a zoom between a resize and the redraw lands right; `AR.ZoomControls` floats its four icon Buttons in a chart's top-left corner at `--ar-zoom-inset`; `--ar-zoom-drag` and `--ar-zoom-keep` replace the Map's own.",
     "related": ["ds.components", "view.zoom"],
     "status": "decided",
     "code": ["src/board/ds/zoom.js"],
@@ -758,6 +758,19 @@
         "date": "2026-12-01",
         "ref": "#52",
         "why": "In force from #52, the Map's pass: chips that show their state and marks that grow with the zoom."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-01",
+        "ref": "adr/0006#amended-2026-12-01-a-view-measured-at-the-size-it-was-drawn",
+        "why": "Centre on rule in the frame after opening a rule landed off centre (#61).",
+        "prev": "`AR.zoom` is one pan and zoom controller for a chart whose marks sit in one SVG group, taking the wheel, a drag, a pinch and `+ − 0`, with its arithmetic (`AR.zoomAround`, `AR.zoomLimits`, `AR.panTo`) pure and tested and a `gesture` hook told when a wheel or pinch zoom starts and stops; `AR.ZoomControls` floats its four icon Buttons in a chart's top-left corner at `--ar-zoom-inset`; `--ar-zoom-drag` and `--ar-zoom-keep` replace the Map's own."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-01",
+        "ref": "#61",
+        "why": "The Hive passes the size it drew at, so a zoom or Centre on rule in the frame before its redraw lands right."
       }
     ]
   },

@@ -11,6 +11,7 @@ Where Archeion keeps its files in a repo, and how it finds them. Prefix `layout`
 | `layout.one-folder` | Everything Archeion writes lives in one folder, `.archeion/` by default or one the user chooses: `archeion.json`, `rules/` and `state.json` are committed, and `web/` is gitignored. |  | decided | target `0.1.0` |
 | `layout.state` | `state.json` holds the last processed commit and its commit date, `{ "commit", "date" }`; a file with only `commit` still works while that commit exists. |  | decided | target `0.1.0` |
 | `layout.marker` | `archeion.json` marks the Archeion folder. Commands look in `.archeion/` first, then search the repo skipping `node_modules`; `--root` always wins and also decides the repo, whose root is the git top level of the `--root` folder; two markers is an error that names both. |  | decided | target `0.1.0` |
+| `layout.docs` | The README is Archeion's only documentation, and Archeion's own registry page is published to GitHub Pages from `main` by `.github/workflows/pages.yml` as the live example it links to. |  | decided | target `0.1.0` |
 
 ### `layout.one-folder`
 
@@ -43,6 +44,16 @@ History:
 - 2026-11-28 · built · [#4](https://github.com/sabbz-dev/archeion/issues/4) · Built in the @sabbz/archeion package.
 - 2026-11-29 · clarified · [ADR 0002 · Clarified 2026-11-29: the root folder decides the repo](../../docs/adr/0002-commands-and-layout.md#clarified-2026-11-29-the-root-folder-decides-the-repo) · Run with `--root` at another repo, the commands read the ADRs of the checkout they ran from. Before: `archeion.json` marks the Archeion folder. Commands look in `.archeion/` first, then search the repo skipping `node_modules`; `--root` always wins, and two markers is an error that names both.
 
+### `layout.docs`
+
+- **Code:** `README.md`, `.github/workflows/pages.yml`
+- **Why:** There's no website yet, so the README and a real page are what people read and try.
+
+History:
+
+- 2026-12-01 · decided · [ADR 0002 · Amended 2026-12-01: the README, and a live page](../../docs/adr/0002-commands-and-layout.md#amended-2026-12-01-the-readme-and-a-live-page) · There's no website yet, so the README and a real page are what people read and try.
+- 2026-12-01 · built · [#58](https://github.com/sabbz-dev/archeion/issues/58) · The README rewritten for 0.1.0, and the Pages workflow that publishes Archeion's own registry.
+
 ## Commands
 
 The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
@@ -66,7 +77,7 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.init-prs` | `/archeion init` shows the rule counts, then asks whether to open one PR for everything or one PR per concept. |  | decided | target `0.1.0` |
 | `cmd.init-asks` | `/archeion init` asks before adding `Rules:` lines to the user's ADRs, and offers a CI workflow that runs `archeion check`. |  | decided | target `0.1.0` |
 | `cmd.update` | `/archeion update` reads the ADR changes since the commit in `state.json`, falling back to its date if that commit is gone, adds new rules and events, commits them on a PR branch, then moves `state.json` forward with `archeion check --record` in the same PR. |  | decided | target `0.1.0` |
-| `cmd.serve` | `archeion serve` serves the page on localhost only, on port 2724 or the next free port above it, and rebuilds it and reloads open tabs when the Archeion folder (except `web/`), the ADR folder, a `sources` folder or the page's own sources change. | `port 2724`, `next free port` | decided | target `0.1.0` |
+| `cmd.serve` | `archeion serve` serves the page on localhost only, on port 2724 or the next free port above it, and rebuilds it and reloads open tabs when the Archeion folder (except `web/`), the ADR folder, a `sources` folder or the page's own sources change; when watching a folder fails it says so on stderr, with what to do, and checks that folder once a second instead. | `port 2724`, `next free port` | decided | target `0.1.0` |
 | `cmd.build` | `archeion build` writes `web/` in the Archeion folder, or `--out <dir>`, with `--base <path>` for a sub-path: one self-contained `index.html` and `rules.json`. |  | decided | target `0.1.0` |
 | `cmd.ship` | `archeion ship <version>` makes every rule whose `target` is that version `active`, with `since`, a `shipped` event dated by the tag, and no `target`. |  | decided | target `0.1.0` |
 | `cmd.strict-flags` | Every `archeion` command rejects a flag it doesn't know, with exit code 2. |  | decided | target `0.1.0` |
@@ -272,8 +283,8 @@ History:
 
 ### `cmd.serve`
 
-- **Code:** `src/serve.ts`
-- **Why:** Every file the page is built from can change while it is open, the page's own sources included when working on Archeion.
+- **Code:** `src/serve.ts`, `src/watch.ts`
+- **Why:** The page silently stopped rebuilding when the system's limit on watched files was reached.
 
 History:
 
@@ -281,6 +292,8 @@ History:
 - 2026-11-28 · built · [#4](https://github.com/sabbz-dev/archeion/issues/4) · Built in the @sabbz/archeion package.
 - 2026-11-29 · amended · [ADR 0002 · Amended 2026-11-29: what serve watches](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-what-serve-watches) · Every file the page is built from can change while it is open, the page's own sources included when working on Archeion. Before: `archeion serve` serves the page on localhost only, on port 2724 or the next free port above it, and rebuilds it when the Archeion folder or an ADR changes.
 - 2026-11-29 · built · [#18](https://github.com/sabbz-dev/archeion/issues/18) · Watches the page's sources from #9 and the sources folders from this PR.
+- 2026-12-01 · amended · [ADR 0002 · Amended 2026-12-01: when watching fails](../../docs/adr/0002-commands-and-layout.md#amended-2026-12-01-when-watching-fails) · The page silently stopped rebuilding when the system's limit on watched files was reached. Before: `archeion serve` serves the page on localhost only, on port 2724 or the next free port above it, and rebuilds it and reloads open tabs when the Archeion folder (except `web/`), the ADR folder, a `sources` folder or the page's own sources change.
+- 2026-12-01 · built · [#60](https://github.com/sabbz-dev/archeion/issues/60) · `watchDir` reports a failed watcher with what to do and polls that folder once a second.
 
 ### `cmd.build`
 
@@ -1825,7 +1838,7 @@ Tokens, components, layout, type and charts behind the page. Prefix `ds`.
 | `ds.range-slider` | `AR.range` is the range's date arithmetic with no DOM (the bucketed axis, picking and snapping, stepping, the readout's labels and the URL), and `AR.RangeSlider` draws a two-handle slider in a rail inset by half its touch target, with release ticks in the release green and a histogram whose bars are the square root of their share of the busiest bucket, sized by the `--ar-range-*` and `--ar-asof-*` tokens. |  | decided | target `0.1.0` |
 | `ds.control-size` | A toolbar's controls are one height: Button, Chip, Tabs, and the Pager's steps and page size select; Tabs take the top bar's colour mode selector's size, a `--ar-space-1` inset and `--ar-text-s` items with `--ar-space-1` by `--ar-space-4` padding, and the tab bar keeps its own; the smoke test checks every tab's toolbar against the top bar. |  | decided | target `0.1.0` |
 | `ds.pager` | `AR.Pager` steps through pages with a ‹ and a › icon Button around the page's label, its `pages` option lists numbered pages chosen by `AR.pageList` (always 9 slots, 5 when compact, each one width from `--ar-digit` and the largest page's digits) and drops the numbers and steps for a single page, and its `sizes` option adds a native page size select; `--ar-disabled-opacity` fades a step at its end. |  | decided | target `0.1.0` |
-| `ds.zoom` | `AR.zoom` is one pan and zoom controller for a chart whose marks sit in one SVG group, taking the wheel, a drag, a pinch and `+ − 0`, with its arithmetic (`AR.zoomAround`, `AR.zoomLimits`, `AR.panTo`) pure and tested and a `gesture` hook told when a wheel or pinch zoom starts and stops; `AR.ZoomControls` floats its four icon Buttons in a chart's top-left corner at `--ar-zoom-inset`; `--ar-zoom-drag` and `--ar-zoom-keep` replace the Map's own. |  | decided | target `0.1.0` |
+| `ds.zoom` | `AR.zoom` is one pan and zoom controller for a chart whose marks sit in one SVG group, taking the wheel, a drag, a pinch and `+ − 0`, with its arithmetic (`AR.zoomAround`, `AR.zoomLimits`, `AR.panTo`) pure and tested, a `gesture` hook told when a wheel or pinch zoom starts and stops, and an optional `box()` source, the size a chart's view is measured in, so a zoom between a resize and the redraw lands right; `AR.ZoomControls` floats its four icon Buttons in a chart's top-left corner at `--ar-zoom-inset`; `--ar-zoom-drag` and `--ar-zoom-keep` replace the Map's own. |  | decided | target `0.1.0` |
 | `ds.mark-grow` | `AR.markGrow(z)` is how much bigger than normal a chart's mark may grow at zoom `z` relative to the fit: the square root of `z`, at least 1 and at most `--ar-zoom-mark-max` (3). |  | decided | target `0.1.0` |
 | `ds.chip` | A chip shows its state by shape: on, a filled dot in its colour, a border in it and a tint of it (`--ar-chip-tint`) behind the label at full strength; off, an empty ring with no background, the line border and muted text; hover on an off chip shows its on border; its colour is its chart slot, else its tone, else the accent; one chip on every tab, and one marked `aria-disabled` keeps its count, faded to `--ar-disabled-opacity`, with a not-allowed cursor and no hover. |  | decided | target `0.1.0` |
 | `ds.link-contrast` | The link kinds' colours, chart slots 1 to 4, are checked at 3:1 on the surface and the background (a chip off and the plot), and each of them and the accent at 3:1 for the dot and 4.5:1 for the text on its own chip-on tint over the background and the surface, in each mode, in the contrast warnings `build` and `check` give, the theme dialog, a unit test over the default and three derived themes, and the smoke test. |  | decided | target `0.1.0` |
@@ -2166,13 +2179,15 @@ History:
 
 - **Code:** `src/board/ds/zoom.js`
 - **Related:** `ds.components`, `view.zoom`
-- **Why:** The Map leaves its links out while a zoom runs, and only the controller knows when one starts and stops.
+- **Why:** Centre on rule in the frame after opening a rule landed off centre (#61).
 
 History:
 
 - 2026-11-30 · decided · [ADR 0006 · Amended 2026-11-30: pan and zoom, chips, a checkbox and a fade](../../docs/adr/0006-design-system.md#amended-2026-11-30-pan-and-zoom-chips-a-checkbox-and-a-fade) · Two graphs, one behaviour, tested once.
 - 2026-12-01 · amended · [ADR 0006 · Amended 2026-12-01: a chip that shows its state, and marks that grow with the zoom](../../docs/adr/0006-design-system.md#amended-2026-12-01-a-chip-that-shows-its-state-and-marks-that-grow-with-the-zoom) · The Map leaves its links out while a zoom runs, and only the controller knows when one starts and stops. Before: `AR.zoom` is one pan and zoom controller for a chart whose marks sit in one SVG group, taking the wheel, a drag, a pinch and `+ − 0`, with its arithmetic (`AR.zoomAround`, `AR.zoomLimits`, `AR.panTo`) pure and tested; `AR.ZoomControls` floats its four icon Buttons in a chart's top-left corner at `--ar-zoom-inset`; `--ar-zoom-drag` and `--ar-zoom-keep` replace the Map's own.
 - 2026-12-01 · built · [#52](https://github.com/sabbz-dev/archeion/issues/52) · In force from #52, the Map's pass: chips that show their state and marks that grow with the zoom.
+- 2026-12-01 · amended · [ADR 0006 · Amended 2026-12-01: a view measured at the size it was drawn](../../docs/adr/0006-design-system.md#amended-2026-12-01-a-view-measured-at-the-size-it-was-drawn) · Centre on rule in the frame after opening a rule landed off centre (#61). Before: `AR.zoom` is one pan and zoom controller for a chart whose marks sit in one SVG group, taking the wheel, a drag, a pinch and `+ − 0`, with its arithmetic (`AR.zoomAround`, `AR.zoomLimits`, `AR.panTo`) pure and tested and a `gesture` hook told when a wheel or pinch zoom starts and stops; `AR.ZoomControls` floats its four icon Buttons in a chart's top-left corner at `--ar-zoom-inset`; `--ar-zoom-drag` and `--ar-zoom-keep` replace the Map's own.
+- 2026-12-01 · built · [#61](https://github.com/sabbz-dev/archeion/issues/61) · The Hive passes the size it drew at, so a zoom or Centre on rule in the frame before its redraw lands right.
 
 ### `ds.mark-grow`
 

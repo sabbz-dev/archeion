@@ -414,10 +414,10 @@
   },
   {
     "id": "cmd.serve",
-    "statement": "`archeion serve` serves the page on localhost only, on port 2724 or the next free port above it, and rebuilds it and reloads open tabs when the Archeion folder (except `web/`), the ADR folder, a `sources` folder or the page's own sources change.",
+    "statement": "`archeion serve` serves the page on localhost only, on port 2724 or the next free port above it, and rebuilds it and reloads open tabs when the Archeion folder (except `web/`), the ADR folder, a `sources` folder or the page's own sources change; when watching a folder fails it says so on stderr, with what to do, and checks that folder once a second instead.",
     "status": "decided",
     "values": ["port 2724", "next free port"],
-    "code": ["src/serve.ts"],
+    "code": ["src/serve.ts", "src/watch.ts"],
     "target": "0.1.0",
     "events": [
       {
@@ -444,6 +444,19 @@
         "date": "2026-11-29",
         "ref": "#18",
         "why": "Watches the page's sources from #9 and the sources folders from this PR."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-01",
+        "ref": "adr/0002#amended-2026-12-01-when-watching-fails",
+        "why": "The page silently stopped rebuilding when the system's limit on watched files was reached.",
+        "prev": "`archeion serve` serves the page on localhost only, on port 2724 or the next free port above it, and rebuilds it and reloads open tabs when the Archeion folder (except `web/`), the ADR folder, a `sources` folder or the page's own sources change."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-01",
+        "ref": "#60",
+        "why": "`watchDir` reports a failed watcher with what to do and polls that folder once a second."
       }
     ]
   },
