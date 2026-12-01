@@ -1481,8 +1481,21 @@ async function hitAreas(tab: Page, fail: (f: string) => void): Promise<void> {
       await tab.mouse.move(0, 0);
       await tab.keyboard.press('Escape');
     }
+    // The panel closing resizes the plot, and the chart redraws on the next frames.
+    await tab.waitForFunction(() => document.getElementById('panel')?.hidden !== false);
+    await tab.waitForTimeout(200);
     const { lone } = await measure();
     if (lone) {
+      // Pointing beside it gives it the hover look (Q46): data-hit-hover, and on the Hive its
+      // trace (data-hot), as on the dot itself.
+      await tab.mouse.move(lone.x, lone.y);
+      const look = await tab.$$eval('[data-hit-hover]', (els) =>
+        els.map((el) => ({ id: el.getAttribute('data-id'), hot: el.hasAttribute('data-hot') })),
+      );
+      if (look.length !== 1 || look[0]?.id !== lone.id)
+        fail(`pointing beside a small ${c.view} mark doesn't give it the hover look`);
+      else if (c.view === 'hive' && !look[0]?.hot)
+        fail("pointing beside a small Hive dot doesn't trace it");
       await tab.mouse.click(lone.x, lone.y);
       if (!(await picked()).includes(lone.id))
         fail(`a click beside a small ${c.view} mark, within its hit area, didn't select it`);
@@ -1524,6 +1537,12 @@ async function keywordHits(tab: Page, fail: (f: string) => void): Promise<void> 
     return null;
   });
   if (!spot) return;
+  await tab.mouse.move(spot.x, spot.y);
+  const hovered = await tab.$$eval('#ar-src-plot [data-hit-hover]', (els) =>
+    els.map((el) => el.closest('[data-src-kw]')?.getAttribute('data-src-kw')),
+  );
+  if (hovered.length !== 1 || hovered[0] !== spot.id)
+    fail(`pointing just below the keyword ${spot.id}'s dot doesn't give it the hover look`);
   await tab.mouse.click(spot.x, spot.y);
   const on = await tab.locator(`#ar-src-plot [data-src-kw="${spot.id}"][data-on]`).count();
   if (on === 0) fail(`a click just below the keyword ${spot.id}'s dot didn't pick it`);

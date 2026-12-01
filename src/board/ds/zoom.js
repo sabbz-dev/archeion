@@ -289,22 +289,28 @@
           pointerType: e.pointerType,
         }),
       );
+    /** The mark the pointer acts on without being on it carries data-hit-hover (Q46). */
+    const mark = (el) => {
+      if (over === el) return;
+      over?.removeAttribute('data-hit-hover');
+      over = el;
+      el?.setAttribute('data-hit-hover', '');
+    };
     const move = (e) => {
       if (!e.isTrusted) return;
       const el = nearest(e);
       svg.toggleAttribute('data-hit', Boolean(el));
       if (!el) {
         // Leaving a mark's hit area for bare SVG reads as entering the bare SVG.
-        if (over && e.type === 'pointermove' && e.target instanceof Element) {
-          over = null;
+        const was = over;
+        mark(null);
+        if (was && e.type === 'pointermove' && e.target instanceof Element)
           fire(e.target, 'pointerover', e);
-        }
-        over = null;
         return;
       }
       e.stopPropagation();
       if (el !== over) {
-        over = el;
+        mark(el);
         fire(el, 'pointerover', e);
       }
       if (e.type === 'pointermove') fire(el, 'pointermove', e);
@@ -312,7 +318,7 @@
     svg.addEventListener('pointerover', move, true);
     svg.addEventListener('pointermove', move, true);
     svg.addEventListener('pointerleave', () => {
-      over = null;
+      mark(null);
       svg.removeAttribute('data-hit');
     });
     svg.addEventListener(
