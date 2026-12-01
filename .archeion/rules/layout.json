@@ -2,8 +2,8 @@
   {
     "id": "layout.one-folder",
     "statement": "Everything Archeion writes lives in one folder, `.archeion/` by default or one the user chooses: `archeion.json`, `rules/` and `state.json` are committed, and `web/` is gitignored.",
-    "status": "decided",
-    "target": "0.1.0",
+    "status": "active",
+    "since": "0.1.0",
     "events": [
       {
         "type": "decided",
@@ -16,16 +16,22 @@
         "date": "2026-11-28",
         "ref": "#4",
         "why": "Built in the @sabbz/archeion package."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "layout.state",
     "statement": "`state.json` holds the last processed commit and its commit date, `{ \"commit\", \"date\" }`; a file with only `commit` still works while that commit exists.",
+    "status": "active",
     "code": ["src/pairing.ts"],
+    "since": "0.1.0",
     "related": ["layout.one-folder", "cmd.pair-date-fallback"],
-    "status": "decided",
-    "target": "0.1.0",
     "events": [
       {
         "type": "decided",
@@ -38,15 +44,21 @@
         "date": "2026-11-29",
         "ref": "#17",
         "why": "`check --record` writes the date from this PR."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "layout.marker",
     "statement": "`archeion.json` marks the Archeion folder. Commands look in `.archeion/` first, then search the repo skipping `node_modules`; `--root` always wins and also decides the repo, whose root is the git top level of the `--root` folder; two markers is an error that names both.",
-    "status": "decided",
+    "status": "active",
     "code": ["src/config.ts"],
-    "target": "0.1.0",
+    "since": "0.1.0",
     "events": [
       {
         "type": "decided",
@@ -66,15 +78,21 @@
         "ref": "adr/0002#clarified-2026-11-29-the-root-folder-decides-the-repo",
         "why": "Run with `--root` at another repo, the commands read the ADRs of the checkout they ran from.",
         "prev": "`archeion.json` marks the Archeion folder. Commands look in `.archeion/` first, then search the repo skipping `node_modules`; `--root` always wins, and two markers is an error that names both."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "layout.docs",
     "statement": "The README is Archeion's only documentation, and Archeion's own registry page is published to GitHub Pages from `main` by `.github/workflows/pages.yml` as the live example it links to.",
-    "status": "decided",
+    "status": "active",
     "code": ["README.md", ".github/workflows/pages.yml"],
-    "target": "0.1.0",
+    "since": "0.1.0",
     "events": [
       {
         "type": "decided",
@@ -87,6 +105,12 @@
         "date": "2026-12-01",
         "ref": "#58",
         "why": "The README rewritten for 0.1.0, and the Pages workflow that publishes Archeion's own registry."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   }

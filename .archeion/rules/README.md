@@ -8,10 +8,10 @@ Where Archeion keeps its files in a repo, and how it finds them. Prefix `layout`
 
 | Rule | Statement | Values | Status | Version |
 | --- | --- | --- | --- | --- |
-| `layout.one-folder` | Everything Archeion writes lives in one folder, `.archeion/` by default or one the user chooses: `archeion.json`, `rules/` and `state.json` are committed, and `web/` is gitignored. |  | decided | target `0.1.0` |
-| `layout.state` | `state.json` holds the last processed commit and its commit date, `{ "commit", "date" }`; a file with only `commit` still works while that commit exists. |  | decided | target `0.1.0` |
-| `layout.marker` | `archeion.json` marks the Archeion folder. Commands look in `.archeion/` first, then search the repo skipping `node_modules`; `--root` always wins and also decides the repo, whose root is the git top level of the `--root` folder; two markers is an error that names both. |  | decided | target `0.1.0` |
-| `layout.docs` | The README is Archeion's only documentation, and Archeion's own registry page is published to GitHub Pages from `main` by `.github/workflows/pages.yml` as the live example it links to. |  | decided | target `0.1.0` |
+| `layout.one-folder` | Everything Archeion writes lives in one folder, `.archeion/` by default or one the user chooses: `archeion.json`, `rules/` and `state.json` are committed, and `web/` is gitignored. |  | active | since `0.1.0` |
+| `layout.state` | `state.json` holds the last processed commit and its commit date, `{ "commit", "date" }`; a file with only `commit` still works while that commit exists. |  | active | since `0.1.0` |
+| `layout.marker` | `archeion.json` marks the Archeion folder. Commands look in `.archeion/` first, then search the repo skipping `node_modules`; `--root` always wins and also decides the repo, whose root is the git top level of the `--root` folder; two markers is an error that names both. |  | active | since `0.1.0` |
+| `layout.docs` | The README is Archeion's only documentation, and Archeion's own registry page is published to GitHub Pages from `main` by `.github/workflows/pages.yml` as the live example it links to. |  | active | since `0.1.0` |
 
 ### `layout.one-folder`
 
@@ -21,6 +21,7 @@ History:
 
 - 2026-11-28 · decided · [ADR 0002 · One folder](../../docs/adr/0002-commands-and-layout.md#one-folder) · One predictable place in the user's repo.
 - 2026-11-28 · built · [#4](https://github.com/sabbz-dev/archeion/issues/4) · Built in the @sabbz/archeion package.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `layout.state`
 
@@ -32,6 +33,7 @@ History:
 
 - 2026-11-29 · decided · [ADR 0002 · Amended 2026-11-29: the state file](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-the-state-file) · Git can no longer tell the date of a commit a squash has removed, so the fallback needs it stored.
 - 2026-11-29 · built · [#17](https://github.com/sabbz-dev/archeion/issues/17) · `check --record` writes the date from this PR.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `layout.marker`
 
@@ -43,6 +45,7 @@ History:
 - 2026-11-28 · decided · [ADR 0002 · One folder](../../docs/adr/0002-commands-and-layout.md#one-folder) · A folder moved anywhere is found again, with no pointer file outside it.
 - 2026-11-28 · built · [#4](https://github.com/sabbz-dev/archeion/issues/4) · Built in the @sabbz/archeion package.
 - 2026-11-29 · clarified · [ADR 0002 · Clarified 2026-11-29: the root folder decides the repo](../../docs/adr/0002-commands-and-layout.md#clarified-2026-11-29-the-root-folder-decides-the-repo) · Run with `--root` at another repo, the commands read the ADRs of the checkout they ran from. Before: `archeion.json` marks the Archeion folder. Commands look in `.archeion/` first, then search the repo skipping `node_modules`; `--root` always wins, and two markers is an error that names both.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `layout.docs`
 
@@ -53,6 +56,7 @@ History:
 
 - 2026-12-01 · decided · [ADR 0002 · Amended 2026-12-01: the README, and a live page](../../docs/adr/0002-commands-and-layout.md#amended-2026-12-01-the-readme-and-a-live-page) · There's no website yet, so the README and a real page are what people read and try.
 - 2026-12-01 · built · [#58](https://github.com/sabbz-dev/archeion/issues/58) · The README rewritten for 0.1.0, and the Pages workflow that publishes Archeion's own registry.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ## Commands
 
@@ -60,49 +64,49 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 
 | Rule | Statement | Values | Status | Version |
 | --- | --- | --- | --- | --- |
-| `cmd.skill` | A skill provides the `/archeion` slash command and does the judgement work: `init` and `update`. It ships in the npm package, and `archeion skill` installs it into the repo. |  | decided | target `0.1.0` |
-| `cmd.skill-install` | `skill/` is in the package's `files`, and `archeion skill` writes the skill into the repo; running it again updates it. |  | decided | target `0.1.0` |
-| `cmd.skill-folders` | `archeion skill` always writes `.agents/skills/archeion/`, also writes `.claude/skills/archeion/` when the repo root has `.claude/` or `CLAUDE.md`, and writes nothing else; `--dir <path>` names one skills folder instead, read from the repo root unless absolute, and the skill goes in `archeion/` under it. It reports each folder it wrote and why. |  | decided | target `0.1.0` |
-| `cmd.skill-overwrite` | `archeion skill` writes nothing over an identical copy, replaces a copy still matching the fingerprint in its frontmatter, and refuses an edited copy, or one it never wrote, naming the file, unless given `--force`. |  | decided | target `0.1.0` |
-| `cmd.skill-committed` | The installed skill folders are committed, so a team shares one version; an upgrade is one PR: bump the version, run `archeion skill`, commit. |  | decided | target `0.1.0` |
-| `cmd.skill-version-notice` | `archeion check` prints a notice, without failing, when a skill copy in `.agents/skills/archeion/` or `.claude/skills/archeion/` names a different version from the CLI's, or none. |  | decided | target `0.1.0` |
-| `cmd.skill-runs-cli` | The skill runs the repo's own `node_modules/.bin/archeion` when there is one, and otherwise `npx @sabbz/archeion@<version>` at its own exact version, adding nothing to the repo; without Node 22.12 or later it stops and says so. |  | decided | target `0.1.0` |
-| `cmd.skill-links` | `archeion skill` rewrites the skill's relative ADR links to GitHub at its version's tag, `https://github.com/sabbz-dev/archeion/blob/v<version>/docs/adr/…`, as it writes each copy; the package ships the links relative, and its build fails when one opens no file in the repo. |  | decided | target `0.1.0` |
-| `cmd.skill-root` | `archeion skill` takes no `--root`; the repo root is git's top level, or the current folder outside a git repo. |  | decided | target `0.1.0` |
-| `cmd.skill-stamp` | An installed copy names its Archeion version and its fingerprint as `archeion-version` and `archeion-fingerprint` under the frontmatter's `metadata` field. |  | decided | target `0.1.0` |
-| `cmd.skill-refusal` | When `archeion skill` refuses any copy, it writes none, so the folders never end up on different versions. |  | decided | target `0.1.0` |
-| `cmd.skill-one-file` | `archeion skill` installs only `SKILL.md`; another file in `skill/` would need its own decision. |  | decided | target `0.1.0` |
-| `cmd.cli` | The `archeion` command, from `@sabbz/archeion`, does the exact work: `serve`, `build`, `check`, `ship` and `skill`. `/archeion run` and `/archeion build` call it. |  | decided | target `0.1.0` |
-| `cmd.init` | `/archeion init` runs once: it finds the ADRs, proposes concepts, extracts the rules and records the current commit and its date in `state.json` with `archeion check --record`. With `archeion.json` already there it stops and points to `update`; `--force` starts over. In a repo with a `package.json`, it asks once whether to install `@sabbz/archeion` as a devDependency pinned to its exact version or to keep using `npx`. |  | decided | target `0.1.0` |
-| `cmd.init-prs` | `/archeion init` shows the rule counts, then asks whether to open one PR for everything or one PR per concept. |  | decided | target `0.1.0` |
-| `cmd.init-asks` | `/archeion init` asks before adding `Rules:` lines to the user's ADRs, and offers a CI workflow that runs `archeion check`. |  | decided | target `0.1.0` |
-| `cmd.update` | `/archeion update` reads the ADR changes since the commit in `state.json`, falling back to its date if that commit is gone, adds new rules and events, commits them on a PR branch, then moves `state.json` forward with `archeion check --record` in the same PR. |  | decided | target `0.1.0` |
-| `cmd.serve` | `archeion serve` serves the page on localhost only, on port 2724 or the next free port above it, and rebuilds it and reloads open tabs when the Archeion folder (except `web/`), the ADR folder, a `sources` folder or the page's own sources change; when watching a folder fails it says so on stderr, with what to do, and checks that folder once a second instead. | `port 2724`, `next free port` | decided | target `0.1.0` |
-| `cmd.build` | `archeion build` writes `web/` in the Archeion folder, or `--out <dir>`, with `--base <path>` for a sub-path: one self-contained `index.html` and `rules.json`. |  | decided | target `0.1.0` |
-| `cmd.ship` | `archeion ship <version>` makes every rule whose `target` is that version `active`, with `since`, a `shipped` event dated by the tag, and no `target`. |  | decided | target `0.1.0` |
-| `cmd.strict-flags` | Every `archeion` command rejects a flag it doesn't know, with exit code 2. |  | decided | target `0.1.0` |
-| `cmd.ship-dry` | `archeion ship --dry` lists the rules it would ship and writes nothing. |  | decided | target `0.1.0` |
-| `cmd.check` | `archeion check` fails on a malformed registry, an unknown or repeated id, a broken ADR or source ref, a status that doesn't match its fields and events, a `Rules:` line naming an unknown rule, a missing `prev`, a `code` path that doesn't exist, an unknown keyword, and a README out of date. |  | decided | target `0.1.0` |
-| `cmd.ship-due` | `archeion check` fails when a `decided` or `proposed` rule's `target` is at or below the version the repo's packages are at. Previews never trigger it. |  | decided | target `0.1.0` |
-| `cmd.readme` | `archeion build` writes `rules/README.md`, which is committed: per concept, a table of rules, then each rule's history. |  | decided | target `0.1.0` |
-| `cmd.page` | `archeion build` writes one self-contained page with the registry inlined to `web/index.html` in the Archeion folder, which is gitignored; `archeion serve` serves the same page. |  | decided | target `0.1.0` |
-| `cmd.config` | `archeion.json` holds what's particular to a repo: the project's name, the page's look (`theme`) and whether it shows Archeion's mark (`mark`), the ADR folder, the ADR number from which `Rules:` lines are required, the other source folders refs can open, the GitHub owner and repo for links, and the link cap. |  | decided | target `0.1.0` |
-| `cmd.sources-valid` | A `sources` kind must be kebab-case and not `adr`, with a folder path as its value, or every command stops with an error; `archeion check` fails on a missing source folder or on two files in one folder that resolve to one name. |  | decided | target `0.1.0` |
-| `cmd.pair` | `archeion check` also pairs ADR changes with registry changes since a base commit; there's no separate command. |  | decided | target `0.1.0` |
-| `cmd.pair-base` | The pairing's base is `state.commit` in `state.json`: the commit as of which the registry matches the ADRs. |  | decided | target `0.1.0` |
-| `cmd.pair-date-fallback` | When `state.commit` no longer exists, the pairing uses the last commit on `HEAD`'s first-parent history from `state.date` or earlier, and says so; with no date or no such commit, the check fails. |  | decided | target `0.1.0` |
-| `cmd.pair-base-flag` | `archeion check --base <rev>` pairs against the merge base of `<rev>` and `HEAD` instead of `state.commit`. |  | decided | target `0.1.0` |
-| `cmd.pair-full-history` | The pairing needs the base commit and the history back to it in the clone; on a shallow clone where it's missing, `archeion check` fails and says to fetch the full history (`fetch-depth: 0`) or pass `--base`. |  | decided | target `0.1.0` |
-| `cmd.pair-counted` | An ADR counts for pairing when its number is at or above `rulesLinesFrom`, or when it has `Rules:` lines before or after the change. |  | decided | target `0.1.0` |
-| `cmd.pair-rules-changed` | When a counted ADR changed since the base, `archeion check` fails unless something under `rules/` changed too. |  | decided | target `0.1.0` |
-| `cmd.pair-ids-kept` | `archeion check` fails when an id or alias in the registry at the base is no longer an id or alias at `HEAD`. |  | decided | target `0.1.0` |
-| `cmd.pair-no-rules` | `archeion check --no-rules` lets a counted ADR change without a registry change. |  | decided | target `0.1.0` |
-| `cmd.pair-rules-moved` | `archeion check --rules-moved` lets rule ids disappear. |  | decided | target `0.1.0` |
-| `cmd.pair-read-only` | `archeion check` writes nothing unless it's given `--record`. |  | decided | target `0.1.0` |
-| `cmd.pair-record` | `archeion check --record` writes the current `HEAD` and its commit date to `state.json` after every check passes. |  | decided | target `0.1.0` |
-| `cmd.pair-no-state` | When `state.json` has no commit, outside a git repository, or before the first commit, `archeion check` skips the pairing with a notice and runs the rest. |  | decided | target `0.1.0` |
-| `cmd.theme-contrast` | `archeion build` and `archeion check` warn, and never fail, when a theme's text, muted text, accent text, status colours or chart slots fall below WCAG AA against its background or surface in a mode it supports. |  | decided | target `0.1.0` |
-| `cmd.page-name` | The page, its `<title>` and the rules README are called "<project> Archeion", from `archeion.json`'s `project`, or "Archeion" when no project is set; `build` and `check` reject a config that still has `title`. |  | decided | target `0.1.0` |
+| `cmd.skill` | A skill provides the `/archeion` slash command and does the judgement work: `init` and `update`. It ships in the npm package, and `archeion skill` installs it into the repo. |  | active | since `0.1.0` |
+| `cmd.skill-install` | `skill/` is in the package's `files`, and `archeion skill` writes the skill into the repo; running it again updates it. |  | active | since `0.1.0` |
+| `cmd.skill-folders` | `archeion skill` always writes `.agents/skills/archeion/`, also writes `.claude/skills/archeion/` when the repo root has `.claude/` or `CLAUDE.md`, and writes nothing else; `--dir <path>` names one skills folder instead, read from the repo root unless absolute, and the skill goes in `archeion/` under it. It reports each folder it wrote and why. |  | active | since `0.1.0` |
+| `cmd.skill-overwrite` | `archeion skill` writes nothing over an identical copy, replaces a copy still matching the fingerprint in its frontmatter, and refuses an edited copy, or one it never wrote, naming the file, unless given `--force`. |  | active | since `0.1.0` |
+| `cmd.skill-committed` | The installed skill folders are committed, so a team shares one version; an upgrade is one PR: bump the version, run `archeion skill`, commit. |  | active | since `0.1.0` |
+| `cmd.skill-version-notice` | `archeion check` prints a notice, without failing, when a skill copy in `.agents/skills/archeion/` or `.claude/skills/archeion/` names a different version from the CLI's, or none. |  | active | since `0.1.0` |
+| `cmd.skill-runs-cli` | The skill runs the repo's own `node_modules/.bin/archeion` when there is one, and otherwise `npx @sabbz/archeion@<version>` at its own exact version, adding nothing to the repo; without Node 22.12 or later it stops and says so. |  | active | since `0.1.0` |
+| `cmd.skill-links` | `archeion skill` rewrites the skill's relative ADR links to GitHub at its version's tag, `https://github.com/sabbz-dev/archeion/blob/v<version>/docs/adr/…`, as it writes each copy; the package ships the links relative, and its build fails when one opens no file in the repo. |  | active | since `0.1.0` |
+| `cmd.skill-root` | `archeion skill` takes no `--root`; the repo root is git's top level, or the current folder outside a git repo. |  | active | since `0.1.0` |
+| `cmd.skill-stamp` | An installed copy names its Archeion version and its fingerprint as `archeion-version` and `archeion-fingerprint` under the frontmatter's `metadata` field. |  | active | since `0.1.0` |
+| `cmd.skill-refusal` | When `archeion skill` refuses any copy, it writes none, so the folders never end up on different versions. |  | active | since `0.1.0` |
+| `cmd.skill-one-file` | `archeion skill` installs only `SKILL.md`; another file in `skill/` would need its own decision. |  | active | since `0.1.0` |
+| `cmd.cli` | The `archeion` command, from `@sabbz/archeion`, does the exact work: `serve`, `build`, `check`, `ship` and `skill`. `/archeion run` and `/archeion build` call it. |  | active | since `0.1.0` |
+| `cmd.init` | `/archeion init` runs once: it finds the ADRs, proposes concepts, extracts the rules and records the current commit and its date in `state.json` with `archeion check --record`. With `archeion.json` already there it stops and points to `update`; `--force` starts over. In a repo with a `package.json`, it asks once whether to install `@sabbz/archeion` as a devDependency pinned to its exact version or to keep using `npx`. |  | active | since `0.1.0` |
+| `cmd.init-prs` | `/archeion init` shows the rule counts, then asks whether to open one PR for everything or one PR per concept. |  | active | since `0.1.0` |
+| `cmd.init-asks` | `/archeion init` asks before adding `Rules:` lines to the user's ADRs, and offers a CI workflow that runs `archeion check`. |  | active | since `0.1.0` |
+| `cmd.update` | `/archeion update` reads the ADR changes since the commit in `state.json`, falling back to its date if that commit is gone, adds new rules and events, commits them on a PR branch, then moves `state.json` forward with `archeion check --record` in the same PR. |  | active | since `0.1.0` |
+| `cmd.serve` | `archeion serve` serves the page on localhost only, on port 2724 or the next free port above it, and rebuilds it and reloads open tabs when the Archeion folder (except `web/`), the ADR folder, a `sources` folder or the page's own sources change; when watching a folder fails it says so on stderr, with what to do, and checks that folder once a second instead. | `port 2724`, `next free port` | active | since `0.1.0` |
+| `cmd.build` | `archeion build` writes `web/` in the Archeion folder, or `--out <dir>`, with `--base <path>` for a sub-path: one self-contained `index.html` and `rules.json`. |  | active | since `0.1.0` |
+| `cmd.ship` | `archeion ship <version>` makes every rule whose `target` is that version `active`, with `since`, a `shipped` event dated by the tag, and no `target`. |  | active | since `0.1.0` |
+| `cmd.strict-flags` | Every `archeion` command rejects a flag it doesn't know, with exit code 2. |  | active | since `0.1.0` |
+| `cmd.ship-dry` | `archeion ship --dry` lists the rules it would ship and writes nothing. |  | active | since `0.1.0` |
+| `cmd.check` | `archeion check` fails on a malformed registry, an unknown or repeated id, a broken ADR or source ref, a status that doesn't match its fields and events, a `Rules:` line naming an unknown rule, a missing `prev`, a `code` path that doesn't exist, an unknown keyword, and a README out of date. |  | active | since `0.1.0` |
+| `cmd.ship-due` | `archeion check` fails when a `decided` or `proposed` rule's `target` is at or below the version the repo's packages are at. Previews never trigger it. |  | active | since `0.1.0` |
+| `cmd.readme` | `archeion build` writes `rules/README.md`, which is committed: per concept, a table of rules, then each rule's history. |  | active | since `0.1.0` |
+| `cmd.page` | `archeion build` writes one self-contained page with the registry inlined to `web/index.html` in the Archeion folder, which is gitignored; `archeion serve` serves the same page. |  | active | since `0.1.0` |
+| `cmd.config` | `archeion.json` holds what's particular to a repo: the project's name, the page's look (`theme`) and whether it shows Archeion's mark (`mark`), the ADR folder, the ADR number from which `Rules:` lines are required, the other source folders refs can open, the GitHub owner and repo for links, and the link cap. |  | active | since `0.1.0` |
+| `cmd.sources-valid` | A `sources` kind must be kebab-case and not `adr`, with a folder path as its value, or every command stops with an error; `archeion check` fails on a missing source folder or on two files in one folder that resolve to one name. |  | active | since `0.1.0` |
+| `cmd.pair` | `archeion check` also pairs ADR changes with registry changes since a base commit; there's no separate command. |  | active | since `0.1.0` |
+| `cmd.pair-base` | The pairing's base is `state.commit` in `state.json`: the commit as of which the registry matches the ADRs. |  | active | since `0.1.0` |
+| `cmd.pair-date-fallback` | When `state.commit` no longer exists, the pairing uses the last commit on `HEAD`'s first-parent history from `state.date` or earlier, and says so; with no date or no such commit, the check fails. |  | active | since `0.1.0` |
+| `cmd.pair-base-flag` | `archeion check --base <rev>` pairs against the merge base of `<rev>` and `HEAD` instead of `state.commit`. |  | active | since `0.1.0` |
+| `cmd.pair-full-history` | The pairing needs the base commit and the history back to it in the clone; on a shallow clone where it's missing, `archeion check` fails and says to fetch the full history (`fetch-depth: 0`) or pass `--base`. |  | active | since `0.1.0` |
+| `cmd.pair-counted` | An ADR counts for pairing when its number is at or above `rulesLinesFrom`, or when it has `Rules:` lines before or after the change. |  | active | since `0.1.0` |
+| `cmd.pair-rules-changed` | When a counted ADR changed since the base, `archeion check` fails unless something under `rules/` changed too. |  | active | since `0.1.0` |
+| `cmd.pair-ids-kept` | `archeion check` fails when an id or alias in the registry at the base is no longer an id or alias at `HEAD`. |  | active | since `0.1.0` |
+| `cmd.pair-no-rules` | `archeion check --no-rules` lets a counted ADR change without a registry change. |  | active | since `0.1.0` |
+| `cmd.pair-rules-moved` | `archeion check --rules-moved` lets rule ids disappear. |  | active | since `0.1.0` |
+| `cmd.pair-read-only` | `archeion check` writes nothing unless it's given `--record`. |  | active | since `0.1.0` |
+| `cmd.pair-record` | `archeion check --record` writes the current `HEAD` and its commit date to `state.json` after every check passes. |  | active | since `0.1.0` |
+| `cmd.pair-no-state` | When `state.json` has no commit, outside a git repository, or before the first commit, `archeion check` skips the pairing with a notice and runs the rest. |  | active | since `0.1.0` |
+| `cmd.theme-contrast` | `archeion build` and `archeion check` warn, and never fail, when a theme's text, muted text, accent text, status colours or chart slots fall below WCAG AA against its background or surface in a mode it supports. |  | active | since `0.1.0` |
+| `cmd.page-name` | The page, its `<title>` and the rules README are called "<project> Archeion", from `archeion.json`'s `project`, or "Archeion" when no project is set; `build` and `check` reject a config that still has `title`. |  | active | since `0.1.0` |
 
 ### `cmd.skill`
 
@@ -113,6 +117,7 @@ History:
 - 2026-11-28 · decided · [ADR 0002 · Two parts](../../docs/adr/0002-commands-and-layout.md#two-parts) · Reading ADRs and deciding what the rules are needs an agent.
 - 2026-11-29 · amended · [ADR 0002 · Amended 2026-11-29: distributing the skill](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-distributing-the-skill) · The package published only `bin/` and `dist/`, so a user had no way to get the skill. Before: A skill provides the `/archeion` slash command and does the judgement work: `init` and `update`.
 - 2026-11-29 · built · [#22](https://github.com/sabbz-dev/archeion/issues/22) · skill/SKILL.md ships in the package with /archeion init and update, and archeion skill installs it.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `cmd.skill-install`
 
@@ -123,6 +128,7 @@ History:
 
 - 2026-11-29 · decided · [ADR 0002 · Amended 2026-11-29: distributing the skill](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-distributing-the-skill) · The skill and the CLI come from one package, so their versions always match.
 - 2026-11-29 · built · [#22](https://github.com/sabbz-dev/archeion/issues/22) · skill/ ships in the package, and archeion skill installs it.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `cmd.skill-folders`
 
@@ -134,6 +140,7 @@ History:
 - 2026-11-29 · decided · [ADR 0002 · Amended 2026-11-29: distributing the skill](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-distributing-the-skill) · Codex, Gemini CLI, Copilot and Cursor read `.agents/skills/`; Claude Code reads only `.claude/skills/`.
 - 2026-11-29 · built · [#22](https://github.com/sabbz-dev/archeion/issues/22) · archeion skill writes .agents/skills/ always, .claude/skills/ when Claude Code is found, or the one --dir folder.
 - 2026-11-29 · clarified · [ADR 0002 · Amended 2026-11-29: installing the skill, as built](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-installing-the-skill-as-built) · #22 settled what `--dir` names and where a relative path starts. Before: `archeion skill` always writes `.agents/skills/archeion/`, also writes `.claude/skills/archeion/` when the repo root has `.claude/` or `CLAUDE.md`, and writes nothing else; `--dir <path>` writes that one folder instead. It reports each folder it wrote and why.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `cmd.skill-overwrite`
 
@@ -145,6 +152,7 @@ History:
 - 2026-11-29 · decided · [ADR 0002 · Amended 2026-11-29: distributing the skill](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-distributing-the-skill) · Upgrades replace unedited copies; a team's own edits are never lost without warning.
 - 2026-11-29 · built · [#22](https://github.com/sabbz-dev/archeion/issues/22) · Each copy carries its version and a fingerprint, so an unedited copy is replaced and an edited one refused unless --force.
 - 2026-11-29 · clarified · [ADR 0002 · Amended 2026-11-29: installing the skill, as built](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-installing-the-skill-as-built) · A copy with no fingerprint can't be told from an edited one, so it's treated the same way. Before: `archeion skill` writes nothing over an identical copy, replaces a copy still matching the fingerprint in its frontmatter, and refuses an edited copy, naming the file, unless given `--force`.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `cmd.skill-committed`
 
@@ -155,6 +163,7 @@ History:
 
 - 2026-11-29 · decided · [ADR 0002 · Amended 2026-11-29: distributing the skill](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-distributing-the-skill) · A per-user install lets each person run a different version of the skill.
 - 2026-11-29 · built · [#22](https://github.com/sabbz-dev/archeion/issues/22) · The skill and the README say to commit the skill folders, and how to upgrade in one PR.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `cmd.skill-version-notice`
 
@@ -166,6 +175,7 @@ History:
 - 2026-11-29 · decided · [ADR 0002 · Amended 2026-11-29: distributing the skill](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-distributing-the-skill) · An outdated skill isn't a registry error, so it mustn't block CI.
 - 2026-11-29 · built · [#22](https://github.com/sabbz-dev/archeion/issues/22) · archeion check notes a copy in the default folders that names another version.
 - 2026-11-29 · clarified · [ADR 0002 · Amended 2026-11-29: installing the skill, as built](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-installing-the-skill-as-built) · A copy naming no version is as likely to be out of date as one naming another. Before: `archeion check` prints a notice, without failing, when a skill copy in `.agents/skills/archeion/` or `.claude/skills/archeion/` names a different version from the CLI's.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `cmd.skill-runs-cli`
 
@@ -176,6 +186,7 @@ History:
 
 - 2026-11-29 · decided · [ADR 0002 · Amended 2026-11-29: how the skill runs the CLI](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-how-the-skill-runs-the-cli) · The skill and the CLI must agree, and the CLI's work done by hand would differ from CI's.
 - 2026-11-29 · built · [#22](https://github.com/sabbz-dev/archeion/issues/22) · The installed skill runs the repo install or npx pinned to its version, and stops without Node 22.12.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `cmd.skill-links`
 
@@ -187,6 +198,7 @@ History:
 - 2026-11-29 · decided · [ADR 0002 · Amended 2026-11-29: the skill links to tagged ADRs](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-the-skill-links-to-tagged-adrs) · Relative links break once the skill is copied into another repo, and the tag matches the installed version.
 - 2026-11-29 · built · [#22](https://github.com/sabbz-dev/archeion/issues/22) · archeion skill points the installed copy at the ADRs at its version tag.
 - 2026-11-29 · amended · [ADR 0002 · Amended 2026-11-29: installing the skill, as built](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-installing-the-skill-as-built) · Rewriting at package build would change a committed source file, and runs from source would still need the same step. Before: The package build rewrites the skill's relative ADR links to GitHub at the release's tag, `https://github.com/sabbz-dev/archeion/blob/v<version>/docs/adr/…`.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `cmd.skill-root`
 
@@ -198,6 +210,7 @@ History:
 
 - 2026-11-29 · decided · [ADR 0002 · Amended 2026-11-29: installing the skill, as built](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-installing-the-skill-as-built) · It runs before there's an Archeion folder to find.
 - 2026-11-29 · built · [#22](https://github.com/sabbz-dev/archeion/issues/22) · archeion skill rejects --root and finds the repo root from git.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `cmd.skill-stamp`
 
@@ -209,6 +222,7 @@ History:
 
 - 2026-11-29 · decided · [ADR 0002 · Amended 2026-11-29: installing the skill, as built](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-installing-the-skill-as-built) · `metadata` is the Agent Skills standard's place for a tool's own keys.
 - 2026-11-29 · built · [#22](https://github.com/sabbz-dev/archeion/issues/22) · archeion skill stamps each copy under metadata.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `cmd.skill-refusal`
 
@@ -220,6 +234,7 @@ History:
 
 - 2026-11-29 · decided · [ADR 0002 · Amended 2026-11-29: installing the skill, as built](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-installing-the-skill-as-built) · Half an upgrade would leave two agents reading different skills.
 - 2026-11-29 · built · [#22](https://github.com/sabbz-dev/archeion/issues/22) · A refusal leaves every folder as it was.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `cmd.skill-one-file`
 
@@ -231,6 +246,7 @@ History:
 
 - 2026-11-29 · decided · [ADR 0002 · Amended 2026-11-29: installing the skill, as built](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-installing-the-skill-as-built) · It's the only file the skill has.
 - 2026-11-29 · built · [#22](https://github.com/sabbz-dev/archeion/issues/22) · archeion skill writes SKILL.md alone.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `cmd.cli`
 
@@ -243,6 +259,7 @@ History:
 - 2026-11-28 · built · [#4](https://github.com/sabbz-dev/archeion/issues/4) · Built in the @sabbz/archeion package.
 - 2026-11-29 · amended · [ADR 0002 · Amended 2026-11-29: distributing the skill](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-distributing-the-skill) · Installing the skill is exact work, so it is a CLI command. Before: The `archeion` command, from `@sabbz/archeion`, does the exact work: `serve`, `build`, `check` and `ship`. `/archeion run` and `/archeion build` call it.
 - 2026-11-29 · built · [#22](https://github.com/sabbz-dev/archeion/issues/22) · The fifth command, skill, joins serve, build, check and ship.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `cmd.init`
 
@@ -254,6 +271,7 @@ History:
 - 2026-11-29 · amended · [ADR 0002 · Amended 2026-11-29: the state file](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-the-state-file) · `check --record` is the one writer of `state.json`, and it stores the date the fallback needs. Before: `/archeion init` runs once: it finds the ADRs, proposes concepts, extracts the rules and records the current commit in `state.json`. With `archeion.json` already there it stops and points to `update`; `--force` starts over.
 - 2026-11-29 · amended · [ADR 0002 · Amended 2026-11-29: how the skill runs the CLI](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-how-the-skill-runs-the-cli) · Installing is faster and works offline, but many repos with ADRs aren't Node projects, so it is offered, never required. Before: `/archeion init` runs once: it finds the ADRs, proposes concepts, extracts the rules and records the current commit and its date in `state.json` with `archeion check --record`. With `archeion.json` already there it stops and points to `update`; `--force` starts over.
 - 2026-11-29 · built · [#28](https://github.com/sabbz-dev/archeion/issues/28) · The skill's init stops when archeion.json exists, offers the pinned devDependency in a Node repo, and records state.json with check --record.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `cmd.init-prs`
 
@@ -262,6 +280,8 @@ History:
 History:
 
 - 2026-11-28 · decided · [ADR 0002 · The slash commands](../../docs/adr/0002-commands-and-layout.md#the-slash-commands) · A PR per rule would flood the review queue; the counts make the choice obvious.
+- 2026-11-29 · built · [#28](https://github.com/sabbz-dev/archeion/issues/28) · The skill's init shows the rule counts, then asks for one PR or one per concept, recommending one when Rules: lines cross concepts.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `cmd.init-asks`
 
@@ -270,6 +290,8 @@ History:
 History:
 
 - 2026-11-28 · decided · [ADR 0002 · The slash commands](../../docs/adr/0002-commands-and-layout.md#the-slash-commands) · Editing someone's ADRs uninvited would put people off.
+- 2026-11-29 · built · [#28](https://github.com/sabbz-dev/archeion/issues/28) · The skill's init asks before adding Rules: lines to the ADRs and offers the CI workflow that runs archeion check.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `cmd.update`
 
@@ -280,6 +302,7 @@ History:
 - 2026-11-28 · decided · [ADR 0002 · The slash commands](../../docs/adr/0002-commands-and-layout.md#the-slash-commands) · A commit is exact; a date can miss or repeat same-day changes.
 - 2026-11-29 · amended · [ADR 0002 · Amended 2026-11-29: the state file](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-the-state-file) · The pairing only sees committed rule changes, and `check --record` is the one writer of `state.json`. Before: `/archeion update` reads the ADR changes since the commit in `state.json`, falling back to its date if that commit is gone, adds new rules and events in a PR, and moves `state.json` forward.
 - 2026-11-29 · built · [#28](https://github.com/sabbz-dev/archeion/issues/28) · The skill's update reads ADR changes since state.json, falls back to its date, and moves state.json with check --record in the same PR.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `cmd.serve`
 
@@ -294,6 +317,7 @@ History:
 - 2026-11-29 · built · [#18](https://github.com/sabbz-dev/archeion/issues/18) · Watches the page's sources from #9 and the sources folders from this PR.
 - 2026-12-01 · amended · [ADR 0002 · Amended 2026-12-01: when watching fails](../../docs/adr/0002-commands-and-layout.md#amended-2026-12-01-when-watching-fails) · The page silently stopped rebuilding when the system's limit on watched files was reached. Before: `archeion serve` serves the page on localhost only, on port 2724 or the next free port above it, and rebuilds it and reloads open tabs when the Archeion folder (except `web/`), the ADR folder, a `sources` folder or the page's own sources change.
 - 2026-12-01 · built · [#60](https://github.com/sabbz-dev/archeion/issues/60) · `watchDir` reports a failed watcher with what to do and polls that folder once a second.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `cmd.build`
 
@@ -304,6 +328,7 @@ History:
 
 - 2026-11-28 · decided · [ADR 0002 · The slash commands](../../docs/adr/0002-commands-and-layout.md#the-slash-commands) · A self-contained page drops into any host or site.
 - 2026-11-28 · built · [#4](https://github.com/sabbz-dev/archeion/issues/4) · Built in the @sabbz/archeion package.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `cmd.ship`
 
@@ -314,6 +339,7 @@ History:
 
 - 2026-11-28 · decided · [ADR 0002 · CLI only](../../docs/adr/0002-commands-and-layout.md#cli-only) · Shipped events are generated, never typed by hand.
 - 2026-11-28 · built · [#4](https://github.com/sabbz-dev/archeion/issues/4) · Built in the @sabbz/archeion package.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `cmd.strict-flags`
 
@@ -324,6 +350,7 @@ History:
 
 - 2026-11-28 · decided · [ADR 0004 · 6. Strict flags](../../docs/adr/0004-checks-and-generated-files.md#6-strict-flags) · An ignored `--dry` once marked 30 rules as shipped by mistake.
 - 2026-11-28 · built · [#4](https://github.com/sabbz-dev/archeion/issues/4) · Built in the @sabbz/archeion package.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `cmd.ship-dry`
 
@@ -335,6 +362,7 @@ History:
 
 - 2026-11-28 · decided · [ADR 0004 · 6. Strict flags](../../docs/adr/0004-checks-and-generated-files.md#6-strict-flags) · A release step should be safe to preview.
 - 2026-11-28 · built · [#4](https://github.com/sabbz-dev/archeion/issues/4) · Built in the @sabbz/archeion package.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `cmd.check`
 
@@ -350,6 +378,7 @@ History:
 - 2026-11-28 · clarified · [ADR 0004 · 1. archeion check](../../docs/adr/0004-checks-and-generated-files.md#1-archeion-check) · Moved from isoloop into Archeion, worded for any repo. Before: `pnpm rules:check` runs in CI. It fails on a malformed registry, an unknown or repeated id, a broken ADR ref, a status that doesn't match its fields and events, a repo rule with a version or a shipped event, a missing `code` path or an out-of-date README.
 - 2026-11-29 · amended · [ADR 0004 · Amended 2026-11-29: source documents](../../docs/adr/0004-checks-and-generated-files.md#amended-2026-11-29-source-documents) · A source ref has to open, like an ADR ref. Before: `archeion check` fails on a malformed registry, an unknown or repeated id, a broken ADR ref, a status that doesn't match its fields and events, a `Rules:` line naming an unknown rule, a missing `prev`, a `code` path that doesn't exist, an unknown keyword, and a README out of date.
 - 2026-11-29 · built · [#18](https://github.com/sabbz-dev/archeion/issues/18) · The check fails on a broken source ref from this PR.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `cmd.ship-due`
 
@@ -361,6 +390,7 @@ History:
 - 2026-11-27 · decided · [ADR 0004 · 2. A target already reached](../../docs/adr/0004-checks-and-generated-files.md#2-a-target-already-reached) · The version PR that sets a version is where its rules ship.
 - 2026-11-27 · built · [isoloop/isoloop#483](https://github.com/isoloop/isoloop/issues/483) · In force from the PR that built the rules registry.
 - 2026-11-28 · clarified · [ADR 0004 · 2. A target already reached](../../docs/adr/0004-checks-and-generated-files.md#2-a-target-already-reached) · Moved from isoloop into Archeion, worded for any repo. Before: `rules:check` fails when a `decided` or `proposed` rule's `target` is at or below the packages' version. Previews such as `0.2.0-next.3` never trigger it.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `cmd.readme`
 
@@ -373,6 +403,7 @@ History:
 - 2026-11-27 · decided · [ADR 0004 · 3. The README](../../docs/adr/0004-checks-and-generated-files.md#3-the-readme) · Agents and GitHub readers get every fact and every why in one file, with no tooling.
 - 2026-11-27 · built · [isoloop/isoloop#483](https://github.com/isoloop/isoloop/issues/483) · In force from the PR that built the rules registry.
 - 2026-11-28 · clarified · [ADR 0004 · 3. The README](../../docs/adr/0004-checks-and-generated-files.md#3-the-readme) · Moved from isoloop into Archeion, worded for any repo. Before: `pnpm rules:build` writes `docs/rules/README.md`, which is committed: per concept, a table of rules, then each rule's history.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `cmd.page`
 
@@ -389,6 +420,7 @@ History:
 - 2026-11-28 · amended · [ADR 0004 · 4. The page](../../docs/adr/0004-checks-and-generated-files.md#4-the-page) · The Keywords tab, the keyword and symbol filters and the drawer's keywords are built. Before: `pnpm rules:board` writes one self-contained page with the registry inlined to `.rules-board/index.html`, which is gitignored, and opens it. The page is a shell with one tab per view, built from Archeion's design system; it has the Board, a rule drawer and the Agenda by day or by version.
 - 2026-11-28 · built · [isoloop/isoloop#514](https://github.com/isoloop/isoloop/issues/514) · The keyword filters and the drawer's keywords are in force from this PR.
 - 2026-11-28 · clarified · [ADR 0004 · 4. The page](../../docs/adr/0004-checks-and-generated-files.md#4-the-page) · Moved from isoloop into Archeion, worded for any repo. Before: `pnpm rules:board` writes one self-contained page with the registry inlined to `.rules-board/index.html`, which is gitignored, and opens it. The page is a shell with one tab per view, built from Archeion's design system; it has the Board, a rule drawer, the Agenda by day or by version, the Hive, the Keywords tab and the Timeline. Keyword chips and a symbol picker filter every tab, and the drawer lists a rule's keywords, its symbols and the rules in other concepts that share its keywords.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `cmd.config`
 
@@ -406,6 +438,7 @@ History:
 - 2026-11-29 · amended · [ADR 0006 · Amended 2026-11-29: themes and brand tokens](../../docs/adr/0006-design-system.md#amended-2026-11-29-themes-and-brand-tokens) · The theme moved to its own file, `theme.json`. Before: `archeion.json` holds what's particular to a repo: the title, the ADR folder, the ADR number from which `Rules:` lines are required, the other source folders refs can open, the GitHub owner and repo for links, the theme and the link cap.
 - 2026-11-30 · amended · [ADR 0004 · Amended 2026-11-30: the project's name, not a title](../../docs/adr/0004-checks-and-generated-files.md#amended-2026-11-30-the-projects-name-not-a-title) · A free-form title let every repo name the page its own way; the project's name gives "<project> Archeion" everywhere. Before: `archeion.json` holds what's particular to a repo: the title, the ADR folder, the ADR number from which `Rules:` lines are required, the other source folders refs can open, the GitHub owner and repo for links, and the link cap.
 - 2026-12-01 · amended · [ADR 0006 · Amended 2026-12-01: hit areas, data-tip, and two built-in looks](../../docs/adr/0006-design-system.md#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks) · The look is picked by name and the mark can be hidden (questions 39 and 48). Before: `archeion.json` holds what's particular to a repo: the project's name, the ADR folder, the ADR number from which `Rules:` lines are required, the other source folders refs can open, the GitHub owner and repo for links, and the link cap.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `cmd.sources-valid`
 
@@ -417,6 +450,7 @@ History:
 
 - 2026-11-29 · decided · [ADR 0004 · Clarified 2026-11-29: invalid sources](../../docs/adr/0004-checks-and-generated-files.md#clarified-2026-11-29-invalid-sources) · A ref that can't tell two files apart, or a folder that isn't there, would quietly open nothing.
 - 2026-11-29 · built · [#18](https://github.com/sabbz-dev/archeion/issues/18) · Config and source folders are checked from this PR.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `cmd.pair`
 
@@ -427,6 +461,7 @@ History:
 
 - 2026-11-29 · decided · [ADR 0007 · 1. A part of archeion check](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#1-a-part-of-archeion-check) · ADR 0002 already puts pairing in `check`, and one command is less to learn.
 - 2026-11-29 · built · [#17](https://github.com/sabbz-dev/archeion/issues/17) · Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `cmd.pair-base`
 
@@ -437,6 +472,7 @@ History:
 
 - 2026-11-29 · decided · [ADR 0007 · 2. The base commit](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#2-the-base-commit) · One stored commit makes the check work locally and in any CI, with no ref to configure.
 - 2026-11-29 · built · [#17](https://github.com/sabbz-dev/archeion/issues/17) · Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `cmd.pair-date-fallback`
 
@@ -448,6 +484,7 @@ History:
 - 2026-11-29 · decided · [ADR 0007 · 2. The base commit](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#2-the-base-commit) · Squash merges and rebases remove branch commits; `update` already falls back the same way.
 - 2026-11-29 · built · [#17](https://github.com/sabbz-dev/archeion/issues/17) · Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts.
 - 2026-11-29 · clarified · [ADR 0007 · Clarified 2026-11-29: the date fallback](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#clarified-2026-11-29-the-date-fallback) · Spells out which commit "since its date" means, and what happens when none fits. Built in #17. Before: When `state.commit` no longer exists, the pairing compares the changes since that commit's date and says so in its output.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `cmd.pair-base-flag`
 
@@ -458,6 +495,7 @@ History:
 
 - 2026-11-29 · decided · [ADR 0007 · 2. The base commit](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#2-the-base-commit) · A PR job knows its exact base and can skip the date fallback.
 - 2026-11-29 · built · [#17](https://github.com/sabbz-dev/archeion/issues/17) · Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `cmd.pair-full-history`
 
@@ -469,6 +507,7 @@ History:
 
 - 2026-11-29 · decided · [ADR 0007 · Amended 2026-11-29: the history the check needs](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#amended-2026-11-29-the-history-the-check-needs) · CI checkouts fetch one commit by default, and skipping the pairing there would pass unnoticed.
 - 2026-11-29 · built · [#17](https://github.com/sabbz-dev/archeion/issues/17) · The check names the fix from this PR, and this repo's CI fetches the full history.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `cmd.pair-counted`
 
@@ -479,6 +518,7 @@ History:
 
 - 2026-11-29 · decided · [ADR 0007 · 3. Which ADR changes count](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#3-which-adr-changes-count) · Older ADRs without `Rules:` lines predate the registry; the cutoff comes from config, not code.
 - 2026-11-29 · built · [#17](https://github.com/sabbz-dev/archeion/issues/17) · Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `cmd.pair-rules-changed`
 
@@ -489,6 +529,7 @@ History:
 
 - 2026-11-29 · decided · [ADR 0007 · 3. Which ADR changes count](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#3-which-adr-changes-count) · An ADR edit that changes a fact and leaves the registry alone makes the registry wrong.
 - 2026-11-29 · built · [#17](https://github.com/sabbz-dev/archeion/issues/17) · Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `cmd.pair-ids-kept`
 
@@ -499,6 +540,7 @@ History:
 
 - 2026-11-29 · decided · [ADR 0007 · 4. No rule id disappears](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#4-no-rule-id-disappears) · A rule that stops holding changes status; a lost id breaks every link to it.
 - 2026-11-29 · built · [#17](https://github.com/sabbz-dev/archeion/issues/17) · Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `cmd.pair-no-rules`
 
@@ -509,6 +551,7 @@ History:
 
 - 2026-11-29 · decided · [ADR 0007 · 5. Two exemptions, as flags](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#5-two-exemptions-as-flags) · Some edits change no fact: a typo, a link. Flags work locally, where there are no PR labels.
 - 2026-11-29 · built · [#17](https://github.com/sabbz-dev/archeion/issues/17) · Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `cmd.pair-rules-moved`
 
@@ -519,6 +562,7 @@ History:
 
 - 2026-11-29 · decided · [ADR 0007 · 5. Two exemptions, as flags](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#5-two-exemptions-as-flags) · Moving rules to another registry is the one case where ids leave.
 - 2026-11-29 · built · [#17](https://github.com/sabbz-dev/archeion/issues/17) · Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `cmd.pair-read-only`
 
@@ -529,6 +573,7 @@ History:
 
 - 2026-11-29 · decided · [ADR 0007 · 6. Read-only unless told to record](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#6-read-only-unless-told-to-record) · CI needs no write access unless the repo chooses to give it.
 - 2026-11-29 · built · [#17](https://github.com/sabbz-dev/archeion/issues/17) · Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `cmd.pair-record`
 
@@ -540,6 +585,7 @@ History:
 - 2026-11-29 · decided · [ADR 0007 · 6. Read-only unless told to record](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#6-read-only-unless-told-to-record) · Moving the base past a passing change, exemptions included, keeps later checks from seeing it again.
 - 2026-11-29 · built · [#17](https://github.com/sabbz-dev/archeion/issues/17) · Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts.
 - 2026-11-29 · amended · [ADR 0007 · Amended 2026-11-29: the history the check needs](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#amended-2026-11-29-the-history-the-check-needs) · The date fallback needs the date stored, since a removed commit can't be read. Built in #17. Before: `archeion check --record` writes the current `HEAD` to `state.commit` after every check passes.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `cmd.pair-no-state`
 
@@ -551,6 +597,7 @@ History:
 - 2026-11-29 · decided · [ADR 0007 · 7. No base, no pairing](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#7-no-base-no-pairing) · A registry made without `/archeion init` has no base yet; failing would block it.
 - 2026-11-29 · built · [#17](https://github.com/sabbz-dev/archeion/issues/17) · Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts.
 - 2026-11-29 · amended · [ADR 0007 · Amended 2026-11-29: the history the check needs](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#amended-2026-11-29-the-history-the-check-needs) · Without a repository or a first commit there is nothing to pair against; the rest of the check still holds. Built in #17. Before: When `state.json` has no commit, `archeion check` skips the pairing with a notice naming `--record`, and runs the rest.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `cmd.theme-contrast`
 
@@ -561,6 +608,7 @@ History:
 
 - 2026-11-29 · decided · [ADR 0006 · Amended 2026-11-29: themes and brand tokens](../../docs/adr/0006-design-system.md#amended-2026-11-29-themes-and-brand-tokens) · A repo's own colours aren't tested unless the tool tests them, and a warning leaves the choice with the repo.
 - 2026-11-29 · built · [#30](https://github.com/sabbz-dev/archeion/issues/30) · In force from #30, the redesign's foundation: the theme file, the new shell and the Board.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `cmd.page-name`
 
@@ -572,6 +620,7 @@ History:
 
 - 2026-11-30 · decided · [ADR 0004 · Amended 2026-11-30: the project's name, not a title](../../docs/adr/0004-checks-and-generated-files.md#amended-2026-11-30-the-projects-name-not-a-title) · Every repo's page carries the product's name the same way, and an old `title` fails loudly instead of being ignored.
 - 2026-11-30 · built · [#43](https://github.com/sabbz-dev/archeion/issues/43) · In force from #43, the page's frame: the project's name, tab keys and the tab strip.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ## Format
 
@@ -579,31 +628,31 @@ The registry format: rules, events, refs, concepts and keywords. Prefix `fmt`.
 
 | Rule | Statement | Values | Status | Version |
 | --- | --- | --- | --- | --- |
-| `fmt.one-fact` | A rule holds one fact: one default or one behaviour, as it holds today. An ADR section with several facts becomes several rules, linked through `related`. |  | decided | target `0.1.0` |
-| `fmt.fields` | A rule has an `id`, a `statement`, a `status` and `events`. It may also have `experimental`, `repo`, `values`, `knob`, `errors`, `code`, `since`, `target`, `related`, `supersededBy`, `aliases` and `keywords`. |  | decided | target `0.1.0` |
-| `fmt.statement` | A statement is one or two sentences in the present tense that say what holds, with no why. |  | decided | target `0.1.0` |
-| `fmt.current-why` | A rule's current why is the `why` of its newest `decided`, `amended` or `clarified` event. There's no separate field for it. |  | decided | target `0.1.0` |
-| `fmt.ids` | A rule id is `<prefix>.<slug>` in kebab-case and never changes. A renamed or moved rule gets a new id and keeps the old one in `aliases`. |  | decided | target `0.1.0` |
-| `fmt.never-deleted` | A rule that stops holding changes status. It's never deleted. |  | decided | target `0.1.0` |
-| `fmt.statuses` | A rule's status is one of six: `active`, `decided`, `proposed`, `withdrawn`, `rejected` or `superseded`. Merged but unreleased work is a `built` event, not a status, except that a repo rule is `active` from its `built` event. | `6 statuses` | decided | target `0.1.0` |
-| `fmt.rejected` | An alternative becomes a `rejected` rule only when it answers a real "why don't you just…?" question, and its `why` names that question. |  | decided | target `0.1.0` |
-| `fmt.events` | An event has a `type`, a `date`, a `ref` and a one-line `why`. The type is one of twelve: `proposed`, `decided`, `clarified`, `amended`, `built`, `shipped`, `corrected`, `reopened`, `removed`, `rejected`, `withdrawn` and `superseded`. | `12 event types` | decided | target `0.1.0` |
-| `fmt.prev` | A `clarified` or `amended` event carries `prev`, the wording or behaviour before it. |  | decided | target `0.1.0` |
-| `fmt.refs` | An event's `ref` is something a reader can open: `adr/NNNN#anchor` for an ADR heading, `<kind>/<name>#anchor` for a heading in a source document (the anchor is required for both), `#N`, `repo#N` or `owner/repo#N` for a PR or issue, and `vX.Y.Z` for a release tag. |  | decided | target `0.1.0` |
-| `fmt.ref-precedence` | A ref is read as an ADR ref, then a PR or issue, then a release tag, then a source ref, so `owner/repo#N` is always a PR and a source heading whose anchor is only digits can't be referenced. |  | decided | target `0.1.0` |
-| `fmt.target` | A `decided` rule has a `target`, the version it's planned for. A `proposed` rule may have one, and gains one in the change that decides it. |  | decided | target `0.1.0` |
-| `fmt.sources` | `archeion.json` may name folders of other decision documents under `sources`, each with a kind, such as `rfc` or `plan`. A source ref names a file by its leading number when it has one, otherwise by its file name without `.md`. |  | decided | target `0.1.0` |
-| `fmt.source-ref-events` | A source ref is accepted by every event type that accepts an ADR ref. |  | decided | target `0.1.0` |
-| `fmt.sources-no-rules-lines` | Source documents take no `Rules:` lines and are not paired with rule changes; only ADRs are. |  | decided | target `0.1.0` |
-| `fmt.source-links` | On the page and in the README, a source ref links to its heading on GitHub through `github.owner` and `github.repo`, as an ADR ref does, labelled with its kind. |  | decided | target `0.1.0` |
-| `fmt.concepts` | Concepts are a fixed list in `rules/concepts.json`, each with an id, a prefix, a name, a description and an order. Each rule belongs to exactly one. | `17 concepts` | decided | target `0.1.0` |
-| `fmt.json` | The registry is JSON, one file per concept in `rules/`, validated by `archeion check` with no library. |  | decided | target `0.1.0` |
-| `fmt.line-endings` | Archeion reads every file it parses with CRLF or CR line endings as LF, so a Windows checkout gives the same registry, page and check result. |  | decided | target `0.1.0` |
-| `fmt.source-of-truth` | The registry is the source of truth for what holds today. ADRs keep the story of why. |  | decided | target `0.1.0` |
-| `fmt.repo-rules` | A rule with `repo: true` is about how the repo works rather than what it ships. It's `active` from its `built` event and has no `since`, `target` or `shipped` event. |  | decided | target `0.1.0` |
-| `fmt.rules-lines-sections` | Under an ADR's `## Decision`, a decision is a numbered `###` heading when there are any, otherwise a top-level numbered item, otherwise each `###` section. A heading that says "amended" or "clarified" is an amendment, and a `Rules:` line inside a code fence doesn't count. |  | decided | target `0.1.0` |
-| `fmt.keywords` | Keywords are a fixed vocabulary in `rules/keywords.json`, each with an id, a label, a one-line definition and aliases. A rule names its keywords in `keywords`, and `archeion check` fails on an unknown one. | `42 keywords to start` | decided | target `0.1.0` |
-| `fmt.symbols` | Symbols are derived from backticked names in statements, knobs and errors, feed search and the shared-symbol links, and are never written by hand. |  | decided | target `0.1.0` |
+| `fmt.one-fact` | A rule holds one fact: one default or one behaviour, as it holds today. An ADR section with several facts becomes several rules, linked through `related`. |  | active | since `0.1.0` |
+| `fmt.fields` | A rule has an `id`, a `statement`, a `status` and `events`. It may also have `experimental`, `repo`, `values`, `knob`, `errors`, `code`, `since`, `target`, `related`, `supersededBy`, `aliases` and `keywords`. |  | active | since `0.1.0` |
+| `fmt.statement` | A statement is one or two sentences in the present tense that say what holds, with no why. |  | active | since `0.1.0` |
+| `fmt.current-why` | A rule's current why is the `why` of its newest `decided`, `amended` or `clarified` event. There's no separate field for it. |  | active | since `0.1.0` |
+| `fmt.ids` | A rule id is `<prefix>.<slug>` in kebab-case and never changes. A renamed or moved rule gets a new id and keeps the old one in `aliases`. |  | active | since `0.1.0` |
+| `fmt.never-deleted` | A rule that stops holding changes status. It's never deleted. |  | active | since `0.1.0` |
+| `fmt.statuses` | A rule's status is one of six: `active`, `decided`, `proposed`, `withdrawn`, `rejected` or `superseded`. Merged but unreleased work is a `built` event, not a status, except that a repo rule is `active` from its `built` event. | `6 statuses` | active | since `0.1.0` |
+| `fmt.rejected` | An alternative becomes a `rejected` rule only when it answers a real "why don't you just…?" question, and its `why` names that question. |  | active | since `0.1.0` |
+| `fmt.events` | An event has a `type`, a `date`, a `ref` and a one-line `why`. The type is one of twelve: `proposed`, `decided`, `clarified`, `amended`, `built`, `shipped`, `corrected`, `reopened`, `removed`, `rejected`, `withdrawn` and `superseded`. | `12 event types` | active | since `0.1.0` |
+| `fmt.prev` | A `clarified` or `amended` event carries `prev`, the wording or behaviour before it. |  | active | since `0.1.0` |
+| `fmt.refs` | An event's `ref` is something a reader can open: `adr/NNNN#anchor` for an ADR heading, `<kind>/<name>#anchor` for a heading in a source document (the anchor is required for both), `#N`, `repo#N` or `owner/repo#N` for a PR or issue, and `vX.Y.Z` for a release tag. |  | active | since `0.1.0` |
+| `fmt.ref-precedence` | A ref is read as an ADR ref, then a PR or issue, then a release tag, then a source ref, so `owner/repo#N` is always a PR and a source heading whose anchor is only digits can't be referenced. |  | active | since `0.1.0` |
+| `fmt.target` | A `decided` rule has a `target`, the version it's planned for. A `proposed` rule may have one, and gains one in the change that decides it. |  | active | since `0.1.0` |
+| `fmt.sources` | `archeion.json` may name folders of other decision documents under `sources`, each with a kind, such as `rfc` or `plan`. A source ref names a file by its leading number when it has one, otherwise by its file name without `.md`. |  | active | since `0.1.0` |
+| `fmt.source-ref-events` | A source ref is accepted by every event type that accepts an ADR ref. |  | active | since `0.1.0` |
+| `fmt.sources-no-rules-lines` | Source documents take no `Rules:` lines and are not paired with rule changes; only ADRs are. |  | active | since `0.1.0` |
+| `fmt.source-links` | On the page and in the README, a source ref links to its heading on GitHub through `github.owner` and `github.repo`, as an ADR ref does, labelled with its kind. |  | active | since `0.1.0` |
+| `fmt.concepts` | Concepts are a fixed list in `rules/concepts.json`, each with an id, a prefix, a name, a description and an order. Each rule belongs to exactly one. | `17 concepts` | active | since `0.1.0` |
+| `fmt.json` | The registry is JSON, one file per concept in `rules/`, validated by `archeion check` with no library. |  | active | since `0.1.0` |
+| `fmt.line-endings` | Archeion reads every file it parses with CRLF or CR line endings as LF, so a Windows checkout gives the same registry, page and check result. |  | active | since `0.1.0` |
+| `fmt.source-of-truth` | The registry is the source of truth for what holds today. ADRs keep the story of why. |  | active | since `0.1.0` |
+| `fmt.repo-rules` | A rule with `repo: true` is about how the repo works rather than what it ships. It's `active` from its `built` event and has no `since`, `target` or `shipped` event. |  | active | since `0.1.0` |
+| `fmt.rules-lines-sections` | Under an ADR's `## Decision`, a decision is a numbered `###` heading when there are any, otherwise a top-level numbered item, otherwise each `###` section. A heading that says "amended" or "clarified" is an amendment, and a `Rules:` line inside a code fence doesn't count. |  | active | since `0.1.0` |
+| `fmt.keywords` | Keywords are a fixed vocabulary in `rules/keywords.json`, each with an id, a label, a one-line definition and aliases. A rule names its keywords in `keywords`, and `archeion check` fails on an unknown one. | `42 keywords to start` | active | since `0.1.0` |
+| `fmt.symbols` | Symbols are derived from backticked names in statements, knobs and errors, feed search and the shared-symbol links, and are never written by hand. |  | active | since `0.1.0` |
 
 ### `fmt.one-fact`
 
@@ -613,6 +662,7 @@ History:
 
 - 2026-11-27 · decided · [ADR 0003 · 1. One fact per rule](../../docs/adr/0003-the-registry-format.md#1-one-fact-per-rule) · A card that holds a paragraph brings back the problem of digging a default out of an ADR.
 - 2026-11-27 · built · [isoloop/isoloop#483](https://github.com/isoloop/isoloop/issues/483) · In force from the PR that built the rules registry.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `fmt.fields`
 
@@ -626,6 +676,7 @@ History:
 - 2026-11-27 · built · [isoloop/isoloop#483](https://github.com/isoloop/isoloop/issues/483) · In force from the PR that built the rules registry.
 - 2026-11-28 · amended · [ADR 0003 · 2. A rule's fields](../../docs/adr/0003-the-registry-format.md#2-a-rules-fields) · Rules can name keywords from the vocabulary. Before: A rule has an `id`, a `statement`, a `status` and `events`. It may also have `experimental`, `repo`, `values`, `knob`, `errors`, `code`, `since`, `target`, `related`, `supersededBy` and `aliases`.
 - 2026-11-28 · built · [isoloop/isoloop#510](https://github.com/isoloop/isoloop/issues/510) · The `keywords` field is checked from this PR on.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `fmt.statement`
 
@@ -637,6 +688,7 @@ History:
 - 2026-11-27 · decided · [ADR 0003 · 3. The statement](../../docs/adr/0003-the-registry-format.md#3-the-statement) · A card should read as a fact; the why changes over time and lives in the events.
 - 2026-11-27 · built · [isoloop/isoloop#483](https://github.com/isoloop/isoloop/issues/483) · In force from the PR that built the rules registry.
 - 2026-11-28 · clarified · [ADR 0003 · 3. The statement](../../docs/adr/0003-the-registry-format.md#3-the-statement) · Moved from isoloop into Archeion, worded for any repo. Before: A statement is one or two sentences in the present tense that say what holds, with no why. It follows `docs/writing.md`.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `fmt.current-why`
 
@@ -647,6 +699,7 @@ History:
 
 - 2026-11-27 · decided · [ADR 0003 · 3. The statement](../../docs/adr/0003-the-registry-format.md#3-the-statement) · A separate field would drift from the history it summarises.
 - 2026-11-27 · built · [isoloop/isoloop#483](https://github.com/isoloop/isoloop/issues/483) · In force from the PR that built the rules registry.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `fmt.ids`
 
@@ -657,6 +710,7 @@ History:
 
 - 2026-11-27 · decided · [ADR 0003 · 4. Ids](../../docs/adr/0003-the-registry-format.md#4-ids) · ADRs cite ids, and aliases keep those links working.
 - 2026-11-27 · built · [isoloop/isoloop#483](https://github.com/isoloop/isoloop/issues/483) · In force from the PR that built the rules registry.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `fmt.never-deleted`
 
@@ -666,6 +720,7 @@ History:
 
 - 2026-11-27 · decided · [ADR 0003 · 4. Ids](../../docs/adr/0003-the-registry-format.md#4-ids) · The history of a fact that no longer holds is still the answer to why it changed.
 - 2026-11-27 · built · [isoloop/isoloop#483](https://github.com/isoloop/isoloop/issues/483) · In force from the PR that built the rules registry.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `fmt.statuses`
 
@@ -676,6 +731,7 @@ History:
 - 2026-11-27 · decided · [ADR 0003 · 5. Six statuses](../../docs/adr/0003-the-registry-format.md#5-six-statuses) · Status answers whether the rule holds today; events say what happened.
 - 2026-11-27 · amended · [ADR 0003 · 5. Six statuses](../../docs/adr/0003-the-registry-format.md#5-six-statuses) · A repo rule is in force once its PR merges. Before: A rule's status is one of six: `active`, `decided`, `proposed`, `withdrawn`, `rejected` or `superseded`. Merged but unreleased work is a `built` event, not a status.
 - 2026-11-27 · built · [isoloop/isoloop#483](https://github.com/isoloop/isoloop/issues/483) · In force from the PR that built the rules registry.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `fmt.rejected`
 
@@ -685,6 +741,7 @@ History:
 
 - 2026-11-27 · decided · [ADR 0003 · 5. Six statuses](../../docs/adr/0003-the-registry-format.md#5-six-statuses) · A board full of rejections would bury the rules that hold.
 - 2026-11-27 · built · [isoloop/isoloop#483](https://github.com/isoloop/isoloop/issues/483) · In force from the PR that built the rules registry.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `fmt.events`
 
@@ -695,6 +752,7 @@ History:
 
 - 2026-11-27 · decided · [ADR 0003 · 6. Events](../../docs/adr/0003-the-registry-format.md#6-events) · These are the steps a decision went through while the ADRs were grilled.
 - 2026-11-27 · built · [isoloop/isoloop#483](https://github.com/isoloop/isoloop/issues/483) · In force from the PR that built the rules registry.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `fmt.prev`
 
@@ -704,6 +762,7 @@ History:
 
 - 2026-11-27 · decided · [ADR 0003 · 6. Events](../../docs/adr/0003-the-registry-format.md#6-events) · The rule as it was can then be read without opening the ADR.
 - 2026-11-27 · built · [isoloop/isoloop#483](https://github.com/isoloop/isoloop/issues/483) · In force from the PR that built the rules registry.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `fmt.refs`
 
@@ -717,6 +776,7 @@ History:
 - 2026-11-28 · clarified · [ADR 0003 · 7. Refs](../../docs/adr/0003-the-registry-format.md#7-refs) · Moved from isoloop into Archeion, worded for any repo. Before: An event's `ref` is something a reader can open on GitHub: `adr/NNNN#anchor` for an ADR heading (the anchor is required), `#N` or `repo#N` for a PR or an issue, or `vX.Y.Z` for a release tag. Each event type takes only the ref kinds in decision 6's table, and grilling notes and agent memory are never a source.
 - 2026-11-29 · amended · [ADR 0003 · Amended 2026-11-29: proposals without a target, and refs to RFCs and plans](../../docs/adr/0003-the-registry-format.md#amended-2026-11-29-proposals-without-a-target-and-refs-to-rfcs-and-plans) · Facts decided in an RFC or a plan can cite where they were decided. Before: An event's `ref` is something a reader can open: `adr/NNNN#anchor` for an ADR heading (the anchor is required), `#N`, `repo#N` or `owner/repo#N` for a PR or issue, and `vX.Y.Z` for a release tag.
 - 2026-11-29 · built · [#18](https://github.com/sabbz-dev/archeion/issues/18) · Source refs parse and resolve from this PR.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `fmt.ref-precedence`
 
@@ -728,6 +788,7 @@ History:
 
 - 2026-11-29 · decided · [ADR 0003 · Clarified 2026-11-29: line endings and ref precedence](../../docs/adr/0003-the-registry-format.md#clarified-2026-11-29-line-endings-and-ref-precedence) · Source refs and cross-repo PR refs share a shape; one order keeps every existing ref meaning what it meant.
 - 2026-11-29 · built · [#18](https://github.com/sabbz-dev/archeion/issues/18) · `parseRef` tries the kinds in this order from this PR.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `fmt.target`
 
@@ -738,6 +799,7 @@ History:
 
 - 2026-11-29 · decided · [ADR 0003 · Amended 2026-11-29: proposals without a target, and refs to RFCs and plans](../../docs/adr/0003-the-registry-format.md#amended-2026-11-29-proposals-without-a-target-and-refs-to-rfcs-and-plans) · A proposal often has no version yet, and a made-up one records a date nobody chose.
 - 2026-11-29 · built · [#18](https://github.com/sabbz-dev/archeion/issues/18) · Proposals without a target pass the check from this PR.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `fmt.sources`
 
@@ -748,6 +810,7 @@ History:
 
 - 2026-11-29 · decided · [ADR 0003 · Amended 2026-11-29: proposals without a target, and refs to RFCs and plans](../../docs/adr/0003-the-registry-format.md#amended-2026-11-29-proposals-without-a-target-and-refs-to-rfcs-and-plans) · Folder names are the repo's own words, and moving a folder is one line of config.
 - 2026-11-29 · built · [#18](https://github.com/sabbz-dev/archeion/issues/18) · The check reads the config's sources folders from this PR.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `fmt.source-ref-events`
 
@@ -758,6 +821,7 @@ History:
 
 - 2026-11-29 · decided · [ADR 0003 · Amended 2026-11-29: proposals without a target, and refs to RFCs and plans](../../docs/adr/0003-the-registry-format.md#amended-2026-11-29-proposals-without-a-target-and-refs-to-rfcs-and-plans) · Some facts are decided only in a plan, so `decided` has to accept one; narrowing later is easier than widening.
 - 2026-11-29 · built · [#18](https://github.com/sabbz-dev/archeion/issues/18) · Source refs are accepted wherever ADR refs are from this PR.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `fmt.sources-no-rules-lines`
 
@@ -768,6 +832,7 @@ History:
 
 - 2026-11-29 · decided · [ADR 0003 · Amended 2026-11-29: proposals without a target, and refs to RFCs and plans](../../docs/adr/0003-the-registry-format.md#amended-2026-11-29-proposals-without-a-target-and-refs-to-rfcs-and-plans) · Plans record intent and change often; pairing them would label nearly every plan edit.
 - 2026-11-29 · built · [#18](https://github.com/sabbz-dev/archeion/issues/18) · Source documents are read for headings only, from this PR.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `fmt.source-links`
 
@@ -778,6 +843,7 @@ History:
 
 - 2026-11-29 · decided · [ADR 0003 · Amended 2026-11-29: proposals without a target, and refs to RFCs and plans](../../docs/adr/0003-the-registry-format.md#amended-2026-11-29-proposals-without-a-target-and-refs-to-rfcs-and-plans) · A reader opens a source ref the same way as an ADR ref.
 - 2026-11-29 · built · [#18](https://github.com/sabbz-dev/archeion/issues/18) · The README and the page link source refs from this PR.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `fmt.concepts`
 
@@ -788,6 +854,7 @@ History:
 - 2026-11-27 · decided · [ADR 0003 · 8. Concepts and files](../../docs/adr/0003-the-registry-format.md#8-concepts-and-files) · One concept per rule keeps the board from showing a rule twice; cross-links go through `related`.
 - 2026-11-27 · built · [isoloop/isoloop#483](https://github.com/isoloop/isoloop/issues/483) · In force from the PR that built the rules registry.
 - 2026-11-28 · clarified · [ADR 0003 · 8. Concepts and files](../../docs/adr/0003-the-registry-format.md#8-concepts-and-files) · Moved from isoloop into Archeion, worded for any repo. Before: Concepts are a fixed list in `docs/rules/concepts.json`, each with an id, a prefix, a name, a description and an order. Each rule belongs to exactly one concept.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `fmt.json`
 
@@ -799,6 +866,7 @@ History:
 - 2026-11-27 · decided · [ADR 0003 · 8. Concepts and files](../../docs/adr/0003-the-registry-format.md#8-concepts-and-files) · One file per concept keeps a PR's diff inside the concept it touches, and the repo owns its checks.
 - 2026-11-27 · built · [isoloop/isoloop#483](https://github.com/isoloop/isoloop/issues/483) · In force from the PR that built the rules registry.
 - 2026-11-28 · clarified · [ADR 0003 · 8. Concepts and files](../../docs/adr/0003-the-registry-format.md#8-concepts-and-files) · Moved from isoloop into Archeion, worded for any repo. Before: The registry is JSON, one file per concept in `docs/rules/`, validated by `scripts/rules/check.ts` with no library. `schema.json` gives editors hints only.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `fmt.line-endings`
 
@@ -810,6 +878,7 @@ History:
 
 - 2026-11-29 · decided · [ADR 0003 · Clarified 2026-11-29: line endings and ref precedence](../../docs/adr/0003-the-registry-format.md#clarified-2026-11-29-line-endings-and-ref-precedence) · A checkout with `core.autocrlf=true` broke the ADR parser.
 - 2026-11-29 · built · [#11](https://github.com/sabbz-dev/archeion/issues/11) · Every read goes through `readText` from this PR.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `fmt.source-of-truth`
 
@@ -819,6 +888,7 @@ History:
 
 - 2026-11-27 · decided · [ADR 0003 · 8. Concepts and files](../../docs/adr/0003-the-registry-format.md#8-concepts-and-files) · A fact often has several ADRs behind it and fields no ADR has, so it can't live inside one ADR.
 - 2026-11-27 · built · [isoloop/isoloop#483](https://github.com/isoloop/isoloop/issues/483) · In force from the PR that built the rules registry.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `fmt.repo-rules`
 
@@ -831,6 +901,7 @@ History:
 - 2026-11-27 · decided · [ADR 0003 · 9. Rules about the repo](../../docs/adr/0003-the-registry-format.md#9-rules-about-the-repo) · Repo tooling and process never ship in an npm version, but they are in force once merged.
 - 2026-11-27 · built · [isoloop/isoloop#483](https://github.com/isoloop/isoloop/issues/483) · In force from the PR that built the rules registry.
 - 2026-11-28 · clarified · [ADR 0003 · 9. Rules about the repo](../../docs/adr/0003-the-registry-format.md#9-rules-about-the-repo) · Moved from isoloop into Archeion, worded for any repo. Before: A rule with `repo: true` is about how this repo works, not the published packages. It's `active` from its `built` event, has no `since`, `target` or `shipped` event, and `rules:ship` skips it.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `fmt.rules-lines-sections`
 
@@ -842,6 +913,7 @@ History:
 - 2026-11-27 · decided · [ADR 0003 · 10. Rules: lines](../../docs/adr/0003-the-registry-format.md#10-rules-lines) · The `Rules:` line check has to know which parts of an ADR need a line.
 - 2026-11-27 · built · [isoloop/isoloop#483](https://github.com/isoloop/isoloop/issues/483) · In force from the PR that built the rules registry.
 - 2026-11-28 · amended · [ADR 0003 · 10. Rules: lines](../../docs/adr/0003-the-registry-format.md#10-rules-lines) · A clarification gives its rules a `clarified` event, so the ADR names them like an amendment does. Before: Under an ADR's `## Decision`, a decision is a numbered `###` heading when there are any, otherwise a top-level numbered item, otherwise each `###` section. A heading that says "amended" is an amendment, and a `Rules:` line inside a code fence doesn't count.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `fmt.keywords`
 
@@ -854,6 +926,7 @@ History:
 - 2026-11-28 · decided · [ADR 0003 · 11. Keywords and symbols](../../docs/adr/0003-the-registry-format.md#11-keywords-and-symbols) · Free tags drift; a vocabulary with definitions doubles as a glossary.
 - 2026-11-28 · built · [isoloop/isoloop#510](https://github.com/isoloop/isoloop/issues/510) · In force from the PR that built Archeion's design system, the page shell and the build-time model.
 - 2026-11-28 · clarified · [ADR 0003 · 11. Keywords and symbols](../../docs/adr/0003-the-registry-format.md#11-keywords-and-symbols) · Moved from isoloop into Archeion, worded for any repo. Before: Keywords are a fixed vocabulary in `docs/rules/keywords.json`, each with an id, a label, a one-line definition and aliases. A rule names its keywords in an optional `keywords` field, and `rules:check` fails on an unknown one.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `fmt.symbols`
 
@@ -865,6 +938,7 @@ History:
 
 - 2026-11-28 · decided · [ADR 0003 · 11. Keywords and symbols](../../docs/adr/0003-the-registry-format.md#11-keywords-and-symbols) · With hundreds of names, symbols work as search, not as filters.
 - 2026-11-28 · built · [isoloop/isoloop#510](https://github.com/isoloop/isoloop/issues/510) · In force from the PR that built Archeion's design system, the page shell and the build-time model.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ## Views
 
@@ -873,81 +947,81 @@ The tabs of the page and the links between rules. Prefix `view`.
 | Rule | Statement | Values | Status | Version |
 | --- | --- | --- | --- | --- |
 | `view.tabs` | The rules page has six tabs, routed by the URL's hash: Board, Agenda, Hive, Keywords, Timeline and Sources. | `6 tabs` | superseded |  |
-| `view.modules` | Each tab is its own module next to a shell that holds the top bar, the filter drawer and the rule panel, and the build inlines them all into one page. |  | decided | target `0.1.0` |
-| `view.hive` | The Hive tab draws one axis per concept and a dot per rule, ordered by first event date and coloured by status, with links that cross concepts as curves between axes; it opens fitted and centred in its column, and pans and zooms. |  | decided | target `0.1.0` |
+| `view.modules` | Each tab is its own module next to a shell that holds the top bar, the filter drawer and the rule panel, and the build inlines them all into one page. |  | active | since `0.1.0` |
+| `view.hive` | The Hive tab draws one axis per concept and a dot per rule, ordered by first event date and coloured by status, with links that cross concepts as curves between axes; it opens fitted and centred in its column, and pans and zooms. |  | active | since `0.1.0` |
 | `view.keywords` | The Keywords tab holds the keyword glossary, each keyword with its definition and its rules by concept, and the keyword map, which joins keywords that tag the same rules. |  | superseded |  |
-| `view.timeline` | The Timeline tab is a table, one row per concept and one column per day sharing the column's width with release days marked, in two modes: Events, each mark coloured by one of five event families, and Churn, a 5-step heat ramp of `amended`, `clarified` and `corrected` events. |  | decided | target `0.1.0` |
+| `view.timeline` | The Timeline tab is a table, one row per concept and one column per day sharing the column's width with release days marked, in two modes: Events, each mark coloured by one of five event families, and Churn, a 5-step heat ramp of `amended`, `clarified` and `corrected` events. |  | active | since `0.1.0` |
 | `view.sources` | The Sources tab shows which ADRs feed which concepts, a treemap of the `code` paths rules cite, and a Health list of where the registry is weak. |  | superseded |  |
-| `view.sources-near-keywords` | On Sources, the keywords listed near a keyword are plain link-style buttons, the keyword and its count, with no ring or dot. |  | decided | target `0.1.0` |
-| `view.as-of` | As of is one slider with two handles, a start and an end, and every tab follows the range; by default it runs from the earliest event to the latest and hides nothing. |  | decided | target `0.1.0` |
-| `view.as-of-limits` | "As of" places a whole day at once, since events have no time; earlier wording comes from `prev`, which is free text; only the statement and the status have a history. |  | decided | target `0.1.0` |
-| `view.links` | Links between rules are derived when the page is built, in four kinds: `related` and `supersededBy`, the same ADR section, a shared symbol, and a shared `code` path. | `4 kinds` | decided | target `0.1.0` |
-| `view.link-cap` | A key shared by more than 12 rules makes no links when the page is built; the Hive judges the cap again on the rules in view, draws a key that is under it there, lists the keys still over it with what drawing each would cost, and draws a listed key on request. | `12 rules` | decided | target `0.1.0` |
-| `view.link-weight` | A link from a key shared by n rules weighs 1/(n−1), so a narrow key counts more than a broad one. | `1/(n−1)` | decided | target `0.1.0` |
-| `view.page-stays` | The page stays one self-contained HTML file with the registry inlined, with no UI framework or chart library and colours and sizes only from tokens; the build-time model and `rules.json` don't change. |  | decided | target `0.1.0` |
+| `view.sources-near-keywords` | On Sources, the keywords listed near a keyword are plain link-style buttons, the keyword and its count, with no ring or dot. |  | active | since `0.1.0` |
+| `view.as-of` | As of is one slider with two handles, a start and an end, and every tab follows the range; by default it runs from the earliest event to the latest and hides nothing. |  | active | since `0.1.0` |
+| `view.as-of-limits` | "As of" places a whole day at once, since events have no time; earlier wording comes from `prev`, which is free text; only the statement and the status have a history. |  | active | since `0.1.0` |
+| `view.links` | Links between rules are derived when the page is built, in four kinds: `related` and `supersededBy`, the same ADR section, a shared symbol, and a shared `code` path. | `4 kinds` | active | since `0.1.0` |
+| `view.link-cap` | A key shared by more than 12 rules makes no links when the page is built; the Hive judges the cap again on the rules in view, draws a key that is under it there, lists the keys still over it with what drawing each would cost, and draws a listed key on request. | `12 rules` | active | since `0.1.0` |
+| `view.link-weight` | A link from a key shared by n rules weighs 1/(n−1), so a narrow key counts more than a broad one. | `1/(n−1)` | active | since `0.1.0` |
+| `view.page-stays` | The page stays one self-contained HTML file with the registry inlined, with no UI framework or chart library and colours and sizes only from tokens; the build-time model and `rules.json` don't change. |  | active | since `0.1.0` |
 | `view.five-tabs` | The page has five tabs, routed by the URL's hash: Board, Agenda, Hive, Map and Timeline, and one tab fills the main column at a time. |  | superseded |  |
-| `view.top-bar` | The top bar has two rows: Archeion's mark and the page's name, "<project> Archeion" with both words bold and "Archeion" muted, the search, centred in a three-column grid, and the theme controls, then the tabs with As of at the right; search is always visible, at phone width the name has a line of its own, and the filters open from a button there. |  | decided | target `0.1.0` |
-| `view.mark` | Archeion's mark sits before the page's name at every width, its brackets in the text colour and its tablets in the accent, linking to Archeion's repository in a new tab as "Built with Archeion"; `"mark": false` in `archeion.json` hides it. |  | decided | target `0.1.0` |
-| `view.drawer` | Filters sit in a drawer on the left that minimises to a rail showing how many filter items are active: the total of the drawer's section badges, each status turned on, each concept chosen, a keyword and a Health check. |  | decided | target `0.1.0` |
-| `view.status-filter` | The default status set is active, decided and proposed, and a hidden status is filtered out rather than shown dimmed. |  | decided | target `0.1.0` |
-| `view.keywords-facet` | Keywords are a facet in the filter drawer, with their definitions and a find box, listing only keywords that tag a visible rule; choosing one narrows every tab. |  | decided | target `0.1.0` |
-| `view.panel` | Choosing a rule on any tab opens it in one panel on the right, beside the main column on a wide screen and over the page below 1180 pixels; Escape closes it, and every rule has a link of its own. |  | decided | target `0.1.0` |
-| `view.panel-sections` | The rule panel shows the rule's facts in a card of their own, then, in order: History (each event with the Timeline's mark for its type, its why and source, and the wording before each amendment, then "Show in timeline"), Related, Connected (by link kind, at most 24 per kind), Keywords and Sources. |  | decided | target `0.1.0` |
-| `view.panel-sources` | The rule panel's Sources section lists the ADR sections the rule was decided in, its `code` paths, and the health checks that name it, or "no warnings". |  | decided | target `0.1.0` |
-| `view.board` | The Board shows concepts as collapsible columns, every one collapsed at first and the open ones remembered where the browser allows, laid out as masonry in columns at least 22rem wide; rules are cards, each with its status, its values as code and a "changed since" mark. |  | decided | target `0.1.0` |
-| `view.status-shapes` | Status shows by shape as well as colour: a solid dot for active, a ring for decided, a dashed ring for proposed, a struck mark for rejected or withdrawn, and a square for superseded. |  | decided | target `0.1.0` |
-| `view.agenda` | The Agenda lists the events in the range newest first, grouped by day or by the first release dated on or after them, in a list that fills its column; grouped by release it lists only the releases in the range, and a release that straddles the start shows only its events in the range, marked "partly in range"; a row marks its event type with the Timeline's mark. |  | decided | target `0.1.0` |
-| `view.agenda-groups` | Each Agenda day or release is an accordion with the Board's header (the chevron, the title, its events counted by type with the Timeline's marks and a count badge), all collapsed at first and remembered for each grouping when the browser allows; "Expand all" opens the groups on the page shown and "Collapse all" closes every group. |  | decided | target `0.1.0` |
-| `view.agenda-pages` | By day an Agenda page is one calendar month with events, so at most 31 days; by release it holds at most 31 releases and is labelled by their span, its number in the tooltip. The newest page shows first and stays while it exists, and a pager in the column's heading steps to older pages with ‹ and newer ones with ›. |  | decided | target `0.1.0` |
-| `view.agenda-keys` | `,` steps the Agenda to its older page and `.` to its newer one, and `j` and `k` step through the rules of the events shown, the current page of each open group, without opening a group or changing a page. |  | decided | target `0.1.0` |
-| `view.agenda-group-pages` | An open Agenda group with more than 10 events shows them a page at a time, with a pager under them: numbered pages, always in 9 slots of one width (5 below 760 pixels) so the pager never changes width, then the page size, the span such as "1–25 of 844", and ‹ and ›; a group with one page has no numbers and no steps, and a group's page is kept in memory only. |  | decided | target `0.1.0` |
-| `view.agenda-page-size` | The Agenda's page size is 10, 25, 50 or 100 events, 25 by default, one for the whole Agenda and remembered when the browser allows; changing it takes each group to the page that holds the first event it was showing. |  | decided | target `0.1.0` |
-| `view.map` | The Map draws every rule as a point and each concept as a region placed near the concepts it links to most, with its most connected rules at its centre, laid out once from every rule so filters never move a point; it draws each link in its kind's colour, pans and zooms with the controls the Hive shares, fits every point at every width, goes to a region by name, arrow keys move to the nearest rule, a click on a point opens its rule, and a selection fades the rest to `--ar-faded`. |  | decided | target `0.1.0` |
-| `view.link-defaults` | The Hive starts with `related`, same-ADR-section and shared-symbol links on and shared-`code` links off, remembered under a new key; the Map starts with `related` and same-ADR-section links on; the reader turns each kind on and off. |  | decided | target `0.1.0` |
+| `view.top-bar` | The top bar has two rows: Archeion's mark and the page's name, "<project> Archeion" with both words bold and "Archeion" muted, the search, centred in a three-column grid, and the theme controls, then the tabs with As of at the right; search is always visible, at phone width the name has a line of its own, and the filters open from a button there. |  | active | since `0.1.0` |
+| `view.mark` | Archeion's mark sits before the page's name at every width, its brackets in the text colour and its tablets in the accent, linking to Archeion's repository in a new tab as "Built with Archeion"; `"mark": false` in `archeion.json` hides it. |  | active | since `0.1.0` |
+| `view.drawer` | Filters sit in a drawer on the left that minimises to a rail showing how many filter items are active: the total of the drawer's section badges, each status turned on, each concept chosen, a keyword and a Health check. |  | active | since `0.1.0` |
+| `view.status-filter` | The default status set is active, decided and proposed, and a hidden status is filtered out rather than shown dimmed. |  | active | since `0.1.0` |
+| `view.keywords-facet` | Keywords are a facet in the filter drawer, with their definitions and a find box, listing only keywords that tag a visible rule; choosing one narrows every tab. |  | active | since `0.1.0` |
+| `view.panel` | Choosing a rule on any tab opens it in one panel on the right, beside the main column on a wide screen and over the page below 1180 pixels; Escape closes it, and every rule has a link of its own. |  | active | since `0.1.0` |
+| `view.panel-sections` | The rule panel shows the rule's facts in a card of their own, then, in order: History (each event with the Timeline's mark for its type, its why and source, and the wording before each amendment, then "Show in timeline"), Related, Connected (by link kind, at most 24 per kind), Keywords and Sources. |  | active | since `0.1.0` |
+| `view.panel-sources` | The rule panel's Sources section lists the ADR sections the rule was decided in, its `code` paths, and the health checks that name it, or "no warnings". |  | active | since `0.1.0` |
+| `view.board` | The Board shows concepts as collapsible columns, every one collapsed at first and the open ones remembered where the browser allows, laid out as masonry in columns at least 22rem wide; rules are cards, each with its status, its values as code and a "changed since" mark. |  | active | since `0.1.0` |
+| `view.status-shapes` | Status shows by shape as well as colour: a solid dot for active, a ring for decided, a dashed ring for proposed, a struck mark for rejected or withdrawn, and a square for superseded. |  | active | since `0.1.0` |
+| `view.agenda` | The Agenda lists the events in the range newest first, grouped by day or by the first release dated on or after them, in a list that fills its column; grouped by release it lists only the releases in the range, and a release that straddles the start shows only its events in the range, marked "partly in range"; a row marks its event type with the Timeline's mark. |  | active | since `0.1.0` |
+| `view.agenda-groups` | Each Agenda day or release is an accordion with the Board's header (the chevron, the title, its events counted by type with the Timeline's marks and a count badge), all collapsed at first and remembered for each grouping when the browser allows; "Expand all" opens the groups on the page shown and "Collapse all" closes every group. |  | active | since `0.1.0` |
+| `view.agenda-pages` | By day an Agenda page is one calendar month with events, so at most 31 days; by release it holds at most 31 releases and is labelled by their span, its number in the tooltip. The newest page shows first and stays while it exists, and a pager in the column's heading steps to older pages with ‹ and newer ones with ›. |  | active | since `0.1.0` |
+| `view.agenda-keys` | `,` steps the Agenda to its older page and `.` to its newer one, and `j` and `k` step through the rules of the events shown, the current page of each open group, without opening a group or changing a page. |  | active | since `0.1.0` |
+| `view.agenda-group-pages` | An open Agenda group with more than 10 events shows them a page at a time, with a pager under them: numbered pages, always in 9 slots of one width (5 below 760 pixels) so the pager never changes width, then the page size, the span such as "1–25 of 844", and ‹ and ›; a group with one page has no numbers and no steps, and a group's page is kept in memory only. |  | active | since `0.1.0` |
+| `view.agenda-page-size` | The Agenda's page size is 10, 25, 50 or 100 events, 25 by default, one for the whole Agenda and remembered when the browser allows; changing it takes each group to the page that holds the first event it was showing. |  | active | since `0.1.0` |
+| `view.map` | The Map draws every rule as a point and each concept as a region placed near the concepts it links to most, with its most connected rules at its centre, laid out once from every rule so filters never move a point; it draws each link in its kind's colour, pans and zooms with the controls the Hive shares, fits every point at every width, goes to a region by name, arrow keys move to the nearest rule, a click on a point opens its rule, and a selection fades the rest to `--ar-faded`. |  | active | since `0.1.0` |
+| `view.link-defaults` | The Hive starts with `related`, same-ADR-section and shared-symbol links on and shared-`code` links off, remembered under a new key; the Map starts with `related` and same-ADR-section links on; the reader turns each kind on and off. |  | active | since `0.1.0` |
 | `view.as-of-steps` | The As of slider steps over the days that have events; `[` and `]` step it, and "Back to today" shows whenever it isn't today. |  | superseded |  |
-| `view.keys` | Keys: `1` to `6` choose a tab, `/` searches, `j` and `k` step through rules, `f` opens or minimises the drawer, `t` switches a chart to its table, Escape closes the panel and `?` lists every key; a tab names its key in its tooltip and `aria-keyshortcuts`, with no hint drawn beside its label. |  | decided | target `0.1.0` |
-| `view.chart-tables` | Every chart, Hive, Map and Timeline, has a keyboard path and a table that shows the same data. |  | decided | target `0.1.0` |
-| `view.breakpoints` | Below 1180 pixels the rule panel covers the page, and below 760 pixels the drawer opens over the page behind a scrim. |  | decided | target `0.1.0` |
-| `view.scale` | The page stays responsive at 2,000 rules; its colours meet WCAG AA in every theme and mode Archeion ships, and its layout reflows down to 400 pixels, a 1280-pixel screen at 320% zoom. |  | decided | target `0.1.0` |
-| `view.widths` | The page has three tiers of width: from 1180 pixels, the designed layout, polished; from 760 to 1180, fully usable with nothing hidden; below 760, down to a floor of 400 pixels, it reads and works, with no sideways scroll and every function reachable, while toolbars may wrap and a graph may fall back to its table. |  | decided | target `0.1.0` |
-| `view.scale-repo` | The smoke test also runs, at 1280 and 400 pixels in one colour mode, on a large repo that `pnpm fixture:large <dir>` generates when it runs: about 2,000 rules, at least 33 releases, one release with about 900 events, and at least 3 months, one with an event on every day; the demo fixture stays small and written by hand. |  | decided | target `0.1.0` |
-| `view.theme-dialog` | The page has a read-only theme dialog, opened from the top bar, that names the look in use (Archeion, Neutral or Custom) and lists each brand token with its value and source (`archeion`, `neutral`, `theme.json` or `derived`), the dark colours, the names of token overrides, and the contrast results in each mode. |  | decided | target `0.1.0` |
-| `view.six-tabs` | The page has six tabs, routed by the URL's hash, in groups by what they show: Board │ Agenda, Timeline │ Hive, Map │ Sources; one tab fills the main column at a time. | `6 tabs` | decided | target `0.1.0` |
-| `view.sources-tab` | The Sources tab holds the views of the whole registry, switched in its heading: Keywords, the keyword map; ADRs, a Sankey of the rules each ADR gives each concept; and Code, a treemap of the cited paths; each with a table in place of the old keyword Glossary and "Most cited" table. |  | decided | target `0.1.0` |
-| `view.health-filter` | Health is a section of the filter drawer that lists each health check with its count; a check that names rules filters every tab to them, one check at a time, and a check that names ADR files or concepts opens a list. |  | decided | target `0.1.0` |
+| `view.keys` | Keys: `1` to `6` choose a tab, `/` searches, `j` and `k` step through rules, `f` opens or minimises the drawer, `t` switches a chart to its table, Escape closes the panel and `?` lists every key; a tab names its key in its tooltip and `aria-keyshortcuts`, with no hint drawn beside its label. |  | active | since `0.1.0` |
+| `view.chart-tables` | Every chart, Hive, Map and Timeline, has a keyboard path and a table that shows the same data. |  | active | since `0.1.0` |
+| `view.breakpoints` | Below 1180 pixels the rule panel covers the page, and below 760 pixels the drawer opens over the page behind a scrim. |  | active | since `0.1.0` |
+| `view.scale` | The page stays responsive at 2,000 rules; its colours meet WCAG AA in every theme and mode Archeion ships, and its layout reflows down to 400 pixels, a 1280-pixel screen at 320% zoom. |  | active | since `0.1.0` |
+| `view.widths` | The page has three tiers of width: from 1180 pixels, the designed layout, polished; from 760 to 1180, fully usable with nothing hidden; below 760, down to a floor of 400 pixels, it reads and works, with no sideways scroll and every function reachable, while toolbars may wrap and a graph may fall back to its table. |  | active | since `0.1.0` |
+| `view.scale-repo` | The smoke test also runs, at 1280 and 400 pixels in one colour mode, on a large repo that `pnpm fixture:large <dir>` generates when it runs: about 2,000 rules, at least 33 releases, one release with about 900 events, and at least 3 months, one with an event on every day; the demo fixture stays small and written by hand. |  | active | since `0.1.0` |
+| `view.theme-dialog` | The page has a read-only theme dialog, opened from the top bar, that names the look in use (Archeion, Neutral or Custom) and lists each brand token with its value and source (`archeion`, `neutral`, `theme.json` or `derived`), the dark colours, the names of token overrides, and the contrast results in each mode. |  | active | since `0.1.0` |
+| `view.six-tabs` | The page has six tabs, routed by the URL's hash, in groups by what they show: Board │ Agenda, Timeline │ Hive, Map │ Sources; one tab fills the main column at a time. | `6 tabs` | active | since `0.1.0` |
+| `view.sources-tab` | The Sources tab holds the views of the whole registry, switched in its heading: Keywords, the keyword map; ADRs, a Sankey of the rules each ADR gives each concept; and Code, a treemap of the cited paths; each with a table in place of the old keyword Glossary and "Most cited" table. |  | active | since `0.1.0` |
+| `view.health-filter` | Health is a section of the filter drawer that lists each health check with its count; a check that names rules filters every tab to them, one check at a time, and a check that names ADR files or concepts opens a list. |  | active | since `0.1.0` |
 | `view.as-of-changes` | With As of in the past, the As of control shows how many rules changed since that day and opens, also with `c`, a list grouped as Added since, Ended since, Status changed and Wording changed, which ignores the status filter. |  | superseded |  |
-| `view.search` | Search matches the statement, id, knob, `code`, errors, aliases, symbols, event refs and whys, and keyword labels, and every word must match. |  | decided | target `0.1.0` |
-| `view.changed-since` | The "changed in the range" badge on a Board card and the ring around a Hive dot flag a rule that differs between the As of range's start and its end, by the same net-difference test as What changed; at the default range there's no mark. |  | decided | target `0.1.0` |
-| `view.timeline-cells` | A Timeline cell shows at most 3 rows of marks and a 4th row "+n" for the rest, its marks `--ar-timeline-mark-gap` apart both ways; each mark opens its own rule, and a selected rule's marks stay at full strength while the others fade. |  | decided | target `0.1.0` |
-| `view.timeline-marks` | A Timeline mark is a 14-pixel square (`--ar-timeline-mark`) holding a 12-pixel event icon (`--ar-timeline-icon`); icons elsewhere keep `--ar-marker`. |  | decided | target `0.1.0` |
-| `view.timeline-rows` | Each Timeline row is boxed: a divider runs under its name in the pinned label column as well as under its lanes, the first row has one above it too, and the row under the pointer is lit across, name and lanes. |  | decided | target `0.1.0` |
-| `view.board-headers` | A Board concept's header shows its shown rules by status, each status's mark and count for the statuses present, then its total as a count badge, with a chevron that points right when closed and down when open. |  | decided | target `0.1.0` |
-| `view.drawer-sections` | The drawer's sections are accordions with the Board's header and a badge of each section's active filters, hidden at 0; Status and Concepts start open, Keywords and Health closed, and each section's state is remembered where the browser allows. |  | decided | target `0.1.0` |
-| `view.facet-counts` | A concept's count in the drawer is the number of rules choosing it would show, given every other filter, the search and the As of range, and a status's count is the same given the other filters; a concept no rule would match stays listed, faded. |  | decided | target `0.1.0` |
-| `view.show-in-timeline` | "Show in timeline", under the last event in the rule panel, opens the Timeline grid in Events mode with the rule selected and the panel kept on it; it keeps the As of range when the rule has an event in it, and otherwise widens the range just enough to take in the rule's events, to whole buckets, never back to the default; it scrolls every event into view, or the most recent when they don't fit. |  | decided | target `0.1.0` |
-| `view.timeline-band` | While a rule is selected on the Timeline, its concept's row carries a faint band of the accent, and the row's day dividers take the same tint so they keep their contrast. |  | decided | target `0.1.0` |
-| `view.no-page-scroll` | The shell fills the window and only its panes scroll; each pane is the containing block of anything placed absolutely inside it, and the smoke test checks that the page itself never scrolls. |  | decided | target `0.1.0` |
-| `view.tab-strip` | The tabs have no side padding and a gap between them, on a strip with square corners so the selected tab's underline isn't clipped; on a phone they sit on a rule of their own. |  | decided | target `0.1.0` |
-| `view.tab-groups` | The tabs come in groups, Board │ Agenda, Timeline │ Hive, Map │ Sources, with a divider before each group after the first and no group labels; the keys follow the order, Board 1, Agenda 2, Timeline 3, Hive 4, Map 5, Sources 6, and a tab's URL is still its name. |  | decided | target `0.1.0` |
-| `view.as-of-row` | The As of row ends with the slider, its width from the window alone, and its readout right-aligned against it: "All time" at the default, otherwise the two dates, each "v0.1.0 · 23 Nov" on a release day, "Week of 16 Nov 2026" or "Nov 2026" on a whole bucket's edge, or "17 Nov 2026"; Reset and "N changed" sit to their left. Over 1180 pixels the readout gives way to the tabs, cut short with its full text in a tooltip; at 1180 pixels and below the range has a line of its own under the tabs; on a phone the slider (a fixed width) and the readout share that line, with Reset and "N changed" below and touch targets of at least 24 pixels. |  | decided | target `0.1.0` |
-| `view.as-of-range` | The As of track is in buckets that follow the data's span, days up to 92 days, weeks from Monday up to two years and months beyond, each inclusive; the handles may meet but not cross, a press on the track moves the nearer handle, a handle released within half a bucket of a release tick snaps to the release's date, the other handle fades while one is dragged, and a faint histogram under the track shows the events per bucket. |  | decided | target `0.1.0` |
-| `view.as-of-keys` | Each As of handle is a slider of its own, named by its `aria-valuetext` such as "Start, 17 Nov 2026"; the arrow keys move it one bucket, Shift with an arrow to the next release tick, Home and End to the earliest and the latest date, and `[` and `]` step the end handle one bucket; the start handle has no shortcut. |  | decided | target `0.1.0` |
-| `view.range-url` | The range lives in the URL as `?from=YYYY-MM-DD&to=YYYY-MM-DD`, each left out at its default, not in the browser's storage; a dated `to` stays fixed, and without one the end is the latest event. |  | decided | target `0.1.0` |
-| `view.range-scope` | The range hides rules as a filter does: the Board, Hive, Map and Sources show the rules as they stood at the end date with at least one event in the range, links join only rules both shown, and the drawer's shown count, the column summaries and the facet counts follow it, but it isn't counted in the filter badges or on the rail, and "Clear every filter" leaves it alone. |  | decided | target `0.1.0` |
-| `view.range-summaries` | A column's summary names the range when it isn't the default, such as "38 rules with events 17–23 Nov · 12 concepts", and a range with no events shows each tab's empty state, "Nothing happened between 17 and 18 Nov", with a Reset link. |  | decided | target `0.1.0` |
-| `view.range-changes` | "N changed" and its list are the net difference between the state at the start of the range and at its end, grouped as "New in the range", "Ended in the range", "Status changed" and "Wording changed"; a rule changed and changed back doesn't count, the count is hidden at the default range, and with only the end moved the start is the state at the end of the first day. |  | decided | target `0.1.0` |
-| `view.range-panel` | The rule panel's History shows every event and fades those outside the range, and a rule with no event in the range still opens, from search, `/` or a link, with "No events in …" and "As it stood on …" as one quiet line. |  | decided | target `0.1.0` |
-| `view.range-search` | Search lists the rules in the range first, then, under the column heading, "N more outside the range", faded, at most 24 ids and then "+n", including rules that didn't exist yet at the end. |  | decided | target `0.1.0` |
-| `view.timeline-range` | The Timeline's grid spans exactly the range and ends at the last event day, not the calendar date; its presets set both handles, the last 14 or 7 days with events, from the release before vX to the release after it, or all of it, the preset that matches the range shows as selected, and a range dragged by hand selects none. |  | decided | target `0.1.0` |
-| `view.zoom` | The Hive and the Map share one pan and zoom: Zoom in, Zoom out, Fit all and Centre on rule float in the plot's top-left corner (the open panel may cover them at 400 pixels); the wheel, a drag and a pinch work, `+ − 0` zoom anywhere on the tab, Centre on rule shows only while a rule on the plot is selected, a selection or the keyboard cursor pans only when its dot nears an edge, and the view lasts while the page is open, outside the URL, fitting again when the Hive's axes change. |  | decided | target `0.1.0` |
-| `view.hive-marks` | As the Hive zooms its lines don't thicken and its labels sit past their axis's end; a dot takes the room its slot gives it, 42% of the slot on screen, between its smallest size and a cap that rises from its full size at the fit to `--ar-zoom-mark-max` (3) times it zoomed far in (`AR.markGrow`); a dot drawn as an outline never shrinks below `--ar-hive-ring-min` and keeps its ring's width; it stays SVG, and pans and zooms at 60 frames a second on 2,000 rules. |  | decided | target `0.1.0` |
-| `view.link-chips` | A Hive link kind's chip counts its links across concepts in view, ticked keys included, whether it's on or off; a kind with none is disabled with its 0 and a tooltip counting its links inside concepts, unless its only links across concepts come from keys too common to draw, which keeps it enabled so they can be ticked; the chips are the plot's legend. |  | decided | target `0.1.0` |
-| `view.common-keys` | The build ships each key over the link cap with its rules' ids; the Hive lists the keys still over the cap among the rules in view, biggest first, each with a checkbox and its rules and links in view, leaves out a key whose rules in view sit on one axis, and draws a ticked key's pairs across concepts in its kind's colour while that kind is on, keeping the ticks in memory only. |  | decided | target `0.1.0` |
-| `view.hive-selection` | On the Hive a selected rule, its links and the rules it links to stay at full strength while every other dot, ring and axis label fades to `--ar-faded`; hovering another dot previews it and moving off returns to the selection; Escape or closing the panel clears it. |  | decided | target `0.1.0` |
-| `view.map-zoom-plan` | While a wheel or pinch zoom runs on the Map its links are left out and drawn again once it stops, rather than the Map moving to canvas; a button or key zoom keeps them drawn. |  | decided | target `0.1.0` |
-| `view.map-chips` | The Map's link chips are its legend: each has its kind's colour and counts that kind's links between the rules in view, whether it's on or off; a kind with none keeps its 0 but is disabled, with a tooltip saying there are none; and a point grows as the reader zooms in, from its zoom-1 size at the fit to at most `--ar-zoom-mark-max` (3) times it, shrinking with the map when zoomed out. |  | decided | target `0.1.0` |
-| `view.tooltips` | The charts' data marks (the Timeline's marks and "+n" rows, the Hive's dots and shortened axis names, the Map's points, Sources' keywords, flows, nodes and files) show the shared tooltip, not a native `title`: beside the pointer on hover, under the mark on keyboard focus or the keyboard cursor, inside the window; a keyboard tooltip takes the first Escape, a pointer's goes and lets the Escape through; it goes when the tab changes or a rule is selected. |  | decided | target `0.1.0` |
-| `view.mark-targets` | Each Hive dot, Map point and Sources keyword dot answers a pointer within 12 pixels of its centre, a 24-pixel target, however small it's drawn: hover, trace, tooltip and click go to the nearest dot, the pointer shows as a hand, and a dot reached from beside it carries the hover look of one pointed at (`data-hit-hover`). |  | decided | target `0.1.0` |
+| `view.search` | Search matches the statement, id, knob, `code`, errors, aliases, symbols, event refs and whys, and keyword labels, and every word must match. |  | active | since `0.1.0` |
+| `view.changed-since` | The "changed in the range" badge on a Board card and the ring around a Hive dot flag a rule that differs between the As of range's start and its end, by the same net-difference test as What changed; at the default range there's no mark. |  | active | since `0.1.0` |
+| `view.timeline-cells` | A Timeline cell shows at most 3 rows of marks and a 4th row "+n" for the rest, its marks `--ar-timeline-mark-gap` apart both ways; each mark opens its own rule, and a selected rule's marks stay at full strength while the others fade. |  | active | since `0.1.0` |
+| `view.timeline-marks` | A Timeline mark is a 14-pixel square (`--ar-timeline-mark`) holding a 12-pixel event icon (`--ar-timeline-icon`); icons elsewhere keep `--ar-marker`. |  | active | since `0.1.0` |
+| `view.timeline-rows` | Each Timeline row is boxed: a divider runs under its name in the pinned label column as well as under its lanes, the first row has one above it too, and the row under the pointer is lit across, name and lanes. |  | active | since `0.1.0` |
+| `view.board-headers` | A Board concept's header shows its shown rules by status, each status's mark and count for the statuses present, then its total as a count badge, with a chevron that points right when closed and down when open. |  | active | since `0.1.0` |
+| `view.drawer-sections` | The drawer's sections are accordions with the Board's header and a badge of each section's active filters, hidden at 0; Status and Concepts start open, Keywords and Health closed, and each section's state is remembered where the browser allows. |  | active | since `0.1.0` |
+| `view.facet-counts` | A concept's count in the drawer is the number of rules choosing it would show, given every other filter, the search and the As of range, and a status's count is the same given the other filters; a concept no rule would match stays listed, faded. |  | active | since `0.1.0` |
+| `view.show-in-timeline` | "Show in timeline", under the last event in the rule panel, opens the Timeline grid in Events mode with the rule selected and the panel kept on it; it keeps the As of range when the rule has an event in it, and otherwise widens the range just enough to take in the rule's events, to whole buckets, never back to the default; it scrolls every event into view, or the most recent when they don't fit. |  | active | since `0.1.0` |
+| `view.timeline-band` | While a rule is selected on the Timeline, its concept's row carries a faint band of the accent, and the row's day dividers take the same tint so they keep their contrast. |  | active | since `0.1.0` |
+| `view.no-page-scroll` | The shell fills the window and only its panes scroll; each pane is the containing block of anything placed absolutely inside it, and the smoke test checks that the page itself never scrolls. |  | active | since `0.1.0` |
+| `view.tab-strip` | The tabs have no side padding and a gap between them, on a strip with square corners so the selected tab's underline isn't clipped; on a phone they sit on a rule of their own. |  | active | since `0.1.0` |
+| `view.tab-groups` | The tabs come in groups, Board │ Agenda, Timeline │ Hive, Map │ Sources, with a divider before each group after the first and no group labels; the keys follow the order, Board 1, Agenda 2, Timeline 3, Hive 4, Map 5, Sources 6, and a tab's URL is still its name. |  | active | since `0.1.0` |
+| `view.as-of-row` | The As of row ends with the slider, its width from the window alone, and its readout right-aligned against it: "All time" at the default, otherwise the two dates, each "v0.1.0 · 23 Nov" on a release day, "Week of 16 Nov 2026" or "Nov 2026" on a whole bucket's edge, or "17 Nov 2026"; Reset and "N changed" sit to their left. Over 1180 pixels the readout gives way to the tabs, cut short with its full text in a tooltip; at 1180 pixels and below the range has a line of its own under the tabs; on a phone the slider (a fixed width) and the readout share that line, with Reset and "N changed" below and touch targets of at least 24 pixels. |  | active | since `0.1.0` |
+| `view.as-of-range` | The As of track is in buckets that follow the data's span, days up to 92 days, weeks from Monday up to two years and months beyond, each inclusive; the handles may meet but not cross, a press on the track moves the nearer handle, a handle released within half a bucket of a release tick snaps to the release's date, the other handle fades while one is dragged, and a faint histogram under the track shows the events per bucket. |  | active | since `0.1.0` |
+| `view.as-of-keys` | Each As of handle is a slider of its own, named by its `aria-valuetext` such as "Start, 17 Nov 2026"; the arrow keys move it one bucket, Shift with an arrow to the next release tick, Home and End to the earliest and the latest date, and `[` and `]` step the end handle one bucket; the start handle has no shortcut. |  | active | since `0.1.0` |
+| `view.range-url` | The range lives in the URL as `?from=YYYY-MM-DD&to=YYYY-MM-DD`, each left out at its default, not in the browser's storage; a dated `to` stays fixed, and without one the end is the latest event. |  | active | since `0.1.0` |
+| `view.range-scope` | The range hides rules as a filter does: the Board, Hive, Map and Sources show the rules as they stood at the end date with at least one event in the range, links join only rules both shown, and the drawer's shown count, the column summaries and the facet counts follow it, but it isn't counted in the filter badges or on the rail, and "Clear every filter" leaves it alone. |  | active | since `0.1.0` |
+| `view.range-summaries` | A column's summary names the range when it isn't the default, such as "38 rules with events 17–23 Nov · 12 concepts", and a range with no events shows each tab's empty state, "Nothing happened between 17 and 18 Nov", with a Reset link. |  | active | since `0.1.0` |
+| `view.range-changes` | "N changed" and its list are the net difference between the state at the start of the range and at its end, grouped as "New in the range", "Ended in the range", "Status changed" and "Wording changed"; a rule changed and changed back doesn't count, the count is hidden at the default range, and with only the end moved the start is the state at the end of the first day. |  | active | since `0.1.0` |
+| `view.range-panel` | The rule panel's History shows every event and fades those outside the range, and a rule with no event in the range still opens, from search, `/` or a link, with "No events in …" and "As it stood on …" as one quiet line. |  | active | since `0.1.0` |
+| `view.range-search` | Search lists the rules in the range first, then, under the column heading, "N more outside the range", faded, at most 24 ids and then "+n", including rules that didn't exist yet at the end. |  | active | since `0.1.0` |
+| `view.timeline-range` | The Timeline's grid spans exactly the range and ends at the last event day, not the calendar date; its presets set both handles, the last 14 or 7 days with events, from the release before vX to the release after it, or all of it, the preset that matches the range shows as selected, and a range dragged by hand selects none. |  | active | since `0.1.0` |
+| `view.zoom` | The Hive and the Map share one pan and zoom: Zoom in, Zoom out, Fit all and Centre on rule float in the plot's top-left corner (the open panel may cover them at 400 pixels); the wheel, a drag and a pinch work, `+ − 0` zoom anywhere on the tab, Centre on rule shows only while a rule on the plot is selected, a selection or the keyboard cursor pans only when its dot nears an edge, and the view lasts while the page is open, outside the URL, fitting again when the Hive's axes change. |  | active | since `0.1.0` |
+| `view.hive-marks` | As the Hive zooms its lines don't thicken and its labels sit past their axis's end; a dot takes the room its slot gives it, 42% of the slot on screen, between its smallest size and a cap that rises from its full size at the fit to `--ar-zoom-mark-max` (3) times it zoomed far in (`AR.markGrow`); a dot drawn as an outline never shrinks below `--ar-hive-ring-min` and keeps its ring's width; it stays SVG, and pans and zooms at 60 frames a second on 2,000 rules. |  | active | since `0.1.0` |
+| `view.link-chips` | A Hive link kind's chip counts its links across concepts in view, ticked keys included, whether it's on or off; a kind with none is disabled with its 0 and a tooltip counting its links inside concepts, unless its only links across concepts come from keys too common to draw, which keeps it enabled so they can be ticked; the chips are the plot's legend. |  | active | since `0.1.0` |
+| `view.common-keys` | The build ships each key over the link cap with its rules' ids; the Hive lists the keys still over the cap among the rules in view, biggest first, each with a checkbox and its rules and links in view, leaves out a key whose rules in view sit on one axis, and draws a ticked key's pairs across concepts in its kind's colour while that kind is on, keeping the ticks in memory only. |  | active | since `0.1.0` |
+| `view.hive-selection` | On the Hive a selected rule, its links and the rules it links to stay at full strength while every other dot, ring and axis label fades to `--ar-faded`; hovering another dot previews it and moving off returns to the selection; Escape or closing the panel clears it. |  | active | since `0.1.0` |
+| `view.map-zoom-plan` | While a wheel or pinch zoom runs on the Map its links are left out and drawn again once it stops, rather than the Map moving to canvas; a button or key zoom keeps them drawn. |  | active | since `0.1.0` |
+| `view.map-chips` | The Map's link chips are its legend: each has its kind's colour and counts that kind's links between the rules in view, whether it's on or off; a kind with none keeps its 0 but is disabled, with a tooltip saying there are none; and a point grows as the reader zooms in, from its zoom-1 size at the fit to at most `--ar-zoom-mark-max` (3) times it, shrinking with the map when zoomed out. |  | active | since `0.1.0` |
+| `view.tooltips` | The charts' data marks (the Timeline's marks and "+n" rows, the Hive's dots and shortened axis names, the Map's points, Sources' keywords, flows, nodes and files) show the shared tooltip, not a native `title`: beside the pointer on hover, under the mark on keyboard focus or the keyboard cursor, inside the window; a keyboard tooltip takes the first Escape, a pointer's goes and lets the Escape through; it goes when the tab changes or a rule is selected. |  | active | since `0.1.0` |
+| `view.mark-targets` | Each Hive dot, Map point and Sources keyword dot answers a pointer within 12 pixels of its centre, a 24-pixel target, however small it's drawn: hover, trace, tooltip and click go to the nearest dot, the pointer shows as a hand, and a dot reached from beside it carries the hover look of one pointed at (`data-hit-hover`). |  | active | since `0.1.0` |
 
 ### `view.tabs`
 
@@ -973,6 +1047,7 @@ History:
 - 2026-11-28 · built · [isoloop/isoloop#510](https://github.com/isoloop/isoloop/issues/510) · In force from the PR that built Archeion's design system, the page shell and the build-time model.
 - 2026-11-28 · clarified · [ADR 0005 · 1. Six tabs](../../docs/adr/0005-views.md#1-six-tabs) · Moved from isoloop into Archeion, worded for any repo. Before: Each tab is its own module next to a small shell that holds the tabs, the shared filters, the theme and the rule drawer, and `rules:board` inlines them into one self-contained page.
 - 2026-11-29 · amended · [ADR 0008 · 2. Five tabs, one column at a time](../../docs/adr/0008-the-page.md#2-five-tabs-one-column-at-a-time) · The shell now holds a top bar, a drawer and a panel instead of tabs, filters and a drawer. Before: Each tab is its own module next to a small shell that holds the tabs, the shared filters, the theme and the rule drawer, and the build inlines them all into one page.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.hive`
 
@@ -987,6 +1062,7 @@ History:
 - 2026-11-29 · amended · [ADR 0008 · 8. Hive](../../docs/adr/0008-the-page.md#8-hive) · Links inside one concept are left out, since they lie along one axis. Before: The Hive tab draws one axis per concept and a dot per rule, ordered by first event date and coloured by status, with links as curves between axes.
 - 2026-11-29 · clarified · [ADR 0008 · Clarified 2026-11-29: Hive, as built](../../docs/adr/0008-the-page.md#clarified-2026-11-29-hive-as-built) · How the plot fits its column, settled while building it. Before: The Hive tab draws one axis per concept and a dot per rule, ordered by first event date and coloured by status, with links that cross concepts as curves between axes.
 - 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: the Hive's controls, links and selection](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-hives-controls-links-and-selection) · The maintainer asked for controls to zoom and centre it; with 2,000 rules an axis is too crowded to read at one size. Before: The Hive tab draws one axis per concept and a dot per rule, ordered by first event date and coloured by status, with links that cross concepts as curves between axes, drawn to fit its column without scrolling the page.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.keywords`
 
@@ -1013,6 +1089,7 @@ History:
 - 2026-11-28 · built · [isoloop/isoloop#512](https://github.com/isoloop/isoloop/issues/512) · The Timeline tab, with Churn, built on the design system.
 - 2026-11-29 · amended · [ADR 0008 · 11. Timeline](../../docs/adr/0008-the-page.md#11-timeline) · As a table, the Timeline is its own keyboard path: arrow keys between cells, Enter lists a cell's events. Before: The Timeline tab shows every event in one lane per concept, by date, with release tags as lines, and a Churn heatmap counts `amended`, `clarified` and `corrected` events per concept and day.
 - 2026-11-29 · clarified · [ADR 0008 · Clarified 2026-11-29: Timeline, as built](../../docs/adr/0008-the-page.md#clarified-2026-11-29-timeline-as-built) · The grid fills its column, settled with the maintainer on the live page. Before: The Timeline tab is a table, one row per concept and one column per day with release days marked, in two modes: Events, each mark coloured by one of five event families, and Churn, a 5-step heat ramp of `amended`, `clarified` and `corrected` events.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.sources`
 
@@ -1037,6 +1114,7 @@ History:
 
 - 2026-12-01 · decided · [ADR 0008 · Amended 2026-12-01: the Map's chips and marks, and a chip that shows its state](../../docs/adr/0008-the-page.md#amended-2026-12-01-the-maps-chips-and-marks-and-a-chip-that-shows-its-state) · They pick a keyword rather than switch something on and off, so they shouldn't look like chips (question 25).
 - 2026-12-01 · built · [#56](https://github.com/sabbz-dev/archeion/issues/56) · In force from #56: 24-pixel targets, data-tip and near keywords as links.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.as-of`
 
@@ -1050,6 +1128,7 @@ History:
 - 2026-11-28 · built · [isoloop/isoloop#513](https://github.com/isoloop/isoloop/issues/513) · The "as of" option and the Changes panel are built on Board, Agenda and Hive.
 - 2026-11-29 · amended · [ADR 0008 · 12. As of](../../docs/adr/0008-the-page.md#12-as-of) · A reader looking at a past day sees it on every tab, not only Board, Agenda and Hive. Before: Board, Agenda and Hive have an "as of" option that rebuilds each rule as it stood on a chosen date or release, and a diff that lists what changed between two points.
 - 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · A reader asks what happened in a span, a week or a release, not only what held on one day. Before: As of sits in the top bar and every tab follows it: a slider rebuilds each rule as it stood on a chosen day, and a diff lists what changed between two points.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.as-of-limits`
 
@@ -1061,6 +1140,7 @@ History:
 
 - 2026-11-28 · decided · [ADR 0005 · 6. As of](../../docs/adr/0005-views.md#6-as-of) · Accepted for now: storing times and every field's earlier value is left for later.
 - 2026-11-28 · built · [isoloop/isoloop#513](https://github.com/isoloop/isoloop/issues/513) · "As of" is built within these limits: a day per step, wording from `prev`, history for the statement and the status only (`since` follows the shipped event).
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.links`
 
@@ -1072,6 +1152,7 @@ History:
 
 - 2026-11-28 · decided · [ADR 0005 · 7. Links](../../docs/adr/0005-views.md#7-links) · Written `related` links never cross concepts, so the links between concepts come from what rules already share.
 - 2026-11-28 · built · [isoloop/isoloop#510](https://github.com/isoloop/isoloop/issues/510) · In force from the PR that built Archeion's design system, the page shell and the build-time model.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.link-cap`
 
@@ -1084,6 +1165,7 @@ History:
 - 2026-11-28 · decided · [ADR 0005 · 7. Links](../../docs/adr/0005-views.md#7-links) · Without a cap, a file such as the kernel's links almost every rule to every other.
 - 2026-11-28 · built · [isoloop/isoloop#510](https://github.com/isoloop/isoloop/issues/510) · In force from the PR that built Archeion's design system, the page shell and the build-time model.
 - 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: the Hive's controls, links and selection](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-hives-controls-links-and-selection) · The cap stood for the whole registry, so a filter that left a key under it still hid that key's links, and a reader couldn't see a listed key's links at all. Before: A key shared by more than 12 rules makes no links; the page lists it instead.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.link-weight`
 
@@ -1095,6 +1177,7 @@ History:
 
 - 2026-11-28 · decided · [ADR 0005 · 7. Links](../../docs/adr/0005-views.md#7-links) · Broad keys still connect rules, but a pair that shares a rare key is the stronger tie.
 - 2026-11-28 · built · [isoloop/isoloop#510](https://github.com/isoloop/isoloop/issues/510) · In force from the PR that built Archeion's design system, the page shell and the build-time model.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.page-stays`
 
@@ -1105,6 +1188,7 @@ History:
 
 - 2026-11-29 · decided · [ADR 0008 · 1. What stays](../../docs/adr/0008-the-page.md#1-what-stays) · The redesign changes the page, not what it's built from or how it ships.
 - 2026-11-29 · built · [#30](https://github.com/sabbz-dev/archeion/issues/30) · In force from #30, the redesign's foundation: the theme file, the new shell and the Board.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.five-tabs`
 
@@ -1128,6 +1212,7 @@ History:
 - 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · The search sits in the middle of the first row, clear of the name and the tools, at every width but a phone's. Before: The top bar has two rows: the page's name, "<project> Archeion", search and the theme controls, then the tabs with As of at the right; search is always visible, at phone width the name has a line of its own, and the filters open from a button there.
 - 2026-12-01 · amended · [ADR 0008 · Amended 2026-12-01: bigger targets, one tooltip for controls, and Archeion's own look](../../docs/adr/0008-the-page.md#amended-2026-12-01-bigger-targets-one-tooltip-for-controls-and-archeions-own-look) · The name reads as the project's page in Archeion, with Archeion's mark beside it (questions 39 to 43). Before: The top bar has two rows: the page's name, "<project> Archeion", the search, centred in a three-column grid, and the theme controls, then the tabs with As of at the right; search is always visible, at phone width the name has a line of its own, and the filters open from a button there.
 - 2026-12-01 · built · [#57](https://github.com/sabbz-dev/archeion/issues/57) · In force from #57: the archeion and neutral looks, the mark and the two-word name.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.mark`
 
@@ -1139,6 +1224,7 @@ History:
 
 - 2026-12-01 · decided · [ADR 0008 · Amended 2026-12-01: bigger targets, one tooltip for controls, and Archeion's own look](../../docs/adr/0008-the-page.md#amended-2026-12-01-bigger-targets-one-tooltip-for-controls-and-archeions-own-look) · The default look carries Archeion's identity, and a repo can drop it (questions 39 to 41).
 - 2026-12-01 · built · [#57](https://github.com/sabbz-dev/archeion/issues/57) · In force from #57: the archeion and neutral looks, the mark and the two-word name.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.drawer`
 
@@ -1150,6 +1236,7 @@ History:
 - 2026-11-29 · decided · [ADR 0008 · 4. The filter drawer](../../docs/adr/0008-the-page.md#4-the-filter-drawer) · Filters stay one click away without taking the main column's width.
 - 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: the filter drawer](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-filter-drawer) · The rail ignored the default statuses, so it disagreed with the drawer's own badges; one count for both can't drift. Before: Filters sit in a drawer on the left that minimises to a rail showing how many filters are active: one per chosen concept, one for a keyword, and one when the status set isn't the default.
 - 2026-11-30 · built · [#41](https://github.com/sabbz-dev/archeion/issues/41) · In force from #41, the Board, drawer and rule panel round.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.status-filter`
 
@@ -1160,6 +1247,7 @@ History:
 
 - 2026-11-29 · decided · [ADR 0008 · 4. The filter drawer](../../docs/adr/0008-the-page.md#4-the-filter-drawer) · Dimmed rules still cost the reader attention; hidden ones don't.
 - 2026-11-29 · built · [#30](https://github.com/sabbz-dev/archeion/issues/30) · In force from #30, the redesign's foundation: the theme file, the new shell and the Board.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.keywords-facet`
 
@@ -1170,6 +1258,7 @@ History:
 
 - 2026-11-29 · decided · [ADR 0008 · 4. The filter drawer](../../docs/adr/0008-the-page.md#4-the-filter-drawer) · A keyword is a way to narrow what any tab shows, not a view of its own.
 - 2026-11-29 · built · [#30](https://github.com/sabbz-dev/archeion/issues/30) · In force from #30, the redesign's foundation: the theme file, the new shell and the Board.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.panel`
 
@@ -1180,6 +1269,7 @@ History:
 
 - 2026-11-29 · decided · [ADR 0008 · 5. The rule panel](../../docs/adr/0008-the-page.md#5-the-rule-panel) · The selected rule follows the reader from tab to tab without losing their place.
 - 2026-11-29 · built · [#30](https://github.com/sabbz-dev/archeion/issues/30) · In force from #30, the redesign's foundation: the theme file, the new shell and the Board.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.panel-sections`
 
@@ -1191,6 +1281,7 @@ History:
 - 2026-11-29 · decided · [ADR 0008 · 5. The rule panel](../../docs/adr/0008-the-page.md#5-the-rule-panel) · Everything known about one rule in one place, with its story first.
 - 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: the rule panel and the Timeline](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-rule-panel-and-the-timeline) · The facts ran into the statement and the History; the History's marks now match the Timeline's, so one event looks the same wherever it's shown. Before: The rule panel shows, in order: History (each event with its why and source, and the wording before each amendment), Related, Connected (by link kind, at most 24 per kind), Keywords and Sources.
 - 2026-11-30 · built · [#41](https://github.com/sabbz-dev/archeion/issues/41) · In force from #41, the Board, drawer and rule panel round.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.panel-sources`
 
@@ -1201,6 +1292,7 @@ History:
 
 - 2026-11-29 · decided · [ADR 0008 · 5. The rule panel](../../docs/adr/0008-the-page.md#5-the-rule-panel) · Where a fact comes from and lives is read per rule, so it moves from its own tab into the panel.
 - 2026-11-29 · built · [#38](https://github.com/sabbz-dev/archeion/issues/38) · In force from #38, which added the Sources tab and Health in the drawer.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.board`
 
@@ -1213,6 +1305,7 @@ History:
 - 2026-11-29 · clarified · [ADR 0008 · Clarified 2026-11-29: the shell, search and the Board, as built](../../docs/adr/0008-the-page.md#clarified-2026-11-29-the-shell-search-and-the-board-as-built) · Collapsed columns stay so while the page is open, and across visits where the browser allows. Before: The Board shows concepts as collapsible columns and rules as cards, each card with its status, its values as code and a "changed since" mark.
 - 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: the Board's headers and layout](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-boards-headers-and-layout) · Opened all at once the Board was a wall of cards; collapsed, a first visit shows the whole registry at a glance. Before: The Board shows concepts as collapsible columns, remembered where the browser allows, and rules as cards, each card with its status, its values as code and a "changed since" mark.
 - 2026-11-30 · built · [#41](https://github.com/sabbz-dev/archeion/issues/41) · In force from #41, the Board, drawer and rule panel round.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.status-shapes`
 
@@ -1222,6 +1315,7 @@ History:
 
 - 2026-11-29 · decided · [ADR 0008 · 6. Board](../../docs/adr/0008-the-page.md#6-board) · Colour alone fails readers who can't tell the colours apart, and fails in print.
 - 2026-11-29 · built · [#30](https://github.com/sabbz-dev/archeion/issues/30) · In force from #30, the redesign's foundation: the theme file, the new shell and the Board.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.agenda`
 
@@ -1235,6 +1329,7 @@ History:
 - 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · The Agenda follows the range like every other tab, and a release cut by the start says so. Before: The Agenda lists events newest first, grouped by day or by the first release dated on or after them, 200 to a page, and stops at the As of date when it's in the past.
 - 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: the Agenda's groups, pages and pagers](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-agendas-groups-pages-and-pagers) · Pages a reader can name replace 200 events and "Show more", in a list as wide as the Board. Before: The Agenda lists the events in the range newest first, grouped by day or by the first release dated on or after them, 200 to a page; grouped by release it lists only the releases in the range, and a release that straddles the start shows only its events in the range, marked "partly in range".
 - 2026-11-30 · built · [#47](https://github.com/sabbz-dev/archeion/issues/47) · In force from #47, the Agenda's pass: pages, groups and one control size.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.agenda-groups`
 
@@ -1246,6 +1341,7 @@ History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the Agenda's groups, pages and pagers](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-agendas-groups-pages-and-pagers) · A month or a release reads at a glance, and a reader opens only what they need.
 - 2026-11-30 · built · [#47](https://github.com/sabbz-dev/archeion/issues/47) · In force from #47, the Agenda's pass: pages, groups and one control size.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.agenda-pages`
 
@@ -1257,6 +1353,7 @@ History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the Agenda's groups, pages and pagers](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-agendas-groups-pages-and-pagers) · A page a reader can name, and never more than 31 groups, however long the history.
 - 2026-11-30 · built · [#47](https://github.com/sabbz-dev/archeion/issues/47) · In force from #47, the Agenda's pass: pages, groups and one control size.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.agenda-keys`
 
@@ -1268,6 +1365,7 @@ History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the Agenda's groups, pages and pagers](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-agendas-groups-pages-and-pagers) · `[` and `]` belong to As of, so the pages take the keys beside them.
 - 2026-11-30 · built · [#47](https://github.com/sabbz-dev/archeion/issues/47) · In force from #47, the Agenda's pass: pages, groups and one control size.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.agenda-group-pages`
 
@@ -1279,6 +1377,7 @@ History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the Agenda's groups, pages and pagers](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-agendas-groups-pages-and-pagers) · One release can hold hundreds of events; a fixed pager keeps its controls under the pointer.
 - 2026-11-30 · built · [#47](https://github.com/sabbz-dev/archeion/issues/47) · In force from #47, the Agenda's pass: pages, groups and one control size.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.agenda-page-size`
 
@@ -1290,6 +1389,7 @@ History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the Agenda's groups, pages and pagers](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-agendas-groups-pages-and-pagers) · Readers scan or read; the size is theirs, and changing it keeps their place.
 - 2026-11-30 · built · [#47](https://github.com/sabbz-dev/archeion/issues/47) · In force from #47, the Agenda's pass: pages, groups and one control size.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.map`
 
@@ -1303,6 +1403,7 @@ History:
 - 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: the Hive's controls, links and selection](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-hives-controls-links-and-selection) · One pan and zoom for both graphs; a click on a point toggled its status in the filters before. Before: The Map draws every rule as a point and each concept as a region placed near the concepts it links to most, with its most connected rules at its centre, laid out once from every rule so filters never move a point; it pans, zooms, goes to a region by name, and arrow keys move to the nearest rule.
 - 2026-12-01 · amended · [ADR 0008 · Amended 2026-12-01: the Map's chips and marks, and a chip that shows its state](../../docs/adr/0008-the-page.md#amended-2026-12-01-the-maps-chips-and-marks-and-a-chip-that-shows-its-state) · The Map's links take their kind's colour so its chips are its legend, and its fade matches the Hive's and the Timeline's. Before: The Map draws every rule as a point and each concept as a region placed near the concepts it links to most, with its most connected rules at its centre, laid out once from every rule so filters never move a point; it pans and zooms with the controls the Hive shares, goes to a region by name, arrow keys move to the nearest rule, and a click on a point opens its rule.
 - 2026-12-01 · built · [#52](https://github.com/sabbz-dev/archeion/issues/52) · In force from #52, the Map's pass: chips that show their state and marks that grow with the zoom.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.link-defaults`
 
@@ -1314,6 +1415,7 @@ History:
 - 2026-11-29 · decided · [ADR 0008 · 10. Link kinds shown by default](../../docs/adr/0008-the-page.md#10-link-kinds-shown-by-default) · All four kinds at once draw up to 2,139 links on isoloop's registry, too many to read.
 - 2026-11-29 · amended · [ADR 0008 · Amended 2026-11-29: link kinds, As of's changes and the theme dialog](../../docs/adr/0008-the-page.md#amended-2026-11-29-link-kinds-as-ofs-changes-and-the-theme-dialog) · In isoloop every `related` link stays inside one concept, so the Hive drew only 39 links. Before: Hive and Map start with `related` and same-ADR-section links on, and shared-symbol and shared-code links off; the reader turns each kind on and off.
 - 2026-11-29 · built · [#39](https://github.com/sabbz-dev/archeion/issues/39) · In force from #39: Geist, the Theme dialog, What changed and the Hive's symbol links.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.as-of-steps`
 
@@ -1336,6 +1438,7 @@ History:
 - 2026-11-29 · amended · [ADR 0008 · Amended 2026-11-29: a sixth tab, and Health as a filter](../../docs/adr/0008-the-page.md#amended-2026-11-29-a-sixth-tab-and-health-as-a-filter) · Six tabs need six keys. Before: Keys: `1` to `5` choose a tab, `/` searches, `j` and `k` step through rules, `f` opens or minimises the drawer, `t` switches a chart to its table, Escape closes the panel and `?` lists every key.
 - 2026-11-30 · clarified · [ADR 0008 · Amended 2026-11-30: the top bar's name, tabs and As of row](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-top-bars-name-tabs-and-as-of-row) · On this page a number beside a label reads as a count. Before: Keys: `1` to `6` choose a tab, `/` searches, `j` and `k` step through rules, `f` opens or minimises the drawer, `t` switches a chart to its table, Escape closes the panel and `?` lists every key.
 - 2026-12-01 · built · [#54](https://github.com/sabbz-dev/archeion/issues/54) · In force from #54, the Timeline's pass, tab groups and one shared tooltip.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.chart-tables`
 
@@ -1345,6 +1448,7 @@ History:
 
 - 2026-11-29 · decided · [ADR 0008 · 13. Keyboard and tables](../../docs/adr/0008-the-page.md#13-keyboard-and-tables) · A chart a screen reader or keyboard can't use hides the registry from some readers; this was planned for 0.4.0 and comes in now.
 - 2026-11-29 · built · [#33](https://github.com/sabbz-dev/archeion/issues/33) · In force from #33, the redesign's Map, the last of the three charts with a keyboard path and a table.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.breakpoints`
 
@@ -1355,6 +1459,7 @@ History:
 
 - 2026-11-29 · decided · [ADR 0008 · 14. Narrow screens and size](../../docs/adr/0008-the-page.md#14-narrow-screens-and-size) · The widths where the prototype stopped fitting side by side.
 - 2026-11-29 · built · [#30](https://github.com/sabbz-dev/archeion/issues/30) · In force from #30, the redesign's foundation: the theme file, the new shell and the Board.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.scale`
 
@@ -1365,6 +1470,7 @@ History:
 - 2026-11-29 · decided · [ADR 0008 · 14. Narrow screens and size](../../docs/adr/0008-the-page.md#14-narrow-screens-and-size) · Planned for 0.4.0 and brought into the redesign, since adding them later means reworking it.
 - 2026-11-30 · clarified · [ADR 0008 · Amended 2026-11-30: supported widths and testing at scale](../../docs/adr/0008-the-page.md#amended-2026-11-30-supported-widths-and-testing-at-scale) · AA is made precise: the layout's floor is 400 pixels, not WCAG 1.4.10's 320. Before: The page stays responsive at 2,000 rules, and its colours meet WCAG AA in every theme and mode Archeion ships.
 - 2026-12-01 · built · [#57](https://github.com/sabbz-dev/archeion/issues/57) · In force from #57: the archeion and neutral looks, the mark and the two-word name.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.widths`
 
@@ -1376,6 +1482,7 @@ History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: supported widths and testing at scale](../../docs/adr/0008-the-page.md#amended-2026-11-30-supported-widths-and-testing-at-scale) · Most readers sit at a desk; a linked rule opened on a phone, and a zoomed desktop, must still work.
 - 2026-11-30 · built · [#49](https://github.com/sabbz-dev/archeion/issues/49) · In force from #49, which added the 2,000-rule fixture and smoke at 1280, 1024 and 400.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.scale-repo`
 
@@ -1387,6 +1494,7 @@ History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: supported widths and testing at scale](../../docs/adr/0008-the-page.md#amended-2026-11-30-supported-widths-and-testing-at-scale) · The demo fixture is too small to show paging, crowding or slowness; fixed numbers keep the runs comparable.
 - 2026-11-30 · built · [#49](https://github.com/sabbz-dev/archeion/issues/49) · In force from #49, which added the 2,000-rule fixture and smoke at 1280, 1024 and 400.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.theme-dialog`
 
@@ -1399,6 +1507,7 @@ History:
 - 2026-11-29 · amended · [ADR 0008 · Amended 2026-11-29: link kinds, As of's changes and the theme dialog](../../docs/adr/0008-the-page.md#amended-2026-11-29-link-kinds-as-ofs-changes-and-the-theme-dialog) · A static page can't save a file, so the dialog shows and checks the theme, and the theme is changed in its file. Before: The page has a theme dialog that shows the theme in use as `theme.json`, lets a reader try changes live with a table of contrast results, rejects unknown keys and saves nothing.
 - 2026-12-01 · amended · [ADR 0008 · Amended 2026-12-01: bigger targets, one tooltip for controls, and Archeion's own look](../../docs/adr/0008-the-page.md#amended-2026-12-01-bigger-targets-one-tooltip-for-controls-and-archeions-own-look) · With two built-in looks and a custom one, the dialog says which one the page shows (question 48). Before: The page has a read-only theme dialog, opened from the top bar, that lists each brand token with its value and source, the dark colours as derived or set, the names of token overrides, and the contrast results in each mode.
 - 2026-12-01 · built · [#57](https://github.com/sabbz-dev/archeion/issues/57) · In force from #57: the archeion and neutral looks, the mark and the two-word name.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.six-tabs`
 
@@ -1411,6 +1520,7 @@ History:
 - 2026-11-29 · decided · [ADR 0008 · Amended 2026-11-29: a sixth tab, and Health as a filter](../../docs/adr/0008-the-page.md#amended-2026-11-29-a-sixth-tab-and-health-as-a-filter) · Four views of ADR 0005 had no place, and nothing was to be lost.
 - 2026-12-01 · amended · [ADR 0008 · Amended 2026-12-01: the Timeline's marks and rows, tabs in groups, and one tooltip](../../docs/adr/0008-the-page.md#amended-2026-12-01-the-timelines-marks-and-rows-tabs-in-groups-and-one-tooltip) · Tabs that answer related questions sit together: time (Agenda, Timeline) and links (Hive, Map) (question 30). Before: The page has six tabs, routed by the URL's hash: Board, Agenda, Hive, Map, Timeline and Sources, and one tab fills the main column at a time.
 - 2026-12-01 · built · [#54](https://github.com/sabbz-dev/archeion/issues/54) · In force from #54, the Timeline's pass, tab groups and one shared tooltip.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.sources-tab`
 
@@ -1422,6 +1532,7 @@ History:
 
 - 2026-11-29 · decided · [ADR 0008 · Amended 2026-11-29: a sixth tab, and Health as a filter](../../docs/adr/0008-the-page.md#amended-2026-11-29-a-sixth-tab-and-health-as-a-filter) · The panel answers where one rule comes from; this tab answers it for the registry.
 - 2026-11-29 · built · [#38](https://github.com/sabbz-dev/archeion/issues/38) · In force from #38, which added the Sources tab and Health in the drawer.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.health-filter`
 
@@ -1433,6 +1544,7 @@ History:
 
 - 2026-11-29 · decided · [ADR 0008 · Amended 2026-11-29: a sixth tab, and Health as a filter](../../docs/adr/0008-the-page.md#amended-2026-11-29-a-sixth-tab-and-health-as-a-filter) · Gaps such as rules without keywords are seen best on the Board or the Map, so Health filters rather than lists.
 - 2026-11-29 · built · [#38](https://github.com/sabbz-dev/archeion/issues/38) · In force from #38, which added the Sources tab and Health in the drawer.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.as-of-changes`
 
@@ -1454,6 +1566,7 @@ History:
 
 - 2026-11-29 · decided · [ADR 0008 · Clarified 2026-11-29: the shell, search and the Board, as built](../../docs/adr/0008-the-page.md#clarified-2026-11-29-the-shell-search-and-the-board-as-built) · One search box replaces the old separate symbol filter.
 - 2026-11-29 · built · [#30](https://github.com/sabbz-dev/archeion/issues/30) · In force from #30, the redesign's foundation: the theme file, the new shell and the Board.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.changed-since`
 
@@ -1465,6 +1578,7 @@ History:
 - 2026-11-29 · decided · [ADR 0008 · Clarified 2026-11-29: the shell, search and the Board, as built](../../docs/adr/0008-the-page.md#clarified-2026-11-29-the-shell-search-and-the-board-as-built) · A later event that changes neither, such as `built`, doesn't change what the reader sees.
 - 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · With a range, "changed" means changed within it, as What changed does; comparing with today no longer matched what the page shows. Before: "Changed since" marks a rule whose status or statement differs from today.
 - 2026-11-30 · built · [#46](https://github.com/sabbz-dev/archeion/issues/46) · In force from #46, which made As of a range.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.timeline-cells`
 
@@ -1477,6 +1591,7 @@ History:
 - 2026-11-29 · decided · [ADR 0008 · Clarified 2026-11-29: Timeline, as built](../../docs/adr/0008-the-page.md#clarified-2026-11-29-timeline-as-built) · The maintainer's feedback on the live page: one rule at a time, and a counter that never crowds the marks.
 - 2026-12-01 · amended · [ADR 0008 · Amended 2026-12-01: the Timeline's marks and rows, tabs in groups, and one tooltip](../../docs/adr/0008-the-page.md#amended-2026-12-01-the-timelines-marks-and-rows-tabs-in-groups-and-one-tooltip) · Marks packed edge to edge were hard to tell apart (question 31). Before: A Timeline cell shows at most 3 rows of marks and a 4th row "+n" for the rest; each mark opens its own rule, and a selected rule's marks stay at full strength while the others fade.
 - 2026-12-01 · built · [#54](https://github.com/sabbz-dev/archeion/issues/54) · In force from #54, the Timeline's pass, tab groups and one shared tooltip.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.timeline-marks`
 
@@ -1488,6 +1603,7 @@ History:
 
 - 2026-12-01 · decided · [ADR 0008 · Amended 2026-12-01: the Timeline's marks and rows, tabs in groups, and one tooltip](../../docs/adr/0008-the-page.md#amended-2026-12-01-the-timelines-marks-and-rows-tabs-in-groups-and-one-tooltip) · The marks read small next to the rest of the page (question 29).
 - 2026-12-01 · built · [#54](https://github.com/sabbz-dev/archeion/issues/54) · In force from #54, the Timeline's pass, tab groups and one shared tooltip.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.timeline-rows`
 
@@ -1499,6 +1615,7 @@ History:
 
 - 2026-12-01 · decided · [ADR 0008 · Amended 2026-12-01: the Timeline's marks and rows, tabs in groups, and one tooltip](../../docs/adr/0008-the-page.md#amended-2026-12-01-the-timelines-marks-and-rows-tabs-in-groups-and-one-tooltip) · Without lines in the label column a row was hard to follow from its name to its marks.
 - 2026-12-01 · built · [#54](https://github.com/sabbz-dev/archeion/issues/54) · In force from #54, the Timeline's pass, tab groups and one shared tooltip.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.board-headers`
 
@@ -1510,6 +1627,7 @@ History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the Board's headers and layout](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-boards-headers-and-layout) · A collapsed concept still tells the reader what's in it, and the total stands out from the breakdown.
 - 2026-11-30 · built · [#41](https://github.com/sabbz-dev/archeion/issues/41) · In force from #41, the Board, drawer and rule panel round.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.drawer-sections`
 
@@ -1521,6 +1639,7 @@ History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the filter drawer](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-filter-drawer) · The sections used most stay open, the long ones fold away, and each says how much it filters while folded.
 - 2026-11-30 · built · [#41](https://github.com/sabbz-dev/archeion/issues/41) · In force from #41, the Board, drawer and rule panel round.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.facet-counts`
 
@@ -1533,6 +1652,7 @@ History:
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the filter drawer](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-filter-drawer) · A concept's full total said nothing about what picking it would show once a keyword or a search was set.
 - 2026-11-30 · clarified · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · As of is a range now; the counts follow it as they followed the single day. Before: A concept's count in the drawer is the number of rules choosing it would show, given every other filter, the search and As of, and a status's count is the same given the other filters; a concept no rule would match stays listed, faded.
 - 2026-11-30 · built · [#41](https://github.com/sabbz-dev/archeion/issues/41) · In force from #41, the Board, drawer and rule panel round.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.show-in-timeline`
 
@@ -1545,6 +1665,7 @@ History:
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the rule panel and the Timeline](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-rule-panel-and-the-timeline) · A rule's history reads as a list in the panel and as a pattern on the Timeline; one step takes the reader from one to the other.
 - 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · The Timeline's range is the page's range now; showing one rule shouldn't throw away the span the reader chose. Before: "Show in timeline", under the last event in the rule panel, opens the Timeline grid in Events mode with the rule selected and the panel kept on it, switches the range to All when it shows none of the rule's events, and scrolls every event into view, or the most recent when they don't fit.
 - 2026-11-30 · built · [#41](https://github.com/sabbz-dev/archeion/issues/41) · In force from #41, the Board, drawer and rule panel round.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.timeline-band`
 
@@ -1556,6 +1677,7 @@ History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the rule panel and the Timeline](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-rule-panel-and-the-timeline) · With the other marks faded, the band shows at a glance which row the selected rule lives in.
 - 2026-11-30 · built · [#41](https://github.com/sabbz-dev/archeion/issues/41) · In force from #41, the Board, drawer and rule panel round.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.no-page-scroll`
 
@@ -1567,6 +1689,7 @@ History:
 
 - 2026-11-30 · decided · [ADR 0008 · Clarified 2026-11-30: the page never scrolls as a whole](../../docs/adr/0008-the-page.md#clarified-2026-11-30-the-page-never-scrolls-as-a-whole) · Labels placed against the page made a long open Board scroll the whole shell away; the shell was always meant to fill the window.
 - 2026-11-30 · built · [#41](https://github.com/sabbz-dev/archeion/issues/41) · In force from #41, the Board, drawer and rule panel round.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.tab-strip`
 
@@ -1578,6 +1701,7 @@ History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the top bar's name, tabs and As of row](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-top-bars-name-tabs-and-as-of-row) · The strip's rounded corners cut the first and last tabs' underlines, and on a phone the underline touched the As of row.
 - 2026-11-30 · built · [#43](https://github.com/sabbz-dev/archeion/issues/43) · In force from #43, the page's frame: the project's name, tab keys and the tab strip.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.tab-groups`
 
@@ -1589,6 +1713,7 @@ History:
 
 - 2026-12-01 · decided · [ADR 0008 · Amended 2026-12-01: the Timeline's marks and rows, tabs in groups, and one tooltip](../../docs/adr/0008-the-page.md#amended-2026-12-01-the-timelines-marks-and-rows-tabs-in-groups-and-one-tooltip) · Related tabs side by side, and keys that count along the strip (question 30).
 - 2026-12-01 · built · [#54](https://github.com/sabbz-dev/archeion/issues/54) · In force from #54, the Timeline's pass, tab groups and one shared tooltip.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.as-of-row`
 
@@ -1601,6 +1726,7 @@ History:
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the top bar's name, tabs and As of row](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-top-bars-name-tabs-and-as-of-row) · The slider jumped under the pointer while dragging, as the date and the buttons beside it changed width.
 - 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · The readout says the range in words, so the "As of" label goes; Reset replaces "Back to today", since a range has two ends. Before: In the As of row, "N changed" and "Back to today" sit on the left and "As of" and the date are right-aligned against the slider, which has a fixed width and ends the row, so it never moves; on a phone it has a fixed width of its own.
 - 2026-11-30 · built · [#46](https://github.com/sabbz-dev/archeion/issues/46) · In force from #46, which made As of a range.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.as-of-range`
 
@@ -1612,6 +1738,7 @@ History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · Buckets keep a long registry and a short one equally easy to drag, and releases are the dates readers most often want.
 - 2026-11-30 · built · [#46](https://github.com/sabbz-dev/archeion/issues/46) · In force from #46, which made As of a range.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.as-of-keys`
 
@@ -1623,6 +1750,7 @@ History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · Both ends of the range are reachable and named for the keyboard and screen readers.
 - 2026-11-30 · built · [#46](https://github.com/sabbz-dev/archeion/issues/46) · In force from #46, which made As of a range.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.range-url`
 
@@ -1634,6 +1762,7 @@ History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · A link to a range shows the reader the same span, and an untouched page has a clean URL.
 - 2026-11-30 · built · [#46](https://github.com/sabbz-dev/archeion/issues/46) · In force from #46, which made As of a range.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.range-scope`
 
@@ -1645,6 +1774,7 @@ History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · A range of one week shows what that week touched; it has its own Reset, so the filter count stays about the filters.
 - 2026-11-30 · built · [#46](https://github.com/sabbz-dev/archeion/issues/46) · In force from #46, which made As of a range.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.range-summaries`
 
@@ -1656,6 +1786,7 @@ History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · The reader always knows the range is narrowing what they see, and how to undo it.
 - 2026-11-30 · built · [#46](https://github.com/sabbz-dev/archeion/issues/46) · In force from #46, which made As of a range.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.range-changes`
 
@@ -1667,6 +1798,7 @@ History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · What changed answers what a span changed in facts; the Agenda already lists its events.
 - 2026-11-30 · built · [#46](https://github.com/sabbz-dev/archeion/issues/46) · In force from #46, which made As of a range.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.range-panel`
 
@@ -1678,6 +1810,7 @@ History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · A rule's whole story stays in reach, with the range's part of it standing out.
 - 2026-11-30 · built · [#46](https://github.com/sabbz-dev/archeion/issues/46) · In force from #46, which made As of a range.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.range-search`
 
@@ -1689,6 +1822,7 @@ History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · Search still finds every rule, without pretending the ones outside the range are in it.
 - 2026-11-30 · built · [#46](https://github.com/sabbz-dev/archeion/issues/46) · In force from #46, which made As of a range.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.timeline-range`
 
@@ -1700,6 +1834,7 @@ History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · The Timeline's own ranges and the page's range were two controls for one question; now the presets are shortcuts for the page's range.
 - 2026-11-30 · built · [#46](https://github.com/sabbz-dev/archeion/issues/46) · In force from #46, which made As of a range.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.zoom`
 
@@ -1711,6 +1846,7 @@ History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the Hive's controls, links and selection](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-hives-controls-links-and-selection) · The maintainer asked for zoom and centring controls on the Hive; the rule panel opens on the right, so the controls go on the left.
 - 2026-11-30 · built · [#50](https://github.com/sabbz-dev/archeion/issues/50) · In force from #50, the Hive's pan and zoom, link chips and selection.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.hive-marks`
 
@@ -1723,6 +1859,7 @@ History:
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the Hive's controls, links and selection](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-hives-controls-links-and-selection) · Zooming has to open a crowded axis up rather than enlarge it, and a dashed ring too small to read looked like a stray mark.
 - 2026-12-01 · amended · [ADR 0008 · Amended 2026-12-01: the Map's chips and marks, and a chip that shows its state](../../docs/adr/0008-the-page.md#amended-2026-12-01-the-maps-chips-and-marks-and-a-chip-that-shows-its-state) · Zoomed far in, a dot held at its full size read as a speck (question 26, changing question 11). Before: As the Hive zooms its marks keep their size: lines don't thicken, labels sit past their axis's end, a dot is 42% of its slot on screen between its smallest and its full size, and a dot drawn as an outline never shrinks below `--ar-hive-ring-min`; it stays SVG, and pans and zooms at 60 frames a second on 2,000 rules.
 - 2026-12-01 · built · [#52](https://github.com/sabbz-dev/archeion/issues/52) · In force from #52, the Map's pass: chips that show their state and marks that grow with the zoom.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.link-chips`
 
@@ -1734,6 +1871,7 @@ History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the Hive's controls, links and selection](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-hives-controls-links-and-selection) · A number beside a label reads as a count, so it must be true; a chip that can draw nothing says why rather than toggling nothing.
 - 2026-11-30 · built · [#50](https://github.com/sabbz-dev/archeion/issues/50) · In force from #50, the Hive's pan and zoom, link chips and selection.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.common-keys`
 
@@ -1745,6 +1883,7 @@ History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the Hive's controls, links and selection](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-hives-controls-links-and-selection) · The reader decides when a broad key is worth drawing, and sees what it costs first.
 - 2026-11-30 · built · [#50](https://github.com/sabbz-dev/archeion/issues/50) · In force from #50, the Hive's pan and zoom, link chips and selection.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.hive-selection`
 
@@ -1756,6 +1895,7 @@ History:
 
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the Hive's controls, links and selection](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-hives-controls-links-and-selection) · A selection should keep its connections in view, as the Timeline does.
 - 2026-11-30 · built · [#50](https://github.com/sabbz-dev/archeion/issues/50) · In force from #50, the Hive's pan and zoom, link chips and selection.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.map-zoom-plan`
 
@@ -1768,6 +1908,7 @@ History:
 - 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the Hive's controls, links and selection](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-hives-controls-links-and-selection) · The Map zooms at about 30 frames a second on 2,000 rules because it draws 4,629 links on every step; its dots and fade should match the Hive's.
 - 2026-12-01 · amended · [ADR 0008 · Amended 2026-12-01: the Map's chips and marks, and a chip that shows its state](../../docs/adr/0008-the-page.md#amended-2026-12-01-the-maps-chips-and-marks-and-a-chip-that-shows-its-state) · Built in the Map pass; the point sizes it planned (question 9) became questions 26 and 27, recorded in `view.map-chips` and `view.hive-marks`, and the fade moved to `view.map`. Before: In the Map's pass, its dots keep their size as it zooms, it hides its links during a zoom gesture and draws them once at the end rather than using canvas, and its selection fades to `--ar-faded`.
 - 2026-12-01 · built · [#52](https://github.com/sabbz-dev/archeion/issues/52) · In force from #52, the Map's pass: chips that show their state and marks that grow with the zoom.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.map-chips`
 
@@ -1779,6 +1920,7 @@ History:
 
 - 2026-12-01 · decided · [ADR 0008 · Amended 2026-12-01: the Map's chips and marks, and a chip that shows its state](../../docs/adr/0008-the-page.md#amended-2026-12-01-the-maps-chips-and-marks-and-a-chip-that-shows-its-state) · The Map's chips had no colour or count, so nothing said what its lines were; a point held at one size read as a speck zoomed far in (questions 23, 24 and 27, replacing question 9).
 - 2026-12-01 · built · [#52](https://github.com/sabbz-dev/archeion/issues/52) · In force from #52, the Map's pass: chips that show their state and marks that grow with the zoom.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.tooltips`
 
@@ -1790,6 +1932,7 @@ History:
 
 - 2026-12-01 · decided · [ADR 0008 · Amended 2026-12-01: the Timeline's marks and rows, tabs in groups, and one tooltip](../../docs/adr/0008-the-page.md#amended-2026-12-01-the-timelines-marks-and-rows-tabs-in-groups-and-one-tooltip) · The browser's own tooltips were slow, unstyled and missing for the keyboard; every chart now says the same few things the same way (questions 34 and 37).
 - 2026-12-01 · built · [#54](https://github.com/sabbz-dev/archeion/issues/54) · In force from #54, the Timeline's pass, tab groups and one shared tooltip.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `view.mark-targets`
 
@@ -1802,6 +1945,7 @@ History:
 - 2026-12-01 · decided · [ADR 0008 · Amended 2026-12-01: the Timeline's marks and rows, tabs in groups, and one tooltip](../../docs/adr/0008-the-page.md#amended-2026-12-01-the-timelines-marks-and-rows-tabs-in-groups-and-one-tooltip) · A dot on a crowded axis is drawn far smaller than a pointer can reliably hit; WCAG 2.2 asks for 24 pixels (2.5.8) (question 35).
 - 2026-12-01 · amended · [ADR 0008 · Amended 2026-12-01: bigger targets, one tooltip for controls, and Archeion's own look](../../docs/adr/0008-the-page.md#amended-2026-12-01-bigger-targets-one-tooltip-for-controls-and-archeions-own-look) · Built in #56; the keyword dots joined after a click beside a small one missed at 1024 pixels, and the hover look follows the target (question 46). Before: Each Hive dot and Map point has an invisible hit area of at least 24 by 24 pixels, and where two overlap the nearest dot wins.
 - 2026-12-01 · built · [#56](https://github.com/sabbz-dev/archeion/issues/56) · In force from #56: 24-pixel targets, data-tip and near keywords as links.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ## Design system
 
@@ -1809,45 +1953,45 @@ Tokens, components, layout, type and charts behind the page. Prefix `ds`.
 
 | Rule | Statement | Values | Status | Version |
 | --- | --- | --- | --- | --- |
-| `ds.tokens` | Design tokens come in three layers: primitives, semantic tokens and component tokens. Components read only semantic and component tokens; a theme sets brand tokens, from which the rest are derived, and may override any semantic or component token. | `3 layers` | decided | target `0.1.0` |
-| `ds.chart-slots` | Charts have 8 categorical colour slots, by default 8 hues 45° apart around the accent at a fixed OKLCH lightness per mode (0.55 light, 0.76 dark), overridable as a set; a chart with more than 8 categories groups the rest. | `8 slots` | decided | target `0.1.0` |
-| `ds.literal-ban` | CI fails on a colour, a font size, a font family or a spacing value written in a component or a view, and on any number other than 0, 1 or 2 in the page's scripts, outside the token files and the themes. |  | decided | target `0.1.0` |
-| `ds.literal-ok` | A number in the page's scripts that isn't geometry passes only with `// literal-ok: <reason>` on its line, or inside a `literal-ok-start: <reason>` and `literal-ok-end` block; a marker without a reason, or on a line with no number, fails. |  | decided | target `0.1.0` |
-| `ds.components` | Components are plain functions that return HTML through an `html` tagged template, which escapes every value; `raw()` marks HTML that's already safe. There's no framework. |  | decided | target `0.1.0` |
-| `ds.layout` | Layout uses four primitives, Stack, Cluster, Grid and Split, spaced with `gap`; a component never sets its own outer margin. | `4 primitives` | decided | target `0.1.0` |
-| `ds.type-scale` | Type has a 5-step scale (xs, s, m, l, xl) with tabular numbers where digits line up; data views stay at the m step or below. The fonts are brand tokens; the default is Geist and Geist Mono with a system-font fallback. | `5 steps` | decided | target `0.1.0` |
-| `ds.chart-toolkit` | Charts share one toolkit: scales, axes, a legend, a tooltip and SVG helpers. |  | decided | target `0.1.0` |
-| `ds.css-layers` | CSS uses `@layer` (reset, tokens, base, layout, components, views), each class is prefixed with its owner, a component or a view, and there are no utility classes. |  | decided | target `0.1.0` |
-| `ds.prefix` | Tokens use the prefix `--ar-` and classes `.ar-`, from Archeion's name. | `--ar-`, `ar-` | decided | target `0.1.0` |
-| `ds.specimen` | `archeion build --specimen` writes a page with every token, type step, layout primitive, component and chart part. |  | decided | target `0.1.0` |
-| `ds.tests` | The design system is tested for WCAG AA contrast in both themes, for the literal ban, with unit tests per component, and with a headless smoke test of every view and the specimen at 1280, 1024 and 400 pixels in both themes, and on a large generated repo at 1280 and 400 pixels in one theme; there are no pixel snapshots. |  | decided | target `0.1.0` |
-| `ds.theme-file` | A repo's own colours are in `.archeion/theme.json`, JSON only, used when `archeion.json` has `"theme": "custom"` and merged key by key over the archeion look; without `"custom"` the file is ignored with a note, and `"custom"` without the file fails `archeion check`. CSS theme files are removed. |  | decided | target `0.1.0` |
-| `ds.theme-sections` | `theme.json` has four sections: `brand` (light brand tokens), `dark` (optional dark brand tokens), `modes` (the modes it supports) and `tokens` (any semantic or component token by name); `archeion check` fails on an unknown key or an invalid value. |  | decided | target `0.1.0` |
-| `ds.brand-tokens` | A theme sets 15 brand tokens: background, surface, text, muted text, border, accent, accent text, success, warning, danger, sans font, mono font, base font size, radius and density; every other token is derived from them. |  | decided | target `0.1.0` |
-| `ds.modes` | Light is required; without `dark` the page derives dark from the light tokens, and a theme whose `modes` names one mode shows only that mode, with the theme switch hidden. |  | decided | target `0.1.0` |
-| `ds.default-theme` | The default look, `archeion`, is Archeion's own: light background `#f4f4f8`, surface `#ffffff`, text `#171b26`, muted `#585e70`, border `#dcdce6`, accent `#5b4bc4`, a 4-pixel radius, and dark colours it sets rather than derives; it embeds Geist and Geist Mono as variable fonts, each only while the theme keeps it, with a 14-pixel base size and roomy density. |  | decided | target `0.1.0` |
-| `ds.themes` | `"theme"` in `archeion.json` picks the page's look: `archeion`, the default when it's missing; `neutral`, the previous greys with archeion's accent and derived dark colours; or `custom`, from `theme.json`; an unknown value is a config error. |  | decided | target `0.1.0` |
-| `ds.custom-dark` | Under `"custom"`, if `theme.json` sets any light colour the whole dark palette is derived from the custom light colours; if it sets none, archeion's dark colours stay; a key in its `dark` always wins. |  | decided | target `0.1.0` |
-| `ds.status-colours` | Success, warning and danger share the accent's OKLCH lightness, 0.50, at the most vivid chroma their hue reaches in sRGB there: `#0b7643`, `#8a5601` and `#b4291f`, in both built-in looks. |  | decided | target `0.1.0` |
-| `ds.host-look` | The page fits a host site as a standalone file, themed to match and served under the host's path with `build --base`; mounting it inside a host page is left to a later decision. |  | decided | target `0.1.0` |
-| `ds.theme-derived` | `archeion build` derives every token from the brand tokens and writes plain values into the page, so the browser computes no colours. |  | decided | target `0.1.0` |
-| `ds.theme-valid` | A theme's colours are hex, its base size is 10 to 24 pixels and its radius 0 to 24, its `tokens` keys name tokens that exist, and no value contains `;`, `{`, `}`, `<` or `>`. |  | decided | target `0.1.0` |
-| `ds.disclosure` | `Chevron` is the one stroked line chevron for every disclosure and collapse control, and `Disclose` places it in a button with `aria-expanded`, pointing right when closed and down when open, centred on the header's capitals; its size is `--ar-icon-m`, 20 pixels. |  | decided | target `0.1.0` |
-| `ds.count-pill` | Pill's `count` variant shows a number in the text colour on its tone's fill, with a fine border of the same tone, in the UI font with figures of one width; its fill and border are tokens set on the pill, so they follow its tone. |  | decided | target `0.1.0` |
-| `ds.tint-text` | A pill tinted by a tone writes its text in the text colour on the tint (each tone sets `--ar-pill-fg`), and text on a count and on each tinted pill is checked at 4.5:1 in every look and mode. |  | decided | target `0.1.0` |
-| `ds.range-slider` | `AR.range` is the range's date arithmetic with no DOM (the bucketed axis, picking and snapping, stepping, the readout's labels and the URL), and `AR.RangeSlider` draws a two-handle slider in a rail inset by half its touch target, with release ticks in the release green and a histogram whose bars are the square root of their share of the busiest bucket, sized by the `--ar-range-*` and `--ar-asof-*` tokens. |  | decided | target `0.1.0` |
-| `ds.control-size` | A toolbar's controls are one height: Button, Chip, Tabs, and the Pager's steps and page size select; Tabs take the top bar's colour mode selector's size, a `--ar-space-1` inset and `--ar-text-s` items with `--ar-space-1` by `--ar-space-4` padding, and the tab bar keeps its own; the smoke test checks every tab's toolbar against the top bar. |  | decided | target `0.1.0` |
-| `ds.pager` | `AR.Pager` steps through pages with a ‹ and a › icon Button around the page's label, its `pages` option lists numbered pages chosen by `AR.pageList` (always 9 slots, 5 when compact, each one width from `--ar-digit` and the largest page's digits) and drops the numbers and steps for a single page, and its `sizes` option adds a native page size select; `--ar-disabled-opacity` fades a step at its end. |  | decided | target `0.1.0` |
-| `ds.zoom` | `AR.zoom` is one pan and zoom controller for a chart whose marks sit in one SVG group, taking the wheel, a drag, a pinch and `+ − 0`, with its arithmetic (`AR.zoomAround`, `AR.zoomLimits`, `AR.panTo`) pure and tested, a `gesture` hook told when a wheel or pinch zoom starts and stops, and an optional `box()` source, the size a chart's view is measured in, so a zoom between a resize and the redraw lands right; `AR.ZoomControls` floats its four icon Buttons in a chart's top-left corner at `--ar-zoom-inset`; `--ar-zoom-drag` and `--ar-zoom-keep` replace the Map's own. |  | decided | target `0.1.0` |
-| `ds.mark-grow` | `AR.markGrow(z)` is how much bigger than normal a chart's mark may grow at zoom `z` relative to the fit: the square root of `z`, at least 1 and at most `--ar-zoom-mark-max` (3). |  | decided | target `0.1.0` |
-| `ds.chip` | A chip shows its state by shape: on, a filled dot in its colour, a border in it and a tint of it (`--ar-chip-tint`) behind the label at full strength; off, an empty ring with no background, the line border and muted text; hover on an off chip shows its on border; its colour is its chart slot, else its tone, else the accent; one chip on every tab, and one marked `aria-disabled` keeps its count, faded to `--ar-disabled-opacity`, with a not-allowed cursor and no hover. |  | decided | target `0.1.0` |
-| `ds.link-contrast` | The link kinds' colours, chart slots 1 to 4, are checked at 3:1 on the surface and the background (a chip off and the plot), and each of them and the accent at 3:1 for the dot and 4.5:1 for the text on its own chip-on tint over the background and the surface, in each mode, in the contrast warnings `build` and `check` give, the theme dialog, a unit test over the default and three derived themes, and the smoke test. |  | decided | target `0.1.0` |
-| `ds.check` | `AR.Check` is a checkbox with its label, the whole row clickable, in the accent colour, with `disabled` and `data-tip` on the row so its tooltip shows while it's disabled. |  | decided | target `0.1.0` |
-| `ds.faded` | What isn't part of a selection fades to `--ar-faded`, on the Timeline, the Hive and the Map. |  | decided | target `0.1.0` |
-| `ds.tooltip` | `AR.tooltip` is the page's one tooltip, one reused element: `show` beside the pointer, `showAt` under an element, `pin` for the keyboard with `aria-describedby`, and `wire(root, tipFor)` to connect a view; it stays inside the window, takes the theme's surface, text and border colours (`--ar-tooltip-bg`, `-fg`, `-border`), its text and muted lines checked at 4.5:1; `AR.Tip` and `AR.RuleTip` give its content one shape. |  | decided | target `0.1.0` |
-| `ds.tab-divider` | `AR.Tabs` takes a `group` on each item and the line variant draws a hairline divider in `--ar-tabs-divider`, the border colour, before each new group; it's decorative like every border. |  | decided | target `0.1.0` |
-| `ds.data-tip` | `data-tip`, wired once by the shell (`AR.tooltip.wireTips`), shows a control's or label's text in the shared tooltip on hover and on focus that shows, hides on scroll and lets a chart's own tooltip win; no element on the page keeps a native `title`. |  | decided | target `0.1.0` |
-| `ds.hits` | `AR.hits(svg, selector, world)` gives a chart's marks targets of at least `--ar-hit-min` (24 pixels), passing hover and click to the nearest mark and marking it `data-hit-hover`; it measures the centres once per view of the chart, so a pointer move reads one box. |  | decided | target `0.1.0` |
+| `ds.tokens` | Design tokens come in three layers: primitives, semantic tokens and component tokens. Components read only semantic and component tokens; a theme sets brand tokens, from which the rest are derived, and may override any semantic or component token. | `3 layers` | active | since `0.1.0` |
+| `ds.chart-slots` | Charts have 8 categorical colour slots, by default 8 hues 45° apart around the accent at a fixed OKLCH lightness per mode (0.55 light, 0.76 dark), overridable as a set; a chart with more than 8 categories groups the rest. | `8 slots` | active | since `0.1.0` |
+| `ds.literal-ban` | CI fails on a colour, a font size, a font family or a spacing value written in a component or a view, and on any number other than 0, 1 or 2 in the page's scripts, outside the token files and the themes. |  | active | since `0.1.0` |
+| `ds.literal-ok` | A number in the page's scripts that isn't geometry passes only with `// literal-ok: <reason>` on its line, or inside a `literal-ok-start: <reason>` and `literal-ok-end` block; a marker without a reason, or on a line with no number, fails. |  | active | since `0.1.0` |
+| `ds.components` | Components are plain functions that return HTML through an `html` tagged template, which escapes every value; `raw()` marks HTML that's already safe. There's no framework. |  | active | since `0.1.0` |
+| `ds.layout` | Layout uses four primitives, Stack, Cluster, Grid and Split, spaced with `gap`; a component never sets its own outer margin. | `4 primitives` | active | since `0.1.0` |
+| `ds.type-scale` | Type has a 5-step scale (xs, s, m, l, xl) with tabular numbers where digits line up; data views stay at the m step or below. The fonts are brand tokens; the default is Geist and Geist Mono with a system-font fallback. | `5 steps` | active | since `0.1.0` |
+| `ds.chart-toolkit` | Charts share one toolkit: scales, axes, a legend, a tooltip and SVG helpers. |  | active | since `0.1.0` |
+| `ds.css-layers` | CSS uses `@layer` (reset, tokens, base, layout, components, views), each class is prefixed with its owner, a component or a view, and there are no utility classes. |  | active | since `0.1.0` |
+| `ds.prefix` | Tokens use the prefix `--ar-` and classes `.ar-`, from Archeion's name. | `--ar-`, `ar-` | active | since `0.1.0` |
+| `ds.specimen` | `archeion build --specimen` writes a page with every token, type step, layout primitive, component and chart part. |  | active | since `0.1.0` |
+| `ds.tests` | The design system is tested for WCAG AA contrast in both themes, for the literal ban, with unit tests per component, and with a headless smoke test of every view and the specimen at 1280, 1024 and 400 pixels in both themes, and on a large generated repo at 1280 and 400 pixels in one theme; there are no pixel snapshots. |  | active | since `0.1.0` |
+| `ds.theme-file` | A repo's own colours are in `.archeion/theme.json`, JSON only, used when `archeion.json` has `"theme": "custom"` and merged key by key over the archeion look; without `"custom"` the file is ignored with a note, and `"custom"` without the file fails `archeion check`. CSS theme files are removed. |  | active | since `0.1.0` |
+| `ds.theme-sections` | `theme.json` has four sections: `brand` (light brand tokens), `dark` (optional dark brand tokens), `modes` (the modes it supports) and `tokens` (any semantic or component token by name); `archeion check` fails on an unknown key or an invalid value. |  | active | since `0.1.0` |
+| `ds.brand-tokens` | A theme sets 15 brand tokens: background, surface, text, muted text, border, accent, accent text, success, warning, danger, sans font, mono font, base font size, radius and density; every other token is derived from them. |  | active | since `0.1.0` |
+| `ds.modes` | Light is required; without `dark` the page derives dark from the light tokens, and a theme whose `modes` names one mode shows only that mode, with the theme switch hidden. |  | active | since `0.1.0` |
+| `ds.default-theme` | The default look, `archeion`, is Archeion's own: light background `#f4f4f8`, surface `#ffffff`, text `#171b26`, muted `#585e70`, border `#dcdce6`, accent `#5b4bc4`, a 4-pixel radius, and dark colours it sets rather than derives; it embeds Geist and Geist Mono as variable fonts, each only while the theme keeps it, with a 14-pixel base size and roomy density. |  | active | since `0.1.0` |
+| `ds.themes` | `"theme"` in `archeion.json` picks the page's look: `archeion`, the default when it's missing; `neutral`, the previous greys with archeion's accent and derived dark colours; or `custom`, from `theme.json`; an unknown value is a config error. |  | active | since `0.1.0` |
+| `ds.custom-dark` | Under `"custom"`, if `theme.json` sets any light colour the whole dark palette is derived from the custom light colours; if it sets none, archeion's dark colours stay; a key in its `dark` always wins. |  | active | since `0.1.0` |
+| `ds.status-colours` | Success, warning and danger share the accent's OKLCH lightness, 0.50, at the most vivid chroma their hue reaches in sRGB there: `#0b7643`, `#8a5601` and `#b4291f`, in both built-in looks. |  | active | since `0.1.0` |
+| `ds.host-look` | The page fits a host site as a standalone file, themed to match and served under the host's path with `build --base`; mounting it inside a host page is left to a later decision. |  | active | since `0.1.0` |
+| `ds.theme-derived` | `archeion build` derives every token from the brand tokens and writes plain values into the page, so the browser computes no colours. |  | active | since `0.1.0` |
+| `ds.theme-valid` | A theme's colours are hex, its base size is 10 to 24 pixels and its radius 0 to 24, its `tokens` keys name tokens that exist, and no value contains `;`, `{`, `}`, `<` or `>`. |  | active | since `0.1.0` |
+| `ds.disclosure` | `Chevron` is the one stroked line chevron for every disclosure and collapse control, and `Disclose` places it in a button with `aria-expanded`, pointing right when closed and down when open, centred on the header's capitals; its size is `--ar-icon-m`, 20 pixels. |  | active | since `0.1.0` |
+| `ds.count-pill` | Pill's `count` variant shows a number in the text colour on its tone's fill, with a fine border of the same tone, in the UI font with figures of one width; its fill and border are tokens set on the pill, so they follow its tone. |  | active | since `0.1.0` |
+| `ds.tint-text` | A pill tinted by a tone writes its text in the text colour on the tint (each tone sets `--ar-pill-fg`), and text on a count and on each tinted pill is checked at 4.5:1 in every look and mode. |  | active | since `0.1.0` |
+| `ds.range-slider` | `AR.range` is the range's date arithmetic with no DOM (the bucketed axis, picking and snapping, stepping, the readout's labels and the URL), and `AR.RangeSlider` draws a two-handle slider in a rail inset by half its touch target, with release ticks in the release green and a histogram whose bars are the square root of their share of the busiest bucket, sized by the `--ar-range-*` and `--ar-asof-*` tokens. |  | active | since `0.1.0` |
+| `ds.control-size` | A toolbar's controls are one height: Button, Chip, Tabs, and the Pager's steps and page size select; Tabs take the top bar's colour mode selector's size, a `--ar-space-1` inset and `--ar-text-s` items with `--ar-space-1` by `--ar-space-4` padding, and the tab bar keeps its own; the smoke test checks every tab's toolbar against the top bar. |  | active | since `0.1.0` |
+| `ds.pager` | `AR.Pager` steps through pages with a ‹ and a › icon Button around the page's label, its `pages` option lists numbered pages chosen by `AR.pageList` (always 9 slots, 5 when compact, each one width from `--ar-digit` and the largest page's digits) and drops the numbers and steps for a single page, and its `sizes` option adds a native page size select; `--ar-disabled-opacity` fades a step at its end. |  | active | since `0.1.0` |
+| `ds.zoom` | `AR.zoom` is one pan and zoom controller for a chart whose marks sit in one SVG group, taking the wheel, a drag, a pinch and `+ − 0`, with its arithmetic (`AR.zoomAround`, `AR.zoomLimits`, `AR.panTo`) pure and tested, a `gesture` hook told when a wheel or pinch zoom starts and stops, and an optional `box()` source, the size a chart's view is measured in, so a zoom between a resize and the redraw lands right; `AR.ZoomControls` floats its four icon Buttons in a chart's top-left corner at `--ar-zoom-inset`; `--ar-zoom-drag` and `--ar-zoom-keep` replace the Map's own. |  | active | since `0.1.0` |
+| `ds.mark-grow` | `AR.markGrow(z)` is how much bigger than normal a chart's mark may grow at zoom `z` relative to the fit: the square root of `z`, at least 1 and at most `--ar-zoom-mark-max` (3). |  | active | since `0.1.0` |
+| `ds.chip` | A chip shows its state by shape: on, a filled dot in its colour, a border in it and a tint of it (`--ar-chip-tint`) behind the label at full strength; off, an empty ring with no background, the line border and muted text; hover on an off chip shows its on border; its colour is its chart slot, else its tone, else the accent; one chip on every tab, and one marked `aria-disabled` keeps its count, faded to `--ar-disabled-opacity`, with a not-allowed cursor and no hover. |  | active | since `0.1.0` |
+| `ds.link-contrast` | The link kinds' colours, chart slots 1 to 4, are checked at 3:1 on the surface and the background (a chip off and the plot), and each of them and the accent at 3:1 for the dot and 4.5:1 for the text on its own chip-on tint over the background and the surface, in each mode, in the contrast warnings `build` and `check` give, the theme dialog, a unit test over the default and three derived themes, and the smoke test. |  | active | since `0.1.0` |
+| `ds.check` | `AR.Check` is a checkbox with its label, the whole row clickable, in the accent colour, with `disabled` and `data-tip` on the row so its tooltip shows while it's disabled. |  | active | since `0.1.0` |
+| `ds.faded` | What isn't part of a selection fades to `--ar-faded`, on the Timeline, the Hive and the Map. |  | active | since `0.1.0` |
+| `ds.tooltip` | `AR.tooltip` is the page's one tooltip, one reused element: `show` beside the pointer, `showAt` under an element, `pin` for the keyboard with `aria-describedby`, and `wire(root, tipFor)` to connect a view; it stays inside the window, takes the theme's surface, text and border colours (`--ar-tooltip-bg`, `-fg`, `-border`), its text and muted lines checked at 4.5:1; `AR.Tip` and `AR.RuleTip` give its content one shape. |  | active | since `0.1.0` |
+| `ds.tab-divider` | `AR.Tabs` takes a `group` on each item and the line variant draws a hairline divider in `--ar-tabs-divider`, the border colour, before each new group; it's decorative like every border. |  | active | since `0.1.0` |
+| `ds.data-tip` | `data-tip`, wired once by the shell (`AR.tooltip.wireTips`), shows a control's or label's text in the shared tooltip on hover and on focus that shows, hides on scroll and lets a chart's own tooltip win; no element on the page keeps a native `title`. |  | active | since `0.1.0` |
+| `ds.hits` | `AR.hits(svg, selector, world)` gives a chart's marks targets of at least `--ar-hit-min` (24 pixels), passing hover and click to the nearest mark and marking it `data-hit-hover`; it measures the centres once per view of the chart, so a pointer move reads one box. |  | active | since `0.1.0` |
 
 ### `ds.tokens`
 
@@ -1861,6 +2005,7 @@ History:
 - 2026-11-28 · built · [isoloop/isoloop#510](https://github.com/isoloop/isoloop/issues/510) · In force from the PR that built Archeion's design system, the page shell and the build-time model.
 - 2026-11-28 · clarified · [ADR 0006 · 1. Three layers of tokens](../../docs/adr/0006-design-system.md#1-three-layers-of-tokens) · Moved from isoloop into Archeion, worded for any repo. Before: Design tokens come in three layers: primitives, semantic tokens and component tokens. Components read only semantic and component tokens, and themes change only the semantic layer.
 - 2026-11-29 · amended · [ADR 0006 · Amended 2026-11-29: themes and brand tokens](../../docs/adr/0006-design-system.md#amended-2026-11-29-themes-and-brand-tokens) · So a repo can match its own site by setting a few values. Before: Design tokens come in three layers: primitives, semantic tokens and component tokens. Components read only semantic and component tokens, and a theme changes only the semantic layer.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `ds.chart-slots`
 
@@ -1873,6 +2018,7 @@ History:
 - 2026-11-28 · decided · [ADR 0006 · 2. Eight chart slots](../../docs/adr/0006-design-system.md#2-eight-chart-slots) · More than 8 colours can't be told apart reliably.
 - 2026-11-28 · built · [isoloop/isoloop#510](https://github.com/isoloop/isoloop/issues/510) · In force from the PR that built Archeion's design system, the page shell and the build-time model.
 - 2026-11-29 · amended · [ADR 0006 · Amended 2026-11-29: themes and brand tokens](../../docs/adr/0006-design-system.md#amended-2026-11-29-themes-and-brand-tokens) · Slots derived from the accent work against whatever background a theme sets. Before: Charts have 8 categorical colour slots, and a chart with more than 8 categories groups the rest.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `ds.literal-ban`
 
@@ -1887,6 +2033,7 @@ History:
 - 2026-11-28 · clarified · [ADR 0006 · 3. No literals outside the tokens](../../docs/adr/0006-design-system.md#3-no-literals-outside-the-tokens) · Moved from isoloop into Archeion, worded for any repo. Before: `rules:check` fails on a colour, a font size, a font family or a spacing value written in a component or a view, outside the files on one allowlist.
 - 2026-11-29 · amended · [ADR 0006 · Amended 2026-11-29: numbers in scripts](../../docs/adr/0006-design-system.md#amended-2026-11-29-numbers-in-scripts) · Chart geometry in scripts is a size like any other, and plain numbers there drifted from the tokens. Before: CI fails on a colour, a font size, a font family or a spacing value written in a component or a view, outside the token files and the themes.
 - 2026-11-29 · built · [#12](https://github.com/sabbz-dev/archeion/issues/12) · The scanner covers every script under `src/board/` from this PR.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `ds.literal-ok`
 
@@ -1898,6 +2045,7 @@ History:
 
 - 2026-11-29 · decided · [ADR 0006 · Amended 2026-11-29: numbers in scripts](../../docs/adr/0006-design-system.md#amended-2026-11-29-numbers-in-scripts) · Tab orders, list caps and sample data are numbers but not sizes; the reason makes a marker on geometry stand out in review.
 - 2026-11-29 · built · [#12](https://github.com/sabbz-dev/archeion/issues/12) · Markers are read by the scanner from this PR.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `ds.components`
 
@@ -1909,6 +2057,7 @@ History:
 
 - 2026-11-28 · decided · [ADR 0006 · 4. Components](../../docs/adr/0006-design-system.md#4-components) · Escaping by default closes the injection holes string building leaves, with no dependency.
 - 2026-11-28 · built · [isoloop/isoloop#510](https://github.com/isoloop/isoloop/issues/510) · In force from the PR that built Archeion's design system, the page shell and the build-time model.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `ds.layout`
 
@@ -1920,6 +2069,7 @@ History:
 
 - 2026-11-28 · decided · [ADR 0006 · 5. Layout](../../docs/adr/0006-design-system.md#5-layout) · Spacing belongs to the parent, so components fit anywhere without margin fights.
 - 2026-11-28 · built · [isoloop/isoloop#510](https://github.com/isoloop/isoloop/issues/510) · In force from the PR that built Archeion's design system, the page shell and the build-time model.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `ds.type-scale`
 
@@ -1931,6 +2081,7 @@ History:
 - 2026-11-28 · decided · [ADR 0006 · 6. Type](../../docs/adr/0006-design-system.md#6-type) · Dense data reads better small and aligned, and a system font needs no download.
 - 2026-11-28 · built · [isoloop/isoloop#510](https://github.com/isoloop/isoloop/issues/510) · In force from the PR that built Archeion's design system, the page shell and the build-time model.
 - 2026-11-29 · amended · [ADR 0006 · Amended 2026-11-29: themes and brand tokens](../../docs/adr/0006-design-system.md#amended-2026-11-29-themes-and-brand-tokens) · The default theme is the Workbench look the maintainer chose. Before: Type has a 5-step scale (xs, s, m, l, xl) with tabular numbers where digits line up; data views stay at the m step or below. The default font is the system stack, and a theme may swap in a webfont.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `ds.chart-toolkit`
 
@@ -1942,6 +2093,7 @@ History:
 
 - 2026-11-28 · decided · [ADR 0006 · 7. Charts](../../docs/adr/0006-design-system.md#7-charts) · Each view drawing its own axes would look and behave differently.
 - 2026-11-28 · built · [isoloop/isoloop#510](https://github.com/isoloop/isoloop/issues/510) · In force from the PR that built Archeion's design system, the page shell and the build-time model.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `ds.css-layers`
 
@@ -1953,6 +2105,7 @@ History:
 
 - 2026-11-28 · decided · [ADR 0006 · 8. CSS](../../docs/adr/0006-design-system.md#8-css) · Layers settle precedence without specificity fights, and owner prefixes show where a style comes from.
 - 2026-11-28 · built · [isoloop/isoloop#510](https://github.com/isoloop/isoloop/issues/510) · In force from the PR that built Archeion's design system, the page shell and the build-time model.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `ds.prefix`
 
@@ -1965,6 +2118,7 @@ History:
 - 2026-11-28 · decided · [ADR 0006 · 8. CSS](../../docs/adr/0006-design-system.md#8-css) · Owner-prefixed names show at a glance which styles are the product's.
 - 2026-11-28 · built · [isoloop/isoloop#510](https://github.com/isoloop/isoloop/issues/510) · In force from the PR that built Archeion's design system, the page shell and the build-time model.
 - 2026-11-28 · clarified · [ADR 0006 · 8. CSS](../../docs/adr/0006-design-system.md#8-css) · Moved from isoloop into Archeion, worded for any repo. Before: Tokens use the prefix `--ar-` and classes `.ar-`, from Archeion's name, used the same way everywhere so a rename stays one mechanical pass.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `ds.specimen`
 
@@ -1977,6 +2131,7 @@ History:
 - 2026-11-28 · decided · [ADR 0006 · 9. Specimen and tests](../../docs/adr/0006-design-system.md#9-specimen-and-tests) · One page to review the design system without opening every view.
 - 2026-11-28 · built · [isoloop/isoloop#510](https://github.com/isoloop/isoloop/issues/510) · In force from the PR that built Archeion's design system, the page shell and the build-time model.
 - 2026-11-28 · clarified · [ADR 0006 · 9. Specimen and tests](../../docs/adr/0006-design-system.md#9-specimen-and-tests) · Moved from isoloop into Archeion, worded for any repo. Before: `rules:board --specimen` writes a page with every token, type step, layout primitive, component and chart part.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `ds.tests`
 
@@ -1989,6 +2144,7 @@ History:
 - 2026-11-28 · decided · [ADR 0006 · 9. Specimen and tests](../../docs/adr/0006-design-system.md#9-specimen-and-tests) · These catch what breaks in practice (unreadable colours, drift, broken markup, overflow, errors) without snapshots that fail on every intended change.
 - 2026-11-28 · built · [isoloop/isoloop#510](https://github.com/isoloop/isoloop/issues/510) · In force from the PR that built Archeion's design system, the page shell and the build-time model.
 - 2026-11-30 · amended · [ADR 0006 · Amended 2026-11-30: what the smoke test covers](../../docs/adr/0006-design-system.md#amended-2026-11-30-what-the-smoke-test-covers) · One width per supported tier, and a repo large enough to show what the demo hides. Before: The design system is tested for WCAG AA contrast in both themes, for the literal ban, with unit tests per component, and with a headless smoke test of every view and the specimen at 2 widths in both themes; there are no pixel snapshots.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `ds.theme-file`
 
@@ -2000,6 +2156,7 @@ History:
 - 2026-11-29 · decided · [ADR 0006 · Amended 2026-11-29: themes and brand tokens](../../docs/adr/0006-design-system.md#amended-2026-11-29-themes-and-brand-tokens) · JSON runs no code and can be checked without a library, and a partial file keeps up with improvements to the default.
 - 2026-12-01 · amended · [ADR 0006 · Amended 2026-12-01: hit areas, data-tip, and two built-in looks](../../docs/adr/0006-design-system.md#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks) · A look is picked by name in `archeion.json`, and only a custom one reads a file (question 48). Before: A repo's theme is `.archeion/theme.json`, JSON only and optional, merged key by key over the default theme shipped in the package; CSS theme files and the `theme` key in `archeion.json` are removed.
 - 2026-12-01 · built · [#57](https://github.com/sabbz-dev/archeion/issues/57) · In force from #57: the archeion and neutral looks, the mark and the two-word name.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `ds.theme-sections`
 
@@ -2010,6 +2167,7 @@ History:
 
 - 2026-11-29 · decided · [ADR 0006 · Amended 2026-11-29: themes and brand tokens](../../docs/adr/0006-design-system.md#amended-2026-11-29-themes-and-brand-tokens) · A small, checked shape covers the common case and the escape hatch.
 - 2026-11-29 · built · [#30](https://github.com/sabbz-dev/archeion/issues/30) · In force from #30, the redesign's foundation: the theme file, the new shell and the Board.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `ds.brand-tokens`
 
@@ -2020,6 +2178,7 @@ History:
 
 - 2026-11-29 · decided · [ADR 0006 · Amended 2026-11-29: themes and brand tokens](../../docs/adr/0006-design-system.md#amended-2026-11-29-themes-and-brand-tokens) · Matching a site by setting 140 tokens means nobody does it; 15 takes minutes with the site open beside it.
 - 2026-11-29 · built · [#30](https://github.com/sabbz-dev/archeion/issues/30) · In force from #30, the redesign's foundation: the theme file, the new shell and the Board.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `ds.modes`
 
@@ -2030,6 +2189,7 @@ History:
 
 - 2026-11-29 · decided · [ADR 0006 · Amended 2026-11-29: themes and brand tokens](../../docs/adr/0006-design-system.md#amended-2026-11-29-themes-and-brand-tokens) · Many docs sites are light-only, and a page that turns dark there looks foreign.
 - 2026-11-29 · built · [#30](https://github.com/sabbz-dev/archeion/issues/30) · In force from #30, the redesign's foundation: the theme file, the new shell and the Board.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `ds.default-theme`
 
@@ -2042,6 +2202,7 @@ History:
 - 2026-11-29 · amended · [ADR 0006 · Amended 2026-11-29: the default font, and themes as built](../../docs/adr/0006-design-system.md#amended-2026-11-29-the-default-font-and-themes-as-built) · The page works offline and looks the same on every machine. Before: The default theme uses Geist and Geist Mono, a blue accent, a 14-pixel base size, a 6-pixel radius and roomy density, which spaces the page 1.3 times as wide as compact.
 - 2026-12-01 · amended · [ADR 0006 · Amended 2026-12-01: hit areas, data-tip, and two built-in looks](../../docs/adr/0006-design-system.md#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks) · The page carries the identity of the organisation that makes Archeion; matching a repo's docs site is opt-in (questions 38 and 44). Before: The default theme embeds Geist and Geist Mono as variable fonts, each only while the theme keeps it, and uses a blue accent, a 14-pixel base size, a 6-pixel radius and roomy density, which spaces the page 1.3 times as wide as compact.
 - 2026-12-01 · built · [#57](https://github.com/sabbz-dev/archeion/issues/57) · In force from #57: the archeion and neutral looks, the mark and the two-word name.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `ds.themes`
 
@@ -2053,6 +2214,7 @@ History:
 
 - 2026-12-01 · decided · [ADR 0006 · Amended 2026-12-01: hit areas, data-tip, and two built-in looks](../../docs/adr/0006-design-system.md#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks) · A name lets a repo pin a look and lets the page say which one it shows (questions 48 and 49).
 - 2026-12-01 · built · [#57](https://github.com/sabbz-dev/archeion/issues/57) · In force from #57: the archeion and neutral looks, the mark and the two-word name.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `ds.custom-dark`
 
@@ -2064,6 +2226,7 @@ History:
 
 - 2026-12-01 · decided · [ADR 0006 · Amended 2026-12-01: hit areas, data-tip, and two built-in looks](../../docs/adr/0006-design-system.md#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks) · A custom page's two modes should match each other (question 54).
 - 2026-12-01 · built · [#57](https://github.com/sabbz-dev/archeion/issues/57) · In force from #57: the archeion and neutral looks, the mark and the two-word name.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `ds.status-colours`
 
@@ -2075,6 +2238,7 @@ History:
 
 - 2026-12-01 · decided · [ADR 0006 · Amended 2026-12-01: hit areas, data-tip, and two built-in looks](../../docs/adr/0006-design-system.md#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks) · The status colours read as one set with the accent (question 52).
 - 2026-12-01 · built · [#57](https://github.com/sabbz-dev/archeion/issues/57) · In force from #57: the archeion and neutral looks, the mark and the two-word name.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `ds.host-look`
 
@@ -2085,6 +2249,7 @@ History:
 
 - 2026-11-29 · decided · [ADR 0006 · Amended 2026-11-29: themes and brand tokens](../../docs/adr/0006-design-system.md#amended-2026-11-29-themes-and-brand-tokens) · Theming the standalone page gets most of the way; an embed brings CSS isolation and routing inside someone else's page.
 - 2026-11-29 · built · [#30](https://github.com/sabbz-dev/archeion/issues/30) · In force from #30, the redesign's foundation: the theme file, the new shell and the Board.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `ds.theme-derived`
 
@@ -2096,6 +2261,7 @@ History:
 
 - 2026-11-29 · decided · [ADR 0006 · Amended 2026-11-29: the default font, and themes as built](../../docs/adr/0006-design-system.md#amended-2026-11-29-the-default-font-and-themes-as-built) · The contrast check is exact, and older browsers show the same page.
 - 2026-11-29 · built · [#39](https://github.com/sabbz-dev/archeion/issues/39) · In force from #39: Geist, the Theme dialog, What changed and the Hive's symbol links.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `ds.theme-valid`
 
@@ -2107,6 +2273,7 @@ History:
 
 - 2026-11-29 · decided · [ADR 0006 · Amended 2026-11-29: the default font, and themes as built](../../docs/adr/0006-design-system.md#amended-2026-11-29-the-default-font-and-themes-as-built) · What a theme file may set must be safe to write into the page.
 - 2026-11-29 · built · [#39](https://github.com/sabbz-dev/archeion/issues/39) · In force from #39: Geist, the Theme dialog, What changed and the Hive's symbol links.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `ds.disclosure`
 
@@ -2118,6 +2285,7 @@ History:
 
 - 2026-11-30 · decided · [ADR 0006 · Amended 2026-11-30: a disclosure chevron, a count pill and icon sizes](../../docs/adr/0006-design-system.md#amended-2026-11-30-a-disclosure-chevron-a-count-pill-and-icon-sizes) · The Board and the drawer drew their chevrons differently; one drawing keeps them the same.
 - 2026-11-30 · built · [#41](https://github.com/sabbz-dev/archeion/issues/41) · In force from #41, the Board, drawer and rule panel round.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `ds.count-pill`
 
@@ -2130,6 +2298,7 @@ History:
 - 2026-11-30 · decided · [ADR 0006 · Amended 2026-11-30: a disclosure chevron, a count pill and icon sizes](../../docs/adr/0006-design-system.md#amended-2026-11-30-a-disclosure-chevron-a-count-pill-and-icon-sizes) · Every count that stands out, on the Board, in the drawer and on the rail, looks the same.
 - 2026-12-01 · amended · [ADR 0006 · Amended 2026-12-01: hit areas, data-tip, and two built-in looks](../../docs/adr/0006-design-system.md#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks) · The accent on its own tint was 3.49 to 1 in the archeion look's dark mode (question 51). Before: Pill's `count` variant shows a number in its tone's fill with a fine border of the same tone, in the UI font with figures of one width; its fill and border are tokens set on the pill, so they follow its tone.
 - 2026-12-01 · built · [#57](https://github.com/sabbz-dev/archeion/issues/57) · In force from #57: the archeion and neutral looks, the mark and the two-word name.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `ds.tint-text`
 
@@ -2141,6 +2310,7 @@ History:
 
 - 2026-12-01 · decided · [ADR 0006 · Amended 2026-12-01: hit areas, data-tip, and two built-in looks](../../docs/adr/0006-design-system.md#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks) · A tint carries the colour and the text stays readable in any theme (question 53).
 - 2026-12-01 · built · [#57](https://github.com/sabbz-dev/archeion/issues/57) · In force from #57: the archeion and neutral looks, the mark and the two-word name.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `ds.range-slider`
 
@@ -2152,6 +2322,7 @@ History:
 
 - 2026-11-30 · decided · [ADR 0006 · Amended 2026-11-30: a range slider](../../docs/adr/0006-design-system.md#amended-2026-11-30-a-range-slider) · The date arithmetic is tested apart from the page, and the slider is a component like any other, drawn from tokens.
 - 2026-11-30 · built · [#46](https://github.com/sabbz-dev/archeion/issues/46) · In force from #46, which made As of a range.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `ds.control-size`
 
@@ -2163,6 +2334,7 @@ History:
 
 - 2026-11-30 · decided · [ADR 0006 · Amended 2026-11-30: one control size and a pager](../../docs/adr/0006-design-system.md#amended-2026-11-30-one-control-size-and-a-pager) · Toolbars line up across the tabs, and a tab's header is as tall as any other.
 - 2026-11-30 · built · [#47](https://github.com/sabbz-dev/archeion/issues/47) · In force from #47, the Agenda's pass: pages, groups and one control size.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `ds.pager`
 
@@ -2174,6 +2346,7 @@ History:
 
 - 2026-11-30 · decided · [ADR 0006 · Amended 2026-11-30: one control size and a pager](../../docs/adr/0006-design-system.md#amended-2026-11-30-one-control-size-and-a-pager) · One pager for every list that pages, with the slot choice tested apart from the page.
 - 2026-11-30 · built · [#47](https://github.com/sabbz-dev/archeion/issues/47) · In force from #47, the Agenda's pass: pages, groups and one control size.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `ds.zoom`
 
@@ -2188,6 +2361,7 @@ History:
 - 2026-12-01 · built · [#52](https://github.com/sabbz-dev/archeion/issues/52) · In force from #52, the Map's pass: chips that show their state and marks that grow with the zoom.
 - 2026-12-01 · amended · [ADR 0006 · Amended 2026-12-01: a view measured at the size it was drawn](../../docs/adr/0006-design-system.md#amended-2026-12-01-a-view-measured-at-the-size-it-was-drawn) · Centre on rule in the frame after opening a rule landed off centre (#61). Before: `AR.zoom` is one pan and zoom controller for a chart whose marks sit in one SVG group, taking the wheel, a drag, a pinch and `+ − 0`, with its arithmetic (`AR.zoomAround`, `AR.zoomLimits`, `AR.panTo`) pure and tested and a `gesture` hook told when a wheel or pinch zoom starts and stops; `AR.ZoomControls` floats its four icon Buttons in a chart's top-left corner at `--ar-zoom-inset`; `--ar-zoom-drag` and `--ar-zoom-keep` replace the Map's own.
 - 2026-12-01 · built · [#61](https://github.com/sabbz-dev/archeion/issues/61) · The Hive passes the size it drew at, so a zoom or Centre on rule in the frame before its redraw lands right.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `ds.mark-grow`
 
@@ -2199,6 +2373,7 @@ History:
 
 - 2026-12-01 · decided · [ADR 0006 · Amended 2026-12-01: a chip that shows its state, and marks that grow with the zoom](../../docs/adr/0006-design-system.md#amended-2026-12-01-a-chip-that-shows-its-state-and-marks-that-grow-with-the-zoom) · One rule for how far the Hive's dots and the Map's points grow, rising fastest on the first steps in (questions 26 and 27).
 - 2026-12-01 · built · [#52](https://github.com/sabbz-dev/archeion/issues/52) · In force from #52, the Map's pass: chips that show their state and marks that grow with the zoom.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `ds.chip`
 
@@ -2211,6 +2386,7 @@ History:
 - 2026-11-30 · decided · [ADR 0006 · Amended 2026-11-30: pan and zoom, chips, a checkbox and a fade](../../docs/adr/0006-design-system.md#amended-2026-11-30-pan-and-zoom-chips-a-checkbox-and-a-fade) · The accent fill swallowed the first link kind's colour, so a chip couldn't act as a legend.
 - 2026-12-01 · amended · [ADR 0006 · Amended 2026-12-01: a chip that shows its state, and marks that grow with the zoom](../../docs/adr/0006-design-system.md#amended-2026-12-01-a-chip-that-shows-its-state-and-marks-that-grow-with-the-zoom) · On and off differed only by how bright the label was, which didn't read (question 22). Before: A chip looks like a toggle's item: sunk when off, raised on the surface in the text colour with a border and the toggle's shadow when on, never an accent fill; one chip on every tab, and one marked `aria-disabled` keeps its count, faded to `--ar-disabled-opacity`, with no hover.
 - 2026-12-01 · built · [#52](https://github.com/sabbz-dev/archeion/issues/52) · In force from #52, the Map's pass: chips that show their state and marks that grow with the zoom.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `ds.link-contrast`
 
@@ -2223,6 +2399,7 @@ History:
 - 2026-11-30 · decided · [ADR 0006 · Amended 2026-11-30: pan and zoom, chips, a checkbox and a fade](../../docs/adr/0006-design-system.md#amended-2026-11-30-pan-and-zoom-chips-a-checkbox-and-a-fade) · A swatch on a chip and a line on the plot are graphics, which WCAG AA asks to reach 3:1 on whatever they sit on.
 - 2026-12-01 · amended · [ADR 0006 · Amended 2026-12-01: a chip that shows its state, and marks that grow with the zoom](../../docs/adr/0006-design-system.md#amended-2026-12-01-a-chip-that-shows-its-state-and-marks-that-grow-with-the-zoom) · An off chip has no background of its own, and an on chip is tinted by its colour, so the pairs follow what the chip now sits on. Before: The link kinds' colours, chart slots 1 to 4, are checked at 3:1 on the surface, on sunk and on the background in each mode, in the contrast warnings `build` and `check` give, the theme dialog, a unit test over the default and three derived themes, and the smoke test.
 - 2026-12-01 · built · [#52](https://github.com/sabbz-dev/archeion/issues/52) · In force from #52, the Map's pass: chips that show their state and marks that grow with the zoom.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `ds.check`
 
@@ -2235,6 +2412,7 @@ History:
 - 2026-11-30 · decided · [ADR 0006 · Amended 2026-11-30: pan and zoom, chips, a checkbox and a fade](../../docs/adr/0006-design-system.md#amended-2026-11-30-pan-and-zoom-chips-a-checkbox-and-a-fade) · The keys too common to draw each need a box of their own.
 - 2026-12-01 · amended · [ADR 0006 · Amended 2026-12-01: hit areas, data-tip, and two built-in looks](../../docs/adr/0006-design-system.md#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks) · No element keeps a native `title` (question 36). Before: `AR.Check` is a checkbox with its label, the whole row clickable, in the accent colour, with `disabled` and `title` on the row so its tooltip shows while it's disabled.
 - 2026-12-01 · built · [#56](https://github.com/sabbz-dev/archeion/issues/56) · In force from #56: 24-pixel targets, data-tip and near keywords as links.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `ds.faded`
 
@@ -2247,6 +2425,7 @@ History:
 - 2026-11-30 · decided · [ADR 0006 · Amended 2026-11-30: pan and zoom, chips, a checkbox and a fade](../../docs/adr/0006-design-system.md#amended-2026-11-30-pan-and-zoom-chips-a-checkbox-and-a-fade) · One fade for a selection on every tab.
 - 2026-12-01 · amended · [ADR 0006 · Amended 2026-12-01: a chip that shows its state, and marks that grow with the zoom](../../docs/adr/0006-design-system.md#amended-2026-12-01-a-chip-that-shows-its-state-and-marks-that-grow-with-the-zoom) · The Map moved to it in its pass. Before: What isn't part of a selection fades to `--ar-faded`, on the Timeline and the Hive, and on the Map from its own pass.
 - 2026-12-01 · built · [#52](https://github.com/sabbz-dev/archeion/issues/52) · In force from #52, the Map's pass: chips that show their state and marks that grow with the zoom.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `ds.tooltip`
 
@@ -2258,6 +2437,7 @@ History:
 
 - 2026-12-01 · decided · [ADR 0006 · Amended 2026-12-01: one tooltip, and a divider between tab groups](../../docs/adr/0006-design-system.md#amended-2026-12-01-one-tooltip-and-a-divider-between-tab-groups) · One tooltip, themed and reachable from the keyboard, instead of one per view and the browser's own (questions 34 and 37).
 - 2026-12-01 · built · [#54](https://github.com/sabbz-dev/archeion/issues/54) · In force from #54, the Timeline's pass, tab groups and one shared tooltip.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `ds.tab-divider`
 
@@ -2270,6 +2450,7 @@ History:
 - 2026-12-01 · decided · [ADR 0006 · Amended 2026-12-01: one tooltip, and a divider between tab groups](../../docs/adr/0006-design-system.md#amended-2026-12-01-one-tooltip-and-a-divider-between-tab-groups) · The first divider, in the faint line colour, could barely be seen (question 32).
 - 2026-12-01 · amended · [ADR 0006 · Amended 2026-12-01: hit areas, data-tip, and two built-in looks](../../docs/adr/0006-design-system.md#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks) · The divider takes the colour of every other border on the page (from the walk-through). Before: `AR.Tabs` takes a `group` on each item and the line variant draws a hairline divider in `--ar-tabs-divider` (the muted colour) before each new group, checked at 3:1 against the top bar in every theme and mode.
 - 2026-12-01 · built · [#57](https://github.com/sabbz-dev/archeion/issues/57) · In force from #57: the archeion and neutral looks, the mark and the two-word name.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `ds.data-tip`
 
@@ -2282,6 +2463,7 @@ History:
 - 2026-12-01 · decided · [ADR 0006 · Amended 2026-12-01: one tooltip, and a divider between tab groups](../../docs/adr/0006-design-system.md#amended-2026-12-01-one-tooltip-and-a-divider-between-tab-groups) · So every tooltip on the page looks and behaves alike (question 36).
 - 2026-12-01 · amended · [ADR 0006 · Amended 2026-12-01: hit areas, data-tip, and two built-in looks](../../docs/adr/0006-design-system.md#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks) · Built in #56; a control's tooltip behaves like a chart's (questions 36, 37 and 47). Before: A `data-tip` attribute, wired once by the shell to the shared tooltip, replaces every remaining native `title` on the page's controls and labels.
 - 2026-12-01 · built · [#56](https://github.com/sabbz-dev/archeion/issues/56) · In force from #56: 24-pixel targets, data-tip and near keywords as links.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
 ### `ds.hits`
 
@@ -2293,3 +2475,4 @@ History:
 
 - 2026-12-01 · decided · [ADR 0006 · Amended 2026-12-01: hit areas, data-tip, and two built-in looks](../../docs/adr/0006-design-system.md#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks) · WCAG 2.2 asks for 24-pixel targets (2.5.8), and a dot on a crowded axis is drawn far smaller (question 35).
 - 2026-12-01 · built · [#56](https://github.com/sabbz-dev/archeion/issues/56) · In force from #56: 24-pixel targets, data-tip and near keywords as links.
+- 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
