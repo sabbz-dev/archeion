@@ -1,6 +1,6 @@
 # ADR 0008: The page
 
-- **Status:** Accepted 2026-11-29 (#29); amended 2026-11-29 (#37); amended 2026-11-30 (#42); amended 2026-11-30 (#44); amended 2026-11-30 (#45); amended 2026-11-30 (proposed)
+- **Status:** Accepted 2026-11-29 (#29); amended 2026-11-29 (#37); amended 2026-11-30 (#42); amended 2026-11-30 (#44); amended 2026-11-30 (#45); amended 2026-11-30 (#48); amended 2026-11-30 (proposed)
 - **Date:** 2026-11-29
 - **Supersedes:** [ADR 0005](0005-views.md) (views), except its decisions 6 and 7 on As of's limits and on links, which still hold.
 
@@ -322,7 +322,7 @@ Rules: `view.as-of`, `view.as-of-range`, `view.as-of-keys`, `view.range-url`, `v
 
 ### Amended 2026-11-30: the Agenda's groups, pages and pagers
 
-Proposed 2026-11-30, waiting for review. The maintainer's walk-through of the Agenda and four rounds of feedback on it, built in #47. This changes decision 7 and the Agenda clarification: a page is no longer 200 events with "Show more", and a row no longer marks its type with a square in its family colour. The pager and the one control size are the design system's ([ADR 0006](0006-design-system.md), amended 2026-11-30).
+Accepted 2026-11-30 (#48). The maintainer's walk-through of the Agenda and four rounds of feedback on it, built in #47. This changes decision 7 and the Agenda clarification: a page is no longer 200 events with "Show more", and a row no longer marks its type with a square in its family colour. The pager and the one control size are the design system's ([ADR 0006](0006-design-system.md), amended 2026-11-30).
 
 **The list and its groups.**
 
@@ -358,7 +358,7 @@ Rules: `view.agenda`, `view.agenda-groups`, `view.agenda-pages`, `view.agenda-ke
 
 ### Amended 2026-11-30: supported widths and testing at scale
 
-Proposed 2026-11-30, waiting for review. Grilled on 2026-11-30 (questions 1 and 3 to 6, with 6b) after the Agenda's toolbar took two rows on a phone. This changes decision 14, and ADR 0006's decision 9 on the smoke test's widths ([ADR 0006](0006-design-system.md), amended 2026-11-30).
+Accepted 2026-11-30 (#48). Grilled on 2026-11-30 (questions 1 and 3 to 6, with 6b) after the Agenda's toolbar took two rows on a phone. This changes decision 14, and ADR 0006's decision 9 on the smoke test's widths ([ADR 0006](0006-design-system.md), amended 2026-11-30).
 
 **Who reads the page, and where.** Most readers are maintainers and contributors at a desk. Now and then someone opens a linked rule from a chat, an issue or a PR, perhaps on a phone. WCAG AA also asks that someone who zooms a desktop browser is served.
 
@@ -381,6 +381,59 @@ The Agenda's toolbar taking two rows at 400 pixels is accepted under the third t
 The large repo and the third width are being built in their own PR into `redesign`.
 
 Rules: `view.widths`, `view.scale`, `view.scale-repo`
+
+### Amended 2026-11-30: the Hive's controls, links and selection
+
+Proposed 2026-11-30, waiting for review. The maintainer's walk-through of the Hive, grilled in rounds (questions 1 to 21) and built in #50. This changes decisions 8, 9 and 10, the Hive and Map clarifications, and [ADR 0005](0005-views.md)'s decision 7 on keys over the link cap: the Hive pans and zooms, the Map's controls move, a link kind's chip follows what is in view, and a key too common to draw is judged on the rules in view and can be drawn on request. The zoom controller, the chip, the checkbox and the fade are the design system's ([ADR 0006](0006-design-system.md), amended 2026-11-30).
+
+**Pan and zoom, on the Hive and the Map.**
+
+- Both tabs share one pan and zoom. Zoom in, Zoom out, Fit all and Centre on rule float in the plot's top-left corner, stacked, as icon Buttons at the one control size; each tooltip names its key. The rule panel opens on the right, so it leaves them clear at 1280 and 1024 pixels; at 400 pixels the open panel may cover them, which the third width tier accepts.
+- The wheel zooms around the pointer, a drag pans and a pinch zooms. `+` (or `=`), `-` and `0` zoom in, zoom out and fit anywhere on the tab, not only with the plot focused; the arrow keys still need the plot focused. `?` lists the keys. A click that ends a drag doesn't reach the page.
+- Fit all is how the Hive opens: the whole hive fitted and centred in its box. Centre on rule shows only while a rule on the plot is selected, and puts its dot in the middle without changing the zoom.
+- Selecting a rule, from the plot, the panel or `j` and `k`, or moving the keyboard cursor, pans only when the dot comes near an edge. When opening the panel resizes the plot, the pan waits for the plot to be drawn again.
+- Zoom reaches from half the smaller of the fitted and readable zooms to 8 times the larger, as on the Map. On the Hive, readable is where the most crowded axis's dots are `--ar-hive-min-gap` apart, so a 2,000-rule hive can zoom far enough to tell its dots apart.
+- The view lasts while the page is open, across tab switches and filter changes. A resize keeps the zoom and scales the offset from the centre. The Hive fits again when a filter changes its axes, and on a reload. The view isn't in the URL.
+
+**The Hive's marks as it zooms.**
+
+- Zooming spreads the hive out and keeps its marks at their size: lines don't thicken, and the axis labels sit just past each axis's end at their size.
+- A dot is 42% of its slot on screen, between its smallest and its full size. A crowded axis's dots are small at first and grow back to their full size as zooming opens space, never past it.
+- A dot drawn as an outline, a ring or a dashed ring, never shrinks below `--ar-hive-ring-min`, so a proposed rule's dashed ring still reads as one on a crowded axis. Without this, two proposed rules on isoloop's Watchers axis read as a stray amber mark.
+- The Hive stays SVG rather than canvas. On the 2,000-rule repo it pans and zooms at 60 frames a second.
+
+**Link kinds.**
+
+- A kind's chip counts its links across concepts in view, whether the kind is on or off, the links of ticked keys included. In isoloop every `related` link stays inside one concept, so Related counts 0 there: that count is true.
+- A kind with no links across concepts in view keeps its 0 but is disabled: it shows as off, a click does nothing, and its tooltip gives the count of its links inside concepts in view, such as "No related links across concepts in view (286 inside concepts)".
+- A kind whose only links across concepts come from keys too common to draw stays enabled, with a tooltip that says to tick one below, so that its keys can be ticked (question 21).
+- The chips are the plot's legend: a link takes its kind's colour, and that colour reads at 3:1 or more on a chip that is on or off and on the plot.
+
+**Keys too common to draw.**
+
+- The link cap is judged on the rules in view. A key shared by more than the cap across the registry but not among the rules in view is drawn like any other. A key whose rules in view all sit on one axis isn't listed, since the Hive would draw nothing for it.
+- The note under the plot lists the keys still over the cap in view, biggest first. Each has its own checkbox and says what ticking it costs in view, such as "packages/host/src/kernel/kernel.ts · Same code file, 59 rules, 1,464 links".
+- A ticked key draws every pair of its rules in view that crosses concepts, in its kind's colour, while its kind is on, and its kind's chip counts those links. While the kind is off, the key's checkbox is unavailable, with a tooltip that says to turn the kind on. Ticked keys are kept in memory only, not in the URL, and the list stays open while the reader ticks.
+
+**Selection.**
+
+- A selected rule, its links and the rules it links to stay at full strength; every other dot, "changed" ring and axis label fades to `--ar-faded`, as on the Timeline, and other links fade to their faint opacity.
+- Hovering another dot previews its links, and moving off a dot or an axis goes back to the selection. Escape and closing the panel clear it. Centre on rule works on it.
+
+**The Map, as built here.** The Map uses the same controls in the same corner, with Fit all as an icon. A click on a Map dot opens its rule; before, the dot's status attribute made the click toggle that status in the filters.
+
+**Decided for the Map pass, not built yet.**
+
+- The Map's dots keep their size as it zooms, as the Hive's do (question 9).
+- During a zoom gesture the Map hides its links and draws them once at the end, rather than moving to canvas: at 2,000 rules its zoom runs at about 30 frames a second, because it draws 4,629 links again on every step (question 10).
+- The Map's selection fades to `--ar-faded`, in place of its own 0.18.
+
+**Build decisions.** Settled while building (#50):
+
+- The large generated repo names one code file from rules of every concept, so the smoke test always has a key too common to draw across concepts.
+- The smoke test pans and zooms both tabs at every width: the controls' corner, each button and key, Fit all, and Centre on rule within 4 pixels. On the Hive it also checks the chips' counts against their state, the disabled chips and their tooltips, the link colours' contrast, ticking and unticking a key, and the selection's fade and Escape. Judging keys on the rules in view is checked in unit tests, since the page alone can't tell the smoke test which filter brings a key under the cap.
+
+Rules: `view.hive`, `view.map`, `view.link-cap`, `view.zoom`, `view.hive-marks`, `view.link-chips`, `view.common-keys`, `view.hive-selection`, `view.map-zoom-plan`
 
 ## Consequences
 

@@ -533,5 +533,80 @@
         "why": "One pager for every list that pages, with the slot choice tested apart from the page."
       }
     ]
+  },
+  {
+    "id": "ds.zoom",
+    "statement": "`AR.zoom` is one pan and zoom controller for a chart whose marks sit in one SVG group, taking the wheel, a drag, a pinch and `+ − 0`, with its arithmetic (`AR.zoomAround`, `AR.zoomLimits`, `AR.panTo`) pure and tested; `AR.ZoomControls` floats its four icon Buttons in a chart's top-left corner at `--ar-zoom-inset`; `--ar-zoom-drag` and `--ar-zoom-keep` replace the Map's own.",
+    "related": ["ds.components", "view.zoom"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-30",
+        "ref": "adr/0006#amended-2026-11-30-pan-and-zoom-chips-a-checkbox-and-a-fade",
+        "why": "Two graphs, one behaviour, tested once."
+      }
+    ]
+  },
+  {
+    "id": "ds.chip",
+    "statement": "A chip looks like a toggle's item: sunk when off, raised on the surface in the text colour with a border and the toggle's shadow when on, never an accent fill; one chip on every tab, and one marked `aria-disabled` keeps its count, faded to `--ar-disabled-opacity`, with no hover.",
+    "related": ["ds.components", "ds.control-size", "view.link-chips"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-30",
+        "ref": "adr/0006#amended-2026-11-30-pan-and-zoom-chips-a-checkbox-and-a-fade",
+        "why": "The accent fill swallowed the first link kind's colour, so a chip couldn't act as a legend."
+      }
+    ]
+  },
+  {
+    "id": "ds.link-contrast",
+    "statement": "The link kinds' colours, chart slots 1 to 4, are checked at 3:1 on the surface, on sunk and on the background in each mode, in the contrast warnings `build` and `check` give, the theme dialog, a unit test over the default and three derived themes, and the smoke test.",
+    "related": ["ds.chart-slots", "ds.tests", "ds.chip"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-30",
+        "ref": "adr/0006#amended-2026-11-30-pan-and-zoom-chips-a-checkbox-and-a-fade",
+        "why": "A swatch on a chip and a line on the plot are graphics, which WCAG AA asks to reach 3:1 on whatever they sit on."
+      }
+    ]
+  },
+  {
+    "id": "ds.check",
+    "statement": "`AR.Check` is a checkbox with its label, the whole row clickable, in the accent colour, with `disabled` and `title` on the row so its tooltip shows while it's disabled.",
+    "related": ["ds.components", "view.common-keys"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-30",
+        "ref": "adr/0006#amended-2026-11-30-pan-and-zoom-chips-a-checkbox-and-a-fade",
+        "why": "The keys too common to draw each need a box of their own."
+      }
+    ]
+  },
+  {
+    "id": "ds.faded",
+    "statement": "What isn't part of a selection fades to `--ar-faded`, on the Timeline and the Hive, and on the Map from its own pass.",
+    "related": ["ds.tokens", "view.hive-selection", "view.timeline-cells"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-30",
+        "ref": "adr/0006#amended-2026-11-30-pan-and-zoom-chips-a-checkbox-and-a-fade",
+        "why": "One fade for a selection on every tab."
+      }
+    ]
   }
 ]

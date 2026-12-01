@@ -1,6 +1,6 @@
 # ADR 0006: Design system
 
-- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#19); amended 2026-11-29 (#29); amended 2026-11-29 (#37); amended 2026-11-30 (#42); amended 2026-11-30 (#45); amended 2026-11-30 (proposed)
+- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#19); amended 2026-11-29 (#29); amended 2026-11-29 (#37); amended 2026-11-30 (#42); amended 2026-11-30 (#45); amended 2026-11-30 (#48); amended 2026-11-30 (proposed)
 - **Date:** 2026-11-28
 - **From:** isoloop's [ADR 0026](https://github.com/isoloop/isoloop/blob/main/docs/adr/0026-rules-registry.md) (amended 2026-11-28: design system), grilled before any view was built.
 
@@ -138,7 +138,7 @@ Rules: `ds.range-slider`
 
 ### Amended 2026-11-30: one control size and a pager
 
-Proposed 2026-11-30, waiting for review. Added for the Agenda's pages ([ADR 0008](0008-the-page.md), amended 2026-11-30), built in #47.
+Accepted 2026-11-30 (#48). Added for the Agenda's pages ([ADR 0008](0008-the-page.md), amended 2026-11-30), built in #47.
 
 - **One control size.** A toolbar's controls are one height: Button, Chip, Tabs, the Pager's steps and its page size select. Tabs take the size the top bar's colour mode selector had: a `--ar-space-1` inset and items of `--ar-text-s` with `--ar-space-1` by `--ar-space-4` padding, which matches a Button's height. Before, Tabs were 49 pixels tall outside the top bar and a Button about 30. The tab bar, Tabs' `line` variant, keeps its own size. The smoke test checks that every tab's toolbar controls match the top bar's.
 - **`AR.Pager`** steps through pages: a ‹ and a › icon Button around the page's label, a step disabled at its end, with optional keys named in its tooltips and `aria-keyshortcuts`. Its `pages` option lists numbered page buttons at its start, as a segmented group like Tabs with the current page marked `aria-current="page"`; with a single page it drops the numbers and the steps. Its `sizes` option adds a native select of page sizes, boxed like a Button, with a unit such as "per page" beside it except below 760 pixels.
@@ -149,11 +149,26 @@ Rules: `ds.control-size`, `ds.pager`
 
 ### Amended 2026-11-30: what the smoke test covers
 
-Proposed 2026-11-30, waiting for review. Set with the page's supported widths ([ADR 0008](0008-the-page.md), amended 2026-11-30). This changes decision 9.
+Accepted 2026-11-30 (#48). Set with the page's supported widths ([ADR 0008](0008-the-page.md), amended 2026-11-30). This changes decision 9.
 
 The smoke test runs every view and the specimen at 1280, 1024 and 400 pixels in both themes, in place of 2 widths. It also runs on a large repo generated when the test runs, at 1280 and 400 pixels in one theme. Contrast, the literal ban and the unit tests are unchanged, and there are still no pixel snapshots.
 
 Rules: `ds.tests`
+
+### Amended 2026-11-30: pan and zoom, chips, a checkbox and a fade
+
+Proposed 2026-11-30, waiting for review. Added for the Hive's round ([ADR 0008](0008-the-page.md), amended 2026-11-30), built in #50.
+
+- **`AR.zoom`** is one pan and zoom controller for a chart whose marks sit in one SVG group. The view is a scale and an offset, and only that group's transform changes; the chart keeps its marks' size with non-scaling strokes and its own drawing step. It takes the wheel, a drag and a pinch, keeps the view while the page is open, and attaches to each newly drawn SVG. `AR.zoomKey` and `AR.zoomPress` turn the keys `+ − 0` and the buttons into steps. Its arithmetic, `AR.zoomAround`, `AR.zoomLimits` and `AR.panTo`, is pure and tested on its own.
+- **`AR.ZoomControls`** is the group of four icon Buttons, Zoom in, Zoom out, Fit all and Centre on rule, floating in a chart's top-left corner at `--ar-zoom-inset`. Centre on rule is hidden until a rule is selected. Tokens: `--ar-zoom-drag` (how far a press moves before it pans) and `--ar-zoom-keep` (how near an edge a rule may come before the chart pans to it) replace the Map's `--ar-map-drag` and `--ar-map-keep`.
+- **The chip looks like a toggle's item:** sunk when off; raised on the surface in the text colour, with a border and the toggle's shadow, when on. The accent fill is gone, since it swallowed the first link kind's colour. It's one chip on every tab. A chip marked `aria-disabled` keeps its place and its count, faded to `--ar-disabled-opacity`, with no hover.
+- **Link-kind colours at 3:1.** The link kinds use chart slots 1 to 4. Each is checked at 3:1 on the surface (a chip on), on sunk (a chip off) and on the background (the plot), in each mode. The pairs are part of the contrast warnings `build` and `check` give and the theme dialog shows. A unit test checks them for the default theme and three derived ones, and the smoke test measures them on the page.
+- **`AR.Check`** is a checkbox with its label, the whole row clickable, in the accent colour. Its `disabled` and `title` sit on the row, so its tooltip shows while it's disabled.
+- **`--ar-faded`** is the opacity of what isn't part of a selection, on the Timeline and the Hive. The Map moves to it in its own pass.
+- **Hive tokens:** `--ar-hive-min-gap`, the gap between dots at which an axis reads well, which sets how far the Hive zooms in; and `--ar-hive-ring-min`, the smallest radius of a dot drawn as an outline.
+- **Keys too common to draw ship their rules.** The build lists each key over the link cap with the ids of the rules that share it, so the page can judge the cap on the rules in view. On the 2,000-rule repo the page grows by 5.8 KB (0.15%), on isoloop's by 4.0 KB.
+
+Rules: `ds.zoom`, `ds.chip`, `ds.link-contrast`, `ds.check`, `ds.faded`, `view.common-keys`
 
 ### Alternatives considered for themes
 
