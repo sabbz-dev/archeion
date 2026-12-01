@@ -75,7 +75,7 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.ship-due` | `archeion check` fails when a `decided` or `proposed` rule's `target` is at or below the version the repo's packages are at. Previews never trigger it. |  | decided | target `0.1.0` |
 | `cmd.readme` | `archeion build` writes `rules/README.md`, which is committed: per concept, a table of rules, then each rule's history. |  | decided | target `0.1.0` |
 | `cmd.page` | `archeion build` writes one self-contained page with the registry inlined to `web/index.html` in the Archeion folder, which is gitignored; `archeion serve` serves the same page. |  | decided | target `0.1.0` |
-| `cmd.config` | `archeion.json` holds what's particular to a repo: the title, the ADR folder, the ADR number from which `Rules:` lines are required, the other source folders refs can open, the GitHub owner and repo for links, and the link cap. |  | decided | target `0.1.0` |
+| `cmd.config` | `archeion.json` holds what's particular to a repo: the project's name, the page's look (`theme`) and whether it shows Archeion's mark (`mark`), the ADR folder, the ADR number from which `Rules:` lines are required, the other source folders refs can open, the GitHub owner and repo for links, and the link cap. |  | decided | target `0.1.0` |
 | `cmd.sources-valid` | A `sources` kind must be kebab-case and not `adr`, with a folder path as its value, or every command stops with an error; `archeion check` fails on a missing source folder or on two files in one folder that resolve to one name. |  | decided | target `0.1.0` |
 | `cmd.pair` | `archeion check` also pairs ADR changes with registry changes since a base commit; there's no separate command. |  | decided | target `0.1.0` |
 | `cmd.pair-base` | The pairing's base is `state.commit` in `state.json`: the commit as of which the registry matches the ADRs. |  | decided | target `0.1.0` |
@@ -91,6 +91,7 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.pair-record` | `archeion check --record` writes the current `HEAD` and its commit date to `state.json` after every check passes. |  | decided | target `0.1.0` |
 | `cmd.pair-no-state` | When `state.json` has no commit, outside a git repository, or before the first commit, `archeion check` skips the pairing with a notice and runs the rest. |  | decided | target `0.1.0` |
 | `cmd.theme-contrast` | `archeion build` and `archeion check` warn, and never fail, when a theme's text, muted text, accent text, status colours or chart slots fall below WCAG AA against its background or surface in a mode it supports. |  | decided | target `0.1.0` |
+| `cmd.page-name` | The page, its `<title>` and the rules README are called "<project> Archeion", from `archeion.json`'s `project`, or "Archeion" when no project is set; `build` and `check` reject a config that still has `title`. |  | decided | target `0.1.0` |
 
 ### `cmd.skill`
 
@@ -380,7 +381,7 @@ History:
 
 - **Code:** `src/config.ts`
 - **Related:** `view.modules`
-- **Why:** The theme moved to its own file, `theme.json`.
+- **Why:** The look is picked by name and the mark can be hidden (questions 39 and 48).
 
 History:
 
@@ -390,6 +391,8 @@ History:
 - 2026-11-29 · amended · [ADR 0004 · Amended 2026-11-29: source documents](../../docs/adr/0004-checks-and-generated-files.md#amended-2026-11-29-source-documents) · Where a repo keeps its RFCs and plans is particular to it. Before: `archeion.json` holds what's particular to a repo: the title, the ADR folder, the ADR number from which `Rules:` lines are required, the GitHub owner and repo for links, the theme and the link cap.
 - 2026-11-29 · built · [#18](https://github.com/sabbz-dev/archeion/issues/18) · The config takes sources from this PR.
 - 2026-11-29 · amended · [ADR 0006 · Amended 2026-11-29: themes and brand tokens](../../docs/adr/0006-design-system.md#amended-2026-11-29-themes-and-brand-tokens) · The theme moved to its own file, `theme.json`. Before: `archeion.json` holds what's particular to a repo: the title, the ADR folder, the ADR number from which `Rules:` lines are required, the other source folders refs can open, the GitHub owner and repo for links, the theme and the link cap.
+- 2026-11-30 · amended · [ADR 0004 · Amended 2026-11-30: the project's name, not a title](../../docs/adr/0004-checks-and-generated-files.md#amended-2026-11-30-the-projects-name-not-a-title) · A free-form title let every repo name the page its own way; the project's name gives "<project> Archeion" everywhere. Before: `archeion.json` holds what's particular to a repo: the title, the ADR folder, the ADR number from which `Rules:` lines are required, the other source folders refs can open, the GitHub owner and repo for links, and the link cap.
+- 2026-12-01 · amended · [ADR 0006 · Amended 2026-12-01: hit areas, data-tip, and two built-in looks](../../docs/adr/0006-design-system.md#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks) · The look is picked by name and the mark can be hidden (questions 39 and 48). Before: `archeion.json` holds what's particular to a repo: the project's name, the ADR folder, the ADR number from which `Rules:` lines are required, the other source folders refs can open, the GitHub owner and repo for links, and the link cap.
 
 ### `cmd.sources-valid`
 
@@ -543,6 +546,16 @@ History:
 History:
 
 - 2026-11-29 · decided · [ADR 0006 · Amended 2026-11-29: themes and brand tokens](../../docs/adr/0006-design-system.md#amended-2026-11-29-themes-and-brand-tokens) · A repo's own colours aren't tested unless the tool tests them, and a warning leaves the choice with the repo.
+
+### `cmd.page-name`
+
+- **Code:** `src/config.ts`, `src/build.ts`
+- **Related:** `cmd.config`, `view.top-bar`
+- **Why:** Every repo's page carries the product's name the same way, and an old `title` fails loudly instead of being ignored.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0004 · Amended 2026-11-30: the project's name, not a title](../../docs/adr/0004-checks-and-generated-files.md#amended-2026-11-30-the-projects-name-not-a-title) · Every repo's page carries the product's name the same way, and an old `title` fails loudly instead of being ignored.
 
 ## Format
 
@@ -845,42 +858,80 @@ The tabs of the page and the links between rules. Prefix `view`.
 | --- | --- | --- | --- | --- |
 | `view.tabs` | The rules page has six tabs, routed by the URL's hash: Board, Agenda, Hive, Keywords, Timeline and Sources. | `6 tabs` | superseded |  |
 | `view.modules` | Each tab is its own module next to a shell that holds the top bar, the filter drawer and the rule panel, and the build inlines them all into one page. |  | decided | target `0.1.0` |
-| `view.hive` | The Hive tab draws one axis per concept and a dot per rule, ordered by first event date and coloured by status, with links that cross concepts as curves between axes, drawn to fit its column without scrolling the page. |  | decided | target `0.1.0` |
+| `view.hive` | The Hive tab draws one axis per concept and a dot per rule, ordered by first event date and coloured by status, with links that cross concepts as curves between axes; it opens fitted and centred in its column, and pans and zooms. |  | decided | target `0.1.0` |
 | `view.keywords` | The Keywords tab holds the keyword glossary, each keyword with its definition and its rules by concept, and the keyword map, which joins keywords that tag the same rules. |  | superseded |  |
 | `view.timeline` | The Timeline tab is a table, one row per concept and one column per day sharing the column's width with release days marked, in two modes: Events, each mark coloured by one of five event families, and Churn, a 5-step heat ramp of `amended`, `clarified` and `corrected` events. |  | decided | target `0.1.0` |
 | `view.sources` | The Sources tab shows which ADRs feed which concepts, a treemap of the `code` paths rules cite, and a Health list of where the registry is weak. |  | superseded |  |
-| `view.as-of` | As of sits in the top bar and every tab follows it: a slider rebuilds each rule as it stood on a chosen day, and a diff lists what changed between two points. |  | decided | target `0.1.0` |
+| `view.sources-near-keywords` | On Sources, the keywords listed near a keyword are plain link-style buttons, the keyword and its count, with no ring or dot. |  | decided | target `0.1.0` |
+| `view.as-of` | As of is one slider with two handles, a start and an end, and every tab follows the range; by default it runs from the earliest event to the latest and hides nothing. |  | decided | target `0.1.0` |
 | `view.as-of-limits` | "As of" places a whole day at once, since events have no time; earlier wording comes from `prev`, which is free text; only the statement and the status have a history. |  | decided | target `0.1.0` |
 | `view.links` | Links between rules are derived when the page is built, in four kinds: `related` and `supersededBy`, the same ADR section, a shared symbol, and a shared `code` path. | `4 kinds` | decided | target `0.1.0` |
-| `view.link-cap` | A key shared by more than 12 rules makes no links; the page lists it instead. | `12 rules` | decided | target `0.1.0` |
+| `view.link-cap` | A key shared by more than 12 rules makes no links when the page is built; the Hive judges the cap again on the rules in view, draws a key that is under it there, lists the keys still over it with what drawing each would cost, and draws a listed key on request. | `12 rules` | decided | target `0.1.0` |
 | `view.link-weight` | A link from a key shared by n rules weighs 1/(n−1), so a narrow key counts more than a broad one. | `1/(n−1)` | decided | target `0.1.0` |
 | `view.page-stays` | The page stays one self-contained HTML file with the registry inlined, with no UI framework or chart library and colours and sizes only from tokens; the build-time model and `rules.json` don't change. |  | decided | target `0.1.0` |
 | `view.five-tabs` | The page has five tabs, routed by the URL's hash: Board, Agenda, Hive, Map and Timeline, and one tab fills the main column at a time. |  | superseded |  |
-| `view.top-bar` | The top bar has two rows: the title, search and the theme controls, then the tabs with As of at the right; search is always visible, and at phone width the filters open from a button there. |  | decided | target `0.1.0` |
-| `view.drawer` | Filters sit in a drawer on the left that minimises to a rail showing how many filters are active: one per chosen concept, one for a keyword, and one when the status set isn't the default. |  | decided | target `0.1.0` |
+| `view.top-bar` | The top bar has two rows: Archeion's mark and the page's name, "<project> Archeion" with both words bold and "Archeion" muted, the search, centred in a three-column grid, and the theme controls, then the tabs with As of at the right; search is always visible, at phone width the name has a line of its own, and the filters open from a button there. |  | decided | target `0.1.0` |
+| `view.mark` | Archeion's mark sits before the page's name at every width, its brackets in the text colour and its tablets in the accent, linking to Archeion's repository in a new tab as "Built with Archeion"; `"mark": false` in `archeion.json` hides it. |  | decided | target `0.1.0` |
+| `view.drawer` | Filters sit in a drawer on the left that minimises to a rail showing how many filter items are active: the total of the drawer's section badges, each status turned on, each concept chosen, a keyword and a Health check. |  | decided | target `0.1.0` |
 | `view.status-filter` | The default status set is active, decided and proposed, and a hidden status is filtered out rather than shown dimmed. |  | decided | target `0.1.0` |
 | `view.keywords-facet` | Keywords are a facet in the filter drawer, with their definitions and a find box, listing only keywords that tag a visible rule; choosing one narrows every tab. |  | decided | target `0.1.0` |
 | `view.panel` | Choosing a rule on any tab opens it in one panel on the right, beside the main column on a wide screen and over the page below 1180 pixels; Escape closes it, and every rule has a link of its own. |  | decided | target `0.1.0` |
-| `view.panel-sections` | The rule panel shows, in order: History (each event with its why and source, and the wording before each amendment), Related, Connected (by link kind, at most 24 per kind), Keywords and Sources. |  | decided | target `0.1.0` |
+| `view.panel-sections` | The rule panel shows the rule's facts in a card of their own, then, in order: History (each event with the Timeline's mark for its type, its why and source, and the wording before each amendment, then "Show in timeline"), Related, Connected (by link kind, at most 24 per kind), Keywords and Sources. |  | decided | target `0.1.0` |
 | `view.panel-sources` | The rule panel's Sources section lists the ADR sections the rule was decided in, its `code` paths, and the health checks that name it, or "no warnings". |  | decided | target `0.1.0` |
-| `view.board` | The Board shows concepts as collapsible columns, remembered where the browser allows, and rules as cards, each card with its status, its values as code and a "changed since" mark. |  | decided | target `0.1.0` |
+| `view.board` | The Board shows concepts as collapsible columns, every one collapsed at first and the open ones remembered where the browser allows, laid out as masonry in columns at least 22rem wide; rules are cards, each with its status, its values as code and a "changed since" mark. |  | decided | target `0.1.0` |
 | `view.status-shapes` | Status shows by shape as well as colour: a solid dot for active, a ring for decided, a dashed ring for proposed, a struck mark for rejected or withdrawn, and a square for superseded. |  | decided | target `0.1.0` |
-| `view.agenda` | The Agenda lists events newest first, grouped by day or by the first release dated on or after them, 200 to a page, and stops at the As of date when it's in the past. |  | decided | target `0.1.0` |
-| `view.map` | The Map draws every rule as a point and each concept as a region placed near the concepts it links to most, with its most connected rules at its centre, laid out once from every rule so filters never move a point; it pans, zooms, goes to a region by name, and arrow keys move to the nearest rule. |  | decided | target `0.1.0` |
+| `view.agenda` | The Agenda lists the events in the range newest first, grouped by day or by the first release dated on or after them, in a list that fills its column; grouped by release it lists only the releases in the range, and a release that straddles the start shows only its events in the range, marked "partly in range"; a row marks its event type with the Timeline's mark. |  | decided | target `0.1.0` |
+| `view.agenda-groups` | Each Agenda day or release is an accordion with the Board's header (the chevron, the title, its events counted by type with the Timeline's marks and a count badge), all collapsed at first and remembered for each grouping when the browser allows; "Expand all" opens the groups on the page shown and "Collapse all" closes every group. |  | decided | target `0.1.0` |
+| `view.agenda-pages` | By day an Agenda page is one calendar month with events, so at most 31 days; by release it holds at most 31 releases and is labelled by their span, its number in the tooltip. The newest page shows first and stays while it exists, and a pager in the column's heading steps to older pages with ‹ and newer ones with ›. |  | decided | target `0.1.0` |
+| `view.agenda-keys` | `,` steps the Agenda to its older page and `.` to its newer one, and `j` and `k` step through the rules of the events shown, the current page of each open group, without opening a group or changing a page. |  | decided | target `0.1.0` |
+| `view.agenda-group-pages` | An open Agenda group with more than 10 events shows them a page at a time, with a pager under them: numbered pages, always in 9 slots of one width (5 below 760 pixels) so the pager never changes width, then the page size, the span such as "1–25 of 844", and ‹ and ›; a group with one page has no numbers and no steps, and a group's page is kept in memory only. |  | decided | target `0.1.0` |
+| `view.agenda-page-size` | The Agenda's page size is 10, 25, 50 or 100 events, 25 by default, one for the whole Agenda and remembered when the browser allows; changing it takes each group to the page that holds the first event it was showing. |  | decided | target `0.1.0` |
+| `view.map` | The Map draws every rule as a point and each concept as a region placed near the concepts it links to most, with its most connected rules at its centre, laid out once from every rule so filters never move a point; it draws each link in its kind's colour, pans and zooms with the controls the Hive shares, fits every point at every width, goes to a region by name, arrow keys move to the nearest rule, a click on a point opens its rule, and a selection fades the rest to `--ar-faded`. |  | decided | target `0.1.0` |
 | `view.link-defaults` | The Hive starts with `related`, same-ADR-section and shared-symbol links on and shared-`code` links off, remembered under a new key; the Map starts with `related` and same-ADR-section links on; the reader turns each kind on and off. |  | decided | target `0.1.0` |
-| `view.as-of-steps` | The As of slider steps over the days that have events; `[` and `]` step it, and "Back to today" shows whenever it isn't today. |  | decided | target `0.1.0` |
-| `view.keys` | Keys: `1` to `6` choose a tab, `/` searches, `j` and `k` step through rules, `f` opens or minimises the drawer, `t` switches a chart to its table, Escape closes the panel and `?` lists every key. |  | decided | target `0.1.0` |
+| `view.as-of-steps` | The As of slider steps over the days that have events; `[` and `]` step it, and "Back to today" shows whenever it isn't today. |  | superseded |  |
+| `view.keys` | Keys: `1` to `6` choose a tab, `/` searches, `j` and `k` step through rules, `f` opens or minimises the drawer, `t` switches a chart to its table, Escape closes the panel and `?` lists every key; a tab names its key in its tooltip and `aria-keyshortcuts`, with no hint drawn beside its label. |  | decided | target `0.1.0` |
 | `view.chart-tables` | Every chart, Hive, Map and Timeline, has a keyboard path and a table that shows the same data. |  | decided | target `0.1.0` |
 | `view.breakpoints` | Below 1180 pixels the rule panel covers the page, and below 760 pixels the drawer opens over the page behind a scrim. |  | decided | target `0.1.0` |
-| `view.scale` | The page stays responsive at 2,000 rules, and its colours meet WCAG AA in every theme and mode Archeion ships. |  | decided | target `0.1.0` |
-| `view.theme-dialog` | The page has a read-only theme dialog, opened from the top bar, that lists each brand token with its value and source, the dark colours as derived or set, the names of token overrides, and the contrast results in each mode. |  | decided | target `0.1.0` |
-| `view.six-tabs` | The page has six tabs, routed by the URL's hash: Board, Agenda, Hive, Map, Timeline and Sources, and one tab fills the main column at a time. | `6 tabs` | decided | target `0.1.0` |
+| `view.scale` | The page stays responsive at 2,000 rules; its colours meet WCAG AA in every theme and mode Archeion ships, and its layout reflows down to 400 pixels, a 1280-pixel screen at 320% zoom. |  | decided | target `0.1.0` |
+| `view.widths` | The page has three tiers of width: from 1180 pixels, the designed layout, polished; from 760 to 1180, fully usable with nothing hidden; below 760, down to a floor of 400 pixels, it reads and works, with no sideways scroll and every function reachable, while toolbars may wrap and a graph may fall back to its table. |  | decided | target `0.1.0` |
+| `view.scale-repo` | The smoke test also runs, at 1280 and 400 pixels in one colour mode, on a large repo that `pnpm fixture:large <dir>` generates when it runs: about 2,000 rules, at least 33 releases, one release with about 900 events, and at least 3 months, one with an event on every day; the demo fixture stays small and written by hand. |  | decided | target `0.1.0` |
+| `view.theme-dialog` | The page has a read-only theme dialog, opened from the top bar, that names the look in use (Archeion, Neutral or Custom) and lists each brand token with its value and source (`archeion`, `neutral`, `theme.json` or `derived`), the dark colours, the names of token overrides, and the contrast results in each mode. |  | decided | target `0.1.0` |
+| `view.six-tabs` | The page has six tabs, routed by the URL's hash, in groups by what they show: Board │ Agenda, Timeline │ Hive, Map │ Sources; one tab fills the main column at a time. | `6 tabs` | decided | target `0.1.0` |
 | `view.sources-tab` | The Sources tab holds the views of the whole registry, switched in its heading: Keywords, the keyword map; ADRs, a Sankey of the rules each ADR gives each concept; and Code, a treemap of the cited paths; each with a table in place of the old keyword Glossary and "Most cited" table. |  | decided | target `0.1.0` |
 | `view.health-filter` | Health is a section of the filter drawer that lists each health check with its count; a check that names rules filters every tab to them, one check at a time, and a check that names ADR files or concepts opens a list. |  | decided | target `0.1.0` |
-| `view.as-of-changes` | With As of in the past, the As of control shows how many rules changed since that day and opens, also with `c`, a list grouped as Added since, Ended since, Status changed and Wording changed, which ignores the status filter. |  | decided | target `0.1.0` |
+| `view.as-of-changes` | With As of in the past, the As of control shows how many rules changed since that day and opens, also with `c`, a list grouped as Added since, Ended since, Status changed and Wording changed, which ignores the status filter. |  | superseded |  |
 | `view.search` | Search matches the statement, id, knob, `code`, errors, aliases, symbols, event refs and whys, and keyword labels, and every word must match. |  | decided | target `0.1.0` |
-| `view.changed-since` | "Changed since" marks a rule whose status or statement differs from today. |  | decided | target `0.1.0` |
-| `view.timeline-cells` | A Timeline cell shows at most 3 rows of marks and a 4th row "+n" for the rest; each mark opens its own rule, and a selected rule's marks stay at full strength while the others fade. |  | decided | target `0.1.0` |
+| `view.changed-since` | The "changed in the range" badge on a Board card and the ring around a Hive dot flag a rule that differs between the As of range's start and its end, by the same net-difference test as What changed; at the default range there's no mark. |  | decided | target `0.1.0` |
+| `view.timeline-cells` | A Timeline cell shows at most 3 rows of marks and a 4th row "+n" for the rest, its marks `--ar-timeline-mark-gap` apart both ways; each mark opens its own rule, and a selected rule's marks stay at full strength while the others fade. |  | decided | target `0.1.0` |
+| `view.timeline-marks` | A Timeline mark is a 14-pixel square (`--ar-timeline-mark`) holding a 12-pixel event icon (`--ar-timeline-icon`); icons elsewhere keep `--ar-marker`. |  | decided | target `0.1.0` |
+| `view.timeline-rows` | Each Timeline row is boxed: a divider runs under its name in the pinned label column as well as under its lanes, the first row has one above it too, and the row under the pointer is lit across, name and lanes. |  | decided | target `0.1.0` |
+| `view.board-headers` | A Board concept's header shows its shown rules by status, each status's mark and count for the statuses present, then its total as a count badge, with a chevron that points right when closed and down when open. |  | decided | target `0.1.0` |
+| `view.drawer-sections` | The drawer's sections are accordions with the Board's header and a badge of each section's active filters, hidden at 0; Status and Concepts start open, Keywords and Health closed, and each section's state is remembered where the browser allows. |  | decided | target `0.1.0` |
+| `view.facet-counts` | A concept's count in the drawer is the number of rules choosing it would show, given every other filter, the search and the As of range, and a status's count is the same given the other filters; a concept no rule would match stays listed, faded. |  | decided | target `0.1.0` |
+| `view.show-in-timeline` | "Show in timeline", under the last event in the rule panel, opens the Timeline grid in Events mode with the rule selected and the panel kept on it; it keeps the As of range when the rule has an event in it, and otherwise widens the range just enough to take in the rule's events, to whole buckets, never back to the default; it scrolls every event into view, or the most recent when they don't fit. |  | decided | target `0.1.0` |
+| `view.timeline-band` | While a rule is selected on the Timeline, its concept's row carries a faint band of the accent, and the row's day dividers take the same tint so they keep their contrast. |  | decided | target `0.1.0` |
+| `view.no-page-scroll` | The shell fills the window and only its panes scroll; each pane is the containing block of anything placed absolutely inside it, and the smoke test checks that the page itself never scrolls. |  | decided | target `0.1.0` |
+| `view.tab-strip` | The tabs have no side padding and a gap between them, on a strip with square corners so the selected tab's underline isn't clipped; on a phone they sit on a rule of their own. |  | decided | target `0.1.0` |
+| `view.tab-groups` | The tabs come in groups, Board │ Agenda, Timeline │ Hive, Map │ Sources, with a divider before each group after the first and no group labels; the keys follow the order, Board 1, Agenda 2, Timeline 3, Hive 4, Map 5, Sources 6, and a tab's URL is still its name. |  | decided | target `0.1.0` |
+| `view.as-of-row` | The As of row ends with the slider, its width from the window alone, and its readout right-aligned against it: "All time" at the default, otherwise the two dates, each "v0.1.0 · 23 Nov" on a release day, "Week of 16 Nov 2026" or "Nov 2026" on a whole bucket's edge, or "17 Nov 2026"; Reset and "N changed" sit to their left. Over 1180 pixels the readout gives way to the tabs, cut short with its full text in a tooltip; at 1180 pixels and below the range has a line of its own under the tabs; on a phone the slider (a fixed width) and the readout share that line, with Reset and "N changed" below and touch targets of at least 24 pixels. |  | decided | target `0.1.0` |
+| `view.as-of-range` | The As of track is in buckets that follow the data's span, days up to 92 days, weeks from Monday up to two years and months beyond, each inclusive; the handles may meet but not cross, a press on the track moves the nearer handle, a handle released within half a bucket of a release tick snaps to the release's date, the other handle fades while one is dragged, and a faint histogram under the track shows the events per bucket. |  | decided | target `0.1.0` |
+| `view.as-of-keys` | Each As of handle is a slider of its own, named by its `aria-valuetext` such as "Start, 17 Nov 2026"; the arrow keys move it one bucket, Shift with an arrow to the next release tick, Home and End to the earliest and the latest date, and `[` and `]` step the end handle one bucket; the start handle has no shortcut. |  | decided | target `0.1.0` |
+| `view.range-url` | The range lives in the URL as `?from=YYYY-MM-DD&to=YYYY-MM-DD`, each left out at its default, not in the browser's storage; a dated `to` stays fixed, and without one the end is the latest event. |  | decided | target `0.1.0` |
+| `view.range-scope` | The range hides rules as a filter does: the Board, Hive, Map and Sources show the rules as they stood at the end date with at least one event in the range, links join only rules both shown, and the drawer's shown count, the column summaries and the facet counts follow it, but it isn't counted in the filter badges or on the rail, and "Clear every filter" leaves it alone. |  | decided | target `0.1.0` |
+| `view.range-summaries` | A column's summary names the range when it isn't the default, such as "38 rules with events 17–23 Nov · 12 concepts", and a range with no events shows each tab's empty state, "Nothing happened between 17 and 18 Nov", with a Reset link. |  | decided | target `0.1.0` |
+| `view.range-changes` | "N changed" and its list are the net difference between the state at the start of the range and at its end, grouped as "New in the range", "Ended in the range", "Status changed" and "Wording changed"; a rule changed and changed back doesn't count, the count is hidden at the default range, and with only the end moved the start is the state at the end of the first day. |  | decided | target `0.1.0` |
+| `view.range-panel` | The rule panel's History shows every event and fades those outside the range, and a rule with no event in the range still opens, from search, `/` or a link, with "No events in …" and "As it stood on …" as one quiet line. |  | decided | target `0.1.0` |
+| `view.range-search` | Search lists the rules in the range first, then, under the column heading, "N more outside the range", faded, at most 24 ids and then "+n", including rules that didn't exist yet at the end. |  | decided | target `0.1.0` |
+| `view.timeline-range` | The Timeline's grid spans exactly the range and ends at the last event day, not the calendar date; its presets set both handles, the last 14 or 7 days with events, from the release before vX to the release after it, or all of it, the preset that matches the range shows as selected, and a range dragged by hand selects none. |  | decided | target `0.1.0` |
+| `view.zoom` | The Hive and the Map share one pan and zoom: Zoom in, Zoom out, Fit all and Centre on rule float in the plot's top-left corner (the open panel may cover them at 400 pixels); the wheel, a drag and a pinch work, `+ − 0` zoom anywhere on the tab, Centre on rule shows only while a rule on the plot is selected, a selection or the keyboard cursor pans only when its dot nears an edge, and the view lasts while the page is open, outside the URL, fitting again when the Hive's axes change. |  | decided | target `0.1.0` |
+| `view.hive-marks` | As the Hive zooms its lines don't thicken and its labels sit past their axis's end; a dot takes the room its slot gives it, 42% of the slot on screen, between its smallest size and a cap that rises from its full size at the fit to `--ar-zoom-mark-max` (3) times it zoomed far in (`AR.markGrow`); a dot drawn as an outline never shrinks below `--ar-hive-ring-min` and keeps its ring's width; it stays SVG, and pans and zooms at 60 frames a second on 2,000 rules. |  | decided | target `0.1.0` |
+| `view.link-chips` | A Hive link kind's chip counts its links across concepts in view, ticked keys included, whether it's on or off; a kind with none is disabled with its 0 and a tooltip counting its links inside concepts, unless its only links across concepts come from keys too common to draw, which keeps it enabled so they can be ticked; the chips are the plot's legend. |  | decided | target `0.1.0` |
+| `view.common-keys` | The build ships each key over the link cap with its rules' ids; the Hive lists the keys still over the cap among the rules in view, biggest first, each with a checkbox and its rules and links in view, leaves out a key whose rules in view sit on one axis, and draws a ticked key's pairs across concepts in its kind's colour while that kind is on, keeping the ticks in memory only. |  | decided | target `0.1.0` |
+| `view.hive-selection` | On the Hive a selected rule, its links and the rules it links to stay at full strength while every other dot, ring and axis label fades to `--ar-faded`; hovering another dot previews it and moving off returns to the selection; Escape or closing the panel clears it. |  | decided | target `0.1.0` |
+| `view.map-zoom-plan` | While a wheel or pinch zoom runs on the Map its links are left out and drawn again once it stops, rather than the Map moving to canvas; a button or key zoom keeps them drawn. |  | decided | target `0.1.0` |
+| `view.map-chips` | The Map's link chips are its legend: each has its kind's colour and counts that kind's links between the rules in view, whether it's on or off; a kind with none keeps its 0 but is disabled, with a tooltip saying there are none; and a point grows as the reader zooms in, from its zoom-1 size at the fit to at most `--ar-zoom-mark-max` (3) times it, shrinking with the map when zoomed out. |  | decided | target `0.1.0` |
+| `view.tooltips` | The charts' data marks (the Timeline's marks and "+n" rows, the Hive's dots and shortened axis names, the Map's points, Sources' keywords, flows, nodes and files) show the shared tooltip, not a native `title`: beside the pointer on hover, under the mark on keyboard focus or the keyboard cursor, inside the window; a keyboard tooltip takes the first Escape, a pointer's goes and lets the Escape through; it goes when the tab changes or a rule is selected. |  | decided | target `0.1.0` |
+| `view.mark-targets` | Each Hive dot, Map point and Sources keyword dot answers a pointer within 12 pixels of its centre, a 24-pixel target, however small it's drawn: hover, trace, tooltip and click go to the nearest dot, the pointer shows as a hand, and a dot reached from beside it carries the hover look of one pointed at (`data-hit-hover`). |  | decided | target `0.1.0` |
 
 ### `view.tabs`
 
@@ -911,7 +962,7 @@ History:
 
 - **Code:** `src/board/views/hive.js`
 - **Related:** `view.links`, `view.tabs`
-- **Why:** How the plot fits its column, settled while building it.
+- **Why:** The maintainer asked for controls to zoom and centre it; with 2,000 rules an axis is too crowded to read at one size.
 
 History:
 
@@ -919,6 +970,7 @@ History:
 - 2026-11-28 · built · [isoloop/isoloop#511](https://github.com/isoloop/isoloop/issues/511) · The Hive tab is on the board, built on the design system and the model's links.
 - 2026-11-29 · amended · [ADR 0008 · 8. Hive](../../docs/adr/0008-the-page.md#8-hive) · Links inside one concept are left out, since they lie along one axis. Before: The Hive tab draws one axis per concept and a dot per rule, ordered by first event date and coloured by status, with links as curves between axes.
 - 2026-11-29 · clarified · [ADR 0008 · Clarified 2026-11-29: Hive, as built](../../docs/adr/0008-the-page.md#clarified-2026-11-29-hive-as-built) · How the plot fits its column, settled while building it. Before: The Hive tab draws one axis per concept and a dot per rule, ordered by first event date and coloured by status, with links that cross concepts as curves between axes.
+- 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: the Hive's controls, links and selection](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-hives-controls-links-and-selection) · The maintainer asked for controls to zoom and centre it; with 2,000 rules an axis is too crowded to read at one size. Before: The Hive tab draws one axis per concept and a dot per rule, ordered by first event date and coloured by status, with links that cross concepts as curves between axes, drawn to fit its column without scrolling the page.
 
 ### `view.keywords`
 
@@ -959,17 +1011,27 @@ History:
 - 2026-11-28 · built · [isoloop/isoloop#515](https://github.com/isoloop/isoloop/issues/515) · The Sources tab, with Code and Health, is in force from this PR.
 - 2026-11-29 · superseded · [ADR 0008 · 5. The rule panel](../../docs/adr/0008-the-page.md#5-the-rule-panel) · Sources became a section of the rule panel; the ADR-to-concept view, the code treemap and the registry-wide Health list aren't carried over.
 
+### `view.sources-near-keywords`
+
+- **Related:** `view.sources`, `ds.chip`
+- **Why:** They pick a keyword rather than switch something on and off, so they shouldn't look like chips (question 25).
+
+History:
+
+- 2026-12-01 · decided · [ADR 0008 · Amended 2026-12-01: the Map's chips and marks, and a chip that shows its state](../../docs/adr/0008-the-page.md#amended-2026-12-01-the-maps-chips-and-marks-and-a-chip-that-shows-its-state) · They pick a keyword rather than switch something on and off, so they shouldn't look like chips (question 25).
+
 ### `view.as-of`
 
 - **Code:** `src/model.ts`, `src/board/shell.js`
 - **Related:** `view.as-of-limits`
-- **Why:** A reader looking at a past day sees it on every tab, not only Board, Agenda and Hive.
+- **Why:** A reader asks what happened in a span, a week or a release, not only what held on one day.
 
 History:
 
 - 2026-11-28 · decided · [ADR 0005 · 6. As of](../../docs/adr/0005-views.md#6-as-of) · Seeing what held at a release, and what changed since, answers what a release changed in facts rather than commits.
 - 2026-11-28 · built · [isoloop/isoloop#513](https://github.com/isoloop/isoloop/issues/513) · The "as of" option and the Changes panel are built on Board, Agenda and Hive.
 - 2026-11-29 · amended · [ADR 0008 · 12. As of](../../docs/adr/0008-the-page.md#12-as-of) · A reader looking at a past day sees it on every tab, not only Board, Agenda and Hive. Before: Board, Agenda and Hive have an "as of" option that rebuilds each rule as it stood on a chosen date or release, and a diff that lists what changed between two points.
+- 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · A reader asks what happened in a span, a week or a release, not only what held on one day. Before: As of sits in the top bar and every tab follows it: a slider rebuilds each rule as it stood on a chosen day, and a diff lists what changed between two points.
 
 ### `view.as-of-limits`
 
@@ -997,12 +1059,13 @@ History:
 
 - **Code:** `src/model.ts`
 - **Related:** `view.links`
-- **Why:** Without a cap, a file such as the kernel's links almost every rule to every other.
+- **Why:** The cap stood for the whole registry, so a filter that left a key under it still hid that key's links, and a reader couldn't see a listed key's links at all.
 
 History:
 
 - 2026-11-28 · decided · [ADR 0005 · 7. Links](../../docs/adr/0005-views.md#7-links) · Without a cap, a file such as the kernel's links almost every rule to every other.
 - 2026-11-28 · built · [isoloop/isoloop#510](https://github.com/isoloop/isoloop/issues/510) · In force from the PR that built Archeion's design system, the page shell and the build-time model.
+- 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: the Hive's controls, links and selection](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-hives-controls-links-and-selection) · The cap stood for the whole registry, so a filter that left a key under it still hid that key's links, and a reader couldn't see a listed key's links at all. Before: A key shared by more than 12 rules makes no links; the page lists it instead.
 
 ### `view.link-weight`
 
@@ -1035,19 +1098,32 @@ History:
 
 ### `view.top-bar`
 
-- **Why:** Search and the time a reader is looking at belong on every tab.
+- **Why:** The name reads as the project's page in Archeion, with Archeion's mark beside it (questions 39 to 43).
 
 History:
 
 - 2026-11-29 · decided · [ADR 0008 · 3. The top bar](../../docs/adr/0008-the-page.md#3-the-top-bar) · Search and the time a reader is looking at belong on every tab.
+- 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: the top bar's name, tabs and As of row](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-top-bars-name-tabs-and-as-of-row) · The page's name is the project's name and the product's; on a phone it was squeezed away by the tools beside it. Before: The top bar has two rows: the title, search and the theme controls, then the tabs with As of at the right; search is always visible, and at phone width the filters open from a button there.
+- 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · The search sits in the middle of the first row, clear of the name and the tools, at every width but a phone's. Before: The top bar has two rows: the page's name, "<project> Archeion", search and the theme controls, then the tabs with As of at the right; search is always visible, at phone width the name has a line of its own, and the filters open from a button there.
+- 2026-12-01 · amended · [ADR 0008 · Amended 2026-12-01: bigger targets, one tooltip for controls, and Archeion's own look](../../docs/adr/0008-the-page.md#amended-2026-12-01-bigger-targets-one-tooltip-for-controls-and-archeions-own-look) · The name reads as the project's page in Archeion, with Archeion's mark beside it (questions 39 to 43). Before: The top bar has two rows: the page's name, "<project> Archeion", the search, centred in a three-column grid, and the theme controls, then the tabs with As of at the right; search is always visible, at phone width the name has a line of its own, and the filters open from a button there.
+
+### `view.mark`
+
+- **Related:** `view.top-bar`, `cmd.config`
+- **Why:** The default look carries Archeion's identity, and a repo can drop it (questions 39 to 41).
+
+History:
+
+- 2026-12-01 · decided · [ADR 0008 · Amended 2026-12-01: bigger targets, one tooltip for controls, and Archeion's own look](../../docs/adr/0008-the-page.md#amended-2026-12-01-bigger-targets-one-tooltip-for-controls-and-archeions-own-look) · The default look carries Archeion's identity, and a repo can drop it (questions 39 to 41).
 
 ### `view.drawer`
 
-- **Why:** Filters stay one click away without taking the main column's width.
+- **Why:** The rail ignored the default statuses, so it disagreed with the drawer's own badges; one count for both can't drift.
 
 History:
 
 - 2026-11-29 · decided · [ADR 0008 · 4. The filter drawer](../../docs/adr/0008-the-page.md#4-the-filter-drawer) · Filters stay one click away without taking the main column's width.
+- 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: the filter drawer](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-filter-drawer) · The rail ignored the default statuses, so it disagreed with the drawer's own badges; one count for both can't drift. Before: Filters sit in a drawer on the left that minimises to a rail showing how many filters are active: one per chosen concept, one for a keyword, and one when the status set isn't the default.
 
 ### `view.status-filter`
 
@@ -1075,11 +1151,12 @@ History:
 
 ### `view.panel-sections`
 
-- **Why:** Everything known about one rule in one place, with its story first.
+- **Why:** The facts ran into the statement and the History; the History's marks now match the Timeline's, so one event looks the same wherever it's shown.
 
 History:
 
 - 2026-11-29 · decided · [ADR 0008 · 5. The rule panel](../../docs/adr/0008-the-page.md#5-the-rule-panel) · Everything known about one rule in one place, with its story first.
+- 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: the rule panel and the Timeline](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-rule-panel-and-the-timeline) · The facts ran into the statement and the History; the History's marks now match the Timeline's, so one event looks the same wherever it's shown. Before: The rule panel shows, in order: History (each event with its why and source, and the wording before each amendment), Related, Connected (by link kind, at most 24 per kind), Keywords and Sources.
 
 ### `view.panel-sources`
 
@@ -1091,12 +1168,13 @@ History:
 
 ### `view.board`
 
-- **Why:** Collapsed columns stay so while the page is open, and across visits where the browser allows.
+- **Why:** Opened all at once the Board was a wall of cards; collapsed, a first visit shows the whole registry at a glance.
 
 History:
 
 - 2026-11-29 · decided · [ADR 0008 · 6. Board](../../docs/adr/0008-the-page.md#6-board) · The maintainer wanted the Board kept as it was, restyled.
 - 2026-11-29 · clarified · [ADR 0008 · Clarified 2026-11-29: the shell, search and the Board, as built](../../docs/adr/0008-the-page.md#clarified-2026-11-29-the-shell-search-and-the-board-as-built) · Collapsed columns stay so while the page is open, and across visits where the browser allows. Before: The Board shows concepts as collapsible columns and rules as cards, each card with its status, its values as code and a "changed since" mark.
+- 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: the Board's headers and layout](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-boards-headers-and-layout) · Opened all at once the Board was a wall of cards; collapsed, a first visit shows the whole registry at a glance. Before: The Board shows concepts as collapsible columns, remembered where the browser allows, and rules as cards, each card with its status, its values as code and a "changed since" mark.
 
 ### `view.status-shapes`
 
@@ -1108,21 +1186,70 @@ History:
 
 ### `view.agenda`
 
-- **Why:** The page size and how events fall into releases, settled while building it.
+- **Why:** Pages a reader can name replace 200 events and "Show more", in a list as wide as the Board.
 
 History:
 
 - 2026-11-29 · decided · [ADR 0008 · 7. Agenda](../../docs/adr/0008-the-page.md#7-agenda) · The Agenda idea is kept: what happened, in order.
 - 2026-11-29 · clarified · [ADR 0008 · Clarified 2026-11-29: Agenda, as built](../../docs/adr/0008-the-page.md#clarified-2026-11-29-agenda-as-built) · The page size and how events fall into releases, settled while building it. Before: The Agenda lists events newest first, grouped by day or by release, in pages, and stops at the As of date when it's in the past.
+- 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · The Agenda follows the range like every other tab, and a release cut by the start says so. Before: The Agenda lists events newest first, grouped by day or by the first release dated on or after them, 200 to a page, and stops at the As of date when it's in the past.
+- 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: the Agenda's groups, pages and pagers](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-agendas-groups-pages-and-pagers) · Pages a reader can name replace 200 events and "Show more", in a list as wide as the Board. Before: The Agenda lists the events in the range newest first, grouped by day or by the first release dated on or after them, 200 to a page; grouped by release it lists only the releases in the range, and a release that straddles the start shows only its events in the range, marked "partly in range".
+
+### `view.agenda-groups`
+
+- **Related:** `view.agenda`, `view.board-headers`
+- **Why:** A month or a release reads at a glance, and a reader opens only what they need.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the Agenda's groups, pages and pagers](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-agendas-groups-pages-and-pagers) · A month or a release reads at a glance, and a reader opens only what they need.
+
+### `view.agenda-pages`
+
+- **Related:** `view.agenda`
+- **Why:** A page a reader can name, and never more than 31 groups, however long the history.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the Agenda's groups, pages and pagers](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-agendas-groups-pages-and-pagers) · A page a reader can name, and never more than 31 groups, however long the history.
+
+### `view.agenda-keys`
+
+- **Related:** `view.keys`, `view.agenda-pages`
+- **Why:** `[` and `]` belong to As of, so the pages take the keys beside them.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the Agenda's groups, pages and pagers](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-agendas-groups-pages-and-pagers) · `[` and `]` belong to As of, so the pages take the keys beside them.
+
+### `view.agenda-group-pages`
+
+- **Related:** `view.agenda-pages`, `ds.pager`
+- **Why:** One release can hold hundreds of events; a fixed pager keeps its controls under the pointer.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the Agenda's groups, pages and pagers](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-agendas-groups-pages-and-pagers) · One release can hold hundreds of events; a fixed pager keeps its controls under the pointer.
+
+### `view.agenda-page-size`
+
+- **Related:** `view.agenda-group-pages`
+- **Why:** Readers scan or read; the size is theirs, and changing it keeps their place.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the Agenda's groups, pages and pagers](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-agendas-groups-pages-and-pagers) · Readers scan or read; the size is theirs, and changing it keeps their place.
 
 ### `view.map`
 
-- **Why:** The layout is fixed so the reader's sense of where things are survives filtering.
+- **Why:** The Map's links take their kind's colour so its chips are its legend, and its fade matches the Hive's and the Timeline's.
 
 History:
 
 - 2026-11-29 · decided · [ADR 0008 · 9. Map](../../docs/adr/0008-the-page.md#9-map) · The connections as a page of their own, taken from the Map prototype.
 - 2026-11-29 · clarified · [ADR 0008 · Clarified 2026-11-29: Map, as built](../../docs/adr/0008-the-page.md#clarified-2026-11-29-map-as-built) · The layout is fixed so the reader's sense of where things are survives filtering. Before: The Map draws every rule as a point and each concept as a region placed near the concepts it links to most, with its most connected rules at its centre; it pans, zooms, goes to a region by name, and arrow keys move to the nearest rule.
+- 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: the Hive's controls, links and selection](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-hives-controls-links-and-selection) · One pan and zoom for both graphs; a click on a point toggled its status in the filters before. Before: The Map draws every rule as a point and each concept as a region placed near the concepts it links to most, with its most connected rules at its centre, laid out once from every rule so filters never move a point; it pans, zooms, goes to a region by name, and arrow keys move to the nearest rule.
+- 2026-12-01 · amended · [ADR 0008 · Amended 2026-12-01: the Map's chips and marks, and a chip that shows its state](../../docs/adr/0008-the-page.md#amended-2026-12-01-the-maps-chips-and-marks-and-a-chip-that-shows-its-state) · The Map's links take their kind's colour so its chips are its legend, and its fade matches the Hive's and the Timeline's. Before: The Map draws every rule as a point and each concept as a region placed near the concepts it links to most, with its most connected rules at its centre, laid out once from every rule so filters never move a point; it pans and zooms with the controls the Hive shares, goes to a region by name, arrow keys move to the nearest rule, and a click on a point opens its rule.
 
 ### `view.link-defaults`
 
@@ -1135,20 +1262,23 @@ History:
 
 ### `view.as-of-steps`
 
+- **Superseded by:** `view.as-of-keys`
 - **Why:** Days without events change nothing, so stepping over them saves the reader's time.
 
 History:
 
 - 2026-11-29 · decided · [ADR 0008 · 12. As of](../../docs/adr/0008-the-page.md#12-as-of) · Days without events change nothing, so stepping over them saves the reader's time.
+- 2026-11-30 · superseded · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · The slider has two handles now, each with its own keys.
 
 ### `view.keys`
 
-- **Why:** Six tabs need six keys.
+- **Why:** On this page a number beside a label reads as a count.
 
 History:
 
 - 2026-11-29 · decided · [ADR 0008 · 13. Keyboard and tables](../../docs/adr/0008-the-page.md#13-keyboard-and-tables) · Built for the keyboard from the start.
 - 2026-11-29 · amended · [ADR 0008 · Amended 2026-11-29: a sixth tab, and Health as a filter](../../docs/adr/0008-the-page.md#amended-2026-11-29-a-sixth-tab-and-health-as-a-filter) · Six tabs need six keys. Before: Keys: `1` to `5` choose a tab, `/` searches, `j` and `k` step through rules, `f` opens or minimises the drawer, `t` switches a chart to its table, Escape closes the panel and `?` lists every key.
+- 2026-11-30 · clarified · [ADR 0008 · Amended 2026-11-30: the top bar's name, tabs and As of row](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-top-bars-name-tabs-and-as-of-row) · On this page a number beside a label reads as a count. Before: Keys: `1` to `6` choose a tab, `/` searches, `j` and `k` step through rules, `f` opens or minimises the drawer, `t` switches a chart to its table, Escape closes the panel and `?` lists every key.
 
 ### `view.chart-tables`
 
@@ -1168,29 +1298,50 @@ History:
 
 ### `view.scale`
 
-- **Why:** Planned for 0.4.0 and brought into the redesign, since adding them later means reworking it.
+- **Why:** AA is made precise: the layout's floor is 400 pixels, not WCAG 1.4.10's 320.
 
 History:
 
 - 2026-11-29 · decided · [ADR 0008 · 14. Narrow screens and size](../../docs/adr/0008-the-page.md#14-narrow-screens-and-size) · Planned for 0.4.0 and brought into the redesign, since adding them later means reworking it.
+- 2026-11-30 · clarified · [ADR 0008 · Amended 2026-11-30: supported widths and testing at scale](../../docs/adr/0008-the-page.md#amended-2026-11-30-supported-widths-and-testing-at-scale) · AA is made precise: the layout's floor is 400 pixels, not WCAG 1.4.10's 320. Before: The page stays responsive at 2,000 rules, and its colours meet WCAG AA in every theme and mode Archeion ships.
+
+### `view.widths`
+
+- **Related:** `view.breakpoints`, `view.scale`
+- **Why:** Most readers sit at a desk; a linked rule opened on a phone, and a zoomed desktop, must still work.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: supported widths and testing at scale](../../docs/adr/0008-the-page.md#amended-2026-11-30-supported-widths-and-testing-at-scale) · Most readers sit at a desk; a linked rule opened on a phone, and a zoomed desktop, must still work.
+
+### `view.scale-repo`
+
+- **Related:** `view.scale`, `ds.tests`
+- **Why:** The demo fixture is too small to show paging, crowding or slowness; fixed numbers keep the runs comparable.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: supported widths and testing at scale](../../docs/adr/0008-the-page.md#amended-2026-11-30-supported-widths-and-testing-at-scale) · The demo fixture is too small to show paging, crowding or slowness; fixed numbers keep the runs comparable.
 
 ### `view.theme-dialog`
 
-- **Why:** A static page can't save a file, so the dialog shows and checks the theme, and the theme is changed in its file.
+- **Why:** With two built-in looks and a custom one, the dialog says which one the page shows (question 48).
 
 History:
 
 - 2026-11-29 · decided · [ADR 0008 · 15. The theme dialog](../../docs/adr/0008-the-page.md#15-the-theme-dialog) · Matching a host site is quicker with the page open and the effect visible.
 - 2026-11-29 · amended · [ADR 0008 · Amended 2026-11-29: link kinds, As of's changes and the theme dialog](../../docs/adr/0008-the-page.md#amended-2026-11-29-link-kinds-as-ofs-changes-and-the-theme-dialog) · A static page can't save a file, so the dialog shows and checks the theme, and the theme is changed in its file. Before: The page has a theme dialog that shows the theme in use as `theme.json`, lets a reader try changes live with a table of contrast results, rejects unknown keys and saves nothing.
+- 2026-12-01 · amended · [ADR 0008 · Amended 2026-12-01: bigger targets, one tooltip for controls, and Archeion's own look](../../docs/adr/0008-the-page.md#amended-2026-12-01-bigger-targets-one-tooltip-for-controls-and-archeions-own-look) · With two built-in looks and a custom one, the dialog says which one the page shows (question 48). Before: The page has a read-only theme dialog, opened from the top bar, that lists each brand token with its value and source, the dark colours as derived or set, the names of token overrides, and the contrast results in each mode.
 
 ### `view.six-tabs`
 
 - **Related:** `view.modules`, `view.sources-tab`
-- **Why:** Four views of ADR 0005 had no place, and nothing was to be lost.
+- **Why:** Tabs that answer related questions sit together: time (Agenda, Timeline) and links (Hive, Map) (question 30).
 
 History:
 
 - 2026-11-29 · decided · [ADR 0008 · Amended 2026-11-29: a sixth tab, and Health as a filter](../../docs/adr/0008-the-page.md#amended-2026-11-29-a-sixth-tab-and-health-as-a-filter) · Four views of ADR 0005 had no place, and nothing was to be lost.
+- 2026-12-01 · amended · [ADR 0008 · Amended 2026-12-01: the Timeline's marks and rows, tabs in groups, and one tooltip](../../docs/adr/0008-the-page.md#amended-2026-12-01-the-timelines-marks-and-rows-tabs-in-groups-and-one-tooltip) · Tabs that answer related questions sit together: time (Agenda, Timeline) and links (Hive, Map) (question 30). Before: The page has six tabs, routed by the URL's hash: Board, Agenda, Hive, Map, Timeline and Sources, and one tab fills the main column at a time.
 
 ### `view.sources-tab`
 
@@ -1212,12 +1363,14 @@ History:
 
 ### `view.as-of-changes`
 
+- **Superseded by:** `view.range-changes`
 - **Related:** `view.as-of`, `view.changed-since`
 - **Why:** Marks show changes one rule at a time; "what is different since 0.1.0" needs one list.
 
 History:
 
 - 2026-11-29 · decided · [ADR 0008 · Amended 2026-11-29: link kinds, As of's changes and the theme dialog](../../docs/adr/0008-the-page.md#amended-2026-11-29-link-kinds-as-ofs-changes-and-the-theme-dialog) · Marks show changes one rule at a time; "what is different since 0.1.0" needs one list.
+- 2026-11-30 · superseded · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · What changed compares the start of the range with its end, not a day with today.
 
 ### `view.search`
 
@@ -1230,20 +1383,289 @@ History:
 ### `view.changed-since`
 
 - **Related:** `view.as-of`
-- **Why:** A later event that changes neither, such as `built`, doesn't change what the reader sees.
+- **Why:** With a range, "changed" means changed within it, as What changed does; comparing with today no longer matched what the page shows.
 
 History:
 
 - 2026-11-29 · decided · [ADR 0008 · Clarified 2026-11-29: the shell, search and the Board, as built](../../docs/adr/0008-the-page.md#clarified-2026-11-29-the-shell-search-and-the-board-as-built) · A later event that changes neither, such as `built`, doesn't change what the reader sees.
+- 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · With a range, "changed" means changed within it, as What changed does; comparing with today no longer matched what the page shows. Before: "Changed since" marks a rule whose status or statement differs from today.
 
 ### `view.timeline-cells`
 
 - **Related:** `view.timeline`
-- **Why:** The maintainer's feedback on the live page: one rule at a time, and a counter that never crowds the marks.
+- **Why:** Marks packed edge to edge were hard to tell apart (question 31).
 
 History:
 
 - 2026-11-29 · decided · [ADR 0008 · Clarified 2026-11-29: Timeline, as built](../../docs/adr/0008-the-page.md#clarified-2026-11-29-timeline-as-built) · The maintainer's feedback on the live page: one rule at a time, and a counter that never crowds the marks.
+- 2026-12-01 · amended · [ADR 0008 · Amended 2026-12-01: the Timeline's marks and rows, tabs in groups, and one tooltip](../../docs/adr/0008-the-page.md#amended-2026-12-01-the-timelines-marks-and-rows-tabs-in-groups-and-one-tooltip) · Marks packed edge to edge were hard to tell apart (question 31). Before: A Timeline cell shows at most 3 rows of marks and a 4th row "+n" for the rest; each mark opens its own rule, and a selected rule's marks stay at full strength while the others fade.
+
+### `view.timeline-marks`
+
+- **Related:** `view.timeline`, `view.timeline-cells`
+- **Why:** The marks read small next to the rest of the page (question 29).
+
+History:
+
+- 2026-12-01 · decided · [ADR 0008 · Amended 2026-12-01: the Timeline's marks and rows, tabs in groups, and one tooltip](../../docs/adr/0008-the-page.md#amended-2026-12-01-the-timelines-marks-and-rows-tabs-in-groups-and-one-tooltip) · The marks read small next to the rest of the page (question 29).
+
+### `view.timeline-rows`
+
+- **Related:** `view.timeline`, `view.timeline-band`
+- **Why:** Without lines in the label column a row was hard to follow from its name to its marks.
+
+History:
+
+- 2026-12-01 · decided · [ADR 0008 · Amended 2026-12-01: the Timeline's marks and rows, tabs in groups, and one tooltip](../../docs/adr/0008-the-page.md#amended-2026-12-01-the-timelines-marks-and-rows-tabs-in-groups-and-one-tooltip) · Without lines in the label column a row was hard to follow from its name to its marks.
+
+### `view.board-headers`
+
+- **Related:** `view.board`, `ds.count-pill`, `ds.disclosure`
+- **Why:** A collapsed concept still tells the reader what's in it, and the total stands out from the breakdown.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the Board's headers and layout](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-boards-headers-and-layout) · A collapsed concept still tells the reader what's in it, and the total stands out from the breakdown.
+
+### `view.drawer-sections`
+
+- **Related:** `view.drawer`, `view.board-headers`
+- **Why:** The sections used most stay open, the long ones fold away, and each says how much it filters while folded.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the filter drawer](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-filter-drawer) · The sections used most stay open, the long ones fold away, and each says how much it filters while folded.
+
+### `view.facet-counts`
+
+- **Related:** `view.drawer`, `view.status-filter`
+- **Why:** As of is a range now; the counts follow it as they followed the single day.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the filter drawer](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-filter-drawer) · A concept's full total said nothing about what picking it would show once a keyword or a search was set.
+- 2026-11-30 · clarified · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · As of is a range now; the counts follow it as they followed the single day. Before: A concept's count in the drawer is the number of rules choosing it would show, given every other filter, the search and As of, and a status's count is the same given the other filters; a concept no rule would match stays listed, faded.
+
+### `view.show-in-timeline`
+
+- **Related:** `view.panel-sections`, `view.timeline`
+- **Why:** The Timeline's range is the page's range now; showing one rule shouldn't throw away the span the reader chose.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the rule panel and the Timeline](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-rule-panel-and-the-timeline) · A rule's history reads as a list in the panel and as a pattern on the Timeline; one step takes the reader from one to the other.
+- 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · The Timeline's range is the page's range now; showing one rule shouldn't throw away the span the reader chose. Before: "Show in timeline", under the last event in the rule panel, opens the Timeline grid in Events mode with the rule selected and the panel kept on it, switches the range to All when it shows none of the rule's events, and scrolls every event into view, or the most recent when they don't fit.
+
+### `view.timeline-band`
+
+- **Related:** `view.timeline-cells`
+- **Why:** With the other marks faded, the band shows at a glance which row the selected rule lives in.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the rule panel and the Timeline](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-rule-panel-and-the-timeline) · With the other marks faded, the band shows at a glance which row the selected rule lives in.
+
+### `view.no-page-scroll`
+
+- **Related:** `view.page-stays`
+- **Why:** Labels placed against the page made a long open Board scroll the whole shell away; the shell was always meant to fill the window.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Clarified 2026-11-30: the page never scrolls as a whole](../../docs/adr/0008-the-page.md#clarified-2026-11-30-the-page-never-scrolls-as-a-whole) · Labels placed against the page made a long open Board scroll the whole shell away; the shell was always meant to fill the window.
+
+### `view.tab-strip`
+
+- **Related:** `view.top-bar`
+- **Why:** The strip's rounded corners cut the first and last tabs' underlines, and on a phone the underline touched the As of row.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the top bar's name, tabs and As of row](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-top-bars-name-tabs-and-as-of-row) · The strip's rounded corners cut the first and last tabs' underlines, and on a phone the underline touched the As of row.
+
+### `view.tab-groups`
+
+- **Related:** `view.six-tabs`, `view.tab-strip`, `view.keys`, `ds.tab-divider`
+- **Why:** Related tabs side by side, and keys that count along the strip (question 30).
+
+History:
+
+- 2026-12-01 · decided · [ADR 0008 · Amended 2026-12-01: the Timeline's marks and rows, tabs in groups, and one tooltip](../../docs/adr/0008-the-page.md#amended-2026-12-01-the-timelines-marks-and-rows-tabs-in-groups-and-one-tooltip) · Related tabs side by side, and keys that count along the strip (question 30).
+
+### `view.as-of-row`
+
+- **Related:** `view.as-of`, `view.as-of-changes`
+- **Why:** The readout says the range in words, so the "As of" label goes; Reset replaces "Back to today", since a range has two ends.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the top bar's name, tabs and As of row](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-top-bars-name-tabs-and-as-of-row) · The slider jumped under the pointer while dragging, as the date and the buttons beside it changed width.
+- 2026-11-30 · amended · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · The readout says the range in words, so the "As of" label goes; Reset replaces "Back to today", since a range has two ends. Before: In the As of row, "N changed" and "Back to today" sit on the left and "As of" and the date are right-aligned against the slider, which has a fixed width and ends the row, so it never moves; on a phone it has a fixed width of its own.
+
+### `view.as-of-range`
+
+- **Related:** `view.as-of`, `view.as-of-keys`
+- **Why:** Buckets keep a long registry and a short one equally easy to drag, and releases are the dates readers most often want.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · Buckets keep a long registry and a short one equally easy to drag, and releases are the dates readers most often want.
+
+### `view.as-of-keys`
+
+- **Related:** `view.as-of-range`, `view.keys`
+- **Why:** Both ends of the range are reachable and named for the keyboard and screen readers.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · Both ends of the range are reachable and named for the keyboard and screen readers.
+
+### `view.range-url`
+
+- **Related:** `view.as-of`
+- **Why:** A link to a range shows the reader the same span, and an untouched page has a clean URL.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · A link to a range shows the reader the same span, and an untouched page has a clean URL.
+
+### `view.range-scope`
+
+- **Related:** `view.as-of`, `view.drawer`, `view.facet-counts`
+- **Why:** A range of one week shows what that week touched; it has its own Reset, so the filter count stays about the filters.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · A range of one week shows what that week touched; it has its own Reset, so the filter count stays about the filters.
+
+### `view.range-summaries`
+
+- **Related:** `view.range-scope`
+- **Why:** The reader always knows the range is narrowing what they see, and how to undo it.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · The reader always knows the range is narrowing what they see, and how to undo it.
+
+### `view.range-changes`
+
+- **Related:** `view.as-of`, `view.agenda`
+- **Why:** What changed answers what a span changed in facts; the Agenda already lists its events.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · What changed answers what a span changed in facts; the Agenda already lists its events.
+
+### `view.range-panel`
+
+- **Related:** `view.panel-sections`, `view.range-scope`
+- **Why:** A rule's whole story stays in reach, with the range's part of it standing out.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · A rule's whole story stays in reach, with the range's part of it standing out.
+
+### `view.range-search`
+
+- **Related:** `view.search`, `view.range-scope`
+- **Why:** Search still finds every rule, without pretending the ones outside the range are in it.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · Search still finds every rule, without pretending the ones outside the range are in it.
+
+### `view.timeline-range`
+
+- **Related:** `view.timeline`, `view.as-of-range`
+- **Why:** The Timeline's own ranges and the page's range were two controls for one question; now the presets are shortcuts for the page's range.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: As of is a range](../../docs/adr/0008-the-page.md#amended-2026-11-30-as-of-is-a-range) · The Timeline's own ranges and the page's range were two controls for one question; now the presets are shortcuts for the page's range.
+
+### `view.zoom`
+
+- **Related:** `view.hive`, `view.map`, `ds.zoom`
+- **Why:** The maintainer asked for zoom and centring controls on the Hive; the rule panel opens on the right, so the controls go on the left.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the Hive's controls, links and selection](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-hives-controls-links-and-selection) · The maintainer asked for zoom and centring controls on the Hive; the rule panel opens on the right, so the controls go on the left.
+
+### `view.hive-marks`
+
+- **Related:** `view.hive`, `view.zoom`
+- **Why:** Zoomed far in, a dot held at its full size read as a speck (question 26, changing question 11).
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the Hive's controls, links and selection](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-hives-controls-links-and-selection) · Zooming has to open a crowded axis up rather than enlarge it, and a dashed ring too small to read looked like a stray mark.
+- 2026-12-01 · amended · [ADR 0008 · Amended 2026-12-01: the Map's chips and marks, and a chip that shows its state](../../docs/adr/0008-the-page.md#amended-2026-12-01-the-maps-chips-and-marks-and-a-chip-that-shows-its-state) · Zoomed far in, a dot held at its full size read as a speck (question 26, changing question 11). Before: As the Hive zooms its marks keep their size: lines don't thicken, labels sit past their axis's end, a dot is 42% of its slot on screen between its smallest and its full size, and a dot drawn as an outline never shrinks below `--ar-hive-ring-min`; it stays SVG, and pans and zooms at 60 frames a second on 2,000 rules.
+
+### `view.link-chips`
+
+- **Related:** `view.hive`, `view.link-defaults`, `ds.chip`, `ds.link-contrast`
+- **Why:** A number beside a label reads as a count, so it must be true; a chip that can draw nothing says why rather than toggling nothing.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the Hive's controls, links and selection](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-hives-controls-links-and-selection) · A number beside a label reads as a count, so it must be true; a chip that can draw nothing says why rather than toggling nothing.
+
+### `view.common-keys`
+
+- **Related:** `view.link-cap`, `view.link-chips`, `ds.check`
+- **Why:** The reader decides when a broad key is worth drawing, and sees what it costs first.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the Hive's controls, links and selection](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-hives-controls-links-and-selection) · The reader decides when a broad key is worth drawing, and sees what it costs first.
+
+### `view.hive-selection`
+
+- **Related:** `view.hive`, `ds.faded`, `view.timeline-cells`
+- **Why:** A selection should keep its connections in view, as the Timeline does.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the Hive's controls, links and selection](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-hives-controls-links-and-selection) · A selection should keep its connections in view, as the Timeline does.
+
+### `view.map-zoom-plan`
+
+- **Related:** `view.map`, `view.zoom`, `ds.faded`
+- **Why:** Built in the Map pass; the point sizes it planned (question 9) became questions 26 and 27, recorded in `view.map-chips` and `view.hive-marks`, and the fade moved to `view.map`.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0008 · Amended 2026-11-30: the Hive's controls, links and selection](../../docs/adr/0008-the-page.md#amended-2026-11-30-the-hives-controls-links-and-selection) · The Map zooms at about 30 frames a second on 2,000 rules because it draws 4,629 links on every step; its dots and fade should match the Hive's.
+- 2026-12-01 · amended · [ADR 0008 · Amended 2026-12-01: the Map's chips and marks, and a chip that shows its state](../../docs/adr/0008-the-page.md#amended-2026-12-01-the-maps-chips-and-marks-and-a-chip-that-shows-its-state) · Built in the Map pass; the point sizes it planned (question 9) became questions 26 and 27, recorded in `view.map-chips` and `view.hive-marks`, and the fade moved to `view.map`. Before: In the Map's pass, its dots keep their size as it zooms, it hides its links during a zoom gesture and draws them once at the end rather than using canvas, and its selection fades to `--ar-faded`.
+
+### `view.map-chips`
+
+- **Related:** `view.map`, `view.link-chips`, `ds.chip`, `ds.mark-grow`
+- **Why:** The Map's chips had no colour or count, so nothing said what its lines were; a point held at one size read as a speck zoomed far in (questions 23, 24 and 27, replacing question 9).
+
+History:
+
+- 2026-12-01 · decided · [ADR 0008 · Amended 2026-12-01: the Map's chips and marks, and a chip that shows its state](../../docs/adr/0008-the-page.md#amended-2026-12-01-the-maps-chips-and-marks-and-a-chip-that-shows-its-state) · The Map's chips had no colour or count, so nothing said what its lines were; a point held at one size read as a speck zoomed far in (questions 23, 24 and 27, replacing question 9).
+
+### `view.tooltips`
+
+- **Related:** `view.timeline`, `view.hive`, `view.map`, `view.sources`, `ds.tooltip`
+- **Why:** The browser's own tooltips were slow, unstyled and missing for the keyboard; every chart now says the same few things the same way (questions 34 and 37).
+
+History:
+
+- 2026-12-01 · decided · [ADR 0008 · Amended 2026-12-01: the Timeline's marks and rows, tabs in groups, and one tooltip](../../docs/adr/0008-the-page.md#amended-2026-12-01-the-timelines-marks-and-rows-tabs-in-groups-and-one-tooltip) · The browser's own tooltips were slow, unstyled and missing for the keyboard; every chart now says the same few things the same way (questions 34 and 37).
+
+### `view.mark-targets`
+
+- **Related:** `view.hive`, `view.map`, `view.hive-marks`
+- **Why:** Built in #56; the keyword dots joined after a click beside a small one missed at 1024 pixels, and the hover look follows the target (question 46).
+
+History:
+
+- 2026-12-01 · decided · [ADR 0008 · Amended 2026-12-01: the Timeline's marks and rows, tabs in groups, and one tooltip](../../docs/adr/0008-the-page.md#amended-2026-12-01-the-timelines-marks-and-rows-tabs-in-groups-and-one-tooltip) · A dot on a crowded axis is drawn far smaller than a pointer can reliably hit; WCAG 2.2 asks for 24 pixels (2.5.8) (question 35).
+- 2026-12-01 · amended · [ADR 0008 · Amended 2026-12-01: bigger targets, one tooltip for controls, and Archeion's own look](../../docs/adr/0008-the-page.md#amended-2026-12-01-bigger-targets-one-tooltip-for-controls-and-archeions-own-look) · Built in #56; the keyword dots joined after a click beside a small one missed at 1024 pixels, and the hover look follows the target (question 46). Before: Each Hive dot and Map point has an invisible hit area of at least 24 by 24 pixels, and where two overlap the nearest dot wins.
 
 ## Design system
 
@@ -1262,15 +1684,34 @@ Tokens, components, layout, type and charts behind the page. Prefix `ds`.
 | `ds.css-layers` | CSS uses `@layer` (reset, tokens, base, layout, components, views), each class is prefixed with its owner, a component or a view, and there are no utility classes. |  | decided | target `0.1.0` |
 | `ds.prefix` | Tokens use the prefix `--ar-` and classes `.ar-`, from Archeion's name. | `--ar-`, `ar-` | decided | target `0.1.0` |
 | `ds.specimen` | `archeion build --specimen` writes a page with every token, type step, layout primitive, component and chart part. |  | decided | target `0.1.0` |
-| `ds.tests` | The design system is tested for WCAG AA contrast in both themes, for the literal ban, with unit tests per component, and with a headless smoke test of every view and the specimen at 2 widths in both themes; there are no pixel snapshots. |  | decided | target `0.1.0` |
-| `ds.theme-file` | A repo's theme is `.archeion/theme.json`, JSON only and optional, merged key by key over the default theme shipped in the package; CSS theme files and the `theme` key in `archeion.json` are removed. |  | decided | target `0.1.0` |
+| `ds.tests` | The design system is tested for WCAG AA contrast in both themes, for the literal ban, with unit tests per component, and with a headless smoke test of every view and the specimen at 1280, 1024 and 400 pixels in both themes, and on a large generated repo at 1280 and 400 pixels in one theme; there are no pixel snapshots. |  | decided | target `0.1.0` |
+| `ds.theme-file` | A repo's own colours are in `.archeion/theme.json`, JSON only, used when `archeion.json` has `"theme": "custom"` and merged key by key over the archeion look; without `"custom"` the file is ignored with a note, and `"custom"` without the file fails `archeion check`. CSS theme files are removed. |  | decided | target `0.1.0` |
 | `ds.theme-sections` | `theme.json` has four sections: `brand` (light brand tokens), `dark` (optional dark brand tokens), `modes` (the modes it supports) and `tokens` (any semantic or component token by name); `archeion check` fails on an unknown key or an invalid value. |  | decided | target `0.1.0` |
 | `ds.brand-tokens` | A theme sets 15 brand tokens: background, surface, text, muted text, border, accent, accent text, success, warning, danger, sans font, mono font, base font size, radius and density; every other token is derived from them. |  | decided | target `0.1.0` |
 | `ds.modes` | Light is required; without `dark` the page derives dark from the light tokens, and a theme whose `modes` names one mode shows only that mode, with the theme switch hidden. |  | decided | target `0.1.0` |
-| `ds.default-theme` | The default theme embeds Geist and Geist Mono as variable fonts, each only while the theme keeps it, and uses a blue accent, a 14-pixel base size, a 6-pixel radius and roomy density, which spaces the page 1.3 times as wide as compact. |  | decided | target `0.1.0` |
+| `ds.default-theme` | The default look, `archeion`, is Archeion's own: light background `#f4f4f8`, surface `#ffffff`, text `#171b26`, muted `#585e70`, border `#dcdce6`, accent `#5b4bc4`, a 4-pixel radius, and dark colours it sets rather than derives; it embeds Geist and Geist Mono as variable fonts, each only while the theme keeps it, with a 14-pixel base size and roomy density. |  | decided | target `0.1.0` |
+| `ds.themes` | `"theme"` in `archeion.json` picks the page's look: `archeion`, the default when it's missing; `neutral`, the previous greys with archeion's accent and derived dark colours; or `custom`, from `theme.json`; an unknown value is a config error. |  | decided | target `0.1.0` |
+| `ds.custom-dark` | Under `"custom"`, if `theme.json` sets any light colour the whole dark palette is derived from the custom light colours; if it sets none, archeion's dark colours stay; a key in its `dark` always wins. |  | decided | target `0.1.0` |
+| `ds.status-colours` | Success, warning and danger share the accent's OKLCH lightness, 0.50, at the most vivid chroma their hue reaches in sRGB there: `#0b7643`, `#8a5601` and `#b4291f`, in both built-in looks. |  | decided | target `0.1.0` |
 | `ds.host-look` | The page fits a host site as a standalone file, themed to match and served under the host's path with `build --base`; mounting it inside a host page is left to a later decision. |  | decided | target `0.1.0` |
 | `ds.theme-derived` | `archeion build` derives every token from the brand tokens and writes plain values into the page, so the browser computes no colours. |  | decided | target `0.1.0` |
 | `ds.theme-valid` | A theme's colours are hex, its base size is 10 to 24 pixels and its radius 0 to 24, its `tokens` keys name tokens that exist, and no value contains `;`, `{`, `}`, `<` or `>`. |  | decided | target `0.1.0` |
+| `ds.disclosure` | `Chevron` is the one stroked line chevron for every disclosure and collapse control, and `Disclose` places it in a button with `aria-expanded`, pointing right when closed and down when open, centred on the header's capitals; its size is `--ar-icon-m`, 20 pixels. |  | decided | target `0.1.0` |
+| `ds.count-pill` | Pill's `count` variant shows a number in the text colour on its tone's fill, with a fine border of the same tone, in the UI font with figures of one width; its fill and border are tokens set on the pill, so they follow its tone. |  | decided | target `0.1.0` |
+| `ds.tint-text` | A pill tinted by a tone writes its text in the text colour on the tint (each tone sets `--ar-pill-fg`), and text on a count and on each tinted pill is checked at 4.5:1 in every look and mode. |  | decided | target `0.1.0` |
+| `ds.range-slider` | `AR.range` is the range's date arithmetic with no DOM (the bucketed axis, picking and snapping, stepping, the readout's labels and the URL), and `AR.RangeSlider` draws a two-handle slider in a rail inset by half its touch target, with release ticks in the release green and a histogram whose bars are the square root of their share of the busiest bucket, sized by the `--ar-range-*` and `--ar-asof-*` tokens. |  | decided | target `0.1.0` |
+| `ds.control-size` | A toolbar's controls are one height: Button, Chip, Tabs, and the Pager's steps and page size select; Tabs take the top bar's colour mode selector's size, a `--ar-space-1` inset and `--ar-text-s` items with `--ar-space-1` by `--ar-space-4` padding, and the tab bar keeps its own; the smoke test checks every tab's toolbar against the top bar. |  | decided | target `0.1.0` |
+| `ds.pager` | `AR.Pager` steps through pages with a ‹ and a › icon Button around the page's label, its `pages` option lists numbered pages chosen by `AR.pageList` (always 9 slots, 5 when compact, each one width from `--ar-digit` and the largest page's digits) and drops the numbers and steps for a single page, and its `sizes` option adds a native page size select; `--ar-disabled-opacity` fades a step at its end. |  | decided | target `0.1.0` |
+| `ds.zoom` | `AR.zoom` is one pan and zoom controller for a chart whose marks sit in one SVG group, taking the wheel, a drag, a pinch and `+ − 0`, with its arithmetic (`AR.zoomAround`, `AR.zoomLimits`, `AR.panTo`) pure and tested and a `gesture` hook told when a wheel or pinch zoom starts and stops; `AR.ZoomControls` floats its four icon Buttons in a chart's top-left corner at `--ar-zoom-inset`; `--ar-zoom-drag` and `--ar-zoom-keep` replace the Map's own. |  | decided | target `0.1.0` |
+| `ds.mark-grow` | `AR.markGrow(z)` is how much bigger than normal a chart's mark may grow at zoom `z` relative to the fit: the square root of `z`, at least 1 and at most `--ar-zoom-mark-max` (3). |  | decided | target `0.1.0` |
+| `ds.chip` | A chip shows its state by shape: on, a filled dot in its colour, a border in it and a tint of it (`--ar-chip-tint`) behind the label at full strength; off, an empty ring with no background, the line border and muted text; hover on an off chip shows its on border; its colour is its chart slot, else its tone, else the accent; one chip on every tab, and one marked `aria-disabled` keeps its count, faded to `--ar-disabled-opacity`, with a not-allowed cursor and no hover. |  | decided | target `0.1.0` |
+| `ds.link-contrast` | The link kinds' colours, chart slots 1 to 4, are checked at 3:1 on the surface and the background (a chip off and the plot), and each of them and the accent at 3:1 for the dot and 4.5:1 for the text on its own chip-on tint over the background and the surface, in each mode, in the contrast warnings `build` and `check` give, the theme dialog, a unit test over the default and three derived themes, and the smoke test. |  | decided | target `0.1.0` |
+| `ds.check` | `AR.Check` is a checkbox with its label, the whole row clickable, in the accent colour, with `disabled` and `data-tip` on the row so its tooltip shows while it's disabled. |  | decided | target `0.1.0` |
+| `ds.faded` | What isn't part of a selection fades to `--ar-faded`, on the Timeline, the Hive and the Map. |  | decided | target `0.1.0` |
+| `ds.tooltip` | `AR.tooltip` is the page's one tooltip, one reused element: `show` beside the pointer, `showAt` under an element, `pin` for the keyboard with `aria-describedby`, and `wire(root, tipFor)` to connect a view; it stays inside the window, takes the theme's surface, text and border colours (`--ar-tooltip-bg`, `-fg`, `-border`), its text and muted lines checked at 4.5:1; `AR.Tip` and `AR.RuleTip` give its content one shape. |  | decided | target `0.1.0` |
+| `ds.tab-divider` | `AR.Tabs` takes a `group` on each item and the line variant draws a hairline divider in `--ar-tabs-divider`, the border colour, before each new group; it's decorative like every border. |  | decided | target `0.1.0` |
+| `ds.data-tip` | `data-tip`, wired once by the shell (`AR.tooltip.wireTips`), shows a control's or label's text in the shared tooltip on hover and on focus that shows, hides on scroll and lets a chart's own tooltip win; no element on the page keeps a native `title`. |  | decided | target `0.1.0` |
+| `ds.hits` | `AR.hits(svg, selector, world)` gives a chart's marks targets of at least `--ar-hit-min` (24 pixels), passing hover and click to the nearest mark and marking it `data-hit-hover`; it measures the centres once per view of the chart, so a pointer move reads one box. |  | decided | target `0.1.0` |
 
 ### `ds.tokens`
 
@@ -1405,20 +1846,22 @@ History:
 
 - **Code:** `src/ds.test.ts`, `src/smoke.ts`
 - **Related:** `ds.literal-ban`, `ds.specimen`
-- **Why:** These catch what breaks in practice (unreadable colours, drift, broken markup, overflow, errors) without snapshots that fail on every intended change.
+- **Why:** One width per supported tier, and a repo large enough to show what the demo hides.
 
 History:
 
 - 2026-11-28 · decided · [ADR 0006 · 9. Specimen and tests](../../docs/adr/0006-design-system.md#9-specimen-and-tests) · These catch what breaks in practice (unreadable colours, drift, broken markup, overflow, errors) without snapshots that fail on every intended change.
 - 2026-11-28 · built · [isoloop/isoloop#510](https://github.com/isoloop/isoloop/issues/510) · In force from the PR that built Archeion's design system, the page shell and the build-time model.
+- 2026-11-30 · amended · [ADR 0006 · Amended 2026-11-30: what the smoke test covers](../../docs/adr/0006-design-system.md#amended-2026-11-30-what-the-smoke-test-covers) · One width per supported tier, and a repo large enough to show what the demo hides. Before: The design system is tested for WCAG AA contrast in both themes, for the literal ban, with unit tests per component, and with a headless smoke test of every view and the specimen at 2 widths in both themes; there are no pixel snapshots.
 
 ### `ds.theme-file`
 
-- **Why:** JSON runs no code and can be checked without a library, and a partial file keeps up with improvements to the default.
+- **Why:** A look is picked by name in `archeion.json`, and only a custom one reads a file (question 48).
 
 History:
 
 - 2026-11-29 · decided · [ADR 0006 · Amended 2026-11-29: themes and brand tokens](../../docs/adr/0006-design-system.md#amended-2026-11-29-themes-and-brand-tokens) · JSON runs no code and can be checked without a library, and a partial file keeps up with improvements to the default.
+- 2026-12-01 · amended · [ADR 0006 · Amended 2026-12-01: hit areas, data-tip, and two built-in looks](../../docs/adr/0006-design-system.md#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks) · A look is picked by name in `archeion.json`, and only a custom one reads a file (question 48). Before: A repo's theme is `.archeion/theme.json`, JSON only and optional, merged key by key over the default theme shipped in the package; CSS theme files and the `theme` key in `archeion.json` are removed.
 
 ### `ds.theme-sections`
 
@@ -1446,12 +1889,40 @@ History:
 
 ### `ds.default-theme`
 
-- **Why:** The page works offline and looks the same on every machine.
+- **Why:** The page carries the identity of the organisation that makes Archeion; matching a repo's docs site is opt-in (questions 38 and 44).
 
 History:
 
 - 2026-11-29 · decided · [ADR 0006 · Amended 2026-11-29: themes and brand tokens](../../docs/adr/0006-design-system.md#amended-2026-11-29-themes-and-brand-tokens) · The Workbench look, one step roomier, since the first build felt packed.
 - 2026-11-29 · amended · [ADR 0006 · Amended 2026-11-29: the default font, and themes as built](../../docs/adr/0006-design-system.md#amended-2026-11-29-the-default-font-and-themes-as-built) · The page works offline and looks the same on every machine. Before: The default theme uses Geist and Geist Mono, a blue accent, a 14-pixel base size, a 6-pixel radius and roomy density, which spaces the page 1.3 times as wide as compact.
+- 2026-12-01 · amended · [ADR 0006 · Amended 2026-12-01: hit areas, data-tip, and two built-in looks](../../docs/adr/0006-design-system.md#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks) · The page carries the identity of the organisation that makes Archeion; matching a repo's docs site is opt-in (questions 38 and 44). Before: The default theme embeds Geist and Geist Mono as variable fonts, each only while the theme keeps it, and uses a blue accent, a 14-pixel base size, a 6-pixel radius and roomy density, which spaces the page 1.3 times as wide as compact.
+
+### `ds.themes`
+
+- **Related:** `ds.default-theme`, `ds.theme-file`, `cmd.config`
+- **Why:** A name lets a repo pin a look and lets the page say which one it shows (questions 48 and 49).
+
+History:
+
+- 2026-12-01 · decided · [ADR 0006 · Amended 2026-12-01: hit areas, data-tip, and two built-in looks](../../docs/adr/0006-design-system.md#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks) · A name lets a repo pin a look and lets the page say which one it shows (questions 48 and 49).
+
+### `ds.custom-dark`
+
+- **Related:** `ds.themes`, `ds.modes`
+- **Why:** A custom page's two modes should match each other (question 54).
+
+History:
+
+- 2026-12-01 · decided · [ADR 0006 · Amended 2026-12-01: hit areas, data-tip, and two built-in looks](../../docs/adr/0006-design-system.md#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks) · A custom page's two modes should match each other (question 54).
+
+### `ds.status-colours`
+
+- **Related:** `ds.brand-tokens`
+- **Why:** The status colours read as one set with the accent (question 52).
+
+History:
+
+- 2026-12-01 · decided · [ADR 0006 · Amended 2026-12-01: hit areas, data-tip, and two built-in looks](../../docs/adr/0006-design-system.md#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks) · The status colours read as one set with the accent (question 52).
 
 ### `ds.host-look`
 
@@ -1478,3 +1949,157 @@ History:
 History:
 
 - 2026-11-29 · decided · [ADR 0006 · Amended 2026-11-29: the default font, and themes as built](../../docs/adr/0006-design-system.md#amended-2026-11-29-the-default-font-and-themes-as-built) · What a theme file may set must be safe to write into the page.
+
+### `ds.disclosure`
+
+- **Code:** `src/board/ds/components.js`, `src/board/ds/components.css`
+- **Related:** `ds.components`
+- **Why:** The Board and the drawer drew their chevrons differently; one drawing keeps them the same.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0006 · Amended 2026-11-30: a disclosure chevron, a count pill and icon sizes](../../docs/adr/0006-design-system.md#amended-2026-11-30-a-disclosure-chevron-a-count-pill-and-icon-sizes) · The Board and the drawer drew their chevrons differently; one drawing keeps them the same.
+
+### `ds.count-pill`
+
+- **Code:** `src/board/ds/components.css`, `src/board/ds/tokens.css`
+- **Related:** `ds.components`
+- **Why:** The accent on its own tint was 3.49 to 1 in the archeion look's dark mode (question 51).
+
+History:
+
+- 2026-11-30 · decided · [ADR 0006 · Amended 2026-11-30: a disclosure chevron, a count pill and icon sizes](../../docs/adr/0006-design-system.md#amended-2026-11-30-a-disclosure-chevron-a-count-pill-and-icon-sizes) · Every count that stands out, on the Board, in the drawer and on the rail, looks the same.
+- 2026-12-01 · amended · [ADR 0006 · Amended 2026-12-01: hit areas, data-tip, and two built-in looks](../../docs/adr/0006-design-system.md#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks) · The accent on its own tint was 3.49 to 1 in the archeion look's dark mode (question 51). Before: Pill's `count` variant shows a number in its tone's fill with a fine border of the same tone, in the UI font with figures of one width; its fill and border are tokens set on the pill, so they follow its tone.
+
+### `ds.tint-text`
+
+- **Related:** `ds.count-pill`
+- **Why:** A tint carries the colour and the text stays readable in any theme (question 53).
+
+History:
+
+- 2026-12-01 · decided · [ADR 0006 · Amended 2026-12-01: hit areas, data-tip, and two built-in looks](../../docs/adr/0006-design-system.md#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks) · A tint carries the colour and the text stays readable in any theme (question 53).
+
+### `ds.range-slider`
+
+- **Related:** `ds.components`, `view.as-of-range`
+- **Why:** The date arithmetic is tested apart from the page, and the slider is a component like any other, drawn from tokens.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0006 · Amended 2026-11-30: a range slider](../../docs/adr/0006-design-system.md#amended-2026-11-30-a-range-slider) · The date arithmetic is tested apart from the page, and the slider is a component like any other, drawn from tokens.
+
+### `ds.control-size`
+
+- **Related:** `ds.components`
+- **Why:** Toolbars line up across the tabs, and a tab's header is as tall as any other.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0006 · Amended 2026-11-30: one control size and a pager](../../docs/adr/0006-design-system.md#amended-2026-11-30-one-control-size-and-a-pager) · Toolbars line up across the tabs, and a tab's header is as tall as any other.
+
+### `ds.pager`
+
+- **Related:** `ds.components`, `ds.control-size`
+- **Why:** One pager for every list that pages, with the slot choice tested apart from the page.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0006 · Amended 2026-11-30: one control size and a pager](../../docs/adr/0006-design-system.md#amended-2026-11-30-one-control-size-and-a-pager) · One pager for every list that pages, with the slot choice tested apart from the page.
+
+### `ds.zoom`
+
+- **Related:** `ds.components`, `view.zoom`
+- **Why:** The Map leaves its links out while a zoom runs, and only the controller knows when one starts and stops.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0006 · Amended 2026-11-30: pan and zoom, chips, a checkbox and a fade](../../docs/adr/0006-design-system.md#amended-2026-11-30-pan-and-zoom-chips-a-checkbox-and-a-fade) · Two graphs, one behaviour, tested once.
+- 2026-12-01 · amended · [ADR 0006 · Amended 2026-12-01: a chip that shows its state, and marks that grow with the zoom](../../docs/adr/0006-design-system.md#amended-2026-12-01-a-chip-that-shows-its-state-and-marks-that-grow-with-the-zoom) · The Map leaves its links out while a zoom runs, and only the controller knows when one starts and stops. Before: `AR.zoom` is one pan and zoom controller for a chart whose marks sit in one SVG group, taking the wheel, a drag, a pinch and `+ − 0`, with its arithmetic (`AR.zoomAround`, `AR.zoomLimits`, `AR.panTo`) pure and tested; `AR.ZoomControls` floats its four icon Buttons in a chart's top-left corner at `--ar-zoom-inset`; `--ar-zoom-drag` and `--ar-zoom-keep` replace the Map's own.
+
+### `ds.mark-grow`
+
+- **Related:** `ds.zoom`, `view.hive-marks`, `view.map-chips`
+- **Why:** One rule for how far the Hive's dots and the Map's points grow, rising fastest on the first steps in (questions 26 and 27).
+
+History:
+
+- 2026-12-01 · decided · [ADR 0006 · Amended 2026-12-01: a chip that shows its state, and marks that grow with the zoom](../../docs/adr/0006-design-system.md#amended-2026-12-01-a-chip-that-shows-its-state-and-marks-that-grow-with-the-zoom) · One rule for how far the Hive's dots and the Map's points grow, rising fastest on the first steps in (questions 26 and 27).
+
+### `ds.chip`
+
+- **Related:** `ds.components`, `ds.control-size`, `view.link-chips`
+- **Why:** On and off differed only by how bright the label was, which didn't read (question 22).
+
+History:
+
+- 2026-11-30 · decided · [ADR 0006 · Amended 2026-11-30: pan and zoom, chips, a checkbox and a fade](../../docs/adr/0006-design-system.md#amended-2026-11-30-pan-and-zoom-chips-a-checkbox-and-a-fade) · The accent fill swallowed the first link kind's colour, so a chip couldn't act as a legend.
+- 2026-12-01 · amended · [ADR 0006 · Amended 2026-12-01: a chip that shows its state, and marks that grow with the zoom](../../docs/adr/0006-design-system.md#amended-2026-12-01-a-chip-that-shows-its-state-and-marks-that-grow-with-the-zoom) · On and off differed only by how bright the label was, which didn't read (question 22). Before: A chip looks like a toggle's item: sunk when off, raised on the surface in the text colour with a border and the toggle's shadow when on, never an accent fill; one chip on every tab, and one marked `aria-disabled` keeps its count, faded to `--ar-disabled-opacity`, with no hover.
+
+### `ds.link-contrast`
+
+- **Related:** `ds.chart-slots`, `ds.tests`, `ds.chip`
+- **Why:** An off chip has no background of its own, and an on chip is tinted by its colour, so the pairs follow what the chip now sits on.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0006 · Amended 2026-11-30: pan and zoom, chips, a checkbox and a fade](../../docs/adr/0006-design-system.md#amended-2026-11-30-pan-and-zoom-chips-a-checkbox-and-a-fade) · A swatch on a chip and a line on the plot are graphics, which WCAG AA asks to reach 3:1 on whatever they sit on.
+- 2026-12-01 · amended · [ADR 0006 · Amended 2026-12-01: a chip that shows its state, and marks that grow with the zoom](../../docs/adr/0006-design-system.md#amended-2026-12-01-a-chip-that-shows-its-state-and-marks-that-grow-with-the-zoom) · An off chip has no background of its own, and an on chip is tinted by its colour, so the pairs follow what the chip now sits on. Before: The link kinds' colours, chart slots 1 to 4, are checked at 3:1 on the surface, on sunk and on the background in each mode, in the contrast warnings `build` and `check` give, the theme dialog, a unit test over the default and three derived themes, and the smoke test.
+
+### `ds.check`
+
+- **Related:** `ds.components`, `view.common-keys`
+- **Why:** No element keeps a native `title` (question 36).
+
+History:
+
+- 2026-11-30 · decided · [ADR 0006 · Amended 2026-11-30: pan and zoom, chips, a checkbox and a fade](../../docs/adr/0006-design-system.md#amended-2026-11-30-pan-and-zoom-chips-a-checkbox-and-a-fade) · The keys too common to draw each need a box of their own.
+- 2026-12-01 · amended · [ADR 0006 · Amended 2026-12-01: hit areas, data-tip, and two built-in looks](../../docs/adr/0006-design-system.md#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks) · No element keeps a native `title` (question 36). Before: `AR.Check` is a checkbox with its label, the whole row clickable, in the accent colour, with `disabled` and `title` on the row so its tooltip shows while it's disabled.
+
+### `ds.faded`
+
+- **Related:** `ds.tokens`, `view.hive-selection`, `view.timeline-cells`
+- **Why:** The Map moved to it in its pass.
+
+History:
+
+- 2026-11-30 · decided · [ADR 0006 · Amended 2026-11-30: pan and zoom, chips, a checkbox and a fade](../../docs/adr/0006-design-system.md#amended-2026-11-30-pan-and-zoom-chips-a-checkbox-and-a-fade) · One fade for a selection on every tab.
+- 2026-12-01 · amended · [ADR 0006 · Amended 2026-12-01: a chip that shows its state, and marks that grow with the zoom](../../docs/adr/0006-design-system.md#amended-2026-12-01-a-chip-that-shows-its-state-and-marks-that-grow-with-the-zoom) · The Map moved to it in its pass. Before: What isn't part of a selection fades to `--ar-faded`, on the Timeline and the Hive, and on the Map from its own pass.
+
+### `ds.tooltip`
+
+- **Related:** `ds.components`, `ds.chart-toolkit`, `view.tooltips`
+- **Why:** One tooltip, themed and reachable from the keyboard, instead of one per view and the browser's own (questions 34 and 37).
+
+History:
+
+- 2026-12-01 · decided · [ADR 0006 · Amended 2026-12-01: one tooltip, and a divider between tab groups](../../docs/adr/0006-design-system.md#amended-2026-12-01-one-tooltip-and-a-divider-between-tab-groups) · One tooltip, themed and reachable from the keyboard, instead of one per view and the browser's own (questions 34 and 37).
+
+### `ds.tab-divider`
+
+- **Related:** `ds.components`, `view.tab-groups`, `ds.link-contrast`
+- **Why:** The divider takes the colour of every other border on the page (from the walk-through).
+
+History:
+
+- 2026-12-01 · decided · [ADR 0006 · Amended 2026-12-01: one tooltip, and a divider between tab groups](../../docs/adr/0006-design-system.md#amended-2026-12-01-one-tooltip-and-a-divider-between-tab-groups) · The first divider, in the faint line colour, could barely be seen (question 32).
+- 2026-12-01 · amended · [ADR 0006 · Amended 2026-12-01: hit areas, data-tip, and two built-in looks](../../docs/adr/0006-design-system.md#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks) · The divider takes the colour of every other border on the page (from the walk-through). Before: `AR.Tabs` takes a `group` on each item and the line variant draws a hairline divider in `--ar-tabs-divider` (the muted colour) before each new group, checked at 3:1 against the top bar in every theme and mode.
+
+### `ds.data-tip`
+
+- **Related:** `ds.tooltip`, `view.tooltips`
+- **Why:** Built in #56; a control's tooltip behaves like a chart's (questions 36, 37 and 47).
+
+History:
+
+- 2026-12-01 · decided · [ADR 0006 · Amended 2026-12-01: one tooltip, and a divider between tab groups](../../docs/adr/0006-design-system.md#amended-2026-12-01-one-tooltip-and-a-divider-between-tab-groups) · So every tooltip on the page looks and behaves alike (question 36).
+- 2026-12-01 · amended · [ADR 0006 · Amended 2026-12-01: hit areas, data-tip, and two built-in looks](../../docs/adr/0006-design-system.md#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks) · Built in #56; a control's tooltip behaves like a chart's (questions 36, 37 and 47). Before: A `data-tip` attribute, wired once by the shell to the shared tooltip, replaces every remaining native `title` on the page's controls and labels.
+
+### `ds.hits`
+
+- **Related:** `view.mark-targets`, `ds.zoom`
+- **Why:** WCAG 2.2 asks for 24-pixel targets (2.5.8), and a dot on a crowded axis is drawn far smaller (question 35).
+
+History:
+
+- 2026-12-01 · decided · [ADR 0006 · Amended 2026-12-01: hit areas, data-tip, and two built-in looks](../../docs/adr/0006-design-system.md#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks) · WCAG 2.2 asks for 24-pixel targets (2.5.8), and a dot on a crowded axis is drawn far smaller (question 35).

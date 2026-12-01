@@ -1,6 +1,6 @@
 # ADR 0004: Checks and generated files
 
-- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#15); clarified 2026-11-29 (#19)
+- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#15); clarified 2026-11-29 (#19); amended 2026-11-30 (#44)
 - **Date:** 2026-11-28
 - **From:** isoloop's [ADR 0026](https://github.com/isoloop/isoloop/blob/main/docs/adr/0026-rules-registry.md) (decisions 10, 13–15 and the amendments of 2026-11-27 and 2026-11-28).
 
@@ -61,6 +61,16 @@ Accepted 2026-11-29 (#19).
 A source kind is kebab-case and is never `adr`, and its value is a folder path; any other `sources` entry stops every command with an error naming it. `archeion check` fails when a source folder doesn't exist, or when two files in one folder resolve to the same name, since a ref couldn't tell them apart.
 
 Rules: `cmd.sources-valid`
+
+### Amended 2026-11-30: the project's name, not a title
+
+Accepted 2026-11-30 (#44). Settled in the maintainer's walk-through of the page's frame, built in #43. This changes decision 5.
+
+`archeion.json` holds the project's name as `project`, in place of a free-form `title`. The page, its `<title>` and the rules README are called "<project> Archeion", or "Archeion" when no project is set, so every repo's page carries the product's name the same way. `build` and `check` reject a config that still has `title`, and say what replaced it.
+
+This breaks existing configs before 0.1.0. isoloop's `archeion.json` needs `"project": "Isoloop"` in place of its title before it takes a release with this change. The `/archeion init` skill writes `project`.
+
+Rules: `cmd.config`, `cmd.page-name`
 
 ## Consequences
 
