@@ -214,4 +214,40 @@ describe('serve', () => {
       await served.close();
     }
   });
+
+  it('says so and still reloads when the system cannot watch (ENOSPC)', async () => {
+    quiet();
+    const ws = openWorkspace(demo());
+    const board = mkdtempSync(join(tmpdir(), 'archeion-board-'));
+    cpSync(BOARD_DIR, board, { recursive: true });
+    const warn = vi.fn();
+    const served = await serve(ws, {
+      port: 32780,
+      board,
+      watch: {
+        watchFn: () => {
+          throw Object.assign(new Error('ENOSPC: System limit for number of file watchers'), {
+            code: 'ENOSPC',
+          });
+        },
+        warn,
+        pollMs: 20,
+      },
+    });
+    try {
+      expect(warn).toHaveBeenCalled();
+      expect(warn.mock.calls.map((c) => String(c[0])).join('\n')).toContain('max_user_watches');
+      const events = await fetch(`${served.url}__archeion/events`);
+      const reader = events.body!.getReader();
+      await reader.read(); // ': connected'
+      const css = join(board, 'shell.css');
+      writeFileSync(css, `${readFileSync(css, 'utf8')}\n.polled-in-test {}\n`);
+      const { value } = await reader.read();
+      expect(new TextDecoder().decode(value)).toMatch(/^data: /);
+      expect(await (await fetch(served.url)).text()).toContain('polled-in-test');
+      await reader.cancel();
+    } finally {
+      await served.close();
+    }
+  });
 });

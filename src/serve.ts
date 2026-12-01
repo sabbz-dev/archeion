@@ -3,11 +3,11 @@
 // rebuilt when the registry, the config, an ADR or the page's own sources
 // change, and open tabs reload.
 // Node's own `http` module, no dependencies.
-import { watch, type FSWatcher } from 'node:fs';
 import { createServer, type Server, type ServerResponse } from 'node:http';
 import { join } from 'node:path';
 import { BOARD_DIR, renderSite } from './build.ts';
 import { cfg, type Workspace } from './config.ts';
+import { watchDir, type DirWatch, type WatchOptions } from './watch.ts';
 
 export const DEFAULT_PORT = 2724;
 /** How many ports above the default to try before giving up. */
@@ -44,6 +44,9 @@ export function listenFrom(
   });
 }
 
+/** The built site inside the Archeion folder: writing it mustn't trigger a rebuild. */
+const builtSite = (rel: string) => /^web(?:[\\/]|$)/.test(rel);
+
 function send(res: ServerResponse, status: number, type: string, body: string): void {
   res.writeHead(status, { 'content-type': type, 'cache-control': 'no-store' });
   res.end(body);
@@ -56,12 +59,13 @@ export interface Served {
 }
 
 /**
- * Starts the server for `ws`; `port` overrides the default first port, and
- * `board` the folder the page's sources are read from (board/ by default).
+ * Starts the server for `ws`; `port` overrides the default first port, `board`
+ * the folder the page's sources are read from (board/ by default), and `watch`
+ * how folders are watched (tests).
  */
 export async function serve(
   ws: Workspace,
-  opts: { port?: number; board?: string } = {},
+  opts: { port?: number; board?: string; watch?: Omit<WatchOptions, 'skip'> } = {},
 ): Promise<Served> {
   const board = opts.board ?? BOARD_DIR;
   let page = '';
@@ -105,23 +109,20 @@ export async function serve(
 
   // Rebuild on any change in the Archeion folder (except the built site), the
   // ADRs or the page's sources (edited when working on Archeion itself).
+  // A failed watcher is said on stderr and replaced by a timer (watch.ts).
   let timer: NodeJS.Timeout | undefined;
-  const changed = (file: string | null, dir: string) => {
-    if (dir === ws.home && file && /^web[\\/]/.test(file)) return;
+  const changed = () => {
     clearTimeout(timer);
     timer = setTimeout(() => {
       rebuild();
       for (const c of clients) c.write(`data: ${Date.now()}\n\n`);
     }, 100);
   };
-  const watchers: FSWatcher[] = [];
   const sourceDirs = Object.values(cfg().sources).map((d) => join(ws.repoRoot, d));
-  for (const dir of [ws.home, join(ws.repoRoot, cfg().adrDir), ...sourceDirs, board])
-    try {
-      watchers.push(watch(dir, { recursive: true }, (_e, f) => changed(f, dir)));
-    } catch {
-      // A folder that doesn't exist yet: nothing to watch.
-    }
+  const watchers: DirWatch[] = [ws.home, join(ws.repoRoot, cfg().adrDir), ...sourceDirs, board].map(
+    (dir) =>
+      watchDir(dir, changed, { ...opts.watch, ...(dir === ws.home ? { skip: builtSite } : {}) }),
+  );
 
   const port = await listenFrom(server, opts.port ?? DEFAULT_PORT, PORT_TRIES, '127.0.0.1');
   return {

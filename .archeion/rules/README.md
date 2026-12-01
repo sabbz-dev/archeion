@@ -100,6 +100,7 @@ History:
 
 - 2026-11-28 · decided · [ADR 0002 · Two parts](../../docs/adr/0002-commands-and-layout.md#two-parts) · Reading ADRs and deciding what the rules are needs an agent.
 - 2026-11-29 · amended · [ADR 0002 · Amended 2026-11-29: distributing the skill](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-distributing-the-skill) · The package published only `bin/` and `dist/`, so a user had no way to get the skill. Before: A skill provides the `/archeion` slash command and does the judgement work: `init` and `update`.
+- 2026-11-29 · built · [#22](https://github.com/sabbz-dev/archeion/issues/22) · skill/SKILL.md ships in the package with /archeion init and update, and archeion skill installs it.
 
 ### `cmd.skill-install`
 
@@ -240,6 +241,7 @@ History:
 - 2026-11-28 · decided · [ADR 0002 · The slash commands](../../docs/adr/0002-commands-and-layout.md#the-slash-commands) · Setup is a one-time job; running it twice by mistake must be safe.
 - 2026-11-29 · amended · [ADR 0002 · Amended 2026-11-29: the state file](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-the-state-file) · `check --record` is the one writer of `state.json`, and it stores the date the fallback needs. Before: `/archeion init` runs once: it finds the ADRs, proposes concepts, extracts the rules and records the current commit in `state.json`. With `archeion.json` already there it stops and points to `update`; `--force` starts over.
 - 2026-11-29 · amended · [ADR 0002 · Amended 2026-11-29: how the skill runs the CLI](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-how-the-skill-runs-the-cli) · Installing is faster and works offline, but many repos with ADRs aren't Node projects, so it is offered, never required. Before: `/archeion init` runs once: it finds the ADRs, proposes concepts, extracts the rules and records the current commit and its date in `state.json` with `archeion check --record`. With `archeion.json` already there it stops and points to `update`; `--force` starts over.
+- 2026-11-29 · built · [#28](https://github.com/sabbz-dev/archeion/issues/28) · The skill's init stops when archeion.json exists, offers the pinned devDependency in a Node repo, and records state.json with check --record.
 
 ### `cmd.init-prs`
 
@@ -265,6 +267,7 @@ History:
 
 - 2026-11-28 · decided · [ADR 0002 · The slash commands](../../docs/adr/0002-commands-and-layout.md#the-slash-commands) · A commit is exact; a date can miss or repeat same-day changes.
 - 2026-11-29 · amended · [ADR 0002 · Amended 2026-11-29: the state file](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-the-state-file) · The pairing only sees committed rule changes, and `check --record` is the one writer of `state.json`. Before: `/archeion update` reads the ADR changes since the commit in `state.json`, falling back to its date if that commit is gone, adds new rules and events in a PR, and moves `state.json` forward.
+- 2026-11-29 · built · [#28](https://github.com/sabbz-dev/archeion/issues/28) · The skill's update reads ADR changes since state.json, falls back to its date, and moves state.json with check --record in the same PR.
 
 ### `cmd.serve`
 
