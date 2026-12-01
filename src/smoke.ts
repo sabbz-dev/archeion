@@ -1166,10 +1166,35 @@ async function mapChips(tab: Page, fail: (f: string) => void): Promise<void> {
     fail(`a map link chip has no count: ${before.join(', ')}`);
   const slots = await tab.$$eval(chips, (els) => els.map((e) => e.getAttribute('data-slot')));
   if (slots.some((s) => !s)) fail("a map link chip isn't in its kind's colour");
-  await tab.click(`${chips} >> nth=0`);
+  // A kind with no links in view (Q24): its chip keeps its 0, is disabled and shown as off,
+  // says why in its tooltip, and a click doesn't turn it on.
+  const state = await tab.$$eval(chips, (els) =>
+    els.map((e) => ({
+      kind: e.getAttribute('data-kind') ?? '',
+      count: e.querySelector('.ar-chip-count')?.textContent?.trim() ?? '',
+      disabled: e.getAttribute('aria-disabled') === 'true',
+      pressed: e.getAttribute('aria-pressed') === 'true',
+      title: e.getAttribute('title') ?? '',
+    })),
+  );
+  for (const c of state) {
+    if ((c.count === '0') !== c.disabled)
+      fail(`the map's ${c.kind} chip shows ${c.count} but is ${c.disabled ? '' : 'not '}disabled`);
+    if (!c.disabled) continue;
+    if (c.pressed) fail(`the map's disabled ${c.kind} chip shows as on`);
+    if (!/^No .* links between the rules in view$/.test(c.title))
+      fail(`the map's disabled ${c.kind} chip has no tooltip saying why: "${c.title}"`);
+    await tab.click(`${chips}[data-kind="${c.kind}"]`, { force: true });
+    if ((await tab.getAttribute(`${chips}[data-kind="${c.kind}"]`, 'aria-pressed')) === 'true')
+      fail(`clicking the map's disabled ${c.kind} chip turned it on`);
+  }
+  const live = state.find((c) => !c.disabled);
+  if (!live) return;
+  const one = `${chips}[data-kind="${live.kind}"]`;
+  await tab.click(one);
   if ((await counts()).join('|') !== before.join('|'))
     fail(`turning a map link kind on or off changed the chips' counts (${before.join(', ')})`);
-  await tab.click(`${chips} >> nth=0`);
+  await tab.click(one);
 }
 
 /**

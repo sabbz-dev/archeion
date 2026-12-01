@@ -372,19 +372,27 @@
         sub: `${shown.size} rules · ${n} links`,
         controls: html`${AR.Cluster({
           gap: '2',
-          children: ctx.LINK_KINDS.map((k) =>
-            AR.Chip({
+          // A kind with no links between the rules in view keeps its chip and its 0, but can't
+          // be turned on (Q24, as the Hive's Q16); its tooltip says why. The map has no keys
+          // too common to draw, so nothing else can bring that kind's links in.
+          children: ctx.LINK_KINDS.map((k) => {
+            const has = (count[k.id] || 0) > 0;
+            const name = `${k.label[0].toLowerCase()}${k.label.slice(1)}`;
+            return AR.Chip({
               label: k.label,
-              pressed: S.kinds.has(k.id),
+              pressed: has && S.kinds.has(k.id),
               count: count[k.id] || 0,
               slot: slot[k.id],
               attrs: {
                 'data-act': 'map-kind',
                 'data-kind': k.id,
-                title: `${k.label}: links between the rules in view`,
+                'aria-disabled': has ? null : 'true',
+                title: has
+                  ? `${k.label}: links between the rules in view`
+                  : `No ${name} links between the rules in view`,
               },
-            }),
-          ),
+            });
+          }),
         })}${AR.Button({
           label: S.table ? 'Map' : 'Table',
           attrs: {
@@ -483,6 +491,7 @@
     onClick(e, ctx) {
       const t = e.target;
       const kind = t.closest('[data-act="map-kind"]');
+      if (kind && kind.getAttribute('aria-disabled') === 'true') return true;
       if (kind) {
         const k = kind.dataset.kind;
         S.kinds.has(k) ? S.kinds.delete(k) : S.kinds.add(k);
