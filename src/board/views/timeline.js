@@ -332,16 +332,12 @@
   /** One event, as a mark's tooltip shows it: its icon and type, rule, date, ref and why. */
   function eventTip(ctx, x) {
     const why = String(x.e.why || '').split('\n')[0];
-    return html`<div class="ar-timeline-tip">
-      <div class="ar-timeline-tip-head">
-        ${AR.EventIcon({ type: x.e.type })}<span>${ctx.eventLabel(x.e.type)}</span>
-      </div>
-      <div><code>${x.r.id}</code></div>
-      <div class="ar-timeline-tip-meta">
-        ${ctx.fmtLong(x.d)}${x.e.ref ? html` · ${ctx.refLabel(x.e.ref)}` : ''}
-      </div>
-      ${why ? html`<div class="ar-timeline-tip-why">${md(why)}</div>` : ''}
-    </div>`;
+    return AR.Tip({
+      head: html`${AR.EventIcon({ type: x.e.type })}<span>${ctx.eventLabel(x.e.type)}</span>`,
+      meta: html`<code>${x.r.id}</code> ·
+        ${ctx.fmtLong(x.d)}${x.e.ref ? html` · ${ctx.refLabel(x.e.ref)}` : ''}`,
+      line: why ? md(why) : '',
+    });
   }
   /** A "+n" row's tooltip: the events it hides, one line each, then "and n more". */
   function hiddenTip(ctx, box) {
@@ -350,16 +346,18 @@
       .filter(Boolean);
     if (!hidden.length) return null;
     const rest = hidden.length - TIP_LIST;
-    return html`<ul class="ar-timeline-tip-list">
-      ${hidden.slice(0, TIP_LIST).map(
-        (x) =>
-          html`<li>
-            ${AR.EventIcon({ type: x.e.type })}<code>${x.r.id}</code>
-            <span>${ctx.eventLabel(x.e.type)}</span>
-          </li>`,
-      )}
-      ${rest > 0 ? html`<li class="ar-timeline-tip-meta">and ${rest} more</li>` : ''}
-    </ul>`;
+    return AR.Tip({
+      list: [
+        ...hidden
+          .slice(0, TIP_LIST)
+          .map(
+            (x) =>
+              html`${AR.EventIcon({ type: x.e.type })}<code>${x.r.id}</code>
+                <span>${ctx.eventLabel(x.e.type)}</span>`,
+          ),
+        ...(rest > 0 ? [html`<span class="ar-tip-meta">and ${rest} more</span>`] : []),
+      ],
+    });
   }
   /** What a mark, a "+n" row or a cell with hidden marks shows in the tooltip, or null. */
   function tipFor(ctx, target) {
@@ -375,53 +373,6 @@
       : cellBtn?.closest('.ar-timeline-slot')?.querySelector('.ar-timeline-marks');
     const content = box ? hiddenTip(ctx, box) : null;
     return content ? { el: more || cellBtn, content } : null;
-  }
-  /** Shows the tooltip on hover (beside the pointer) and on keyboard focus (under the element). */
-  function wireTips(ctx, scroll) {
-    let described = null;
-    let tipContent = null;
-    const hide = () => {
-      AR.tooltip.hide();
-      described?.removeAttribute('aria-describedby');
-      described = null;
-    };
-    scroll.addEventListener('pointermove', (e) => {
-      const t = e.target instanceof Element ? tipFor(ctx, e.target) : null;
-      if (!t) return hide();
-      AR.tooltip.show(t.content, e.clientX, e.clientY);
-    });
-    scroll.addEventListener('pointerleave', hide);
-    // Keyboard focus only: a click focuses a mark too, and the pointer has its own tooltip.
-    scroll.addEventListener('focusin', (e) => {
-      const t =
-        e.target instanceof Element && e.target.matches(':focus-visible')
-          ? tipFor(ctx, e.target)
-          : null;
-      if (!t) return hide();
-      AR.tooltip.showAt(t.content, t.el.getBoundingClientRect());
-      tipContent = t.content;
-      described?.removeAttribute('aria-describedby');
-      described = t.el;
-      described.setAttribute('aria-describedby', 'ar-tooltip');
-    });
-    scroll.addEventListener('focusout', hide);
-    // Scrolling moves the marks: a pointer's tooltip goes, a focused mark's follows it
-    // (focusing a mark off screen scrolls it into view).
-    scroll.addEventListener(
-      'scroll',
-      () => {
-        if (described && described === document.activeElement && tipContent)
-          AR.tooltip.showAt(tipContent, described.getBoundingClientRect());
-        else hide();
-      },
-      { passive: true },
-    );
-    // Escape dismisses the tooltip first; the next Escape does what the page does.
-    scroll.addEventListener('keydown', (e) => {
-      if (e.key !== 'Escape' || !AR.tooltip.shown) return;
-      hide();
-      e.stopPropagation();
-    });
   }
 
   /**
@@ -567,7 +518,7 @@
       AR.tooltip.hide();
       const scroll = document.getElementById('timeline-scroll');
       if (!scroll) return;
-      wireTips(ctx, scroll);
+      AR.tooltip.wire(scroll, (t) => tipFor(ctx, t));
       watch?.disconnect();
       watch = new ResizeObserver(() => fit(scroll, ctx.selected));
       watch.observe(scroll);

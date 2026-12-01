@@ -1309,7 +1309,10 @@ const Rules = (() => {
           ${AR.Button({
             label: html`Show in timeline <span aria-hidden="true">→</span>`,
             variant: 'quiet',
-            attrs: { 'data-act': 'show-timeline', title: "This rule's events on the Timeline (5)" },
+            attrs: {
+              'data-act': 'show-timeline',
+              title: `This rule's events on the Timeline (${views.find((v) => v.id === 'timeline')?.key || ''})`,
+            },
           })}
         </p>`
       : '';
@@ -1376,6 +1379,8 @@ const Rules = (() => {
   }
 
   function select(id, from) {
+    // Opening or closing the panel moves the page under the tooltip: it goes.
+    AR.tooltip.hide();
     state.selected = id && byId[id] ? byId[id].id : null;
     markSelected();
     renderPanel();
@@ -1598,6 +1603,8 @@ const Rules = (() => {
   function onKey(e) {
     const inField = e.target.matches('input:not([type="range"]), textarea, select');
     if (e.key === 'Escape') {
+      // A tooltip beside the pointer goes with any Escape (a keyboard one took the key first).
+      AR.tooltip.hide();
       if (dialogOpen()) return closeDialogs();
       if (inField && e.target.id === 'q' && e.target.value) {
         e.target.value = '';

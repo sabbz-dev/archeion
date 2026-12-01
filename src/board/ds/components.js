@@ -2,7 +2,7 @@
 // plus the layout primitives and the one tooltip. They take token names, never
 // values: a gap is a space step ('4'), a width is a token ('col-min').
 (function (AR) {
-  const { html, attrs, raw } = AR;
+  const { html, attrs, raw, md } = AR;
   const TOKEN = /^[a-z0-9-]+$/;
   const token = (name, what) => {
     if (!TOKEN.test(String(name))) throw new Error(`${what}: "${name}" isn't a token name`);
@@ -568,6 +568,10 @@
     },
     show(content, x, y) {
       if (typeof document === 'undefined') return;
+      // The pointer takes over from a keyboard pin.
+      this.described?.removeAttribute('aria-describedby');
+      this.described = null;
+      this.pinned = null;
       this.open();
       this.el.innerHTML = String(content);
       this.el.hidden = false;
@@ -583,11 +587,105 @@
     },
     hide() {
       if (this.el) this.el.hidden = true;
+      this.described?.removeAttribute('aria-describedby');
+      this.described = null;
+      this.pinned = null;
+    },
+    /** The element the tooltip describes while keyboard focus or a cursor is on it. */
+    described: null,
+    /** What it shows for that element, so a scroll can move it along. */
+    pinned: null,
+    /**
+     * Shows `content` under `el` for the keyboard (focus or a view's own cursor), and has
+     * `el` name the tooltip in `aria-describedby` while it shows.
+     */
+    pin(el, content) {
+      if (!el || !content) return this.hide();
+      this.described?.removeAttribute('aria-describedby');
+      this.showAt(content, el.getBoundingClientRect());
+      this.described = el;
+      this.pinned = content;
+      el.setAttribute('aria-describedby', 'ar-tooltip');
+    },
+    /**
+     * Wires the tooltip to a view's root: `tipFor(target)` gives `{ el, content }` for
+     * whatever the pointer or the keyboard focus is on, or null. Hover shows it beside the
+     * pointer; `:focus-visible` focus (not a click) under the element; Escape hides it
+     * (a keyboard one before anything else handles the key); a scroll moves a pinned one
+     * along with its element and hides one that follows the pointer.
+     */
+    wire(root, tipFor) {
+      if (!root) return;
+      const find = (t) => (t instanceof Element ? tipFor(t) : null);
+      root.addEventListener('pointermove', (e) => {
+        const t = find(e.target);
+        if (!t) return this.pinned ? undefined : this.hide();
+        this.show(t.content, e.clientX, e.clientY);
+      });
+      root.addEventListener('pointerleave', () => {
+        if (!this.pinned) this.hide();
+      });
+      root.addEventListener('focusin', (e) => {
+        const t =
+          e.target instanceof Element && e.target.matches(':focus-visible') ? find(e.target) : null;
+        if (t) this.pin(t.el, t.content);
+        else this.hide();
+      });
+      root.addEventListener('focusout', (e) => {
+        if (!(e.relatedTarget instanceof Node && root.contains(e.relatedTarget))) this.hide();
+      });
+      root.addEventListener(
+        'scroll',
+        () => {
+          if (this.described && this.pinned && this.described.isConnected)
+            this.showAt(this.pinned, this.described.getBoundingClientRect());
+          else this.hide();
+        },
+        { passive: true, capture: true },
+      );
+      // Escape hides it. A keyboard one (focus or a cursor) takes the key, so the next Escape
+      // does what the page does; one beside the pointer just goes, and the key goes on
+      // (closing the panel the click under the pointer opened, say).
+      root.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape' || !this.shown) return;
+        const keyboard = Boolean(this.pinned);
+        this.hide();
+        if (keyboard) e.stopPropagation();
+      });
     },
   };
   /** Markup for a tooltip placed in flow, for the specimen. */
   const Tooltip = ({ content }) =>
     html`<div class="ar-tooltip" role="tooltip" data-static>${content}</div>`;
+  /**
+   * Tip: a tooltip's content, compact and the same everywhere: { head, meta, line, list }.
+   * `head` names the thing (a rule id, a keyword, a file); `meta` is one muted line of
+   * facts and counts; `line` is one line of prose, cut short; `list` is short rows.
+   */
+  const Tip = ({ head, meta, line, list }) =>
+    html`<div class="ar-tip">
+      ${head ? html`<div class="ar-tip-head">${head}</div>` : ''}
+      ${meta ? html`<div class="ar-tip-meta">${meta}</div>` : ''}
+      ${line ? html`<div class="ar-tip-line">${line}</div>` : ''}
+      ${
+        list && list.length
+          ? html`<ul class="ar-tip-list">
+              ${list.map((x) => html`<li>${x}</li>`)}
+            </ul>`
+          : ''
+      }
+    </div>`;
+  /**
+   * RuleTip: a rule's tooltip on a chart: its id, its status (mark and name), concept and
+   * link count, and the first line of its statement. { id, status, concept, statement, links }.
+   */
+  const RuleTip = ({ id, status, concept, statement, links }) =>
+    Tip({
+      head: html`<code>${id}</code>`,
+      meta: html`${Mark({ status, label: true })} ·
+      ${concept}${links === undefined ? '' : html` · ${links} link${links === 1 ? '' : 's'}`}`,
+      line: statement ? md(String(statement).split('\n')[0]) : '',
+    });
 
   Object.assign(AR, {
     Stack,
@@ -595,6 +693,8 @@
     Grid,
     Split,
     Tabs,
+    Tip,
+    RuleTip,
     Pill,
     Dot,
     Mark,

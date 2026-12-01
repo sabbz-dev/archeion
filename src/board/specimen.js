@@ -539,7 +539,19 @@ Rules.view({
             ],
           }),
         ),
-        section('Tooltip', AR.Tooltip({ content: 'A tooltip, placed in flow here.' })),
+        section(
+          'Tooltip',
+          html`${AR.Tooltip({ content: 'A tooltip, placed in flow here.' })}
+          ${AR.Tooltip({
+            content: AR.RuleTip({
+              id: 'storage.append-only',
+              status: 'active',
+              concept: 'Storage',
+              statement: 'Events are appended, never rewritten.',
+              links: 3, // literal-ok: a count of links
+            }),
+          })}`,
+        ),
         section('Empty state', AR.EmptyState({ text: 'No rules match.' })),
         section(
           'Field and toolbar',

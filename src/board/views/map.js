@@ -268,6 +268,7 @@
     if (!dot) return;
     dot.setAttribute('data-kbd', 'true');
     keepInView(id);
+    AR.tooltip.pin(dot, ruleTip(ctx, id));
     const r = ctx.byId[id];
     const now = ctx.asOf.ruleAt(id) || r;
     ctx.announce(`${id}, ${now.status}, ${ctx.cName[r.concept]}. Enter opens it.`);
@@ -586,20 +587,26 @@
     },
   });
 
-  /** The points' tooltips and the keyboard cursor; pan and zoom are bound by AR.zoom. */
-  function bind(svg, ctx) {
-    svg.addEventListener('pointermove', (e) => {
-      if (svg.hasAttribute('data-dragging')) return;
-      const d = e.target.closest('.ar-map-dot');
-      if (!d) return AR.tooltip.hide();
-      const r = ctx.asOf.ruleAt(d.dataset.id) || ctx.byId[d.dataset.id];
-      AR.tooltip.show(
-        html`<code>${r.id}</code> · ${r.status}<br />${AR.md(r.statement)}`,
-        e.clientX,
-        e.clientY,
-      );
+  /** A rule's tooltip on the Map: AR.RuleTip, with its links drawn on the map. */
+  function ruleTip(ctx, id) {
+    const r = ctx.byId[id];
+    if (!r) return null;
+    const now = ctx.asOf.ruleAt(id) || r;
+    return AR.RuleTip({
+      id,
+      status: now.status,
+      concept: ctx.cName[r.concept] || r.concept,
+      statement: now.statement,
+      links: (S.M && S.M.degree[id]) || 0,
     });
-    svg.addEventListener('pointerleave', () => AR.tooltip.hide());
+  }
+  /** The points' tooltips (the shared one) and the keyboard cursor; pan and zoom are AR.zoom's. */
+  function bind(svg, ctx) {
+    AR.tooltip.wire(svg, (t) => {
+      if (svg.hasAttribute('data-dragging')) return null;
+      const d = t.closest('.ar-map-dot');
+      return d ? { el: d, content: ruleTip(ctx, d.dataset.id) } : null;
+    });
     svg.addEventListener('blur', () => {
       svg.querySelector('.ar-map-dot[data-kbd]')?.removeAttribute('data-kbd');
       S.kbd = null;

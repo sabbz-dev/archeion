@@ -394,6 +394,46 @@
     position: static;
     display: inline-block;
   }
+  /* Tip: a tooltip's content (AR.Tip, AR.RuleTip): a head, a muted line of facts and
+     counts, one line of prose cut short, or a short list. */
+  .ar-tip {
+    display: grid;
+    gap: var(--ar-space-1);
+  }
+  .ar-tip-head,
+  .ar-tip-list li {
+    display: flex;
+    align-items: center;
+    gap: var(--ar-space-2);
+    min-width: 0;
+  }
+  .ar-tip-head {
+    font-weight: var(--ar-weight-medium);
+  }
+  .ar-tip-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ar-space-1) var(--ar-space-2);
+    color: var(--ar-muted);
+    font-size: var(--ar-text-xs);
+  }
+  .ar-tip-line {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ar-tip-line p {
+    display: inline;
+    margin: 0;
+  }
+  .ar-tip-list {
+    display: grid;
+    gap: var(--ar-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
 
   /* EmptyState: what to show when nothing matches. */
   .ar-empty {

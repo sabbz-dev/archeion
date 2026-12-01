@@ -332,36 +332,4 @@
       grid-template-columns: 1fr;
     }
   }
-
-  /* A mark's tooltip (AR.tooltip): the event's icon and type, its rule, date and ref,
-     and the first line of its why; a "+n" row's lists the events it hides. */
-  .ar-timeline-tip {
-    display: grid;
-    gap: var(--ar-space-1);
-  }
-  .ar-timeline-tip-head,
-  .ar-timeline-tip-list li {
-    display: flex;
-    align-items: center;
-    gap: var(--ar-space-2);
-  }
-  .ar-timeline-tip-head {
-    font-weight: var(--ar-weight-medium);
-  }
-  .ar-timeline-tip-meta {
-    color: var(--ar-muted);
-    font-size: var(--ar-text-xs);
-  }
-  .ar-timeline-tip-why {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .ar-timeline-tip-list {
-    display: grid;
-    gap: var(--ar-space-1);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
 }

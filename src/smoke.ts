@@ -134,6 +134,7 @@ async function runPass(browser: Browser, pass: Pass, report: (f: string) => void
           await timelineRuns(tab, fail);
           await timelineRows(tab, fail);
           await timelineTips(tab, fail);
+          await chartTips(tab, fail);
           await hiveRuns(tab, width, pass.large, fail);
           await mapRuns(tab, width, fail);
           await sourcesRuns(tab, width, fail);
@@ -894,6 +895,58 @@ async function timelineTips(tab: Page, fail: (f: string) => void): Promise<void>
 }
 
 /**
+ * The charts' marks use the shared tooltip, not a native one: on the Hive, the Map and
+ * each Sources view, no data mark has a `title` (attribute or SVG element), and hovering
+ * one shows the shared tooltip, inside the window.
+ */
+async function chartTips(tab: Page, fail: (f: string) => void): Promise<void> {
+  const charts = [
+    { view: 'hive', sub: '', mark: '.ar-hive-dot' },
+    { view: 'map', sub: '', mark: '.ar-map-dot' },
+    { view: 'sources', sub: 'keywords', mark: '.ar-src-kw' },
+    { view: 'sources', sub: 'adrs', mark: '.ar-chart-ribbon' },
+    { view: 'sources', sub: 'code', mark: '.ar-src-cellg' },
+  ];
+  const tip = tab.locator('#ar-tooltip');
+  for (const c of charts) {
+    if ((await tab.locator(`[data-view="${c.view}"]`).count()) === 0) continue;
+    await tab.click(`[data-view="${c.view}"]`);
+    if (c.sub) await tab.click(`[data-srcview="${c.sub}"]`);
+    const where = c.sub ? `${c.view} (${c.sub})` : c.view;
+    const native = await tab
+      .locator(`${c.mark}[title], ${c.mark} title, .ar-chart-node title, .ar-src-node title`)
+      .count();
+    if (native > 0) fail(`${native} ${where} marks still have a native title`);
+    // A mark inside the window that the pointer can reach (a zoomed or large chart has
+    // some outside it, and the panel or a label may cover others).
+    const i = await tab.$$eval(c.mark, (els) =>
+      els.findIndex((el) => {
+        const r = el.getBoundingClientRect();
+        const [x, y] = [r.left + r.width / 2, r.top + r.height / 2];
+        // On top at its centre too: not under the rule panel, a label or another mark.
+        const top = r.width > 0 && x > 0 && y > 0 && x < innerWidth && y < innerHeight;
+        const hit = top ? document.elementFromPoint(x, y) : null;
+        return !!hit && (hit === el || el.contains(hit));
+      }),
+    );
+    if (i < 0) continue;
+    await tab.locator(c.mark).nth(i).hover({ force: true });
+    if (!(await tip.isVisible())) {
+      fail(`hovering a ${where} mark shows no tooltip`);
+      continue;
+    }
+    const inside = await tip.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight;
+    });
+    if (!inside) fail(`a ${where} mark's tooltip runs off the window`);
+    await tab.mouse.move(0, 0);
+  }
+  if ((await tab.locator('[data-srcview="keywords"]').count()) > 0)
+    await tab.click('[data-srcview="keywords"]');
+}
+
+/**
  * The Timeline (ADR 0008, decision 11): the grid fills its column, the arrow keys
  * move between cells, Enter lists a cell's events, picking one opens the rule
  * panel, a single mark opens its own rule, Churn shows the heat ramp and `t`
@@ -1301,7 +1354,18 @@ async function hiveKeys(tab: Page, large: boolean, fail: (f: string) => void): P
 async function hiveSelection(tab: Page, fail: (f: string) => void): Promise<void> {
   const dots = tab.locator('.ar-hive-dot');
   if ((await dots.count()) < 2) return;
-  await dots.first().click({ force: true });
+  // A dot the pointer can reach: on the 2,000-rule repo the first dot sits on a crowded
+  // axis, drawn too small (by the room it has) to be clicked reliably.
+  const i = await tab.$$eval('.ar-hive-dot', (els) =>
+    els.findIndex((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2) return false;
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return hit === el;
+    }),
+  );
+  if (i < 0) return fail('no Hive dot is big enough to click');
+  await dots.nth(i).click({ force: true });
   const seen = await tab.evaluate(() => {
     const all = [...document.querySelectorAll('.ar-hive-dot')];
     // oxlint-disable-next-line unicorn/consistent-function-scoping -- it runs in the page, so it must be defined there

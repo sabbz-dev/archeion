@@ -30,6 +30,8 @@
     cursor: null,
     points: [],
     refocus: false,
+    /** The data the chart was last drawn from, for its marks' tooltips. */
+    data: null,
   };
   /** The chart's width in CSS pixels, so the SVG draws at 1:1 and text keeps its token size. */
   let width = C.px('sources-start-width');
@@ -250,7 +252,6 @@
           'data-cursor': nd.id === local.cursor,
         })}
       >
-        <title>${label}: ${plural(count, 'rule')} · ${plural(d.concepts(nd.id), 'concept')}</title>
         ${C.circle({
           cx: nd.x * s,
           cy: nd.y * s,
@@ -396,9 +397,6 @@
     const ribbons = lay.flows.map((f) => {
       const on = touches(f);
       return html`<g>
-        <title>
-          ${d.adrName(f.from)} → ${ctx.cName[f.to] || f.to}: ${plural(f.value, 'rule')} (${f.type})
-        </title>
         ${C.path({
           d: f.d,
           slot: s.slotOf(f.type),
@@ -418,14 +416,13 @@
           class="ar-src-node"
           ${attrs({ 'data-src-node': side, 'data-key': nd.key, 'data-cursor': here })}
         >
-          <title>${nd.label}: ${plural(nd.value, 'rule')}</title>
           ${C.rect({ x: nd.x, y: nd.y, width: nodeW, height: Math.max(1, nd.h), cls: 'ar-chart-node' })}
           ${
             show
               ? C.text({
                   x: side === 'left' ? -labelGap : nd.x + nodeW + labelGap,
                   y,
-                  // At narrow widths the left side shows the ADR number alone; the count is in the title and the table.
+                  // At narrow widths the left side shows the ADR number alone; the count is in the tooltip and the table.
                   value: side === 'left' && narrow() ? nd.label : `${nd.label} ${nd.value}`,
                   anchor: side === 'left' ? 'end' : 'start',
                   cls: 'ar-chart-label ar-src-node-label',
@@ -569,9 +566,6 @@
         const label = fit(`${baseOf(c.path)} ${c.value}`, c.width);
         cells.push(
           html`<g ${attrs({ 'data-src-path': c.path, 'data-cursor': here, class: 'ar-src-cellg' })}>
-            <title>
-              ${c.path}: ${plural(c.value, 'rule')} (mostly ${ctx.cName[c.concept] || c.concept})
-            </title>
             ${C.rect({
               x: c.x,
               y: c.y,
@@ -670,6 +664,59 @@
     }
   }
 
+  /**
+   * A mark's tooltip (the shared one): what it is (a keyword, an ADR's flow into a
+   * concept, an ADR or a concept, a file) and its counts, from the data last drawn.
+   */
+  function markTip(ctx, el) {
+    const d = local.data;
+    if (!d || !el) return null;
+    const kw = el.closest('[data-src-kw]');
+    if (kw && d.rulesOf) {
+      const id = kw.getAttribute('data-src-kw');
+      return AR.Tip({
+        head: ctx.kwLabel[id] || id,
+        meta: `Keyword · ${plural(d.rulesOf(id).length, 'rule')} · ${plural(d.concepts(id), 'concept')}`,
+      });
+    }
+    const flow = el.closest('[data-src-flow]');
+    if (flow && d.flows) {
+      const f = d.flows.find((x) => String(x.i) === flow.getAttribute('data-src-flow'));
+      return f
+        ? AR.Tip({
+            head: `${d.adrName(f.from)} → ${ctx.cName[f.to] || f.to}`,
+            meta: `${f.type} · ${plural(f.value, 'rule')}`,
+          })
+        : null;
+    }
+    const node = el.closest('[data-src-node]');
+    if (node && d.flows) {
+      const left = node.getAttribute('data-src-node') === 'left';
+      const key = node.getAttribute('data-key');
+      const mine = d.flows.filter((f) => (left ? f.from : f.to) === key);
+      const rules = new Set(mine.flatMap((f) => f.rules)).size;
+      const other = new Set(mine.map((f) => (left ? f.to : f.from))).size;
+      return AR.Tip({
+        head: left ? d.adrName(key) : ctx.cName[key] || key,
+        meta: left
+          ? `ADR · ${plural(rules, 'rule')} · ${plural(other, 'concept')}`
+          : `Concept · ${plural(rules, 'rule')} · ${plural(other, 'source')}`,
+      });
+    }
+    const cell = el.closest('[data-src-path]');
+    if (cell && d.paths) {
+      const c = d.paths.find((x) => x.path === cell.getAttribute('data-src-path'));
+      return c
+        ? AR.Tip({
+            head: html`<code>${c.path}</code>`,
+            meta: `File · ${plural(c.value, 'rule')} · mostly ${ctx.cName[c.concept] || c.concept}`,
+          })
+        : null;
+    }
+    return null;
+  }
+  const MARKS = '[data-src-kw], [data-src-flow], [data-src-node], [data-src-path]';
+
   Rules.view({
     id: 'sources',
     label: 'Sources',
@@ -717,13 +764,13 @@
       local.points = [];
       let body;
       if (m === 'keywords') {
-        const d = keywordData(ctx);
+        const d = (local.data = keywordData(ctx));
         body = local.table ? keywordTable(ctx, d) : keywordMap(ctx, d);
       } else if (m === 'adrs') {
-        const d = flowData(ctx);
+        const d = (local.data = flowData(ctx));
         body = local.table ? adrTable(ctx, d) : adrSankey(ctx, d);
       } else {
-        const d = codeData(ctx);
+        const d = (local.data = codeData(ctx));
         body = local.table ? codeTable(ctx, d) : codeTreemap(ctx, d);
       }
       return html`<div class="ar-src" data-src-mode="${m}">${body}</div>`;
@@ -741,10 +788,19 @@
         });
         observer.observe(view);
       }
+      const plot = document.getElementById('ar-src-plot');
+      AR.tooltip.wire(plot, (t) => {
+        // Marks in the plot only: the side list's keyword chips are buttons with their own names.
+        const el = t.closest(MARKS);
+        return el && el.closest('svg') ? { el, content: markTip(ctx, el) } : null;
+      });
       if (local.refocus) {
         local.refocus = false;
-        document.getElementById('ar-src-plot')?.focus();
+        plot?.focus();
       }
+      // The keyboard cursor's mark carries the tooltip while the plot has the focus.
+      const here = plot?.querySelector('svg [data-cursor]');
+      if (plot && here && plot === document.activeElement) AR.tooltip.pin(here, markTip(ctx, here));
     },
     onClick(e, ctx) {
       const t = e.target;
