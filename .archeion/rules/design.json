@@ -2,10 +2,10 @@
   {
     "id": "ds.tokens",
     "statement": "Design tokens come in three layers: primitives, semantic tokens and component tokens. Components read only semantic and component tokens; a theme sets brand tokens, from which the rest are derived, and may override any semantic or component token.",
-    "status": "decided",
+    "status": "active",
     "values": ["3 layers"],
     "code": ["src/board/ds/tokens.css"],
-    "target": "0.1.0",
+    "since": "0.1.0",
     "related": ["ds.literal-ban"],
     "events": [
       {
@@ -33,16 +33,22 @@
         "ref": "adr/0006#amended-2026-11-29-themes-and-brand-tokens",
         "why": "So a repo can match its own site by setting a few values.",
         "prev": "Design tokens come in three layers: primitives, semantic tokens and component tokens. Components read only semantic and component tokens, and a theme changes only the semantic layer."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "ds.chart-slots",
     "statement": "Charts have 8 categorical colour slots, by default 8 hues 45° apart around the accent at a fixed OKLCH lightness per mode (0.55 light, 0.76 dark), overridable as a set; a chart with more than 8 categories groups the rest.",
-    "status": "decided",
+    "status": "active",
     "values": ["8 slots"],
     "code": ["src/board/ds/chart.js"],
-    "target": "0.1.0",
+    "since": "0.1.0",
     "related": ["ds.chart-toolkit"],
     "events": [
       {
@@ -63,15 +69,21 @@
         "ref": "adr/0006#amended-2026-11-29-themes-and-brand-tokens",
         "why": "Slots derived from the accent work against whatever background a theme sets.",
         "prev": "Charts have 8 categorical colour slots, and a chart with more than 8 categories groups the rest."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "ds.literal-ban",
     "statement": "CI fails on a colour, a font size, a font family or a spacing value written in a component or a view, and on any number other than 0, 1 or 2 in the page's scripts, outside the token files and the themes.",
-    "status": "decided",
+    "status": "active",
     "code": ["src/literals.ts"],
-    "target": "0.1.0",
+    "since": "0.1.0",
     "related": ["ds.tokens", "ds.tests"],
     "events": [
       {
@@ -105,16 +117,22 @@
         "date": "2026-11-29",
         "ref": "#12",
         "why": "The scanner covers every script under `src/board/` from this PR."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "ds.literal-ok",
     "statement": "A number in the page's scripts that isn't geometry passes only with `// literal-ok: <reason>` on its line, or inside a `literal-ok-start: <reason>` and `literal-ok-end` block; a marker without a reason, or on a line with no number, fails.",
+    "status": "active",
     "code": ["src/literals.ts"],
+    "since": "0.1.0",
     "related": ["ds.literal-ban"],
-    "status": "decided",
-    "target": "0.1.0",
     "events": [
       {
         "type": "decided",
@@ -127,15 +145,21 @@
         "date": "2026-11-29",
         "ref": "#12",
         "why": "Markers are read by the scanner from this PR."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "ds.components",
     "statement": "Components are plain functions that return HTML through an `html` tagged template, which escapes every value; `raw()` marks HTML that's already safe. There's no framework.",
-    "status": "decided",
+    "status": "active",
     "code": ["src/board/ds/html.js", "src/board/ds/components.js"],
-    "target": "0.1.0",
+    "since": "0.1.0",
     "related": ["ds.layout"],
     "events": [
       {
@@ -149,16 +173,22 @@
         "date": "2026-11-28",
         "ref": "isoloop/isoloop#510",
         "why": "In force from the PR that built Archeion's design system, the page shell and the build-time model."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "ds.layout",
     "statement": "Layout uses four primitives, Stack, Cluster, Grid and Split, spaced with `gap`; a component never sets its own outer margin.",
-    "status": "decided",
+    "status": "active",
     "values": ["4 primitives"],
     "code": ["src/board/ds/layout.css", "src/board/ds/components.js"],
-    "target": "0.1.0",
+    "since": "0.1.0",
     "related": ["ds.components"],
     "events": [
       {
@@ -172,16 +202,22 @@
         "date": "2026-11-28",
         "ref": "isoloop/isoloop#510",
         "why": "In force from the PR that built Archeion's design system, the page shell and the build-time model."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "ds.type-scale",
     "statement": "Type has a 5-step scale (xs, s, m, l, xl) with tabular numbers where digits line up; data views stay at the m step or below. The fonts are brand tokens; the default is Geist and Geist Mono with a system-font fallback.",
-    "status": "decided",
+    "status": "active",
     "values": ["5 steps"],
     "code": ["src/board/ds/tokens.css"],
-    "target": "0.1.0",
+    "since": "0.1.0",
     "events": [
       {
         "type": "decided",
@@ -201,15 +237,21 @@
         "ref": "adr/0006#amended-2026-11-29-themes-and-brand-tokens",
         "why": "The default theme is the Workbench look the maintainer chose.",
         "prev": "Type has a 5-step scale (xs, s, m, l, xl) with tabular numbers where digits line up; data views stay at the m step or below. The default font is the system stack, and a theme may swap in a webfont."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "ds.chart-toolkit",
     "statement": "Charts share one toolkit: scales, axes, a legend, a tooltip and SVG helpers.",
-    "status": "decided",
+    "status": "active",
     "code": ["src/board/ds/chart.js"],
-    "target": "0.1.0",
+    "since": "0.1.0",
     "related": ["ds.chart-slots"],
     "events": [
       {
@@ -223,15 +265,21 @@
         "date": "2026-11-28",
         "ref": "isoloop/isoloop#510",
         "why": "In force from the PR that built Archeion's design system, the page shell and the build-time model."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "ds.css-layers",
     "statement": "CSS uses `@layer` (reset, tokens, base, layout, components, views), each class is prefixed with its owner, a component or a view, and there are no utility classes.",
-    "status": "decided",
+    "status": "active",
     "code": ["src/board/ds/tokens.css"],
-    "target": "0.1.0",
+    "since": "0.1.0",
     "related": ["ds.prefix"],
     "events": [
       {
@@ -245,16 +293,22 @@
         "date": "2026-11-28",
         "ref": "isoloop/isoloop#510",
         "why": "In force from the PR that built Archeion's design system, the page shell and the build-time model."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "ds.prefix",
     "statement": "Tokens use the prefix `--ar-` and classes `.ar-`, from Archeion's name.",
-    "status": "decided",
+    "status": "active",
     "values": ["--ar-", "ar-"],
     "code": ["src/board/ds/tokens.css"],
-    "target": "0.1.0",
+    "since": "0.1.0",
     "related": ["ds.css-layers"],
     "events": [
       {
@@ -275,15 +329,21 @@
         "ref": "adr/0006#8-css",
         "why": "Moved from isoloop into Archeion, worded for any repo.",
         "prev": "Tokens use the prefix `--ar-` and classes `.ar-`, from Archeion's name, used the same way everywhere so a rename stays one mechanical pass."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "ds.specimen",
     "statement": "`archeion build --specimen` writes a page with every token, type step, layout primitive, component and chart part.",
-    "status": "decided",
+    "status": "active",
     "code": ["src/board/specimen.js"],
-    "target": "0.1.0",
+    "since": "0.1.0",
     "related": ["ds.tests"],
     "events": [
       {
@@ -304,15 +364,21 @@
         "ref": "adr/0006#9-specimen-and-tests",
         "why": "Moved from isoloop into Archeion, worded for any repo.",
         "prev": "`rules:board --specimen` writes a page with every token, type step, layout primitive, component and chart part."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "ds.tests",
     "statement": "The design system is tested for WCAG AA contrast in both themes, for the literal ban, with unit tests per component, and with a headless smoke test of every view and the specimen at 1280, 1024 and 400 pixels in both themes, and on a large generated repo at 1280 and 400 pixels in one theme; there are no pixel snapshots.",
-    "status": "decided",
+    "status": "active",
     "code": ["src/ds.test.ts", "src/smoke.ts"],
-    "target": "0.1.0",
+    "since": "0.1.0",
     "related": ["ds.literal-ban", "ds.specimen"],
     "events": [
       {
@@ -333,15 +399,21 @@
         "ref": "adr/0006#amended-2026-11-30-what-the-smoke-test-covers",
         "why": "One width per supported tier, and a repo large enough to show what the demo hides.",
         "prev": "The design system is tested for WCAG AA contrast in both themes, for the literal ban, with unit tests per component, and with a headless smoke test of every view and the specimen at 2 widths in both themes; there are no pixel snapshots."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "ds.theme-file",
     "statement": "A repo's own colours are in `.archeion/theme.json`, JSON only, used when `archeion.json` has `\"theme\": \"custom\"` and merged key by key over the archeion look; without `\"custom\"` the file is ignored with a note, and `\"custom\"` without the file fails `archeion check`. CSS theme files are removed.",
-    "status": "decided",
+    "status": "active",
     "code": ["src/theme.ts", "src/config.ts"],
-    "target": "0.1.0",
+    "since": "0.1.0",
     "events": [
       {
         "type": "decided",
@@ -361,15 +433,21 @@
         "date": "2026-12-01",
         "ref": "#57",
         "why": "In force from #57: the archeion and neutral looks, the mark and the two-word name."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "ds.theme-sections",
     "statement": "`theme.json` has four sections: `brand` (light brand tokens), `dark` (optional dark brand tokens), `modes` (the modes it supports) and `tokens` (any semantic or component token by name); `archeion check` fails on an unknown key or an invalid value.",
-    "status": "decided",
+    "status": "active",
     "code": ["src/theme.ts"],
-    "target": "0.1.0",
+    "since": "0.1.0",
     "events": [
       {
         "type": "decided",
@@ -382,15 +460,21 @@
         "date": "2026-11-29",
         "ref": "#30",
         "why": "In force from #30, the redesign's foundation: the theme file, the new shell and the Board."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "ds.brand-tokens",
     "statement": "A theme sets 15 brand tokens: background, surface, text, muted text, border, accent, accent text, success, warning, danger, sans font, mono font, base font size, radius and density; every other token is derived from them.",
-    "status": "decided",
+    "status": "active",
     "code": ["src/theme.ts"],
-    "target": "0.1.0",
+    "since": "0.1.0",
     "events": [
       {
         "type": "decided",
@@ -403,15 +487,21 @@
         "date": "2026-11-29",
         "ref": "#30",
         "why": "In force from #30, the redesign's foundation: the theme file, the new shell and the Board."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "ds.modes",
     "statement": "Light is required; without `dark` the page derives dark from the light tokens, and a theme whose `modes` names one mode shows only that mode, with the theme switch hidden.",
-    "status": "decided",
+    "status": "active",
     "code": ["src/theme.ts"],
-    "target": "0.1.0",
+    "since": "0.1.0",
     "events": [
       {
         "type": "decided",
@@ -424,15 +514,21 @@
         "date": "2026-11-29",
         "ref": "#30",
         "why": "In force from #30, the redesign's foundation: the theme file, the new shell and the Board."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "ds.default-theme",
     "statement": "The default look, `archeion`, is Archeion's own: light background `#f4f4f8`, surface `#ffffff`, text `#171b26`, muted `#585e70`, border `#dcdce6`, accent `#5b4bc4`, a 4-pixel radius, and dark colours it sets rather than derives; it embeds Geist and Geist Mono as variable fonts, each only while the theme keeps it, with a 14-pixel base size and roomy density.",
-    "status": "decided",
+    "status": "active",
     "code": ["src/theme.ts"],
-    "target": "0.1.0",
+    "since": "0.1.0",
     "events": [
       {
         "type": "decided",
@@ -459,16 +555,22 @@
         "date": "2026-12-01",
         "ref": "#57",
         "why": "In force from #57: the archeion and neutral looks, the mark and the two-word name."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "ds.themes",
     "statement": "`\"theme\"` in `archeion.json` picks the page's look: `archeion`, the default when it's missing; `neutral`, the previous greys with archeion's accent and derived dark colours; or `custom`, from `theme.json`; an unknown value is a config error.",
-    "related": ["ds.default-theme", "ds.theme-file", "cmd.config"],
-    "status": "decided",
+    "status": "active",
     "code": ["src/config.ts", "src/theme.ts"],
-    "target": "0.1.0",
+    "since": "0.1.0",
+    "related": ["ds.default-theme", "ds.theme-file", "cmd.config"],
     "events": [
       {
         "type": "decided",
@@ -481,16 +583,22 @@
         "date": "2026-12-01",
         "ref": "#57",
         "why": "In force from #57: the archeion and neutral looks, the mark and the two-word name."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "ds.custom-dark",
     "statement": "Under `\"custom\"`, if `theme.json` sets any light colour the whole dark palette is derived from the custom light colours; if it sets none, archeion's dark colours stay; a key in its `dark` always wins.",
-    "related": ["ds.themes", "ds.modes"],
-    "status": "decided",
+    "status": "active",
     "code": ["src/theme.ts"],
-    "target": "0.1.0",
+    "since": "0.1.0",
+    "related": ["ds.themes", "ds.modes"],
     "events": [
       {
         "type": "decided",
@@ -503,16 +611,22 @@
         "date": "2026-12-01",
         "ref": "#57",
         "why": "In force from #57: the archeion and neutral looks, the mark and the two-word name."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "ds.status-colours",
     "statement": "Success, warning and danger share the accent's OKLCH lightness, 0.50, at the most vivid chroma their hue reaches in sRGB there: `#0b7643`, `#8a5601` and `#b4291f`, in both built-in looks.",
-    "related": ["ds.brand-tokens"],
-    "status": "decided",
+    "status": "active",
     "code": ["src/theme.ts"],
-    "target": "0.1.0",
+    "since": "0.1.0",
+    "related": ["ds.brand-tokens"],
     "events": [
       {
         "type": "decided",
@@ -525,15 +639,21 @@
         "date": "2026-12-01",
         "ref": "#57",
         "why": "In force from #57: the archeion and neutral looks, the mark and the two-word name."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "ds.host-look",
     "statement": "The page fits a host site as a standalone file, themed to match and served under the host's path with `build --base`; mounting it inside a host page is left to a later decision.",
-    "status": "decided",
+    "status": "active",
     "code": ["src/build.ts"],
-    "target": "0.1.0",
+    "since": "0.1.0",
     "events": [
       {
         "type": "decided",
@@ -546,16 +666,22 @@
         "date": "2026-11-29",
         "ref": "#30",
         "why": "In force from #30, the redesign's foundation: the theme file, the new shell and the Board."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "ds.theme-derived",
     "statement": "`archeion build` derives every token from the brand tokens and writes plain values into the page, so the browser computes no colours.",
-    "related": ["ds.brand-tokens"],
-    "status": "decided",
+    "status": "active",
     "code": ["src/theme.ts"],
-    "target": "0.1.0",
+    "since": "0.1.0",
+    "related": ["ds.brand-tokens"],
     "events": [
       {
         "type": "decided",
@@ -568,16 +694,22 @@
         "date": "2026-11-29",
         "ref": "#39",
         "why": "In force from #39: Geist, the Theme dialog, What changed and the Hive's symbol links."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "ds.theme-valid",
     "statement": "A theme's colours are hex, its base size is 10 to 24 pixels and its radius 0 to 24, its `tokens` keys name tokens that exist, and no value contains `;`, `{`, `}`, `<` or `>`.",
-    "related": ["ds.theme-file"],
-    "status": "decided",
+    "status": "active",
     "code": ["src/theme.ts"],
-    "target": "0.1.0",
+    "since": "0.1.0",
+    "related": ["ds.theme-file"],
     "events": [
       {
         "type": "decided",
@@ -590,16 +722,22 @@
         "date": "2026-11-29",
         "ref": "#39",
         "why": "In force from #39: Geist, the Theme dialog, What changed and the Hive's symbol links."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "ds.disclosure",
     "statement": "`Chevron` is the one stroked line chevron for every disclosure and collapse control, and `Disclose` places it in a button with `aria-expanded`, pointing right when closed and down when open, centred on the header's capitals; its size is `--ar-icon-m`, 20 pixels.",
+    "status": "active",
     "code": ["src/board/ds/components.js", "src/board/ds/components.css"],
+    "since": "0.1.0",
     "related": ["ds.components"],
-    "status": "decided",
-    "target": "0.1.0",
     "events": [
       {
         "type": "decided",
@@ -612,16 +750,22 @@
         "date": "2026-11-30",
         "ref": "#41",
         "why": "In force from #41, the Board, drawer and rule panel round."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "ds.count-pill",
     "statement": "Pill's `count` variant shows a number in the text colour on its tone's fill, with a fine border of the same tone, in the UI font with figures of one width; its fill and border are tokens set on the pill, so they follow its tone.",
+    "status": "active",
     "code": ["src/board/ds/components.css", "src/board/ds/tokens.css"],
+    "since": "0.1.0",
     "related": ["ds.components"],
-    "status": "decided",
-    "target": "0.1.0",
     "events": [
       {
         "type": "decided",
@@ -641,16 +785,22 @@
         "date": "2026-12-01",
         "ref": "#57",
         "why": "In force from #57: the archeion and neutral looks, the mark and the two-word name."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "ds.tint-text",
     "statement": "A pill tinted by a tone writes its text in the text colour on the tint (each tone sets `--ar-pill-fg`), and text on a count and on each tinted pill is checked at 4.5:1 in every look and mode.",
-    "related": ["ds.count-pill"],
-    "status": "decided",
+    "status": "active",
     "code": ["src/board/ds/components.css", "src/theme.ts"],
-    "target": "0.1.0",
+    "since": "0.1.0",
+    "related": ["ds.count-pill"],
     "events": [
       {
         "type": "decided",
@@ -663,16 +813,22 @@
         "date": "2026-12-01",
         "ref": "#57",
         "why": "In force from #57: the archeion and neutral looks, the mark and the two-word name."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "ds.range-slider",
     "statement": "`AR.range` is the range's date arithmetic with no DOM (the bucketed axis, picking and snapping, stepping, the readout's labels and the URL), and `AR.RangeSlider` draws a two-handle slider in a rail inset by half its touch target, with release ticks in the release green and a histogram whose bars are the square root of their share of the busiest bucket, sized by the `--ar-range-*` and `--ar-asof-*` tokens.",
-    "related": ["ds.components", "view.as-of-range"],
-    "status": "decided",
+    "status": "active",
     "code": ["src/board/ds/range.js"],
-    "target": "0.1.0",
+    "since": "0.1.0",
+    "related": ["ds.components", "view.as-of-range"],
     "events": [
       {
         "type": "decided",
@@ -685,16 +841,22 @@
         "date": "2026-11-30",
         "ref": "#46",
         "why": "In force from #46, which made As of a range."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "ds.control-size",
     "statement": "A toolbar's controls are one height: Button, Chip, Tabs, and the Pager's steps and page size select; Tabs take the top bar's colour mode selector's size, a `--ar-space-1` inset and `--ar-text-s` items with `--ar-space-1` by `--ar-space-4` padding, and the tab bar keeps its own; the smoke test checks every tab's toolbar against the top bar.",
-    "related": ["ds.components"],
-    "status": "decided",
+    "status": "active",
     "code": ["src/board/ds/components.css"],
-    "target": "0.1.0",
+    "since": "0.1.0",
+    "related": ["ds.components"],
     "events": [
       {
         "type": "decided",
@@ -707,16 +869,22 @@
         "date": "2026-11-30",
         "ref": "#47",
         "why": "In force from #47, the Agenda's pass: pages, groups and one control size."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "ds.pager",
     "statement": "`AR.Pager` steps through pages with a ‹ and a › icon Button around the page's label, its `pages` option lists numbered pages chosen by `AR.pageList` (always 9 slots, 5 when compact, each one width from `--ar-digit` and the largest page's digits) and drops the numbers and steps for a single page, and its `sizes` option adds a native page size select; `--ar-disabled-opacity` fades a step at its end.",
-    "related": ["ds.components", "ds.control-size"],
-    "status": "decided",
+    "status": "active",
     "code": ["src/board/ds/components.js"],
-    "target": "0.1.0",
+    "since": "0.1.0",
+    "related": ["ds.components", "ds.control-size"],
     "events": [
       {
         "type": "decided",
@@ -729,16 +897,22 @@
         "date": "2026-11-30",
         "ref": "#47",
         "why": "In force from #47, the Agenda's pass: pages, groups and one control size."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "ds.zoom",
     "statement": "`AR.zoom` is one pan and zoom controller for a chart whose marks sit in one SVG group, taking the wheel, a drag, a pinch and `+ − 0`, with its arithmetic (`AR.zoomAround`, `AR.zoomLimits`, `AR.panTo`) pure and tested, a `gesture` hook told when a wheel or pinch zoom starts and stops, and an optional `box()` source, the size a chart's view is measured in, so a zoom between a resize and the redraw lands right; `AR.ZoomControls` floats its four icon Buttons in a chart's top-left corner at `--ar-zoom-inset`; `--ar-zoom-drag` and `--ar-zoom-keep` replace the Map's own.",
-    "related": ["ds.components", "view.zoom"],
-    "status": "decided",
+    "status": "active",
     "code": ["src/board/ds/zoom.js"],
-    "target": "0.1.0",
+    "since": "0.1.0",
+    "related": ["ds.components", "view.zoom"],
     "events": [
       {
         "type": "decided",
@@ -771,16 +945,22 @@
         "date": "2026-12-01",
         "ref": "#61",
         "why": "The Hive passes the size it drew at, so a zoom or Centre on rule in the frame before its redraw lands right."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "ds.mark-grow",
     "statement": "`AR.markGrow(z)` is how much bigger than normal a chart's mark may grow at zoom `z` relative to the fit: the square root of `z`, at least 1 and at most `--ar-zoom-mark-max` (3).",
-    "related": ["ds.zoom", "view.hive-marks", "view.map-chips"],
-    "status": "decided",
+    "status": "active",
     "code": ["src/board/ds/zoom.js"],
-    "target": "0.1.0",
+    "since": "0.1.0",
+    "related": ["ds.zoom", "view.hive-marks", "view.map-chips"],
     "events": [
       {
         "type": "decided",
@@ -793,16 +973,22 @@
         "date": "2026-12-01",
         "ref": "#52",
         "why": "In force from #52, the Map's pass: chips that show their state and marks that grow with the zoom."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "ds.chip",
     "statement": "A chip shows its state by shape: on, a filled dot in its colour, a border in it and a tint of it (`--ar-chip-tint`) behind the label at full strength; off, an empty ring with no background, the line border and muted text; hover on an off chip shows its on border; its colour is its chart slot, else its tone, else the accent; one chip on every tab, and one marked `aria-disabled` keeps its count, faded to `--ar-disabled-opacity`, with a not-allowed cursor and no hover.",
-    "related": ["ds.components", "ds.control-size", "view.link-chips"],
-    "status": "decided",
+    "status": "active",
     "code": ["src/board/ds/components.js", "src/board/ds/components.css"],
-    "target": "0.1.0",
+    "since": "0.1.0",
+    "related": ["ds.components", "ds.control-size", "view.link-chips"],
     "events": [
       {
         "type": "decided",
@@ -822,16 +1008,22 @@
         "date": "2026-12-01",
         "ref": "#52",
         "why": "In force from #52, the Map's pass: chips that show their state and marks that grow with the zoom."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "ds.link-contrast",
     "statement": "The link kinds' colours, chart slots 1 to 4, are checked at 3:1 on the surface and the background (a chip off and the plot), and each of them and the accent at 3:1 for the dot and 4.5:1 for the text on its own chip-on tint over the background and the surface, in each mode, in the contrast warnings `build` and `check` give, the theme dialog, a unit test over the default and three derived themes, and the smoke test.",
-    "related": ["ds.chart-slots", "ds.tests", "ds.chip"],
-    "status": "decided",
+    "status": "active",
     "code": ["src/theme.ts"],
-    "target": "0.1.0",
+    "since": "0.1.0",
+    "related": ["ds.chart-slots", "ds.tests", "ds.chip"],
     "events": [
       {
         "type": "decided",
@@ -851,16 +1043,22 @@
         "date": "2026-12-01",
         "ref": "#52",
         "why": "In force from #52, the Map's pass: chips that show their state and marks that grow with the zoom."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "ds.check",
     "statement": "`AR.Check` is a checkbox with its label, the whole row clickable, in the accent colour, with `disabled` and `data-tip` on the row so its tooltip shows while it's disabled.",
-    "related": ["ds.components", "view.common-keys"],
-    "status": "decided",
+    "status": "active",
     "code": ["src/board/ds/components.js"],
-    "target": "0.1.0",
+    "since": "0.1.0",
+    "related": ["ds.components", "view.common-keys"],
     "events": [
       {
         "type": "decided",
@@ -880,16 +1078,22 @@
         "date": "2026-12-01",
         "ref": "#56",
         "why": "In force from #56: 24-pixel targets, data-tip and near keywords as links."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "ds.faded",
     "statement": "What isn't part of a selection fades to `--ar-faded`, on the Timeline, the Hive and the Map.",
-    "related": ["ds.tokens", "view.hive-selection", "view.timeline-cells"],
-    "status": "decided",
+    "status": "active",
     "code": ["src/board/ds/tokens.css"],
-    "target": "0.1.0",
+    "since": "0.1.0",
+    "related": ["ds.tokens", "view.hive-selection", "view.timeline-cells"],
     "events": [
       {
         "type": "decided",
@@ -909,16 +1113,22 @@
         "date": "2026-12-01",
         "ref": "#52",
         "why": "In force from #52, the Map's pass: chips that show their state and marks that grow with the zoom."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "ds.tooltip",
     "statement": "`AR.tooltip` is the page's one tooltip, one reused element: `show` beside the pointer, `showAt` under an element, `pin` for the keyboard with `aria-describedby`, and `wire(root, tipFor)` to connect a view; it stays inside the window, takes the theme's surface, text and border colours (`--ar-tooltip-bg`, `-fg`, `-border`), its text and muted lines checked at 4.5:1; `AR.Tip` and `AR.RuleTip` give its content one shape.",
-    "related": ["ds.components", "ds.chart-toolkit", "view.tooltips"],
-    "status": "decided",
+    "status": "active",
     "code": ["src/board/ds/components.js"],
-    "target": "0.1.0",
+    "since": "0.1.0",
+    "related": ["ds.components", "ds.chart-toolkit", "view.tooltips"],
     "events": [
       {
         "type": "decided",
@@ -931,16 +1141,22 @@
         "date": "2026-12-01",
         "ref": "#54",
         "why": "In force from #54, the Timeline's pass, tab groups and one shared tooltip."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "ds.tab-divider",
     "statement": "`AR.Tabs` takes a `group` on each item and the line variant draws a hairline divider in `--ar-tabs-divider`, the border colour, before each new group; it's decorative like every border.",
-    "related": ["ds.components", "view.tab-groups", "ds.link-contrast"],
-    "status": "decided",
+    "status": "active",
     "code": ["src/board/ds/components.js", "src/board/ds/tokens.css"],
-    "target": "0.1.0",
+    "since": "0.1.0",
+    "related": ["ds.components", "view.tab-groups", "ds.link-contrast"],
     "events": [
       {
         "type": "decided",
@@ -960,16 +1176,22 @@
         "date": "2026-12-01",
         "ref": "#57",
         "why": "In force from #57: the archeion and neutral looks, the mark and the two-word name."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "ds.data-tip",
     "statement": "`data-tip`, wired once by the shell (`AR.tooltip.wireTips`), shows a control's or label's text in the shared tooltip on hover and on focus that shows, hides on scroll and lets a chart's own tooltip win; no element on the page keeps a native `title`.",
-    "related": ["ds.tooltip", "view.tooltips"],
-    "status": "decided",
+    "status": "active",
     "code": ["src/board/ds/components.js", "src/board/shell.js"],
-    "target": "0.1.0",
+    "since": "0.1.0",
+    "related": ["ds.tooltip", "view.tooltips"],
     "events": [
       {
         "type": "decided",
@@ -989,16 +1211,22 @@
         "date": "2026-12-01",
         "ref": "#56",
         "why": "In force from #56: 24-pixel targets, data-tip and near keywords as links."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "ds.hits",
     "statement": "`AR.hits(svg, selector, world)` gives a chart's marks targets of at least `--ar-hit-min` (24 pixels), passing hover and click to the nearest mark and marking it `data-hit-hover`; it measures the centres once per view of the chart, so a pointer move reads one box.",
-    "related": ["view.mark-targets", "ds.zoom"],
-    "status": "decided",
+    "status": "active",
     "code": ["src/board/ds/zoom.js"],
-    "target": "0.1.0",
+    "since": "0.1.0",
+    "related": ["view.mark-targets", "ds.zoom"],
     "events": [
       {
         "type": "decided",
@@ -1011,6 +1239,12 @@
         "date": "2026-12-01",
         "ref": "#56",
         "why": "In force from #56: 24-pixel targets, data-tip and near keywords as links."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   }

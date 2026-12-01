@@ -2,8 +2,8 @@
   {
     "id": "cmd.skill",
     "statement": "A skill provides the `/archeion` slash command and does the judgement work: `init` and `update`. It ships in the npm package, and `archeion skill` installs it into the repo.",
-    "status": "decided",
-    "target": "0.1.0",
+    "status": "active",
+    "since": "0.1.0",
     "events": [
       {
         "type": "decided",
@@ -23,14 +23,20 @@
         "date": "2026-11-29",
         "ref": "#22",
         "why": "skill/SKILL.md ships in the package with /archeion init and update, and archeion skill installs it."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "cmd.skill-install",
     "statement": "`skill/` is in the package's `files`, and `archeion skill` writes the skill into the repo; running it again updates it.",
-    "status": "decided",
-    "target": "0.1.0",
+    "status": "active",
+    "since": "0.1.0",
     "related": ["cmd.skill"],
     "events": [
       {
@@ -44,14 +50,20 @@
         "date": "2026-11-29",
         "ref": "#22",
         "why": "skill/ ships in the package, and archeion skill installs it."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "cmd.skill-folders",
     "statement": "`archeion skill` always writes `.agents/skills/archeion/`, also writes `.claude/skills/archeion/` when the repo root has `.claude/` or `CLAUDE.md`, and writes nothing else; `--dir <path>` names one skills folder instead, read from the repo root unless absolute, and the skill goes in `archeion/` under it. It reports each folder it wrote and why.",
-    "status": "decided",
-    "target": "0.1.0",
+    "status": "active",
+    "since": "0.1.0",
     "related": ["cmd.skill"],
     "events": [
       {
@@ -72,14 +84,20 @@
         "ref": "adr/0002#amended-2026-11-29-installing-the-skill-as-built",
         "why": "#22 settled what `--dir` names and where a relative path starts.",
         "prev": "`archeion skill` always writes `.agents/skills/archeion/`, also writes `.claude/skills/archeion/` when the repo root has `.claude/` or `CLAUDE.md`, and writes nothing else; `--dir <path>` writes that one folder instead. It reports each folder it wrote and why."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "cmd.skill-overwrite",
     "statement": "`archeion skill` writes nothing over an identical copy, replaces a copy still matching the fingerprint in its frontmatter, and refuses an edited copy, or one it never wrote, naming the file, unless given `--force`.",
-    "status": "decided",
-    "target": "0.1.0",
+    "status": "active",
+    "since": "0.1.0",
     "related": ["cmd.skill"],
     "events": [
       {
@@ -100,14 +118,20 @@
         "ref": "adr/0002#amended-2026-11-29-installing-the-skill-as-built",
         "why": "A copy with no fingerprint can't be told from an edited one, so it's treated the same way.",
         "prev": "`archeion skill` writes nothing over an identical copy, replaces a copy still matching the fingerprint in its frontmatter, and refuses an edited copy, naming the file, unless given `--force`."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "cmd.skill-committed",
     "statement": "The installed skill folders are committed, so a team shares one version; an upgrade is one PR: bump the version, run `archeion skill`, commit.",
-    "status": "decided",
-    "target": "0.1.0",
+    "status": "active",
+    "since": "0.1.0",
     "related": ["cmd.skill"],
     "events": [
       {
@@ -121,14 +145,20 @@
         "date": "2026-11-29",
         "ref": "#22",
         "why": "The skill and the README say to commit the skill folders, and how to upgrade in one PR."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "cmd.skill-version-notice",
     "statement": "`archeion check` prints a notice, without failing, when a skill copy in `.agents/skills/archeion/` or `.claude/skills/archeion/` names a different version from the CLI's, or none.",
-    "status": "decided",
-    "target": "0.1.0",
+    "status": "active",
+    "since": "0.1.0",
     "related": ["cmd.skill"],
     "events": [
       {
@@ -149,14 +179,20 @@
         "ref": "adr/0002#amended-2026-11-29-installing-the-skill-as-built",
         "why": "A copy naming no version is as likely to be out of date as one naming another.",
         "prev": "`archeion check` prints a notice, without failing, when a skill copy in `.agents/skills/archeion/` or `.claude/skills/archeion/` names a different version from the CLI's."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "cmd.skill-runs-cli",
     "statement": "The skill runs the repo's own `node_modules/.bin/archeion` when there is one, and otherwise `npx @sabbz/archeion@<version>` at its own exact version, adding nothing to the repo; without Node 22.12 or later it stops and says so.",
-    "status": "decided",
-    "target": "0.1.0",
+    "status": "active",
+    "since": "0.1.0",
     "related": ["cmd.skill"],
     "events": [
       {
@@ -170,14 +206,20 @@
         "date": "2026-11-29",
         "ref": "#22",
         "why": "The installed skill runs the repo install or npx pinned to its version, and stops without Node 22.12."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "cmd.skill-links",
     "statement": "`archeion skill` rewrites the skill's relative ADR links to GitHub at its version's tag, `https://github.com/sabbz-dev/archeion/blob/v<version>/docs/adr/…`, as it writes each copy; the package ships the links relative, and its build fails when one opens no file in the repo.",
-    "status": "decided",
-    "target": "0.1.0",
+    "status": "active",
+    "since": "0.1.0",
     "related": ["cmd.skill"],
     "events": [
       {
@@ -198,16 +240,22 @@
         "ref": "adr/0002#amended-2026-11-29-installing-the-skill-as-built",
         "why": "Rewriting at package build would change a committed source file, and runs from source would still need the same step.",
         "prev": "The package build rewrites the skill's relative ADR links to GitHub at the release's tag, `https://github.com/sabbz-dev/archeion/blob/v<version>/docs/adr/…`."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "cmd.skill-root",
     "statement": "`archeion skill` takes no `--root`; the repo root is git's top level, or the current folder outside a git repo.",
+    "status": "active",
     "code": ["src/skill.ts"],
+    "since": "0.1.0",
     "related": ["cmd.skill"],
-    "status": "decided",
-    "target": "0.1.0",
     "events": [
       {
         "type": "decided",
@@ -220,16 +268,22 @@
         "date": "2026-11-29",
         "ref": "#22",
         "why": "archeion skill rejects --root and finds the repo root from git."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "cmd.skill-stamp",
     "statement": "An installed copy names its Archeion version and its fingerprint as `archeion-version` and `archeion-fingerprint` under the frontmatter's `metadata` field.",
+    "status": "active",
     "code": ["src/skill.ts"],
+    "since": "0.1.0",
     "related": ["cmd.skill"],
-    "status": "decided",
-    "target": "0.1.0",
     "events": [
       {
         "type": "decided",
@@ -242,16 +296,22 @@
         "date": "2026-11-29",
         "ref": "#22",
         "why": "archeion skill stamps each copy under metadata."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "cmd.skill-refusal",
     "statement": "When `archeion skill` refuses any copy, it writes none, so the folders never end up on different versions.",
+    "status": "active",
     "code": ["src/skill.ts"],
+    "since": "0.1.0",
     "related": ["cmd.skill"],
-    "status": "decided",
-    "target": "0.1.0",
     "events": [
       {
         "type": "decided",
@@ -264,16 +324,22 @@
         "date": "2026-11-29",
         "ref": "#22",
         "why": "A refusal leaves every folder as it was."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "cmd.skill-one-file",
     "statement": "`archeion skill` installs only `SKILL.md`; another file in `skill/` would need its own decision.",
+    "status": "active",
     "code": ["src/skill.ts"],
+    "since": "0.1.0",
     "related": ["cmd.skill"],
-    "status": "decided",
-    "target": "0.1.0",
     "events": [
       {
         "type": "decided",
@@ -286,15 +352,21 @@
         "date": "2026-11-29",
         "ref": "#22",
         "why": "archeion skill writes SKILL.md alone."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "cmd.cli",
     "statement": "The `archeion` command, from `@sabbz/archeion`, does the exact work: `serve`, `build`, `check`, `ship` and `skill`. `/archeion run` and `/archeion build` call it.",
-    "status": "decided",
+    "status": "active",
     "code": ["src/cli.ts", "bin/archeion.js"],
-    "target": "0.1.0",
+    "since": "0.1.0",
     "events": [
       {
         "type": "decided",
@@ -320,14 +392,20 @@
         "date": "2026-11-29",
         "ref": "#22",
         "why": "The fifth command, skill, joins serve, build, check and ship."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "cmd.init",
     "statement": "`/archeion init` runs once: it finds the ADRs, proposes concepts, extracts the rules and records the current commit and its date in `state.json` with `archeion check --record`. With `archeion.json` already there it stops and points to `update`; `--force` starts over. In a repo with a `package.json`, it asks once whether to install `@sabbz/archeion` as a devDependency pinned to its exact version or to keep using `npx`.",
-    "status": "decided",
-    "target": "0.1.0",
+    "status": "active",
+    "since": "0.1.0",
     "events": [
       {
         "type": "decided",
@@ -354,42 +432,72 @@
         "date": "2026-11-29",
         "ref": "#28",
         "why": "The skill's init stops when archeion.json exists, offers the pinned devDependency in a Node repo, and records state.json with check --record."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "cmd.init-prs",
     "statement": "`/archeion init` shows the rule counts, then asks whether to open one PR for everything or one PR per concept.",
-    "status": "decided",
-    "target": "0.1.0",
+    "status": "active",
+    "since": "0.1.0",
     "events": [
       {
         "type": "decided",
         "date": "2026-11-28",
         "ref": "adr/0002#the-slash-commands",
         "why": "A PR per rule would flood the review queue; the counts make the choice obvious."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#28",
+        "why": "The skill's init shows the rule counts, then asks for one PR or one per concept, recommending one when Rules: lines cross concepts."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "cmd.init-asks",
     "statement": "`/archeion init` asks before adding `Rules:` lines to the user's ADRs, and offers a CI workflow that runs `archeion check`.",
-    "status": "decided",
-    "target": "0.1.0",
+    "status": "active",
+    "since": "0.1.0",
     "events": [
       {
         "type": "decided",
         "date": "2026-11-28",
         "ref": "adr/0002#the-slash-commands",
         "why": "Editing someone's ADRs uninvited would put people off."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#28",
+        "why": "The skill's init asks before adding Rules: lines to the ADRs and offers the CI workflow that runs archeion check."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "cmd.update",
     "statement": "`/archeion update` reads the ADR changes since the commit in `state.json`, falling back to its date if that commit is gone, adds new rules and events, commits them on a PR branch, then moves `state.json` forward with `archeion check --record` in the same PR.",
-    "status": "decided",
-    "target": "0.1.0",
+    "status": "active",
+    "since": "0.1.0",
     "events": [
       {
         "type": "decided",
@@ -409,16 +517,22 @@
         "date": "2026-11-29",
         "ref": "#28",
         "why": "The skill's update reads ADR changes since state.json, falls back to its date, and moves state.json with check --record in the same PR."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "cmd.serve",
     "statement": "`archeion serve` serves the page on localhost only, on port 2724 or the next free port above it, and rebuilds it and reloads open tabs when the Archeion folder (except `web/`), the ADR folder, a `sources` folder or the page's own sources change; when watching a folder fails it says so on stderr, with what to do, and checks that folder once a second instead.",
-    "status": "decided",
+    "status": "active",
     "values": ["port 2724", "next free port"],
     "code": ["src/serve.ts", "src/watch.ts"],
-    "target": "0.1.0",
+    "since": "0.1.0",
     "events": [
       {
         "type": "decided",
@@ -457,15 +571,21 @@
         "date": "2026-12-01",
         "ref": "#60",
         "why": "`watchDir` reports a failed watcher with what to do and polls that folder once a second."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "cmd.build",
     "statement": "`archeion build` writes `web/` in the Archeion folder, or `--out <dir>`, with `--base <path>` for a sub-path: one self-contained `index.html` and `rules.json`.",
-    "status": "decided",
+    "status": "active",
     "code": ["src/build.ts"],
-    "target": "0.1.0",
+    "since": "0.1.0",
     "events": [
       {
         "type": "decided",
@@ -478,15 +598,21 @@
         "date": "2026-11-28",
         "ref": "#4",
         "why": "Built in the @sabbz/archeion package."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "cmd.ship",
     "statement": "`archeion ship <version>` makes every rule whose `target` is that version `active`, with `since`, a `shipped` event dated by the tag, and no `target`.",
-    "status": "decided",
+    "status": "active",
     "code": ["src/ship.ts"],
-    "target": "0.1.0",
+    "since": "0.1.0",
     "events": [
       {
         "type": "decided",
@@ -499,15 +625,21 @@
         "date": "2026-11-28",
         "ref": "#4",
         "why": "Built in the @sabbz/archeion package."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "cmd.strict-flags",
     "statement": "Every `archeion` command rejects a flag it doesn't know, with exit code 2.",
-    "status": "decided",
+    "status": "active",
     "code": ["src/cli.ts"],
-    "target": "0.1.0",
+    "since": "0.1.0",
     "events": [
       {
         "type": "decided",
@@ -520,15 +652,21 @@
         "date": "2026-11-28",
         "ref": "#4",
         "why": "Built in the @sabbz/archeion package."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "cmd.ship-dry",
     "statement": "`archeion ship --dry` lists the rules it would ship and writes nothing.",
-    "status": "decided",
+    "status": "active",
     "code": ["src/ship.ts"],
-    "target": "0.1.0",
+    "since": "0.1.0",
     "related": ["cmd.ship"],
     "events": [
       {
@@ -542,16 +680,22 @@
         "date": "2026-11-28",
         "ref": "#4",
         "why": "Built in the @sabbz/archeion package."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "cmd.check",
     "statement": "`archeion check` fails on a malformed registry, an unknown or repeated id, a broken ADR or source ref, a status that doesn't match its fields and events, a `Rules:` line naming an unknown rule, a missing `prev`, a `code` path that doesn't exist, an unknown keyword, and a README out of date.",
-    "status": "decided",
+    "status": "active",
     "knob": "`pnpm rules:check`",
     "code": ["src/check.ts"],
-    "target": "0.1.0",
+    "since": "0.1.0",
     "events": [
       {
         "type": "decided",
@@ -591,15 +735,21 @@
         "date": "2026-11-29",
         "ref": "#18",
         "why": "The check fails on a broken source ref from this PR."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "cmd.ship-due",
     "statement": "`archeion check` fails when a `decided` or `proposed` rule's `target` is at or below the version the repo's packages are at. Previews never trigger it.",
-    "status": "decided",
+    "status": "active",
     "code": ["src/check.ts"],
-    "target": "0.1.0",
+    "since": "0.1.0",
     "events": [
       {
         "type": "decided",
@@ -619,16 +769,22 @@
         "ref": "adr/0004#2-a-target-already-reached",
         "why": "Moved from isoloop into Archeion, worded for any repo.",
         "prev": "`rules:check` fails when a `decided` or `proposed` rule's `target` is at or below the packages' version. Previews such as `0.2.0-next.3` never trigger it."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "cmd.readme",
     "statement": "`archeion build` writes `rules/README.md`, which is committed: per concept, a table of rules, then each rule's history.",
-    "status": "decided",
+    "status": "active",
     "knob": "`pnpm rules:build`",
     "code": ["src/build.ts"],
-    "target": "0.1.0",
+    "since": "0.1.0",
     "events": [
       {
         "type": "decided",
@@ -648,16 +804,22 @@
         "ref": "adr/0004#3-the-readme",
         "why": "Moved from isoloop into Archeion, worded for any repo.",
         "prev": "`pnpm rules:build` writes `docs/rules/README.md`, which is committed: per concept, a table of rules, then each rule's history."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "cmd.page",
     "statement": "`archeion build` writes one self-contained page with the registry inlined to `web/index.html` in the Archeion folder, which is gitignored; `archeion serve` serves the same page.",
-    "status": "decided",
+    "status": "active",
     "knob": "`pnpm rules:board`",
     "code": ["src/build.ts", "src/board/"],
-    "target": "0.1.0",
+    "since": "0.1.0",
     "events": [
       {
         "type": "decided",
@@ -703,15 +865,21 @@
         "ref": "adr/0004#4-the-page",
         "why": "Moved from isoloop into Archeion, worded for any repo.",
         "prev": "`pnpm rules:board` writes one self-contained page with the registry inlined to `.rules-board/index.html`, which is gitignored, and opens it. The page is a shell with one tab per view, built from Archeion's design system; it has the Board, a rule drawer, the Agenda by day or by version, the Hive, the Keywords tab and the Timeline. Keyword chips and a symbol picker filter every tab, and the drawer lists a rule's keywords, its symbols and the rules in other concepts that share its keywords."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "cmd.config",
     "statement": "`archeion.json` holds what's particular to a repo: the project's name, the page's look (`theme`) and whether it shows Archeion's mark (`mark`), the ADR folder, the ADR number from which `Rules:` lines are required, the other source folders refs can open, the GitHub owner and repo for links, and the link cap.",
-    "status": "decided",
+    "status": "active",
     "code": ["src/config.ts"],
-    "target": "0.1.0",
+    "since": "0.1.0",
     "related": ["view.modules"],
     "events": [
       {
@@ -766,16 +934,22 @@
         "ref": "adr/0006#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks",
         "why": "The look is picked by name and the mark can be hidden (questions 39 and 48).",
         "prev": "`archeion.json` holds what's particular to a repo: the project's name, the ADR folder, the ADR number from which `Rules:` lines are required, the other source folders refs can open, the GitHub owner and repo for links, and the link cap."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "cmd.sources-valid",
     "statement": "A `sources` kind must be kebab-case and not `adr`, with a folder path as its value, or every command stops with an error; `archeion check` fails on a missing source folder or on two files in one folder that resolve to one name.",
+    "status": "active",
     "code": ["src/config.ts", "src/registry.ts"],
+    "since": "0.1.0",
     "related": ["cmd.config", "fmt.sources"],
-    "status": "decided",
-    "target": "0.1.0",
     "events": [
       {
         "type": "decided",
@@ -788,14 +962,20 @@
         "date": "2026-11-29",
         "ref": "#18",
         "why": "Config and source folders are checked from this PR."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "cmd.pair",
     "statement": "`archeion check` also pairs ADR changes with registry changes since a base commit; there's no separate command.",
-    "status": "decided",
-    "target": "0.1.0",
+    "status": "active",
+    "since": "0.1.0",
     "related": ["cmd.check", "cmd.update"],
     "events": [
       {
@@ -809,14 +989,20 @@
         "date": "2026-11-29",
         "ref": "#17",
         "why": "Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "cmd.pair-base",
     "statement": "The pairing's base is `state.commit` in `state.json`: the commit as of which the registry matches the ADRs.",
-    "status": "decided",
-    "target": "0.1.0",
+    "status": "active",
+    "since": "0.1.0",
     "related": ["cmd.check", "cmd.pair"],
     "events": [
       {
@@ -830,14 +1016,20 @@
         "date": "2026-11-29",
         "ref": "#17",
         "why": "Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "cmd.pair-date-fallback",
     "statement": "When `state.commit` no longer exists, the pairing uses the last commit on `HEAD`'s first-parent history from `state.date` or earlier, and says so; with no date or no such commit, the check fails.",
-    "status": "decided",
-    "target": "0.1.0",
+    "status": "active",
+    "since": "0.1.0",
     "related": ["cmd.check", "cmd.pair"],
     "events": [
       {
@@ -858,14 +1050,20 @@
         "ref": "adr/0007#clarified-2026-11-29-the-date-fallback",
         "why": "Spells out which commit \"since its date\" means, and what happens when none fits. Built in #17.",
         "prev": "When `state.commit` no longer exists, the pairing compares the changes since that commit's date and says so in its output."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "cmd.pair-base-flag",
     "statement": "`archeion check --base <rev>` pairs against the merge base of `<rev>` and `HEAD` instead of `state.commit`.",
-    "status": "decided",
-    "target": "0.1.0",
+    "status": "active",
+    "since": "0.1.0",
     "related": ["cmd.check", "cmd.pair"],
     "events": [
       {
@@ -879,16 +1077,22 @@
         "date": "2026-11-29",
         "ref": "#17",
         "why": "Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "cmd.pair-full-history",
     "statement": "The pairing needs the base commit and the history back to it in the clone; on a shallow clone where it's missing, `archeion check` fails and says to fetch the full history (`fetch-depth: 0`) or pass `--base`.",
+    "status": "active",
     "code": ["src/pairing.ts"],
+    "since": "0.1.0",
     "related": ["cmd.pair", "cmd.pair-base-flag"],
-    "status": "decided",
-    "target": "0.1.0",
     "events": [
       {
         "type": "decided",
@@ -901,14 +1105,20 @@
         "date": "2026-11-29",
         "ref": "#17",
         "why": "The check names the fix from this PR, and this repo's CI fetches the full history."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "cmd.pair-counted",
     "statement": "An ADR counts for pairing when its number is at or above `rulesLinesFrom`, or when it has `Rules:` lines before or after the change.",
-    "status": "decided",
-    "target": "0.1.0",
+    "status": "active",
+    "since": "0.1.0",
     "related": ["cmd.check", "cmd.pair"],
     "events": [
       {
@@ -922,14 +1132,20 @@
         "date": "2026-11-29",
         "ref": "#17",
         "why": "Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "cmd.pair-rules-changed",
     "statement": "When a counted ADR changed since the base, `archeion check` fails unless something under `rules/` changed too.",
-    "status": "decided",
-    "target": "0.1.0",
+    "status": "active",
+    "since": "0.1.0",
     "related": ["cmd.check", "cmd.pair"],
     "events": [
       {
@@ -943,14 +1159,20 @@
         "date": "2026-11-29",
         "ref": "#17",
         "why": "Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "cmd.pair-ids-kept",
     "statement": "`archeion check` fails when an id or alias in the registry at the base is no longer an id or alias at `HEAD`.",
-    "status": "decided",
-    "target": "0.1.0",
+    "status": "active",
+    "since": "0.1.0",
     "related": ["cmd.check", "cmd.pair"],
     "events": [
       {
@@ -964,14 +1186,20 @@
         "date": "2026-11-29",
         "ref": "#17",
         "why": "Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "cmd.pair-no-rules",
     "statement": "`archeion check --no-rules` lets a counted ADR change without a registry change.",
-    "status": "decided",
-    "target": "0.1.0",
+    "status": "active",
+    "since": "0.1.0",
     "related": ["cmd.check", "cmd.pair"],
     "events": [
       {
@@ -985,14 +1213,20 @@
         "date": "2026-11-29",
         "ref": "#17",
         "why": "Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "cmd.pair-rules-moved",
     "statement": "`archeion check --rules-moved` lets rule ids disappear.",
-    "status": "decided",
-    "target": "0.1.0",
+    "status": "active",
+    "since": "0.1.0",
     "related": ["cmd.check", "cmd.pair"],
     "events": [
       {
@@ -1006,14 +1240,20 @@
         "date": "2026-11-29",
         "ref": "#17",
         "why": "Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "cmd.pair-read-only",
     "statement": "`archeion check` writes nothing unless it's given `--record`.",
-    "status": "decided",
-    "target": "0.1.0",
+    "status": "active",
+    "since": "0.1.0",
     "related": ["cmd.check", "cmd.pair"],
     "events": [
       {
@@ -1027,14 +1267,20 @@
         "date": "2026-11-29",
         "ref": "#17",
         "why": "Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "cmd.pair-record",
     "statement": "`archeion check --record` writes the current `HEAD` and its commit date to `state.json` after every check passes.",
-    "status": "decided",
-    "target": "0.1.0",
+    "status": "active",
+    "since": "0.1.0",
     "related": ["cmd.check", "cmd.pair"],
     "events": [
       {
@@ -1055,14 +1301,20 @@
         "ref": "adr/0007#amended-2026-11-29-the-history-the-check-needs",
         "why": "The date fallback needs the date stored, since a removed commit can't be read. Built in #17.",
         "prev": "`archeion check --record` writes the current `HEAD` to `state.commit` after every check passes."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "cmd.pair-no-state",
     "statement": "When `state.json` has no commit, outside a git repository, or before the first commit, `archeion check` skips the pairing with a notice and runs the rest.",
-    "status": "decided",
-    "target": "0.1.0",
+    "status": "active",
+    "since": "0.1.0",
     "related": ["cmd.check", "cmd.pair"],
     "events": [
       {
@@ -1083,15 +1335,21 @@
         "ref": "adr/0007#amended-2026-11-29-the-history-the-check-needs",
         "why": "Without a repository or a first commit there is nothing to pair against; the rest of the check still holds. Built in #17.",
         "prev": "When `state.json` has no commit, `archeion check` skips the pairing with a notice naming `--record`, and runs the rest."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "cmd.theme-contrast",
     "statement": "`archeion build` and `archeion check` warn, and never fail, when a theme's text, muted text, accent text, status colours or chart slots fall below WCAG AA against its background or surface in a mode it supports.",
-    "status": "decided",
+    "status": "active",
     "code": ["src/theme.ts"],
-    "target": "0.1.0",
+    "since": "0.1.0",
     "events": [
       {
         "type": "decided",
@@ -1104,16 +1362,22 @@
         "date": "2026-11-29",
         "ref": "#30",
         "why": "In force from #30, the redesign's foundation: the theme file, the new shell and the Board."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "cmd.page-name",
     "statement": "The page, its `<title>` and the rules README are called \"<project> Archeion\", from `archeion.json`'s `project`, or \"Archeion\" when no project is set; `build` and `check` reject a config that still has `title`.",
+    "status": "active",
     "code": ["src/config.ts", "src/build.ts"],
+    "since": "0.1.0",
     "related": ["cmd.config", "view.top-bar"],
-    "status": "decided",
-    "target": "0.1.0",
     "events": [
       {
         "type": "decided",
@@ -1126,6 +1390,12 @@
         "date": "2026-11-30",
         "ref": "#43",
         "why": "In force from #43, the page's frame: the project's name, tab keys and the tab strip."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   }

@@ -2,8 +2,8 @@
   {
     "id": "fmt.one-fact",
     "statement": "A rule holds one fact: one default or one behaviour, as it holds today. An ADR section with several facts becomes several rules, linked through `related`.",
-    "status": "decided",
-    "target": "0.1.0",
+    "status": "active",
+    "since": "0.1.0",
     "events": [
       {
         "type": "decided",
@@ -16,15 +16,21 @@
         "date": "2026-11-27",
         "ref": "isoloop/isoloop#483",
         "why": "In force from the PR that built the rules registry."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "fmt.fields",
     "statement": "A rule has an `id`, a `statement`, a `status` and `events`. It may also have `experimental`, `repo`, `values`, `knob`, `errors`, `code`, `since`, `target`, `related`, `supersededBy`, `aliases` and `keywords`.",
-    "status": "decided",
+    "status": "active",
     "code": ["src/check.ts"],
-    "target": "0.1.0",
+    "since": "0.1.0",
     "events": [
       {
         "type": "decided",
@@ -57,14 +63,20 @@
         "date": "2026-11-28",
         "ref": "isoloop/isoloop#510",
         "why": "The `keywords` field is checked from this PR on."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "fmt.statement",
     "statement": "A statement is one or two sentences in the present tense that say what holds, with no why.",
-    "status": "decided",
-    "target": "0.1.0",
+    "status": "active",
+    "since": "0.1.0",
     "related": ["fmt.current-why"],
     "events": [
       {
@@ -85,14 +97,20 @@
         "ref": "adr/0003#3-the-statement",
         "why": "Moved from isoloop into Archeion, worded for any repo.",
         "prev": "A statement is one or two sentences in the present tense that say what holds, with no why. It follows `docs/writing.md`."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "fmt.current-why",
     "statement": "A rule's current why is the `why` of its newest `decided`, `amended` or `clarified` event. There's no separate field for it.",
-    "status": "decided",
-    "target": "0.1.0",
+    "status": "active",
+    "since": "0.1.0",
     "related": ["fmt.statement"],
     "events": [
       {
@@ -106,14 +124,20 @@
         "date": "2026-11-27",
         "ref": "isoloop/isoloop#483",
         "why": "In force from the PR that built the rules registry."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "fmt.ids",
     "statement": "A rule id is `<prefix>.<slug>` in kebab-case and never changes. A renamed or moved rule gets a new id and keeps the old one in `aliases`.",
-    "status": "decided",
-    "target": "0.1.0",
+    "status": "active",
+    "since": "0.1.0",
     "related": ["fmt.never-deleted"],
     "events": [
       {
@@ -127,14 +151,20 @@
         "date": "2026-11-27",
         "ref": "isoloop/isoloop#483",
         "why": "In force from the PR that built the rules registry."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "fmt.never-deleted",
     "statement": "A rule that stops holding changes status. It's never deleted.",
-    "status": "decided",
-    "target": "0.1.0",
+    "status": "active",
+    "since": "0.1.0",
     "events": [
       {
         "type": "decided",
@@ -147,15 +177,21 @@
         "date": "2026-11-27",
         "ref": "isoloop/isoloop#483",
         "why": "In force from the PR that built the rules registry."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "fmt.statuses",
     "statement": "A rule's status is one of six: `active`, `decided`, `proposed`, `withdrawn`, `rejected` or `superseded`. Merged but unreleased work is a `built` event, not a status, except that a repo rule is `active` from its `built` event.",
-    "status": "decided",
+    "status": "active",
     "values": ["6 statuses"],
-    "target": "0.1.0",
+    "since": "0.1.0",
     "events": [
       {
         "type": "decided",
@@ -175,14 +211,20 @@
         "date": "2026-11-27",
         "ref": "isoloop/isoloop#483",
         "why": "In force from the PR that built the rules registry."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "fmt.rejected",
     "statement": "An alternative becomes a `rejected` rule only when it answers a real \"why don't you just…?\" question, and its `why` names that question.",
-    "status": "decided",
-    "target": "0.1.0",
+    "status": "active",
+    "since": "0.1.0",
     "events": [
       {
         "type": "decided",
@@ -195,15 +237,21 @@
         "date": "2026-11-27",
         "ref": "isoloop/isoloop#483",
         "why": "In force from the PR that built the rules registry."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "fmt.events",
     "statement": "An event has a `type`, a `date`, a `ref` and a one-line `why`. The type is one of twelve: `proposed`, `decided`, `clarified`, `amended`, `built`, `shipped`, `corrected`, `reopened`, `removed`, `rejected`, `withdrawn` and `superseded`.",
-    "status": "decided",
+    "status": "active",
     "values": ["12 event types"],
-    "target": "0.1.0",
+    "since": "0.1.0",
     "related": ["fmt.prev", "fmt.refs"],
     "events": [
       {
@@ -217,14 +265,20 @@
         "date": "2026-11-27",
         "ref": "isoloop/isoloop#483",
         "why": "In force from the PR that built the rules registry."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "fmt.prev",
     "statement": "A `clarified` or `amended` event carries `prev`, the wording or behaviour before it.",
-    "status": "decided",
-    "target": "0.1.0",
+    "status": "active",
+    "since": "0.1.0",
     "events": [
       {
         "type": "decided",
@@ -237,14 +291,20 @@
         "date": "2026-11-27",
         "ref": "isoloop/isoloop#483",
         "why": "In force from the PR that built the rules registry."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "fmt.refs",
     "statement": "An event's `ref` is something a reader can open: `adr/NNNN#anchor` for an ADR heading, `<kind>/<name>#anchor` for a heading in a source document (the anchor is required for both), `#N`, `repo#N` or `owner/repo#N` for a PR or issue, and `vX.Y.Z` for a release tag.",
-    "status": "decided",
-    "target": "0.1.0",
+    "status": "active",
+    "since": "0.1.0",
     "events": [
       {
         "type": "decided",
@@ -284,16 +344,22 @@
         "date": "2026-11-29",
         "ref": "#18",
         "why": "Source refs parse and resolve from this PR."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "fmt.ref-precedence",
     "statement": "A ref is read as an ADR ref, then a PR or issue, then a release tag, then a source ref, so `owner/repo#N` is always a PR and a source heading whose anchor is only digits can't be referenced.",
+    "status": "active",
     "code": ["src/registry.ts"],
+    "since": "0.1.0",
     "related": ["fmt.refs", "fmt.sources"],
-    "status": "decided",
-    "target": "0.1.0",
     "events": [
       {
         "type": "decided",
@@ -306,14 +372,20 @@
         "date": "2026-11-29",
         "ref": "#18",
         "why": "`parseRef` tries the kinds in this order from this PR."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "fmt.target",
     "statement": "A `decided` rule has a `target`, the version it's planned for. A `proposed` rule may have one, and gains one in the change that decides it.",
-    "status": "decided",
-    "target": "0.1.0",
+    "status": "active",
+    "since": "0.1.0",
     "related": ["fmt.statuses", "cmd.ship-due"],
     "events": [
       {
@@ -327,14 +399,20 @@
         "date": "2026-11-29",
         "ref": "#18",
         "why": "Proposals without a target pass the check from this PR."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "fmt.sources",
     "statement": "`archeion.json` may name folders of other decision documents under `sources`, each with a kind, such as `rfc` or `plan`. A source ref names a file by its leading number when it has one, otherwise by its file name without `.md`.",
-    "status": "decided",
-    "target": "0.1.0",
+    "status": "active",
+    "since": "0.1.0",
     "related": ["fmt.refs", "cmd.config"],
     "events": [
       {
@@ -348,14 +426,20 @@
         "date": "2026-11-29",
         "ref": "#18",
         "why": "The check reads the config's sources folders from this PR."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "fmt.source-ref-events",
     "statement": "A source ref is accepted by every event type that accepts an ADR ref.",
-    "status": "decided",
-    "target": "0.1.0",
+    "status": "active",
+    "since": "0.1.0",
     "related": ["fmt.refs"],
     "events": [
       {
@@ -369,14 +453,20 @@
         "date": "2026-11-29",
         "ref": "#18",
         "why": "Source refs are accepted wherever ADR refs are from this PR."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "fmt.sources-no-rules-lines",
     "statement": "Source documents take no `Rules:` lines and are not paired with rule changes; only ADRs are.",
-    "status": "decided",
-    "target": "0.1.0",
+    "status": "active",
+    "since": "0.1.0",
     "related": ["fmt.rules-lines-sections", "fmt.sources"],
     "events": [
       {
@@ -390,14 +480,20 @@
         "date": "2026-11-29",
         "ref": "#18",
         "why": "Source documents are read for headings only, from this PR."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "fmt.source-links",
     "statement": "On the page and in the README, a source ref links to its heading on GitHub through `github.owner` and `github.repo`, as an ADR ref does, labelled with its kind.",
-    "status": "decided",
-    "target": "0.1.0",
+    "status": "active",
+    "since": "0.1.0",
     "related": ["fmt.refs", "fmt.sources"],
     "events": [
       {
@@ -411,15 +507,21 @@
         "date": "2026-11-29",
         "ref": "#18",
         "why": "The README and the page link source refs from this PR."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "fmt.concepts",
     "statement": "Concepts are a fixed list in `rules/concepts.json`, each with an id, a prefix, a name, a description and an order. Each rule belongs to exactly one.",
-    "status": "decided",
+    "status": "active",
     "values": ["17 concepts"],
-    "target": "0.1.0",
+    "since": "0.1.0",
     "events": [
       {
         "type": "decided",
@@ -439,15 +541,21 @@
         "ref": "adr/0003#8-concepts-and-files",
         "why": "Moved from isoloop into Archeion, worded for any repo.",
         "prev": "Concepts are a fixed list in `docs/rules/concepts.json`, each with an id, a prefix, a name, a description and an order. Each rule belongs to exactly one concept."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "fmt.json",
     "statement": "The registry is JSON, one file per concept in `rules/`, validated by `archeion check` with no library.",
-    "status": "decided",
+    "status": "active",
     "code": ["src/check.ts"],
-    "target": "0.1.0",
+    "since": "0.1.0",
     "events": [
       {
         "type": "decided",
@@ -467,16 +575,22 @@
         "ref": "adr/0003#8-concepts-and-files",
         "why": "Moved from isoloop into Archeion, worded for any repo.",
         "prev": "The registry is JSON, one file per concept in `docs/rules/`, validated by `scripts/rules/check.ts` with no library. `schema.json` gives editors hints only."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "fmt.line-endings",
     "statement": "Archeion reads every file it parses with CRLF or CR line endings as LF, so a Windows checkout gives the same registry, page and check result.",
+    "status": "active",
     "code": ["src/config.ts"],
+    "since": "0.1.0",
     "related": ["fmt.json"],
-    "status": "decided",
-    "target": "0.1.0",
     "events": [
       {
         "type": "decided",
@@ -489,14 +603,20 @@
         "date": "2026-11-29",
         "ref": "#11",
         "why": "Every read goes through `readText` from this PR."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "fmt.source-of-truth",
     "statement": "The registry is the source of truth for what holds today. ADRs keep the story of why.",
-    "status": "decided",
-    "target": "0.1.0",
+    "status": "active",
+    "since": "0.1.0",
     "events": [
       {
         "type": "decided",
@@ -509,15 +629,21 @@
         "date": "2026-11-27",
         "ref": "isoloop/isoloop#483",
         "why": "In force from the PR that built the rules registry."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "fmt.repo-rules",
     "statement": "A rule with `repo: true` is about how the repo works rather than what it ships. It's `active` from its `built` event and has no `since`, `target` or `shipped` event.",
-    "status": "decided",
+    "status": "active",
     "code": ["src/check.ts", "src/ship.ts"],
-    "target": "0.1.0",
+    "since": "0.1.0",
     "related": ["fmt.statuses"],
     "events": [
       {
@@ -538,15 +664,21 @@
         "ref": "adr/0003#9-rules-about-the-repo",
         "why": "Moved from isoloop into Archeion, worded for any repo.",
         "prev": "A rule with `repo: true` is about how this repo works, not the published packages. It's `active` from its `built` event, has no `since`, `target` or `shipped` event, and `rules:ship` skips it."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "fmt.rules-lines-sections",
     "statement": "Under an ADR's `## Decision`, a decision is a numbered `###` heading when there are any, otherwise a top-level numbered item, otherwise each `###` section. A heading that says \"amended\" or \"clarified\" is an amendment, and a `Rules:` line inside a code fence doesn't count.",
-    "status": "decided",
+    "status": "active",
     "code": ["src/registry.ts"],
-    "target": "0.1.0",
+    "since": "0.1.0",
     "events": [
       {
         "type": "decided",
@@ -566,16 +698,22 @@
         "ref": "adr/0003#10-rules-lines",
         "why": "A clarification gives its rules a `clarified` event, so the ADR names them like an amendment does.",
         "prev": "Under an ADR's `## Decision`, a decision is a numbered `###` heading when there are any, otherwise a top-level numbered item, otherwise each `###` section. A heading that says \"amended\" is an amendment, and a `Rules:` line inside a code fence doesn't count."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "fmt.keywords",
     "statement": "Keywords are a fixed vocabulary in `rules/keywords.json`, each with an id, a label, a one-line definition and aliases. A rule names its keywords in `keywords`, and `archeion check` fails on an unknown one.",
-    "status": "decided",
+    "status": "active",
     "values": ["42 keywords to start"],
     "code": ["src/check.ts"],
-    "target": "0.1.0",
+    "since": "0.1.0",
     "related": ["fmt.fields"],
     "events": [
       {
@@ -596,15 +734,21 @@
         "ref": "adr/0003#11-keywords-and-symbols",
         "why": "Moved from isoloop into Archeion, worded for any repo.",
         "prev": "Keywords are a fixed vocabulary in `docs/rules/keywords.json`, each with an id, a label, a one-line definition and aliases. A rule names its keywords in an optional `keywords` field, and `rules:check` fails on an unknown one."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   },
   {
     "id": "fmt.symbols",
     "statement": "Symbols are derived from backticked names in statements, knobs and errors, feed search and the shared-symbol links, and are never written by hand.",
-    "status": "decided",
+    "status": "active",
     "code": ["src/model.ts"],
-    "target": "0.1.0",
+    "since": "0.1.0",
     "related": ["view.links"],
     "events": [
       {
@@ -618,6 +762,12 @@
         "date": "2026-11-28",
         "ref": "isoloop/isoloop#510",
         "why": "In force from the PR that built Archeion's design system, the page shell and the build-time model."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-01",
+        "ref": "v0.1.0",
+        "why": "First released in 0.1.0."
       }
     ]
   }
