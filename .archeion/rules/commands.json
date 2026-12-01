@@ -17,6 +17,12 @@
         "ref": "adr/0002#amended-2026-11-29-distributing-the-skill",
         "why": "The package published only `bin/` and `dist/`, so a user had no way to get the skill.",
         "prev": "A skill provides the `/archeion` slash command and does the judgement work: `init` and `update`."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#22",
+        "why": "skill/SKILL.md ships in the package with /archeion init and update, and archeion skill installs it."
       }
     ]
   },
@@ -342,6 +348,12 @@
         "ref": "adr/0002#amended-2026-11-29-how-the-skill-runs-the-cli",
         "why": "Installing is faster and works offline, but many repos with ADRs aren't Node projects, so it is offered, never required.",
         "prev": "`/archeion init` runs once: it finds the ADRs, proposes concepts, extracts the rules and records the current commit and its date in `state.json` with `archeion check --record`. With `archeion.json` already there it stops and points to `update`; `--force` starts over."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#28",
+        "why": "The skill's init stops when archeion.json exists, offers the pinned devDependency in a Node repo, and records state.json with check --record."
       }
     ]
   },
@@ -391,6 +403,12 @@
         "ref": "adr/0002#amended-2026-11-29-the-state-file",
         "why": "The pairing only sees committed rule changes, and `check --record` is the one writer of `state.json`.",
         "prev": "`/archeion update` reads the ADR changes since the commit in `state.json`, falling back to its date if that commit is gone, adds new rules and events in a PR, and moves `state.json` forward."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#28",
+        "why": "The skill's update reads ADR changes since state.json, falls back to its date, and moves state.json with check --record in the same PR."
       }
     ]
   },
