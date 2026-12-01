@@ -76,13 +76,18 @@
    * read?(w, h) → the zoom at which the marks are readable (the zoom range reaches 8 times
    * past it); apply(view): writes the view to the drawing; gesture?(on): told when a wheel
    * or pinch zoom starts (true) and once it has stopped (false), so a chart can leave out
-   * costly marks while it runs }. Returns { view, attach(svg), fit(), zoom(f, x?, y?),
+   * costly marks while it runs; box?() → [w, h]: the size the view's numbers are measured
+   * in, when that isn't the SVG's live size (a chart that redraws for a new size a frame
+   * after its box changed, and maps the view across, measures in the size it drew; null
+   * falls back to the live size) }. Returns { view, attach(svg), fit(), zoom(f, x?, y?),
    * centre(x, y), keep(x, y), set(view), reset(), limits() }.
    */
-  function zoom({ fit, read, apply, gesture }) {
+  function zoom({ fit, read, apply, gesture, box }) {
     let svg = null;
     let view = null;
     const size = () => {
+      const drawn = box && box();
+      if (drawn) return drawn;
       const b = svg.getBoundingClientRect();
       return [b.width, b.height];
     };

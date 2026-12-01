@@ -62,6 +62,10 @@
       return slots.length ? AR.chart.px('hive-min-gap') / Math.min(...slots) : 1;
     },
     apply: (view) => drawn && place(view),
+    // The view is in the drawn frame's pixels: between the box changing size (the panel
+    // opening) and the redraw a frame later, the SVG already has the new size, so a zoom or
+    // a Centre on rule in that gap must still measure in the frame the redraw maps from.
+    box: () => frame && [frame.w, frame.h],
   });
 
   const kindsOf = (ctx) => {
@@ -670,17 +674,19 @@
         Z.attach(svg);
         AR.hits(svg, '.ar-hive-dot', '.ar-hive-world');
         const v = Z.view;
-        if (!v || !v.user || !frame) Z.reset();
+        const was = frame;
+        // The new frame first: the view is measured in it from here on (Z's `box`).
+        frame = { w: width, h: height, r1: g.r1 };
+        if (!v || !v.user || !was) Z.reset();
         else {
           // A new size scales the plot: keep the zoom, and the offset from the centre in proportion.
-          const f = g.r1 / frame.r1;
+          const f = g.r1 / was.r1;
           Z.set({
             ...v,
-            tx: width / 2 + (v.tx - frame.w / 2) * f,
-            ty: height / 2 + (v.ty - frame.h / 2) * f,
+            tx: width / 2 + (v.tx - was.w / 2) * f,
+            ty: height / 2 + (v.ty - was.h / 2) * f,
           });
         }
-        frame = { w: width, h: height, r1: g.r1 };
         if (pendingKeep) {
           const id = pendingKeep;
           pendingKeep = null;
