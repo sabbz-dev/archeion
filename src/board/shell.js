@@ -6,7 +6,8 @@
 // Views get everything through `ctx`.
 //
 // A view is {
-//   id, label, key ('1'–'9', its shortcut), order,
+//   id, label, key ('1'–'9', its shortcut), order, group (tabs that share one sit
+//   together, with a divider before each new group),
 //   render(ctx) → SafeHtml        the column's body
 //   head?(ctx) → { title?, sub?, controls? }   the column's heading row
 //   fill?: true                   the body doesn't scroll (a chart sizes itself)
@@ -882,7 +883,13 @@ const Rules = (() => {
   function renderTabs() {
     $('tabs').innerHTML = String(
       AR.Tabs({
-        items: views.map((v) => ({ id: v.id, label: v.label, key: v.key, controls: 'col' })),
+        items: views.map((v) => ({
+          id: v.id,
+          label: v.label,
+          key: v.key,
+          group: v.group,
+          controls: 'col',
+        })),
         selected: current.id,
         label: 'Views',
         idPrefix: 'tab-',

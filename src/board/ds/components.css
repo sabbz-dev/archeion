@@ -767,7 +767,7 @@
        the first and last tabs' underlines. */
     border-radius: 0;
     padding: 0;
-    gap: var(--ar-space-7);
+    gap: var(--ar-tabs-line-gap);
     align-self: stretch;
     overflow-x: auto;
     scrollbar-width: none;
@@ -784,6 +784,20 @@
   }
   .ar-tabs[data-variant='line'] .ar-tabs-item:hover {
     color: var(--ar-fg);
+  }
+  /* A new group of tabs starts after a short divider, centred in the gap before it. */
+  .ar-tabs[data-variant='line'] .ar-tabs-item[data-group-start] {
+    position: relative;
+  }
+  .ar-tabs[data-variant='line'] .ar-tabs-item[data-group-start]::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: calc(var(--ar-tabs-line-gap) / -2);
+    height: var(--ar-tabs-divider-height);
+    border-left: var(--ar-hairline) solid var(--ar-tabs-divider);
+    translate: calc(var(--ar-hairline) / -2) -50%;
+    pointer-events: none;
   }
   .ar-tabs[data-variant='line'] .ar-tabs-item[aria-selected='true'] {
     background: none;

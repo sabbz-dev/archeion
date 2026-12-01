@@ -406,8 +406,9 @@
   Rules.view({
     id: 'timeline',
     label: 'Timeline',
-    key: '5',
-    order: 50, // literal-ok: tab order
+    key: '3',
+    order: 30, // literal-ok: tab order
+    group: 'time',
     fill: true,
     head(ctx) {
       const dayList = shownDays(ctx);

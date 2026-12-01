@@ -360,8 +360,9 @@
   Rules.view({
     id: 'map',
     label: 'Map',
-    key: '4',
-    order: 40, // literal-ok: tab order
+    key: '5',
+    order: 50, // literal-ok: tab order
+    group: 'links',
     fill: true,
     layout,
     head(ctx) {

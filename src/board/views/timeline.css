@@ -146,6 +146,7 @@
     display: grid;
     grid-template-columns: repeat(auto-fill, var(--ar-timeline-mark));
     grid-auto-rows: var(--ar-timeline-mark);
+    row-gap: var(--ar-timeline-mark-gap);
     justify-content: center;
     padding: var(--ar-hairline);
     pointer-events: none;
@@ -166,6 +167,8 @@
   }
   .ar-timeline-mark .ar-symbol-icon {
     flex: none;
+    width: var(--ar-timeline-icon);
+    height: var(--ar-timeline-icon);
   }
   /* A selected rule keeps its marks and every other mark fades; with nothing
      selected, hovering or focusing a mark does the same for its rule. No ring:

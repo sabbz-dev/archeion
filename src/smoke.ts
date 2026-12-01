@@ -230,6 +230,32 @@ async function shellRuns(tab: Page, width: number, fail: (f: string) => void): P
   if (/\d/.test((await first.innerText()).trim()))
     fail('a tab still shows its key beside its label');
 
+  // The tabs come in groups (Board │ Agenda, Timeline │ Hive, Map │ Sources), keyed 1–6
+  // in that order, with a divider drawn before each group after the first.
+  const strip = await tab.$$eval('#tabs [role="tab"]', (els) =>
+    els.map((el) => ({
+      id: el.getAttribute('data-view'),
+      key: el.getAttribute('aria-keyshortcuts'),
+      start: el.hasAttribute('data-group-start'),
+      divider: getComputedStyle(el, '::before').borderLeftStyle,
+    })),
+  );
+  const ORDER = ['board', 'agenda', 'timeline', 'hive', 'map', 'sources'];
+  const STARTS = new Set(['agenda', 'hive', 'sources']);
+  const shown = strip.map((t) => t.id).join(' ');
+  if (shown !== ORDER.join(' ')) fail(`the tabs run "${shown}", not "${ORDER.join(' ')}"`);
+  strip.forEach((t, i) => {
+    if (t.key !== String(i + 1)) fail(`the ${t.id} tab's shortcut is ${t.key}, not ${i + 1}`);
+    const want = STARTS.has(t.id ?? '');
+    if (t.start !== want || (t.divider === 'solid') !== want)
+      fail(`the ${t.id} tab ${want ? 'lacks' : 'has'} a group divider before it`);
+  });
+  await tab.locator('body').focus();
+  await tab.keyboard.press('3');
+  if ((await tab.locator('[data-view="timeline"][aria-selected="true"]').count()) !== 1)
+    fail("key 3 didn't open the Timeline tab");
+  await tab.keyboard.press('1');
+
   // The tab strip scrolls, so a rounded corner on it would clip the end tabs' underlines.
   if ((await tab.$eval('#tabs .ar-tabs', (el) => getComputedStyle(el).borderRadius)) !== '0px')
     fail("the tab strip has rounded corners, which clip the end tabs' underlines");
@@ -740,6 +766,45 @@ function inView(el: Element): boolean {
  */
 async function timelineRuns(tab: Page, fail: (f: string) => void): Promise<void> {
   await tab.click('[data-view="timeline"]');
+  // A mark is a --ar-timeline-mark square holding a --ar-timeline-icon icon, and its rows
+  // of marks are --ar-timeline-mark-gap apart (Q29: 14px, 12px, one spacing step).
+  const sized = await tab.evaluate(() => {
+    const m = document.querySelector<HTMLElement>('.ar-timeline-mark');
+    const box = m?.closest<HTMLElement>('.ar-timeline-marks');
+    if (!m || !box) return null;
+    const root = getComputedStyle(document.documentElement);
+    const [wantMark = 0, wantIcon = 0, wantGap = 0] = [
+      '--ar-timeline-mark',
+      '--ar-timeline-icon',
+      '--ar-timeline-mark-gap',
+    ].map((name) => {
+      const probe = document.createElement('div');
+      probe.style.width = `var(${name})`;
+      document.body.append(probe);
+      const w = probe.getBoundingClientRect().width;
+      probe.remove();
+      return w;
+    });
+    const icon = m.querySelector('.ar-symbol-icon')?.getBoundingClientRect();
+    return {
+      mark: m.getBoundingClientRect().height,
+      icon: icon ? icon.width : 0,
+      gap: parseFloat(getComputedStyle(box).rowGap) || 0,
+      wantMark,
+      wantIcon,
+      wantGap,
+      token: root.getPropertyValue('--ar-timeline-mark').trim(),
+    };
+  });
+  if (sized) {
+    if (sized.token !== '14px') fail(`--ar-timeline-mark is ${sized.token}, not 14px`);
+    if (Math.abs(sized.mark - sized.wantMark) > 0.5)
+      fail(`a Timeline mark is ${sized.mark}px high, not ${sized.wantMark}px`);
+    if (Math.abs(sized.icon - sized.wantIcon) > 0.5)
+      fail(`a Timeline mark's icon is ${sized.icon}px, not ${sized.wantIcon}px`);
+    if (!(sized.gap > 0) || Math.abs(sized.gap - sized.wantGap) > 0.5)
+      fail(`a Timeline cell's rows of marks are ${sized.gap}px apart, not ${sized.wantGap}px`);
+  }
   // At 2000px the grid is never narrower than its column: with few days it fills
   // the column exactly; with many it is wider and scrolls.
   const size = tab.viewportSize();

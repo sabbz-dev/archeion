@@ -187,6 +187,11 @@
 
     --ar-tabs-bg: var(--ar-sunk);
     --ar-tabs-border: var(--ar-line);
+    /* The page tabs: the gap between them, and the divider in the gap before each new
+       group (Board │ Agenda, Timeline │ Hive, Map │ Sources). */
+    --ar-tabs-line-gap: var(--ar-space-7);
+    --ar-tabs-divider: var(--ar-line);
+    --ar-tabs-divider-height: 1.2em;
     --ar-tab-on-bg: var(--ar-surface);
 
     --ar-field-bg: var(--ar-surface);
@@ -303,8 +308,11 @@
     --ar-timeline-hatch: 4px;
     --ar-timeline-hatch-gap: 6px;
     --ar-timeline-info-max: 38%;
-    /* A Timeline mark's square: its hit area and the height of a row of marks. */
-    --ar-timeline-mark: 12px;
+    /* A Timeline mark's square: its hit area and the height of a row of marks; the
+       event icon inside it, and the gap between its rows of marks. */
+    --ar-timeline-mark: 14px;
+    --ar-timeline-icon: 12px;
+    --ar-timeline-mark-gap: var(--ar-space-1);
 
     /* Sources: the first width before the view is measured, where it turns narrow, a label's padding and mean glyph. */
     --ar-sources-start-width: 960px;

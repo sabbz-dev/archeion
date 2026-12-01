@@ -68,7 +68,9 @@
    * role: 'tab' | 'radio', key: the data attribute that carries each id (default
    * 'view'), idPrefix, variant: 'line' for a tab bar underlined like the page's own }.
    * An item's `key` is its keyboard shortcut: not drawn beside the label, but named in
-   * its tooltip ("Board (1)") and in `aria-keyshortcuts`.
+   * its tooltip ("Board (1)") and in `aria-keyshortcuts`. Items with a `group` sit with
+   * the others of their group, and a divider is drawn before each group after the first
+   * (on the item itself, so the tab list holds only tabs).
    */
   function Tabs({ items, selected, label, role = 'tab', key = 'view', idPrefix, variant }) {
     return html`<div
@@ -80,11 +82,12 @@
       })}
     >
       ${items.map(
-        (it) =>
+        (it, i) =>
           html`<button
             class="ar-tabs-item"
             ${attrs({
               role,
+              'data-group-start': i > 0 && Boolean(it.group) && it.group !== items[i - 1].group,
               id: idPrefix ? idPrefix + it.id : null,
               ['data-' + key]: it.id,
               'aria-selected': String(it.id === selected),

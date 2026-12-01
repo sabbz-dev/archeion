@@ -138,6 +138,7 @@
     label: 'Agenda',
     key: '2',
     order: 20, // literal-ok: tab order
+    group: 'time',
     head(ctx) {
       const { g, pages, i } = current(ctx);
       const n = eventsOf(ctx).length;

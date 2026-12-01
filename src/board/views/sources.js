@@ -675,6 +675,7 @@
     label: 'Sources',
     key: '6',
     order: 60, // literal-ok: tab order
+    group: 'sources',
     head(ctx) {
       const m = modeOf(ctx);
       let sub;

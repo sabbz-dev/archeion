@@ -476,8 +476,9 @@
   Rules.view({
     id: 'hive',
     label: 'Hive',
-    key: '3',
-    order: 30, // literal-ok: tab order
+    key: '4',
+    order: 40, // literal-ok: tab order
+    group: 'links',
     fill: true,
     linksInView,
     head(ctx) {
