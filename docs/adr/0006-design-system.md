@@ -1,6 +1,6 @@
 # ADR 0006: Design system
 
-- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#19); amended 2026-11-29 (#29); amended 2026-11-29 (#37); amended 2026-11-30 (#42); amended 2026-11-30 (#45); amended 2026-11-30 (#48); amended 2026-11-30 (proposed)
+- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#19); amended 2026-11-29 (#29); amended 2026-11-29 (#37); amended 2026-11-30 (#42); amended 2026-11-30 (#45); amended 2026-11-30 (#48); amended 2026-11-30 (#51); amended 2026-12-01 (proposed)
 - **Date:** 2026-11-28
 - **From:** isoloop's [ADR 0026](https://github.com/isoloop/isoloop/blob/main/docs/adr/0026-rules-registry.md) (amended 2026-11-28: design system), grilled before any view was built.
 
@@ -157,7 +157,7 @@ Rules: `ds.tests`
 
 ### Amended 2026-11-30: pan and zoom, chips, a checkbox and a fade
 
-Proposed 2026-11-30, waiting for review. Added for the Hive's round ([ADR 0008](0008-the-page.md), amended 2026-11-30), built in #50.
+Accepted 2026-12-01 (#51). Added for the Hive's round ([ADR 0008](0008-the-page.md), amended 2026-11-30), built in #50.
 
 - **`AR.zoom`** is one pan and zoom controller for a chart whose marks sit in one SVG group. The view is a scale and an offset, and only that group's transform changes; the chart keeps its marks' size with non-scaling strokes and its own drawing step. It takes the wheel, a drag and a pinch, keeps the view while the page is open, and attaches to each newly drawn SVG. `AR.zoomKey` and `AR.zoomPress` turn the keys `+ − 0` and the buttons into steps. Its arithmetic, `AR.zoomAround`, `AR.zoomLimits` and `AR.panTo`, is pure and tested on its own.
 - **`AR.ZoomControls`** is the group of four icon Buttons, Zoom in, Zoom out, Fit all and Centre on rule, floating in a chart's top-left corner at `--ar-zoom-inset`. Centre on rule is hidden until a rule is selected. Tokens: `--ar-zoom-drag` (how far a press moves before it pans) and `--ar-zoom-keep` (how near an edge a rule may come before the chart pans to it) replace the Map's `--ar-map-drag` and `--ar-map-keep`.
@@ -169,6 +169,18 @@ Proposed 2026-11-30, waiting for review. Added for the Hive's round ([ADR 0008](
 - **Keys too common to draw ship their rules.** The build lists each key over the link cap with the ids of the rules that share it, so the page can judge the cap on the rules in view. On the 2,000-rule repo the page grows by 5.8 KB (0.15%), on isoloop's by 4.0 KB.
 
 Rules: `ds.zoom`, `ds.chip`, `ds.link-contrast`, `ds.check`, `ds.faded`, `view.common-keys`
+
+### Amended 2026-12-01: a chip that shows its state, and marks that grow with the zoom
+
+Proposed 2026-12-01, waiting for review. Added for the Map's round ([ADR 0008](0008-the-page.md), amended 2026-12-01), built in #52. This changes the chip and the link-kind contrast pairs of the Hive's round above.
+
+- **The chip shows its state by shape.** Each chip has a mark. On, the mark is a filled dot in the chip's colour, and the chip has a border in that colour and a tint of it behind the label (`--ar-chip-on-bg`: `--ar-chip-tint`, 16%, of the colour over whatever the chip sits on) with the text at full strength. Off, the mark is an empty ring `--ar-chip-ring` wide, with no background, the `--ar-line` border and muted text. Hover on an off chip shows its on border. A chip's colour is its chart slot, else its tone, else the accent, and never a parent's. A disabled chip is faded to `--ar-disabled-opacity` with a not-allowed cursor. The toggle look, sunk off and raised on, and the tokens `--ar-chip-bg`, `--ar-chip-on-bg` and `--ar-chip-on-border` as they were, are gone.
+- **Contrast for the new chip.** The pairs for a chip off measure a link kind's colour on the surface and the background, since an off chip has no background of its own. New pairs measure each link kind's colour, and the accent, on its own tint over the background and over the surface, at 3:1 for the dot and 4.5:1 for the text. `CHIP_TINT` in the build matches `--ar-chip-tint`, and a unit test holds them together. Every pair passes for the default theme and the three derived ones in both modes; the tightest is 3.44:1. The smoke test measures each Hive and Map chip's mark on what's behind it, on and off.
+- **`AR.markGrow(z)`** is how much bigger than normal a chart's mark may grow at zoom `z`, relative to the fit: the square root of `z`, at least 1 and at most `--ar-zoom-mark-max` (3). The Hive's dots and the Map's points use it.
+- **`AR.zoom` takes a `gesture` hook,** told when a wheel or pinch zoom starts and once it has stopped, 160 milliseconds after the last wheel step or when the pinch ends, so a chart can leave out costly marks while it runs. The Map uses it for its links.
+- **`--ar-faded`** is now the fade on the Map too; `--ar-chart-faded` stays for Sources until its pass.
+
+Rules: `ds.chip`, `ds.link-contrast`, `ds.mark-grow`, `ds.zoom`, `ds.faded`
 
 ### Alternatives considered for themes
 

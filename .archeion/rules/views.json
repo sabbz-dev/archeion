@@ -199,6 +199,21 @@
     "supersededBy": "view.panel-sources"
   },
   {
+    "id": "view.sources-near-keywords",
+    "statement": "On Sources, the keywords listed near a keyword are plain link-style buttons, the keyword and its count, with no ring or dot.",
+    "related": ["view.sources", "ds.chip"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-01",
+        "ref": "adr/0008#amended-2026-12-01-the-maps-chips-and-marks-and-a-chip-that-shows-its-state",
+        "why": "They pick a keyword rather than switch something on and off, so they shouldn't look like chips (question 25)."
+      }
+    ]
+  },
+  {
     "id": "view.as-of",
     "statement": "As of is one slider with two handles, a start and an end, and every tab follows the range; by default it runs from the earliest event to the latest and hides nothing.",
     "status": "decided",
@@ -646,7 +661,7 @@
   },
   {
     "id": "view.map",
-    "statement": "The Map draws every rule as a point and each concept as a region placed near the concepts it links to most, with its most connected rules at its centre, laid out once from every rule so filters never move a point; it pans and zooms with the controls the Hive shares, goes to a region by name, arrow keys move to the nearest rule, and a click on a point opens its rule.",
+    "statement": "The Map draws every rule as a point and each concept as a region placed near the concepts it links to most, with its most connected rules at its centre, laid out once from every rule so filters never move a point; it draws each link in its kind's colour, pans and zooms with the controls the Hive shares, fits every point at every width, goes to a region by name, arrow keys move to the nearest rule, a click on a point opens its rule, and a selection fades the rest to `--ar-faded`.",
     "status": "decided",
     "target": "0.1.0",
     "events": [
@@ -669,6 +684,13 @@
         "ref": "adr/0008#amended-2026-11-30-the-hives-controls-links-and-selection",
         "why": "One pan and zoom for both graphs; a click on a point toggled its status in the filters before.",
         "prev": "The Map draws every rule as a point and each concept as a region placed near the concepts it links to most, with its most connected rules at its centre, laid out once from every rule so filters never move a point; it pans, zooms, goes to a region by name, and arrow keys move to the nearest rule."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-01",
+        "ref": "adr/0008#amended-2026-12-01-the-maps-chips-and-marks-and-a-chip-that-shows-its-state",
+        "why": "The Map's links take their kind's colour so its chips are its legend, and its fade matches the Hive's and the Timeline's.",
+        "prev": "The Map draws every rule as a point and each concept as a region placed near the concepts it links to most, with its most connected rules at its centre, laid out once from every rule so filters never move a point; it pans and zooms with the controls the Hive shares, goes to a region by name, arrow keys move to the nearest rule, and a click on a point opens its rule."
       }
     ]
   },
@@ -1252,7 +1274,7 @@
   },
   {
     "id": "view.hive-marks",
-    "statement": "As the Hive zooms its marks keep their size: lines don't thicken, labels sit past their axis's end, a dot is 42% of its slot on screen between its smallest and its full size, and a dot drawn as an outline never shrinks below `--ar-hive-ring-min`; it stays SVG, and pans and zooms at 60 frames a second on 2,000 rules.",
+    "statement": "As the Hive zooms its lines don't thicken and its labels sit past their axis's end; a dot takes the room its slot gives it, 42% of the slot on screen, between its smallest size and a cap that rises from its full size at the fit to `--ar-zoom-mark-max` (3) times it zoomed far in (`AR.markGrow`); a dot drawn as an outline never shrinks below `--ar-hive-ring-min` and keeps its ring's width; it stays SVG, and pans and zooms at 60 frames a second on 2,000 rules.",
     "related": ["view.hive", "view.zoom"],
     "status": "decided",
     "target": "0.1.0",
@@ -1262,6 +1284,13 @@
         "date": "2026-11-30",
         "ref": "adr/0008#amended-2026-11-30-the-hives-controls-links-and-selection",
         "why": "Zooming has to open a crowded axis up rather than enlarge it, and a dashed ring too small to read looked like a stray mark."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-01",
+        "ref": "adr/0008#amended-2026-12-01-the-maps-chips-and-marks-and-a-chip-that-shows-its-state",
+        "why": "Zoomed far in, a dot held at its full size read as a speck (question 26, changing question 11).",
+        "prev": "As the Hive zooms its marks keep their size: lines don't thicken, labels sit past their axis's end, a dot is 42% of its slot on screen between its smallest and its full size, and a dot drawn as an outline never shrinks below `--ar-hive-ring-min`; it stays SVG, and pans and zooms at 60 frames a second on 2,000 rules."
       }
     ]
   },
@@ -1312,7 +1341,7 @@
   },
   {
     "id": "view.map-zoom-plan",
-    "statement": "In the Map's pass, its dots keep their size as it zooms, it hides its links during a zoom gesture and draws them once at the end rather than using canvas, and its selection fades to `--ar-faded`.",
+    "statement": "While a wheel or pinch zoom runs on the Map its links are left out and drawn again once it stops, rather than the Map moving to canvas; a button or key zoom keeps them drawn.",
     "related": ["view.map", "view.zoom", "ds.faded"],
     "status": "decided",
     "target": "0.1.0",
@@ -1322,6 +1351,28 @@
         "date": "2026-11-30",
         "ref": "adr/0008#amended-2026-11-30-the-hives-controls-links-and-selection",
         "why": "The Map zooms at about 30 frames a second on 2,000 rules because it draws 4,629 links on every step; its dots and fade should match the Hive's."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-01",
+        "ref": "adr/0008#amended-2026-12-01-the-maps-chips-and-marks-and-a-chip-that-shows-its-state",
+        "why": "Built in the Map pass; the point sizes it planned (question 9) became questions 26 and 27, recorded in `view.map-chips` and `view.hive-marks`, and the fade moved to `view.map`.",
+        "prev": "In the Map's pass, its dots keep their size as it zooms, it hides its links during a zoom gesture and draws them once at the end rather than using canvas, and its selection fades to `--ar-faded`."
+      }
+    ]
+  },
+  {
+    "id": "view.map-chips",
+    "statement": "The Map's link chips are its legend: each has its kind's colour and counts that kind's links between the rules in view, whether it's on or off; a kind with none keeps its 0 but is disabled, with a tooltip saying there are none; and a point grows as the reader zooms in, from its zoom-1 size at the fit to at most `--ar-zoom-mark-max` (3) times it, shrinking with the map when zoomed out.",
+    "related": ["view.map", "view.link-chips", "ds.chip", "ds.mark-grow"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-01",
+        "ref": "adr/0008#amended-2026-12-01-the-maps-chips-and-marks-and-a-chip-that-shows-its-state",
+        "why": "The Map's chips had no colour or count, so nothing said what its lines were; a point held at one size read as a speck zoomed far in (questions 23, 24 and 27, replacing question 9)."
       }
     ]
   }
