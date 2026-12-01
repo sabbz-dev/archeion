@@ -44,8 +44,8 @@ Everything lives in one folder, `.archeion/` by default ([ADR 0002](docs/adr/000
 
 ```
 .archeion/
-  archeion.json   config (project name, ADR folder, other source folders, GitHub repo); it also marks the folder
-  theme.json      optional: the page's look, so it matches your own docs
+  archeion.json   config (project name, ADR folder, other source folders, GitHub repo, theme); it also marks the folder
+  theme.json      optional: your own look, read when archeion.json sets "theme": "custom"
   rules/          the registry and its generated README.md
   state.json      the commit the registry matches the ADRs as of
   web/            the built site (gitignored)
@@ -53,7 +53,15 @@ Everything lives in one folder, `.archeion/` by default ([ADR 0002](docs/adr/000
 
 ## Theming
 
-The page should look like the rest of your docs. Put a `theme.json` in the Archeion folder and set only what differs from the default; everything else is derived, including dark mode:
+`"theme"` in `archeion.json` picks the page's look:
+
+- **`"archeion"`**, the default: Archeion's own look, light and dark.
+- **`"neutral"`**: plain cool greys with the same accent and status colours.
+- **`"custom"`**: your own, from a `theme.json` in the Archeion folder, so the page looks like the rest of your docs. Set only what differs from the archeion theme; everything else is derived, including dark mode.
+
+`"mark": false` hides the Archeion mark, a link to this repo, from the page's top bar.
+
+A `theme.json` for `"custom"`:
 
 ```json
 {
@@ -72,7 +80,7 @@ The page should look like the rest of your docs. Put a `theme.json` in the Arche
 - **`modes`**: `["light"]` or `["dark"]` for a page with one mode and no switch.
 - **`tokens`**: any design token by name, such as `"cat-3": "#c2410c"`, when the brand isn't enough.
 
-The page loads no fonts itself, so name fonts your site already serves, with a fallback. `archeion check` fails on a key or value it doesn't know, and `build` and `check` warn when a colour pair falls below WCAG AA contrast.
+The page loads no fonts itself, so name fonts your site already serves, with a fallback. `archeion check` fails on a key or value it doesn't know, and on `"custom"` without a `theme.json`; it notes a `theme.json` that a built-in theme leaves unread, and `build` and `check` warn when a colour pair falls below WCAG AA contrast.
 
 ## Licence
 

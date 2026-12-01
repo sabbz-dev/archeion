@@ -1,7 +1,9 @@
-// The page's theme (the redesign's Q12–Q21): `.archeion/theme.json`, JSON only,
-// merged key by key over the default below. A repo sets a dozen brand tokens so
-// the page matches its own docs; everything else is derived here, at build
-// time, as plain values the page and the contrast check can both read.
+// The page's theme (the redesign's Q12–Q21, amended 2026-12-01): `"theme"` in
+// archeion.json picks one of two built-in looks, `archeion` (the default) or
+// `neutral`, or `custom`, which reads `.archeion/theme.json`, JSON only, merged
+// key by key over the archeion theme. A repo sets a dozen brand tokens so the page
+// matches its own docs; everything else is derived here, at build time, as plain
+// values the page and the contrast check can both read.
 //
 //   { "brand":  { "accent": "#0a7d5a", "fontSans": "Inter, sans-serif", ... },
 //     "dark":   { "background": "#101418" },      colours for dark mode; the rest derived
@@ -12,9 +14,11 @@
 // page needs no colour library and no browser support for relative colours.
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { readText } from './config.ts';
+import { readText, type ThemeName } from './config.ts';
 
-/** The theme file, in the Archeion folder. */
+export { isThemeName, THEME_NAMES, type ThemeName } from './config.ts';
+
+/** The theme file, in the Archeion folder; read only when archeion.json sets `"theme": "custom"`. */
 export const THEME_FILE = 'theme.json';
 
 /** The colour tokens a theme's `brand` (and `dark`) section may set. */
@@ -46,6 +50,8 @@ export interface Brand extends Record<ColourKey, string> {
 }
 
 export interface Theme {
+  /** Which theme this is; a theme built in code without one counts as custom. */
+  name?: ThemeName;
   brand: Brand;
   /** Dark-mode colours the theme sets; the rest are derived from `brand`. */
   dark: Partial<Record<ColourKey, string>>;
@@ -63,28 +69,70 @@ const SYSTEM_MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation 
 export const GEIST_SANS = `'Geist', ${SYSTEM_SANS}`;
 export const GEIST_MONO = `'Geist Mono', ${SYSTEM_MONO}`;
 
-/** Archeion's own theme: the redesign's Workbench look, in Geist, embedded so the page needs no network. */
-export const DEFAULT_THEME: Theme = {
+/**
+ * The status colours both built-in themes share: each at the accent's OKLCH
+ * lightness (0.50), at the most vivid chroma its hue allows in sRGB.
+ */
+const STATUS = { success: '#0b7643', warning: '#8a5601', danger: '#b4291f' } as const;
+
+/**
+ * The archeion theme, the default: Archeion's own look (the sabbz identity), in
+ * Geist, embedded so the page needs no network. Its dark colours are set, not derived.
+ */
+export const ARCHEION_THEME: Theme = {
+  name: 'archeion',
   brand: {
+    background: '#f4f4f8',
+    surface: '#ffffff',
+    text: '#171b26',
+    muted: '#585e70',
+    border: '#dcdce6',
+    accent: '#5b4bc4',
+    accentText: '#ffffff',
+    ...STATUS,
+    fontSans: GEIST_SANS,
+    fontMono: GEIST_MONO,
+    fontSize: 14,
+    radius: 4,
+    density: 'roomy',
+  },
+  dark: {
+    background: '#171b26',
+    surface: '#1e2331',
+    text: '#f2f2f7',
+    muted: '#9ca1b3',
+    border: '#2d3346',
+    accent: '#8b7cf0',
+    accentText: '#171b26',
+  },
+  modes: ['light', 'dark'],
+  tokens: {},
+};
+
+/** The neutral theme: plain cool greys with the archeion accent and status colours; dark derived but for the accent. */
+export const NEUTRAL_THEME: Theme = {
+  name: 'neutral',
+  brand: {
+    ...ARCHEION_THEME.brand,
     background: '#f3f4f7',
     surface: '#ffffff',
     text: '#151821',
     muted: '#566070',
     border: '#d9dde5',
-    accent: '#3050c8',
-    accentText: '#ffffff',
-    success: '#1c7a4c',
-    warning: '#8f5c08',
-    danger: '#b4291f',
-    fontSans: GEIST_SANS,
-    fontMono: GEIST_MONO,
-    fontSize: 14,
     radius: 6,
-    density: 'roomy',
   },
-  dark: {},
+  dark: { accent: '#8b7cf0', accentText: '#171b26' },
   modes: ['light', 'dark'],
   tokens: {},
+};
+
+/** The default theme: archeion. */
+export const DEFAULT_THEME: Theme = ARCHEION_THEME;
+
+/** The built-in themes by name. */
+export const BUILT_IN_THEMES: Readonly<Record<Exclude<ThemeName, 'custom'>, Theme>> = {
+  archeion: ARCHEION_THEME,
+  neutral: NEUTRAL_THEME,
 };
 
 // --- Reading and validating -----------------------------------------------------
@@ -103,18 +151,22 @@ const isColourKey = (k: string): k is ColourKey => COLOUR_KEYS.some((c) => c ===
 const isMode = (m: unknown): m is Mode => MODES.some((x) => x === m);
 
 /**
- * A parsed theme file merged over the default, or the problems that stop it.
- * `known` names every token a `tokens` entry may set.
+ * A parsed theme file merged over the archeion theme, or the problems that stop it.
+ * `known` names every token a `tokens` entry may set. A file that sets any `brand`
+ * colour gets its whole dark palette derived from its light one; with none, it keeps
+ * the archeion theme's own dark colours. The file's `dark` wins either way.
  */
 export function parseTheme(
   raw: unknown,
   known: ReadonlySet<string>,
 ): { theme: Theme; problems: string[] } {
   const problems: string[] = [];
+  const base = ARCHEION_THEME;
   const theme: Theme = {
-    brand: { ...DEFAULT_THEME.brand },
+    name: 'custom',
+    brand: { ...base.brand },
     dark: {},
-    modes: [...DEFAULT_THEME.modes],
+    modes: [...base.modes],
     tokens: {},
     set: { brand: [], dark: [] },
   };
@@ -153,6 +205,13 @@ export function parseTheme(
         }
       }
   }
+  // A file that sets no light colour keeps the archeion theme's own dark colours; one that
+  // sets any gets its whole dark palette derived from its light one, as neutral does.
+  if (!theme.set!.brand.some(isColourKey))
+    for (const k of COLOUR_KEYS) {
+      const v = base.dark[k];
+      if (v !== undefined && !theme.set!.dark.includes(k)) theme.dark[k] = v;
+    }
   const modes = raw['modes'];
   if (modes !== undefined) {
     const list: unknown[] = Array.isArray(modes) ? modes : [];
@@ -204,23 +263,45 @@ export function knownTokens(tokensCss: string): Set<string> {
   return out;
 }
 
-/** The theme in `home`: its theme.json over the default, and any problems with the file. */
+/**
+ * The theme `choice` names for `home`. A built-in theme ignores theme.json, with a
+ * note when one is there; `custom` reads theme.json over the archeion theme, and its
+ * problems (a missing file among them) fail `check`, the page falling back to what parsed.
+ */
 export function loadTheme(
   home: string,
   known: ReadonlySet<string>,
-): { theme: Theme; problems: string[] } {
+  choice: ThemeName = 'archeion',
+): { theme: Theme; problems: string[]; notes: string[] } {
   const path = join(home, THEME_FILE);
-  if (!existsSync(path)) return { theme: DEFAULT_THEME, problems: [] };
+  const exists = existsSync(path);
+  if (choice !== 'custom')
+    return {
+      theme: BUILT_IN_THEMES[choice],
+      problems: [],
+      notes: exists
+        ? [
+            `${THEME_FILE} is ignored: archeion.json's "theme" is "${choice}"; set "theme": "custom" to use the file`,
+          ]
+        : [],
+    };
+  if (!exists)
+    return {
+      theme: { ...ARCHEION_THEME, name: 'custom' },
+      problems: [`missing: archeion.json sets "theme": "custom", which reads this file`],
+      notes: [],
+    };
   let raw: unknown;
   try {
     raw = JSON.parse(readText(path));
   } catch (e) {
     return {
-      theme: DEFAULT_THEME,
+      theme: { ...ARCHEION_THEME, name: 'custom' },
       problems: [`isn't valid JSON: ${e instanceof Error ? e.message : String(e)}`],
+      notes: [],
     };
   }
-  return parseTheme(raw, known);
+  return { ...parseTheme(raw, known), notes: [] };
 }
 
 // --- Colour maths ----------------------------------------------------------------
@@ -321,6 +402,8 @@ function over(a: string, share: number, b: string): string {
 }
 /** A chip on is tinted by this share of its colour: --ar-chip-tint in tokens.css. */
 export const CHIP_TINT = 0.16;
+/** A count's fill is this share of its tone over the surface: --ar-count-fill in tokens.css. */
+export const COUNT_FILL = 0.2;
 
 /** The WCAG 2 contrast ratio of two hex colours. */
 const lum = (hex: string) => {
@@ -476,6 +559,10 @@ export const CONTRAST_PAIRS: readonly [string, string, string, number][] = [
   ['success on surface', 'ok', 'surface', 3],
   ['warning on surface', 'warn', 'surface', 4.5],
   ['danger on surface', 'danger', 'surface', 4.5],
+  // A pill tinted by a tone writes in the text colour, on that tone's soft fill.
+  ...(['ok', 'info', 'warn', 'danger', 'accent', 'off'] as const).map(
+    (t): [string, string, string, number] => [`text on a tinted ${t} pill`, 'fg', `${t}-soft`, 4.5],
+  ),
   ['chart slot 1 on surface', 'cat-1', 'surface', 3],
   ['chart slot 3 on surface', 'cat-3', 'surface', 3],
   ['chart slot 5 on surface', 'cat-5', 'surface', 3],
@@ -492,8 +579,10 @@ export const CONTRAST_PAIRS: readonly [string, string, string, number][] = [
   // A tooltip's text, and the muted lines inside it, on its background.
   ['text in a tooltip', 'tooltip-fg', 'tooltip-bg', 4.5],
   ['muted text in a tooltip', 'muted', 'tooltip-bg', 4.5],
-  // The divider between groups of page tabs, on the top bar (a surface).
-  ['the tab-group divider on the top bar', 'tabs-divider', 'surface', 3],
+  // A count's number, in the text colour, on its fill (`count:<tone>`): the accent's
+  // and the muted default tone's.
+  ['text on an accent count', 'fg', 'count:accent', 4.5],
+  ['text on a plain count', 'fg', 'count:muted', 4.5],
   ...(['cat-1', 'cat-2', 'cat-3', 'cat-4', 'accent'] as const).flatMap(
     (c): [string, string, string, number][] => {
       const name = c === 'accent' ? 'the accent' : `chart slot ${c.slice(4)}`;
@@ -526,19 +615,22 @@ export interface ContrastResult {
   pass: boolean;
 }
 
-/** Component colour tokens a pair may name, and the semantic token each defaults to
- *  in tokens.css; a theme's own `tokens` override them. */
-const COMPONENT_COLOURS: Record<string, string> = { 'tabs-divider': 'muted' };
-
 /** Every pair in CONTRAST_PAIRS, measured in each mode the theme has. */
 export function contrastResults(theme: Theme): ContrastResult[] {
   const out: ContrastResult[] = [];
   for (const mode of theme.modes) {
     const t = { ...derive(theme, mode), ...theme.tokens };
-    // `tint:<colour>:<under>`: a chip on, its colour at CHIP_TINT over what it sits on.
+    // `tint:<colour>:<under>`: a chip on, its colour at CHIP_TINT over what it sits on;
+    // `count:<tone>`: a count's fill, its tone at COUNT_FILL over the surface.
     const colour = (name: string): string | undefined => {
       const [kind, c, under] = name.split(':');
-      if (kind !== 'tint') return t[name] ?? t[COMPONENT_COLOURS[name] ?? ''];
+      if (kind === 'count') {
+        const [top, bottom] = [t[c!], t['surface']];
+        return top && bottom && HEX.test(top.slice(0, 7)) && HEX.test(bottom.slice(0, 7))
+          ? over(top, COUNT_FILL, bottom)
+          : undefined;
+      }
+      if (kind !== 'tint') return t[name];
       const [top, bottom] = [t[c!], t[under!]];
       return top && bottom && HEX.test(top.slice(0, 7)) && HEX.test(bottom.slice(0, 7))
         ? over(top, CHIP_TINT, bottom)
@@ -554,13 +646,17 @@ export function contrastResults(theme: Theme): ContrastResult[] {
   return out;
 }
 
+/** Where a theme comes from, for messages: theme.json, or the built-in theme's name. */
+const themeSource = (theme: Theme): string =>
+  !theme.name || theme.name === 'custom' ? THEME_FILE : `the ${theme.name} theme`;
+
 /** One line per pair below WCAG AA, in each mode the theme has. Warnings, never failures. */
 export function contrastWarnings(theme: Theme): string[] {
   return contrastResults(theme)
     .filter((c) => !c.pass)
     .map(
       (c) =>
-        `${THEME_FILE}: ${c.label} in ${c.mode} mode is ${c.ratio.toFixed(2)}:1, below the ${c.need}:1 WCAG AA needs`,
+        `${themeSource(theme)}: ${c.label} in ${c.mode} mode is ${c.ratio.toFixed(2)}:1, below the ${c.need}:1 WCAG AA needs`,
     );
 }
 
@@ -572,24 +668,42 @@ export function embeddedFonts(theme: Theme): ('sans' | 'mono')[] {
   return out;
 }
 
-/** What the page's Theme dialog shows: each brand token with where it comes from, the modes and the contrast results. */
-export function themeSummary(theme: Theme, file: boolean): unknown {
+/**
+ * What the page's Theme dialog shows: which theme, each brand token with where it
+ * comes from, the modes and the contrast results. `file` is whether theme.json was read.
+ */
+export interface ThemeSummary {
+  name: ThemeName;
+  file: boolean;
+  modes: Mode[];
+  brand: { key: string; value: string; from: string }[];
+  dark: { key: string; value: string; from: string }[];
+  tokens: string[];
+  contrast: ContrastResult[];
+}
+
+export function themeSummary(theme: Theme, file: boolean): ThemeSummary {
   const set = theme.set ?? { brand: [], dark: [] };
+  const name: ThemeName = theme.name ?? 'custom';
   const keys = [...COLOUR_KEYS, 'fontSans', 'fontMono', 'fontSize', 'radius', 'density'] as const;
   const derivedDark = theme.modes.includes('dark') ? darkBrand(theme.brand) : undefined;
+  // A value not from theme.json comes from the theme itself: its own name for a
+  // built-in theme, archeion under a custom one.
+  const own = name === 'custom' ? 'archeion' : name;
   return {
+    name,
     file,
     modes: theme.modes,
     brand: keys.map((k) => ({
       key: k,
       value: String(theme.brand[k]),
-      from: set.brand.includes(k) ? THEME_FILE : 'default',
+      from: set.brand.includes(k) ? THEME_FILE : own,
     })),
     dark: derivedDark
       ? COLOUR_KEYS.map((k) => ({
           key: k,
           value: theme.dark[k] ?? derivedDark[k],
-          from: set.dark.includes(k) ? THEME_FILE : 'derived',
+          from: set.dark.includes(k) ? THEME_FILE : theme.dark[k] !== undefined ? own : 'derived',
         }))
       : [],
     tokens: Object.keys(theme.tokens),

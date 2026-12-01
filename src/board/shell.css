@@ -65,9 +65,34 @@
     font-weight: var(--ar-weight-bold);
     letter-spacing: var(--ar-tracking-tight);
   }
-  .ar-shell-brand span {
+  /* The subtitle (counts); only the brand's own spans, not the title's. */
+  .ar-shell-brand > span {
     color: var(--ar-muted);
     font-size: var(--ar-text-s);
+  }
+  /* "Archeion" after the project's name: bold like the name, in the muted colour. */
+  .ar-shell-title-tool {
+    color: var(--ar-muted);
+  }
+  /* Archeion's mark: the brackets in the text colour, the stacked tablets in the
+     accent, so it follows the theme and the mode. */
+  .ar-shell-mark {
+    display: inline-flex;
+    flex: none;
+    align-self: center;
+    width: var(--ar-icon-l);
+    height: var(--ar-icon-l);
+    color: var(--ar-fg);
+  }
+  .ar-shell-mark svg {
+    width: 100%;
+    height: 100%;
+  }
+  .ar-shell-mark-bracket {
+    fill: currentColor;
+  }
+  .ar-shell-mark-glyph {
+    fill: var(--ar-accent);
   }
   .ar-shell-search {
     flex: 1;

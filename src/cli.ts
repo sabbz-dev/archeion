@@ -119,8 +119,9 @@ export async function main(argv: string[]): Promise<number> {
     });
     const problems = [...runCheck(ws), ...pairing.problems];
     const ci = process.env['GITHUB_ACTIONS'] === 'true';
-    const contrastNotes = contrastWarnings(workspaceTheme(ws).theme);
-    for (const n of [...pairing.notes, ...skillNotes(ws.repoRoot), ...contrastNotes])
+    const look = workspaceTheme(ws);
+    const themeNotes = [...look.notes, ...contrastWarnings(look.theme)];
+    for (const n of [...pairing.notes, ...skillNotes(ws.repoRoot), ...themeNotes])
       console.log(ci ? `::notice::${n}` : `note    ${n}`);
     for (const p of problems)
       console.log(ci ? `::error file=${p.file}::${p.message}` : `error   ${p.file}: ${p.message}`);
@@ -148,7 +149,8 @@ export async function main(argv: string[]): Promise<number> {
     if (typeof v['base'] === 'string') opts.base = v['base'];
     if (v['specimen'] === true) opts.specimen = true;
     for (const f of runBuild(ws, opts)) console.log(`archeion build wrote ${f}`);
-    for (const w of contrastWarnings(workspaceTheme(ws).theme)) console.warn(`warning: ${w}`);
+    const look = workspaceTheme(ws);
+    for (const w of [...look.notes, ...contrastWarnings(look.theme)]) console.warn(`warning: ${w}`);
     return 0;
   }
 

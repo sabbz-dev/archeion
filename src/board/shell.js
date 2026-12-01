@@ -545,7 +545,39 @@ const Rules = (() => {
           <header class="ar-shell-top">
             <div class="ar-shell-row">
               <div class="ar-shell-brand">
-                <b id="title">${DATA.config.title}</b>
+                ${
+                  DATA.config.mark === false
+                    ? ''
+                    : html`<a
+                        class="ar-shell-mark"
+                        href="https://github.com/sabbz-dev/archeion"
+                        target="_blank"
+                        rel="noopener"
+                        aria-label="Built with Archeion"
+                        data-tip="Built with Archeion"
+                      >
+                        <!-- Drawn 2 pixels above the box's centre, so it centres on the title's capitals. -->
+                        <svg viewBox="0 0 24 24" aria-hidden="true" shape-rendering="crispEdges">
+                          <path
+                            class="ar-shell-mark-bracket"
+                            d="M1 2h4v2H3v12h2v2H1zM19 2h4v16h-4v-2h2V4h-2z"
+                          />
+                          <path
+                            class="ar-shell-mark-glyph"
+                            fill-rule="evenodd"
+                            d="M6 5h9v5H6zM8 6h5v1H8zM8 8h4v1H8zM15 6h1v4h-1zM7 11h9v2H7zM16 9h1v4h-1zM8 14h9v2H8zM17 12h1v4h-1z"
+                          />
+                        </svg>
+                      </a>`
+                }
+                <b id="title"
+                  >${
+                    DATA.config.project
+                      ? html`${DATA.config.project}
+                          <span class="ar-shell-title-tool">Archeion</span>`
+                      : 'Archeion'
+                  }</b
+                >
                 <span id="subtitle">${RULES.length} rules · ${CONCEPTS.length} concepts</span>
               </div>
               <div class="ar-shell-search">
@@ -1084,10 +1116,14 @@ const Rules = (() => {
         ? html`<h2>Theme</h2>
             <p class="ar-shell-muted">
               ${
-                t.file
-                  ? html`From <code>theme.json</code> in the Archeion folder, over the default.`
-                  : html`The default theme. Add <code>theme.json</code> to the Archeion folder to
-                      change it.`
+                t.name === 'custom'
+                  ? html`Custom, from <code>theme.json</code> in the Archeion folder, over Archeion.`
+                  : t.name === 'neutral'
+                    ? html`Neutral, built in. Set <code>"theme"</code> in
+                        <code>archeion.json</code> to change it.`
+                    : html`Archeion, the default. Set <code>"theme"</code> in
+                        <code>archeion.json</code> to <code>"neutral"</code>, or to
+                        <code>"custom"</code> to read <code>theme.json</code>.`
               }
               Read-only: edit the file and rebuild.
             </p>

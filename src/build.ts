@@ -151,6 +151,7 @@ export function boardData(
     config: {
       title: pageName(cfg()),
       project: cfg().project,
+      mark: cfg().mark,
       rulesDir: rulesDir(),
       adrDir: cfg().adrDir,
     },
@@ -185,12 +186,15 @@ export function boardTokens(dir: string = BOARD_DIR): Set<string> {
   return knownTokens(read(join(dir, 'ds', 'tokens.css')));
 }
 
-/** The theme for the workspace: theme.json in the Archeion folder over the default, and its problems. */
+/**
+ * The theme archeion.json's `"theme"` names: a built-in one, or theme.json over the
+ * archeion theme; with its problems (failing `check`) and notes (a theme.json it ignores).
+ */
 export function workspaceTheme(
   ws: Workspace,
   dir: string = BOARD_DIR,
-): { theme: Theme; problems: string[] } {
-  return loadTheme(ws.home, boardTokens(dir));
+): { theme: Theme; problems: string[]; notes: string[] } {
+  return loadTheme(ws.home, boardTokens(dir), ws.config.theme);
 }
 
 /** The default theme's embedded fonts (ds/fonts/), one variable file per family. */
@@ -298,7 +302,7 @@ export function renderSite(
   const dir = opts.board ?? BOARD_DIR;
   // A theme.json with problems fails `check`; the page falls back to what parsed.
   const { theme } = workspaceTheme(ws, dir);
-  withTheme(data, theme, existsSync(join(ws.home, THEME_FILE)));
+  withTheme(data, theme, ws.config.theme === 'custom' && existsSync(join(ws.home, THEME_FILE)));
   const src = readBoardSources({ dir, theme, specimen: opts.specimen ?? false });
   const title = opts.specimen ? `${pageName(cfg())} · specimen` : pageName(cfg());
   return { html: renderBoard(src, data, title), data };

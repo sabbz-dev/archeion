@@ -15,11 +15,11 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium, type Browser, type Page } from 'playwright';
-import { boardData, readBoardSources, renderBoard, withTheme } from './build.ts';
+import { boardData, boardTokens, readBoardSources, renderBoard, withTheme } from './build.ts';
 import { loadConfig, useWorkspace } from './config.ts';
 import { writeLargeFixture } from './fixture.ts';
 import { readAdrs, readRegistry, readSources } from './registry.ts';
-import { DEFAULT_THEME } from './theme.ts';
+import { ARCHEION_THEME, DEFAULT_THEME, derive, NEUTRAL_THEME, parseTheme } from './theme.ts';
 
 /**
  * The widths the page is checked at (ADR 0008, the supported widths): the designed
@@ -67,6 +67,7 @@ async function main(): Promise<void> {
       const secs = ((Date.now() - started) / 1000).toFixed(1);
       console.log(`${pass.name}: ${n} view runs in ${secs}s`);
     }
+    await themeChoices(browser, demo, (f) => failures.push(`themes: ${f}`));
   } finally {
     await browser.close();
   }
@@ -77,6 +78,66 @@ async function main(): Promise<void> {
       : `rules:smoke: ${failures.length} problem(s)`,
   );
   if (failures.length > 0) process.exitCode = 1;
+}
+
+/**
+ * The looks `"theme"` picks, on the demo's data: archeion (with `"mark": false`, so no
+ * mark), neutral, and a custom theme.json. Each page wears its own colours in light and
+ * dark, and its Theme dialog names it.
+ */
+async function themeChoices(
+  browser: Browser,
+  repoRoot: string,
+  report: (f: string) => void,
+): Promise<void> {
+  const home = join(repoRoot, '.archeion');
+  useWorkspace({ repoRoot, home, config: loadConfig(home) });
+  const custom = parseTheme({ brand: { accent: '#0a7d5a' } }, boardTokens()).theme;
+  const looks = [
+    { name: 'archeion', theme: ARCHEION_THEME, says: 'Archeion, the default', mark: false },
+    { name: 'neutral', theme: NEUTRAL_THEME, says: 'Neutral, built in', mark: true },
+    { name: 'custom', theme: custom, says: 'Custom, from theme.json', mark: true },
+  ];
+  const dir = mkdtempSync(join(tmpdir(), 'rules-smoke-themes-'));
+  for (const look of looks) {
+    const data = boardData(readRegistry(repoRoot), readAdrs(repoRoot), readSources(repoRoot));
+    withTheme(data, look.theme, look.name === 'custom');
+    const config: unknown =
+      typeof data === 'object' && data !== null ? Reflect.get(data, 'config') : undefined;
+    if (typeof config === 'object' && config !== null) Reflect.set(config, 'mark', look.mark);
+    const path = join(dir, `${look.name}.html`);
+    writeFileSync(path, renderBoard(readBoardSources({ theme: look.theme }), data));
+    for (const mode of THEMES) {
+      const tab = await browser.newPage({
+        viewport: { width: 1280, height: 900 },
+        colorScheme: mode,
+      });
+      const where = `${look.name}, ${mode}`;
+      await tab.goto(`file://${path}`);
+      const got = await tab.evaluate(() => {
+        const s = getComputedStyle(document.documentElement);
+        return {
+          bg: s.getPropertyValue('--ar-bg').trim(),
+          accent: s.getPropertyValue('--ar-accent').trim(),
+        };
+      });
+      const want = derive(look.theme, mode);
+      if (got.bg !== want['bg'] || got.accent !== want['accent'])
+        report(
+          `${where}: the page wears ${got.bg}/${got.accent}, not ${want['bg']}/${want['accent']}`,
+        );
+      if ((await tab.locator('.ar-shell-mark').count()) !== (look.mark ? 1 : 0))
+        report(`${where}: the mark is ${look.mark ? 'missing' : 'shown with "mark": false'}`);
+      await tab.click('#theme-btn');
+      const text = await tab.locator('#theme').innerText();
+      if (!text.includes(look.says))
+        report(`${where}: the Theme dialog doesn't say "${look.says}"`);
+      if (/below \d/.test(text)) report(`${where}: a contrast pair falls below AA`);
+      await tab.close();
+    }
+  }
+  if (derive(NEUTRAL_THEME, 'dark')['bg'] === derive(ARCHEION_THEME, 'dark')['bg'])
+    report("neutral's dark background is archeion's, not derived");
 }
 
 /** One repo: build its page (and the specimen), then every tab at each width and mode. */
@@ -128,6 +189,7 @@ async function runPass(browser: Browser, pass: Pass, report: (f: string) => void
           await shellRuns(tab, width, fail);
           await controlRuns(tab, fail);
           await themeRuns(tab, fail);
+          if (pass.name === 'demo') await brandRuns(tab, fail);
           await changesRuns(tab, fail);
           await rangeRuns(tab, page.path, fail);
           await agendaRuns(tab, pass.large, fail);
@@ -257,32 +319,28 @@ async function shellRuns(tab: Page, width: number, fail: (f: string) => void): P
     if (t.start !== want || (t.divider === 'solid') !== want)
       fail(`the ${t.id} tab ${want ? 'lacks' : 'has'} a group divider before it`);
   });
-  // The divider is clearly visible: 3:1 against the top bar, and about as tall as a tab's text.
+  // The divider is in the colour of every other border (decorative, like them), and
+  // about as tall as a tab's text.
   const look = await tab.evaluate(() => {
     const el = document.querySelector('#tabs [data-group-start]');
-    const bar = document.querySelector('.ar-shell-top');
-    if (!el || !bar) return null;
+    if (!el) return null;
     const before = getComputedStyle(el, '::before');
-    const [a = 0, b = 0] = [before.borderLeftColor, getComputedStyle(bar).backgroundColor].map(
-      (c) => {
-        const channels = (c.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number);
-        const [r = 0, g = 0, bl = 0] = channels.map((v) => {
-          const x = v / 255;
-          return x <= 0.039_28 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
-        });
-        return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
-      },
-    );
+    const probe = document.createElement('i');
+    probe.style.color = getComputedStyle(document.documentElement).getPropertyValue('--ar-line');
+    document.body.append(probe);
+    const line = getComputedStyle(probe).color;
+    probe.remove();
     return {
-      ratio: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05),
+      colour: before.borderLeftColor,
+      line,
       height: parseFloat(before.height),
       text:
         parseFloat(getComputedStyle(el).lineHeight) || parseFloat(getComputedStyle(el).fontSize),
     };
   });
   if (look) {
-    if (look.ratio < 3)
-      fail(`the tab-group divider is ${look.ratio.toFixed(2)}:1 against the top bar, below 3:1`);
+    if (look.colour !== look.line)
+      fail(`the tab-group divider is ${look.colour}, not the borders' ${look.line}`);
     if (look.height < look.text)
       fail(`the tab-group divider is ${look.height}px tall, shorter than a tab's text`);
   }
@@ -543,6 +601,62 @@ async function themeRuns(tab: Page, fail: (f: string) => void): Promise<void> {
     return [document.fonts.check('16px Geist'), document.fonts.check('16px "Geist Mono"')];
   });
   if (!fonts.every(Boolean)) fail("the embedded Geist fonts didn't load");
+}
+
+/**
+ * The top bar's brand: the Archeion mark (a link to Archeion's repo, named, with the
+ * shared tooltip rather than a native title), and the title's two words in one weight
+ * and size, "Archeion" in the muted colour.
+ */
+async function brandRuns(tab: Page, fail: (f: string) => void): Promise<void> {
+  const mark = await tab.evaluate(() => {
+    const a = document.querySelector('.ar-shell-mark');
+    if (!(a instanceof HTMLAnchorElement)) return null;
+    const r = a.getBoundingClientRect();
+    return {
+      href: a.href,
+      label: a.getAttribute('aria-label'),
+      tip: a.dataset['tip'],
+      title: a.hasAttribute('title'),
+      size: [r.width, r.height],
+      inside: r.left >= 0 && r.right <= document.documentElement.clientWidth && r.height > 0,
+    };
+  });
+  if (!mark) return fail('the top bar has no Archeion mark');
+  if (mark.href !== 'https://github.com/sabbz-dev/archeion') fail(`the mark links to ${mark.href}`);
+  if (mark.label !== 'Built with Archeion' || mark.tip !== 'Built with Archeion' || mark.title)
+    fail('the mark is not named "Built with Archeion" with a data-tip and no title');
+  if (!mark.inside) fail(`the mark isn't on screen (${mark.size.join('×')})`);
+  const title = await tab.evaluate(() => {
+    const b = document.getElementById('title');
+    if (!b) return null;
+    const tool = b.querySelector('.ar-shell-title-tool');
+    // A repo with no project name: the title is just "Archeion".
+    if (!(tool instanceof HTMLElement))
+      return b.textContent?.trim() === 'Archeion'
+        ? { weights: ['', ''], sizes: ['', ''], colour: true, text: ' Archeion' }
+        : null;
+    const [sb, st] = [getComputedStyle(b), getComputedStyle(tool)];
+    const muted = getComputedStyle(document.documentElement).getPropertyValue('--ar-muted').trim();
+    const probe = document.createElement('i');
+    probe.style.color = muted;
+    document.body.append(probe);
+    const want = getComputedStyle(probe).color;
+    probe.remove();
+    return {
+      weights: [sb.fontWeight, st.fontWeight],
+      sizes: [sb.fontSize, st.fontSize],
+      colour: st.color === want,
+      text: b.textContent?.replace(/\s+/g, ' ').trim(),
+    };
+  });
+  if (!title) return fail("the title has no muted 'Archeion' after the project's name");
+  if (title.weights[0] !== title.weights[1] || title.sizes[0] !== title.sizes[1])
+    fail(
+      `the title's words differ: weights ${title.weights.join('/')}, sizes ${title.sizes.join('/')}`,
+    );
+  if (!title.colour) fail("the title's 'Archeion' isn't in the muted colour");
+  if (!title.text?.endsWith(' Archeion')) fail(`the title reads "${title.text}"`);
 }
 
 /** The range's What changed list: the count, the list, a row opening the panel, and Escape back to the tab. */
