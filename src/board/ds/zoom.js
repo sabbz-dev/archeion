@@ -235,6 +235,100 @@
     );
   }
 
+  /**
+   * Gives every mark `sel` in a zoomable `svg` a hit area at least --ar-hit-min across
+   * (WCAG 2.2, 2.5.8), however small it's drawn: a pointer on the SVG within half that of a
+   * mark's centre acts on the nearest such mark, as if it were on it (hover, the tooltip, a
+   * click). A pointer on a mark itself, a drag and a press in progress are left alone. The
+   * marks' centres are measured once per view (`world`'s transform and the SVG's box).
+   */
+  function hits(svg, sel, world) {
+    if (!svg) return;
+    const w = world ? svg.querySelector(world) : null;
+    let sig = '';
+    let marks = [];
+    let over = null;
+    const centres = () => {
+      const b = svg.getBoundingClientRect();
+      const s = `${w ? w.getAttribute('transform') : ''} ${b.left} ${b.top} ${b.width} ${b.height}`;
+      if (s !== sig) {
+        sig = s;
+        marks = [];
+        for (const el of svg.querySelectorAll(sel)) {
+          const r = el.getBoundingClientRect();
+          if (r.width) marks.push({ el, x: r.left + r.width / 2, y: r.top + r.height / 2 });
+        }
+      }
+      return marks;
+    };
+    /** The mark the pointer acts on when that isn't the element under it, or null. */
+    const nearest = (e) => {
+      if (!e.isTrusted || e.buttons || svg.hasAttribute('data-dragging')) return null;
+      const on = e.target instanceof Element ? e.target.closest(sel) : null;
+      const reach = AR.chart.px('hit-min') / 2;
+      let best = null;
+      let bd = reach * reach;
+      for (const m of centres()) {
+        const d = (m.x - e.clientX) ** 2 + (m.y - e.clientY) ** 2;
+        if (d < bd || (d === bd && m.el === on)) {
+          bd = d;
+          best = m.el;
+        }
+      }
+      // On a mark, it keeps the pointer unless another mark's centre is nearer.
+      return best === on ? null : best;
+    };
+    const fire = (el, type, e) =>
+      el.dispatchEvent(
+        new (type === 'click' ? MouseEvent : PointerEvent)(type, {
+          bubbles: true,
+          cancelable: true,
+          clientX: e.clientX,
+          clientY: e.clientY,
+          pointerId: e.pointerId,
+          pointerType: e.pointerType,
+        }),
+      );
+    const move = (e) => {
+      if (!e.isTrusted) return;
+      const el = nearest(e);
+      svg.toggleAttribute('data-hit', Boolean(el));
+      if (!el) {
+        // Leaving a mark's hit area for bare SVG reads as entering the bare SVG.
+        if (over && e.type === 'pointermove' && e.target instanceof Element) {
+          over = null;
+          fire(e.target, 'pointerover', e);
+        }
+        over = null;
+        return;
+      }
+      e.stopPropagation();
+      if (el !== over) {
+        over = el;
+        fire(el, 'pointerover', e);
+      }
+      if (e.type === 'pointermove') fire(el, 'pointermove', e);
+    };
+    svg.addEventListener('pointerover', move, true);
+    svg.addEventListener('pointermove', move, true);
+    svg.addEventListener('pointerleave', () => {
+      over = null;
+      svg.removeAttribute('data-hit');
+    });
+    svg.addEventListener(
+      'click',
+      (e) => {
+        if (e.defaultPrevented) return;
+        const el = nearest(e);
+        if (!el) return;
+        e.stopPropagation();
+        e.preventDefault();
+        fire(el, 'click', e);
+      },
+      true,
+    );
+  }
+
   /** The controls' line icons, drawn on the chevron's 16-unit grid. */
   const ICON = {
     in: 'M8 3.5v9M3.5 8h9',
@@ -266,7 +360,7 @@
             ${attrs({
               'data-zoom': b.id,
               'aria-label': b.name,
-              title: b.key ? `${b.name} (${b.key})` : b.name,
+              'data-tip': b.key ? `${b.name} (${b.key})` : b.name,
               'aria-keyshortcuts': b.key || null,
               hidden: b.id === 'centre' && !centre,
             })}
@@ -303,6 +397,7 @@
   Object.assign(AR, {
     zoom,
     markGrow,
+    hits,
     zoomAround,
     zoomLimits,
     panTo,

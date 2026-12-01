@@ -248,7 +248,7 @@
             (r) =>
               html`<i
                 class="ar-range-tick"
-                title="${r.label}"
+                data-tip="${r.label}"
                 style="${`--ar-range-at: ${pct((pos(ax, r.date, 'start') + pos(ax, r.date, 'end')) / 2)}`}"
               ></i>`,
           )}

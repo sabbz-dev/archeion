@@ -1035,6 +1035,11 @@
     background: var(--ar-surface);
   }
 
+  /* AR.hits: within a mark's hit area the pointer shows it can act there. */
+  svg[data-hit] {
+    cursor: pointer;
+  }
+
   /* ZoomControls: icon Buttons floating in a chart's top-left corner (the rule panel opens
      on the right), stacked like a map's controls. The chart's box is the containing block. */
   .ar-zoom {

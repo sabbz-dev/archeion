@@ -31,6 +31,21 @@
   .ar-src-cell-btn:hover {
     text-decoration: underline;
   }
+  .ar-src-cell-btn:focus-visible {
+    outline: var(--ar-rule) solid var(--ar-accent);
+    outline-offset: var(--ar-rule);
+  }
+  /* A near keyword (Q25): a link with its count of shared rules, not a toggle chip. */
+  .ar-src-near {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--ar-space-2);
+  }
+  .ar-src-near-n {
+    color: var(--ar-muted);
+    font-family: var(--ar-font-mono);
+    font-size: var(--ar-text-s);
+  }
 
   /* The keyword map. */
   .ar-src-edge {

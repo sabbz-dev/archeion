@@ -541,7 +541,7 @@
                   // With nothing to draw across concepts, the chip stays, with its 0, but can't
                   // be turned on; its tooltip says where that kind's links are.
                   'aria-disabled': n > 0 || keys ? null : 'true',
-                  title:
+                  'data-tip':
                     n > 0
                       ? `${k.label}: links across concepts`
                       : keys
@@ -556,7 +556,7 @@
             attrs: {
               'data-hive-table': '',
               'aria-pressed': String(table),
-              title: 'Show as a table (t)',
+              'data-tip': 'Show as a table (t)',
             },
           })}`,
       };
@@ -668,6 +668,7 @@
           ctx,
         };
         Z.attach(svg);
+        AR.hits(svg, '.ar-hive-dot', '.ar-hive-world');
         const v = Z.view;
         if (!v || !v.user || !frame) Z.reset();
         else {

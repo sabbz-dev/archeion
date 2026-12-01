@@ -92,7 +92,7 @@
               ['data-' + key]: it.id,
               'aria-selected': String(it.id === selected),
               'aria-controls': it.controls || null,
-              title: it.title || (it.key ? `${it.label} (${it.key})` : null),
+              'data-tip': it.title || (it.key ? `${it.label} (${it.key})` : null),
               'aria-keyshortcuts': it.key || null,
             })}
           >
@@ -208,7 +208,7 @@
           ...(a || {}),
           disabled: !a,
           'aria-label': name,
-          title: key ? `${name} (${key})` : name,
+          'data-tip': key ? `${name} (${key})` : name,
           'aria-keyshortcuts': key || null,
         })}
       >
@@ -257,7 +257,7 @@
       ${list}${size}${single ? '' : step('prev', prev, 'Previous page', kp)}<span
         class="ar-pager-text"
         aria-live="polite"
-        ${attrs({ title: title || null })}
+        ${attrs({ 'data-tip': title || null })}
         >${text}</span
       >${single ? '' : step('next', next, 'Next page', kn)}
     </div>`;
@@ -269,7 +269,7 @@
    * input) }.
    */
   const Check = ({ label, checked = false, disabled = false, title, attrs: a }) =>
-    html`<label class="ar-check" ${attrs({ title, 'data-disabled': disabled })}
+    html`<label class="ar-check" ${attrs({ 'data-tip': title, 'data-disabled': disabled })}
       ><input type="checkbox" class="ar-check-box" ${attrs({ checked, disabled, ...a })} /><span
         class="ar-check-label"
         >${label}</span
@@ -501,7 +501,7 @@
               ${attrs({
                 'data-slot': p.slot,
                 style: `--ar-share: ${Number(p.value)}`,
-                title: `${p.label}: ${p.value} of ${total}`,
+                'data-tip': `${p.label}: ${p.value} of ${total}`,
               })}
             ></span>`,
         )}
@@ -572,6 +572,7 @@
       this.described?.removeAttribute('aria-describedby');
       this.described = null;
       this.pinned = null;
+      this.tip = null;
       this.open();
       this.el.innerHTML = String(content);
       this.el.hidden = false;
@@ -590,7 +591,10 @@
       this.described?.removeAttribute('aria-describedby');
       this.described = null;
       this.pinned = null;
+      this.tip = null;
     },
+    /** The `data-tip` element whose text the tooltip shows, if that's what it shows. */
+    tip: null,
     /** The element the tooltip describes while keyboard focus or a cursor is on it. */
     described: null,
     /** What it shows for that element, so a scroll can move it along. */
@@ -601,6 +605,7 @@
      */
     pin(el, content) {
       if (!el || !content) return this.hide();
+      this.tip = null;
       this.described?.removeAttribute('aria-describedby');
       this.showAt(content, el.getBoundingClientRect());
       this.described = el;
@@ -652,6 +657,64 @@
         this.hide();
         if (keyboard) e.stopPropagation();
       });
+    },
+    /**
+     * Wires `data-tip="…"` on any control or label under `root` (the page, once): its text
+     * shows beside the pointer on hover and under the element on `:focus-visible` focus,
+     * with the Escape and scroll rules of wire(). A view's own tooltip (wire()) wins over
+     * it: this only hides what it showed itself.
+     */
+    wireTips(root) {
+      if (!root) return;
+      const tipOf = (t) => {
+        const el = t instanceof Element ? t.closest('[data-tip]') : null;
+        return el && el.getAttribute('data-tip') ? el : null;
+      };
+      const text = (el) => html`${el.getAttribute('data-tip')}`;
+      root.addEventListener('pointermove', (e) => {
+        const el = tipOf(e.target);
+        if (el) {
+          this.show(text(el), e.clientX, e.clientY);
+          this.tip = el;
+        } else if (this.tip && !this.pinned) this.hide();
+      });
+      root.addEventListener('pointerout', (e) => {
+        if (!e.relatedTarget && this.tip && !this.pinned) this.hide();
+      });
+      root.addEventListener('focusin', (e) => {
+        const el =
+          e.target instanceof Element && e.target.matches(':focus-visible[data-tip]')
+            ? tipOf(e.target)
+            : null;
+        if (el) {
+          this.pin(el, text(el));
+          this.tip = el;
+        } else if (this.tip) this.hide();
+      });
+      root.addEventListener('focusout', (e) => {
+        if (this.tip && this.tip === e.target) this.hide();
+      });
+      root.addEventListener(
+        'scroll',
+        () => {
+          if (!this.tip) return;
+          if (this.pinned && this.described?.isConnected)
+            this.showAt(this.pinned, this.described.getBoundingClientRect());
+          else this.hide();
+        },
+        { passive: true, capture: true },
+      );
+      // The Escape rule of wire(), for a tip on a control: a keyboard one takes the key.
+      root.addEventListener(
+        'keydown',
+        (e) => {
+          if (e.key !== 'Escape' || !this.tip || !this.shown) return;
+          const keyboard = Boolean(this.pinned);
+          this.hide();
+          if (keyboard) e.stopPropagation();
+        },
+        { capture: true },
+      );
     },
   };
   /** Markup for a tooltip placed in flow, for the specimen. */

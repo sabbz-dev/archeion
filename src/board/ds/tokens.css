@@ -129,6 +129,9 @@
     --ar-zoom-keep: var(--ar-space-9);
     /* How many times its normal size a Hive or Map mark may reach, zoomed far in (AR.markGrow). */
     --ar-zoom-mark-max: 3;
+    /* The least a Hive or Map mark's hit area spans, however small it's drawn (WCAG 2.2,
+       2.5.8 target size, AA): the pointer acts on the nearest mark within half of it. */
+    --ar-hit-min: 24px;
     --ar-zoom-inset: var(--ar-space-4);
     /* The Hive: the gap between dots at which an axis reads well, which sets how far it zooms in. */
     --ar-hive-min-gap: 7px;
