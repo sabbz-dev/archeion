@@ -695,7 +695,7 @@
   },
   {
     "id": "cmd.config",
-    "statement": "`archeion.json` holds what's particular to a repo: the title, the ADR folder, the ADR number from which `Rules:` lines are required, the other source folders refs can open, the GitHub owner and repo for links, and the link cap.",
+    "statement": "`archeion.json` holds what's particular to a repo: the project's name, the page's look (`theme`) and whether it shows Archeion's mark (`mark`), the ADR folder, the ADR number from which `Rules:` lines are required, the other source folders refs can open, the GitHub owner and repo for links, and the link cap.",
     "status": "decided",
     "code": ["src/config.ts"],
     "target": "0.1.0",
@@ -739,6 +739,20 @@
         "ref": "adr/0006#amended-2026-11-29-themes-and-brand-tokens",
         "why": "The theme moved to its own file, `theme.json`.",
         "prev": "`archeion.json` holds what's particular to a repo: the title, the ADR folder, the ADR number from which `Rules:` lines are required, the other source folders refs can open, the GitHub owner and repo for links, the theme and the link cap."
+      },
+      {
+        "type": "amended",
+        "date": "2026-11-30",
+        "ref": "adr/0004#amended-2026-11-30-the-projects-name-not-a-title",
+        "why": "A free-form title let every repo name the page its own way; the project's name gives \"<project> Archeion\" everywhere.",
+        "prev": "`archeion.json` holds what's particular to a repo: the title, the ADR folder, the ADR number from which `Rules:` lines are required, the other source folders refs can open, the GitHub owner and repo for links, and the link cap."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-01",
+        "ref": "adr/0006#amended-2026-12-01-hit-areas-data-tip-and-two-built-in-looks",
+        "why": "The look is picked by name and the mark can be hidden (questions 39 and 48).",
+        "prev": "`archeion.json` holds what's particular to a repo: the project's name, the ADR folder, the ADR number from which `Rules:` lines are required, the other source folders refs can open, the GitHub owner and repo for links, and the link cap."
       }
     ]
   },
@@ -1063,6 +1077,7 @@
     "id": "cmd.theme-contrast",
     "statement": "`archeion build` and `archeion check` warn, and never fail, when a theme's text, muted text, accent text, status colours or chart slots fall below WCAG AA against its background or surface in a mode it supports.",
     "status": "decided",
+    "code": ["src/theme.ts"],
     "target": "0.1.0",
     "events": [
       {
@@ -1070,6 +1085,34 @@
         "date": "2026-11-29",
         "ref": "adr/0006#amended-2026-11-29-themes-and-brand-tokens",
         "why": "A repo's own colours aren't tested unless the tool tests them, and a warning leaves the choice with the repo."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-29",
+        "ref": "#30",
+        "why": "In force from #30, the redesign's foundation: the theme file, the new shell and the Board."
+      }
+    ]
+  },
+  {
+    "id": "cmd.page-name",
+    "statement": "The page, its `<title>` and the rules README are called \"<project> Archeion\", from `archeion.json`'s `project`, or \"Archeion\" when no project is set; `build` and `check` reject a config that still has `title`.",
+    "code": ["src/config.ts", "src/build.ts"],
+    "related": ["cmd.config", "view.top-bar"],
+    "status": "decided",
+    "target": "0.1.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-11-30",
+        "ref": "adr/0004#amended-2026-11-30-the-projects-name-not-a-title",
+        "why": "Every repo's page carries the product's name the same way, and an old `title` fails loudly instead of being ignored."
+      },
+      {
+        "type": "built",
+        "date": "2026-11-30",
+        "ref": "#43",
+        "why": "In force from #43, the page's frame: the project's name, tab keys and the tab strip."
       }
     ]
   }
