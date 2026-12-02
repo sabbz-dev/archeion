@@ -92,10 +92,13 @@ Rules: `cmd.pair-date-fallback`
 Proposed 2026-12-02, waiting for review. [ADR 0009](0009-reading-adrs.md) reads what each ADR change did and links every heading unit to the rules that cite it, so the pairing can say which rules a change needs, as this ADR's alternatives left for later.
 
 - **Per unit:** for each counted ADR, each unit that changed since the base, other than cosmetically (ADR 0009 decision 5), needs a change to a rule on its `Rules:` line, or a new id on that line. A change to a rule is any difference in its JSON object. Adding an id to the line answers the misfire this ADR's alternatives noted.
+- **A unit with no `Rules:` line,** in an ADR that counts only because other units have one, pairs as before: any change under `rules/` answers it.
 - **Outside the units:** changes to Context, Consequences, Alternatives and other sections need no rule change; `archeion triage` lists them. A Status line that ends the ADR needs a change to a rule that cites the ADR.
 - **Cosmetic changes need no flag:** an ADR whose changes are all cosmetic passes without `--no-rules`, and `archeion check` prints a line for each ADR it let through this way. `--no-rules` stays for an edit the reading can't tell is cosmetic.
 
-Rules: `cmd.pair-rules-changed`, `cmd.pair-cosmetic`
+When this ships, `cmd.pair-rules-changed` is superseded by `cmd.pair-per-unit`.
+
+Rules: `cmd.pair-per-unit`, `cmd.pair-cosmetic`
 
 ## Consequences
 

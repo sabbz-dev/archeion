@@ -788,7 +788,7 @@
   },
   {
     "id": "fmt.inline-notes",
-    "statement": "Inside a decision, a note that opens with `(amended` or `(clarified` and a date, with or without emphasis, is a sub-unit of that decision and shares its `Rules:` line.",
+    "statement": "Inside a decision, a note that opens with `(amended` or `(clarified` and a date, in any case and with or without emphasis, is a sub-unit of that decision, and so is a paragraph that opens with `Amended` or `Clarified` and a date. Each shares the decision's `Rules:` line.",
     "status": "decided",
     "target": "0.2.0",
     "related": ["fmt.rules-lines-sections"],

@@ -691,7 +691,7 @@
   },
   {
     "id": "cmd.check",
-    "statement": "`archeion check` fails on a malformed registry, an unknown or repeated id, a broken ADR or source ref, a status that doesn't match its fields and events, a `Rules:` line naming an unknown rule, a `Rules:` line and refs that disagree, a missing `prev`, a `code` path that doesn't exist, an unknown keyword, and a README out of date.",
+    "statement": "`archeion check` fails on a malformed registry, an unknown or repeated id, a broken ADR or source ref, a status that doesn't match its fields and events, a `Rules:` line naming an unknown rule, a missing `prev`, a `code` path that doesn't exist, an unknown keyword, and a README out of date.",
     "status": "active",
     "knob": "`pnpm rules:check`",
     "code": ["src/check.ts"],
@@ -741,13 +741,6 @@
         "date": "2026-12-01",
         "ref": "v0.1.0",
         "why": "First released in 0.1.0."
-      },
-      {
-        "type": "amended",
-        "date": "2026-12-02",
-        "ref": "adr/0009#4-refs-and-rules-lines-agree",
-        "why": "The two indexes of the link between ADRs and rules have to agree.",
-        "prev": "`archeion check` fails on a malformed registry, an unknown or repeated id, a broken ADR or source ref, a status that doesn't match its fields and events, a `Rules:` line naming an unknown rule, a missing `prev`, a `code` path that doesn't exist, an unknown keyword, and a README out of date."
       }
     ]
   },
@@ -1150,7 +1143,7 @@
   },
   {
     "id": "cmd.pair-rules-changed",
-    "statement": "For each counted ADR, `archeion check` fails when a unit that changed since the base, other than cosmetically, has no change to a rule on its `Rules:` line and no new id on that line, or when its Status line ended the ADR and no rule citing it changed.",
+    "statement": "When a counted ADR changed since the base, `archeion check` fails unless something under `rules/` changed too.",
     "status": "active",
     "since": "0.1.0",
     "related": ["cmd.check", "cmd.pair"],
@@ -1172,13 +1165,6 @@
         "date": "2026-12-01",
         "ref": "v0.1.0",
         "why": "First released in 0.1.0."
-      },
-      {
-        "type": "amended",
-        "date": "2026-12-02",
-        "ref": "adr/0007#amended-2026-12-02-pairing-per-unit",
-        "why": "Per change set, an ADR edit could pass next to an unrelated rule edit; the link between units and rules now says which rules a change needs.",
-        "prev": "When a counted ADR changed since the base, `archeion check` fails unless something under `rules/` changed too."
       }
     ]
   },
@@ -1415,7 +1401,7 @@
   },
   {
     "id": "cmd.adr-reading",
-    "statement": "Archeion reads ADRs with heuristics in its own code, with no model, network or natural-language library, so the same files always give the same reading. Only exact readings fail `archeion check`: the link between refs and `Rules:` lines, and cosmetic and status changes; the rest only guide the skill through `archeion triage`.",
+    "statement": "Archeion reads ADRs with heuristics in its own code, with no model, network or natural-language library, so the same files always give the same reading. Only exact readings decide the outcome of `archeion check`: a mismatch between refs and `Rules:` lines fails it, and cosmetic and status changes decide what pairing asks for; the rest only guide the skill through `archeion triage`.",
     "status": "decided",
     "target": "0.2.0",
     "related": ["cmd.triage", "cmd.check-rules-link"],
@@ -1439,7 +1425,7 @@
         "type": "decided",
         "date": "2026-12-02",
         "ref": "adr/0009#4-refs-and-rules-lines-agree",
-        "why": "The `Rules:` lines and the refs are two indexes of the same link, and they drifted: 15 mismatches here, 27 in isoloop."
+        "why": "The `Rules:` lines and the refs are two indexes of the same link, and they drifted: about 15 mismatches here and 27 in isoloop."
       }
     ]
   },
@@ -1460,7 +1446,7 @@
   },
   {
     "id": "cmd.change-cosmetic",
-    "statement": "An ADR change is cosmetic when only whitespace, punctuation, case or link targets changed, or only a Status line moving between Proposed and Accepted, a Date line or a `Rules:` line.",
+    "statement": "An ADR change is cosmetic when a unit's backticked spans and numbers are identical byte for byte and only whitespace, punctuation, case or link targets changed outside them, or when only a Status line moving between Proposed and Accepted, a Date line or a `Rules:` line changed.",
     "status": "decided",
     "target": "0.2.0",
     "related": ["cmd.change-kinds", "cmd.pair-cosmetic"],
@@ -1490,7 +1476,7 @@
   },
   {
     "id": "cmd.triage-base",
-    "statement": "`archeion triage --since` defaults to the base pairing uses: the commit in `state.json`, its date when the commit is gone, or `--base`.",
+    "statement": "Without `--since`, `archeion triage` uses the base pairing uses: the commit in `state.json`, or its date when the commit is gone.",
     "status": "decided",
     "target": "0.2.0",
     "related": ["cmd.triage", "cmd.pair-base"],
@@ -1559,6 +1545,21 @@
         "date": "2026-12-02",
         "ref": "adr/0009#8-left-for-adr-0010",
         "why": "Most rules combine sentences of one block; whether heuristics are good enough waits for an eval and ADR 0010."
+      }
+    ]
+  },
+  {
+    "id": "cmd.pair-per-unit",
+    "statement": "For each counted ADR, `archeion check` fails when a unit that changed since the base, other than cosmetically, has no change to a rule on its `Rules:` line and no new id on that line, or when the ADR's Status line ended it and no rule citing it changed. A changed unit with no `Rules:` line needs any change under `rules/`.",
+    "status": "decided",
+    "target": "0.2.0",
+    "related": ["cmd.pair-rules-changed", "cmd.check-rules-link", "cmd.change-kinds"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-02",
+        "ref": "adr/0007#amended-2026-12-02-pairing-per-unit",
+        "why": "Per change set, an ADR edit could pass next to an unrelated rule edit; the link between units and rules now says which rules a change needs."
       }
     ]
   },
