@@ -1,6 +1,6 @@
 # ADR 0006: Design system
 
-- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#19); amended 2026-11-29 (#29); amended 2026-11-29 (#37); amended 2026-11-30 (#42); amended 2026-11-30 (#45); amended 2026-11-30 (#48); amended 2026-11-30 (#51); amended 2026-12-01 (#53); amended 2026-12-01 (#55); amended 2026-12-01 (#59); amended 2026-12-01 (proposed)
+- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#19); amended 2026-11-29 (#29); amended 2026-11-29 (#37); amended 2026-11-30 (#42); amended 2026-11-30 (#45); amended 2026-11-30 (#48); amended 2026-11-30 (#51); amended 2026-12-01 (#53); amended 2026-12-01 (#55); amended 2026-12-01 (#59); amended 2026-12-01 (#62)
 - **Date:** 2026-11-28
 - **From:** isoloop's [ADR 0026](https://github.com/isoloop/isoloop/blob/main/docs/adr/0026-rules-registry.md) (amended 2026-11-28: design system), grilled before any view was built.
 
@@ -223,7 +223,7 @@ Rules: `ds.hits`, `ds.data-tip`, `ds.check`, `ds.theme-file`, `ds.themes`, `ds.d
 
 ### Amended 2026-12-01: a view measured at the size it was drawn
 
-Proposed 2026-12-01, waiting for review. A bug found by smoke and fixed in #61: opening the rule panel at 1180 pixels and wider narrows the Hive at once, but the Hive redraws for its new size a frame later, so a zoom or Centre on rule in that frame landed off centre (154 pixels for one rule at 1280).
+Accepted 2026-12-01 (#62). A bug found by smoke and fixed in #61: opening the rule panel at 1180 pixels and wider narrows the Hive at once, but the Hive redraws for its new size a frame later, so a zoom or Centre on rule in that frame landed off centre (154 pixels for one rule at 1280).
 
 - **`AR.zoom` takes an optional `box()` source,** the size a view is measured in. A chart that maps its view on a resize passes the size it last drew at, and records the new size before it maps the view, so a zoom or Centre on rule between a resize and the redraw lands where it should. The Map keeps its view in live pixels and doesn't need it.
 

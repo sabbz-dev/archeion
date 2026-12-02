@@ -1,6 +1,6 @@
 # ADR 0002: Commands and layout
 
-- **Status:** Accepted 2026-11-28 (#1); amended 2026-11-29 (#19); amended 2026-11-29 (#21); amended 2026-11-29 (#23); clarified 2026-11-29 (#37); amended 2026-12-01 (proposed)
+- **Status:** Accepted 2026-11-28 (#1); amended 2026-11-29 (#19); amended 2026-11-29 (#21); amended 2026-11-29 (#23); clarified 2026-11-29 (#37); amended 2026-12-01 (#62)
 - **Date:** 2026-11-28
 
 ## Context
@@ -171,7 +171,7 @@ Rules: `cmd.skill-links`, `cmd.skill-folders`, `cmd.skill-overwrite`, `cmd.skill
 
 ### Amended 2026-12-01: when watching fails
 
-Proposed 2026-12-01, waiting for review. Built in #60. `serve` used to swallow a watcher's errors, so when the system's limit on watched files was reached (ENOSPC on Linux) the page silently stopped rebuilding.
+Accepted 2026-12-01 (#62). Built in #60. `serve` used to swallow a watcher's errors, so when the system's limit on watched files was reached (ENOSPC on Linux) the page silently stopped rebuilding.
 
 - **A watcher that fails, at start or later, is reported on stderr** with what failed and what to do: for ENOSPC, the `sysctl` that raises `fs.inotify.max_user_watches` and how to keep it; for EMFILE, `ulimit -n`; otherwise the error's own message.
 - **That folder is then checked once a second instead,** so the page keeps rebuilding and open tabs keep reloading. `web/` stays ignored.
@@ -181,7 +181,7 @@ Rules: `cmd.serve`
 
 ### Amended 2026-12-01: the README, and a live page
 
-Proposed 2026-12-01, waiting for review. Built in #58.
+Accepted 2026-12-01 (#62). Built in #58.
 
 - **The README is Archeion's only documentation for 0.1.0:** what it is, getting started, every command and flag, the page and its keys, every `archeion.json` key, theming and the registry format, on one page with anchors. There's no separate website yet.
 - **Archeion's own registry is published to GitHub Pages** from `main` by `.github/workflows/pages.yml`, built with `archeion build --base /archeion/`, as the live example the README links to.

@@ -86,7 +86,7 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.ship` | `archeion ship <version>` makes every rule whose `target` is that version `active`, with `since`, a `shipped` event dated by the tag, and no `target`. |  | active | since `0.1.0` |
 | `cmd.strict-flags` | Every `archeion` command rejects a flag it doesn't know, with exit code 2. |  | active | since `0.1.0` |
 | `cmd.ship-dry` | `archeion ship --dry` lists the rules it would ship and writes nothing. |  | active | since `0.1.0` |
-| `cmd.check` | `archeion check` fails on a malformed registry, an unknown or repeated id, a broken ADR or source ref, a status that doesn't match its fields and events, a `Rules:` line naming an unknown rule, a missing `prev`, a `code` path that doesn't exist, an unknown keyword, and a README out of date. |  | active | since `0.1.0` |
+| `cmd.check` | `archeion check` fails on a malformed registry, an unknown or repeated id, a broken ADR or source ref, a status that doesn't match its fields and events, a `Rules:` line naming an unknown rule, a `Rules:` line and refs that disagree, a missing `prev`, a `code` path that doesn't exist, an unknown keyword, and a README out of date. |  | active | since `0.1.0` |
 | `cmd.ship-due` | `archeion check` fails when a `decided` or `proposed` rule's `target` is at or below the version the repo's packages are at. Previews never trigger it. |  | active | since `0.1.0` |
 | `cmd.readme` | `archeion build` writes `rules/README.md`, which is committed: per concept, a table of rules, then each rule's history. |  | active | since `0.1.0` |
 | `cmd.page` | `archeion build` writes one self-contained page with the registry inlined to `web/index.html` in the Archeion folder, which is gitignored; `archeion serve` serves the same page. |  | active | since `0.1.0` |
@@ -98,7 +98,7 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.pair-base-flag` | `archeion check --base <rev>` pairs against the merge base of `<rev>` and `HEAD` instead of `state.commit`. |  | active | since `0.1.0` |
 | `cmd.pair-full-history` | The pairing needs the base commit and the history back to it in the clone; on a shallow clone where it's missing, `archeion check` fails and says to fetch the full history (`fetch-depth: 0`) or pass `--base`. |  | active | since `0.1.0` |
 | `cmd.pair-counted` | An ADR counts for pairing when its number is at or above `rulesLinesFrom`, or when it has `Rules:` lines before or after the change. |  | active | since `0.1.0` |
-| `cmd.pair-rules-changed` | When a counted ADR changed since the base, `archeion check` fails unless something under `rules/` changed too. |  | active | since `0.1.0` |
+| `cmd.pair-rules-changed` | For each counted ADR, `archeion check` fails when a unit that changed since the base, other than cosmetically, has no change to a rule on its `Rules:` line and no new id on that line, or when its Status line ended the ADR and no rule citing it changed. |  | active | since `0.1.0` |
 | `cmd.pair-ids-kept` | `archeion check` fails when an id or alias in the registry at the base is no longer an id or alias at `HEAD`. |  | active | since `0.1.0` |
 | `cmd.pair-no-rules` | `archeion check --no-rules` lets a counted ADR change without a registry change. |  | active | since `0.1.0` |
 | `cmd.pair-rules-moved` | `archeion check --rules-moved` lets rule ids disappear. |  | active | since `0.1.0` |
@@ -107,6 +107,17 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.pair-no-state` | When `state.json` has no commit, outside a git repository, or before the first commit, `archeion check` skips the pairing with a notice and runs the rest. |  | active | since `0.1.0` |
 | `cmd.theme-contrast` | `archeion build` and `archeion check` warn, and never fail, when a theme's text, muted text, accent text, status colours or chart slots fall below WCAG AA against its background or surface in a mode it supports. |  | active | since `0.1.0` |
 | `cmd.page-name` | The page, its `<title>` and the rules README are called "<project> Archeion", from `archeion.json`'s `project`, or "Archeion" when no project is set; `build` and `check` reject a config that still has `title`. |  | active | since `0.1.0` |
+| `cmd.adr-reading` | Archeion reads ADRs with heuristics in its own code, with no model, network or natural-language library, so the same files always give the same reading. Only exact readings fail `archeion check`: the link between refs and `Rules:` lines, and cosmetic and status changes; the rest only guide the skill through `archeion triage`. |  | decided | target `0.2.0` |
+| `cmd.check-rules-link` | For each heading unit in a counted ADR, `archeion check` fails when an id on the unit's `Rules:` line belongs to a rule with no event citing the unit's anchor, or when an event cites the anchor and its rule isn't on the line. Units that are numbered list items, and anchors that aren't units, are not checked. |  | decided | target `0.2.0` |
+| `cmd.change-kinds` | Archeion compares an ADR with its version at a base by parsing both and matching units by anchor, or by number for list items, and gives each changed unit a kind: `cosmetic`, `reworded` (the same backticked values and numbers), `changed` (a value differs), `added` or `removed`. A Status line that ends the ADR is a `status` change. |  | decided | target `0.2.0` |
+| `cmd.change-cosmetic` | An ADR change is cosmetic when only whitespace, punctuation, case or link targets changed, or only a Status line moving between Proposed and Accepted, a Date line or a `Rules:` line. |  | decided | target `0.2.0` |
+| `cmd.triage` | `archeion triage [--since <rev>] [--json]` lists, for each counted ADR, its units and inline notes with the ids on their `Rules:` lines and the rules whose events cite them, the mismatches between the two, and the items under an alternatives section; with `--since`, each changed unit and its kind, and the changes outside units. |  | decided | target `0.2.0` |
+| `cmd.triage-base` | `archeion triage --since` defaults to the base pairing uses: the commit in `state.json`, its date when the commit is gone, or `--base`. |  | decided | target `0.2.0` |
+| `cmd.triage-unparsed` | `archeion triage` lists every block the parser couldn't place, such as a setext heading or an HTML block, with its lines; `archeion check` doesn't report them. |  | decided | target `0.2.0` |
+| `cmd.triage-json` | `archeion triage --json` carries `"version": 1` and is read only by the skill of the same version; it isn't part of the registry format. |  | decided | target `0.2.0` |
+| `cmd.skill-triage` | `/archeion init` and `/archeion update` start from `archeion triage --json`, and every unit it lists gets rules or events, or appears in the PR body as an open point with the reason it has none. |  | decided | target `0.2.0` |
+| `cmd.triage-blocks` | `archeion triage` labels each block of a unit (a list item or a paragraph) by kind, from English signal words a repo can change in `archeion.json`. |  | proposed |  |
+| `cmd.pair-cosmetic` | An ADR whose changes since the base are all cosmetic passes pairing without `--no-rules`, and `archeion check` prints a line for each ADR it passed this way. |  | decided | target `0.2.0` |
 
 ### `cmd.skill`
 
@@ -368,7 +379,7 @@ History:
 
 - **Change it:** `pnpm rules:check`
 - **Code:** `src/check.ts`
-- **Why:** A source ref has to open, like an ADR ref.
+- **Why:** The two indexes of the link between ADRs and rules have to agree.
 
 History:
 
@@ -379,6 +390,7 @@ History:
 - 2026-11-29 · amended · [ADR 0004 · Amended 2026-11-29: source documents](../../docs/adr/0004-checks-and-generated-files.md#amended-2026-11-29-source-documents) · A source ref has to open, like an ADR ref. Before: `archeion check` fails on a malformed registry, an unknown or repeated id, a broken ADR ref, a status that doesn't match its fields and events, a `Rules:` line naming an unknown rule, a missing `prev`, a `code` path that doesn't exist, an unknown keyword, and a README out of date.
 - 2026-11-29 · built · [#18](https://github.com/sabbz-dev/archeion/issues/18) · The check fails on a broken source ref from this PR.
 - 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
+- 2026-12-02 · amended · [ADR 0009 · 4. Refs and Rules: lines agree](../../docs/adr/0009-reading-adrs.md#4-refs-and-rules-lines-agree) · The two indexes of the link between ADRs and rules have to agree. Before: `archeion check` fails on a malformed registry, an unknown or repeated id, a broken ADR or source ref, a status that doesn't match its fields and events, a `Rules:` line naming an unknown rule, a missing `prev`, a `code` path that doesn't exist, an unknown keyword, and a README out of date.
 
 ### `cmd.ship-due`
 
@@ -523,13 +535,14 @@ History:
 ### `cmd.pair-rules-changed`
 
 - **Related:** `cmd.check`, `cmd.pair`
-- **Why:** An ADR edit that changes a fact and leaves the registry alone makes the registry wrong.
+- **Why:** Per change set, an ADR edit could pass next to an unrelated rule edit; the link between units and rules now says which rules a change needs.
 
 History:
 
 - 2026-11-29 · decided · [ADR 0007 · 3. Which ADR changes count](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#3-which-adr-changes-count) · An ADR edit that changes a fact and leaves the registry alone makes the registry wrong.
 - 2026-11-29 · built · [#17](https://github.com/sabbz-dev/archeion/issues/17) · Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts.
 - 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
+- 2026-12-02 · amended · [ADR 0007 · Amended 2026-12-02: pairing per unit](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#amended-2026-12-02-pairing-per-unit) · Per change set, an ADR edit could pass next to an unrelated rule edit; the link between units and rules now says which rules a change needs. Before: When a counted ADR changed since the base, `archeion check` fails unless something under `rules/` changed too.
 
 ### `cmd.pair-ids-kept`
 
@@ -622,6 +635,104 @@ History:
 - 2026-11-30 · built · [#43](https://github.com/sabbz-dev/archeion/issues/43) · In force from #43, the page's frame: the project's name, tab keys and the tab strip.
 - 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 
+### `cmd.adr-reading`
+
+- **Related:** `cmd.triage`, `cmd.check-rules-link`
+- **Why:** A gate that is sometimes wrong trains people to reach for the exemption; a model can't run in `check`.
+
+History:
+
+- 2026-12-02 · decided · [ADR 0009 · 1. Deterministic, and a gate only where exact](../../docs/adr/0009-reading-adrs.md#1-deterministic-and-a-gate-only-where-exact) · A gate that is sometimes wrong trains people to reach for the exemption; a model can't run in `check`.
+
+### `cmd.check-rules-link`
+
+- **Related:** `cmd.check`, `fmt.rules-lines-sections`
+- **Why:** The `Rules:` lines and the refs are two indexes of the same link, and they drifted: 15 mismatches here, 27 in isoloop.
+
+History:
+
+- 2026-12-02 · decided · [ADR 0009 · 4. Refs and Rules: lines agree](../../docs/adr/0009-reading-adrs.md#4-refs-and-rules-lines-agree) · The `Rules:` lines and the refs are two indexes of the same link, and they drifted: 15 mismatches here, 27 in isoloop.
+
+### `cmd.change-kinds`
+
+- **Related:** `cmd.change-cosmetic`, `cmd.triage`
+- **Why:** Pairing and the skill need to know which unit changed and how, not only that a file changed.
+
+History:
+
+- 2026-12-02 · decided · [ADR 0009 · 5. What an ADR change did](../../docs/adr/0009-reading-adrs.md#5-what-an-adr-change-did) · Pairing and the skill need to know which unit changed and how, not only that a file changed.
+
+### `cmd.change-cosmetic`
+
+- **Related:** `cmd.change-kinds`, `cmd.pair-cosmetic`
+- **Why:** Accepting an ADR, fixing a link or adding `Rules:` lines changes no fact.
+
+History:
+
+- 2026-12-02 · decided · [ADR 0009 · 5. What an ADR change did](../../docs/adr/0009-reading-adrs.md#5-what-an-adr-change-did) · Accepting an ADR, fixing a link or adding `Rules:` lines changes no fact.
+
+### `cmd.triage`
+
+- **Related:** `cmd.skill-triage`, `cmd.adr-reading`
+- **Why:** It gives the skill a fixed worklist, so the model decides what each unit means but not what to look at.
+
+History:
+
+- 2026-12-02 · decided · [ADR 0009 · 6. archeion triage](../../docs/adr/0009-reading-adrs.md#6-archeion-triage) · It gives the skill a fixed worklist, so the model decides what each unit means but not what to look at.
+
+### `cmd.triage-base`
+
+- **Related:** `cmd.triage`, `cmd.pair-base`
+- **Why:** `triage`, `check` and `/archeion update` look at the same set of changes.
+
+History:
+
+- 2026-12-02 · decided · [ADR 0009 · 6. archeion triage](../../docs/adr/0009-reading-adrs.md#6-archeion-triage) · `triage`, `check` and `/archeion update` look at the same set of changes.
+
+### `cmd.triage-unparsed`
+
+- **Related:** `cmd.triage`, `fmt.adr-parser`
+- **Why:** Nothing the parser skips is skipped without anyone seeing it.
+
+History:
+
+- 2026-12-02 · decided · [ADR 0009 · 6. archeion triage](../../docs/adr/0009-reading-adrs.md#6-archeion-triage) · Nothing the parser skips is skipped without anyone seeing it.
+
+### `cmd.triage-json`
+
+- **Related:** `cmd.triage`
+- **Why:** The skill and the CLI ship together, so the JSON can change without a format decision.
+
+History:
+
+- 2026-12-02 · decided · [ADR 0009 · 6. archeion triage](../../docs/adr/0009-reading-adrs.md#6-archeion-triage) · The skill and the CLI ship together, so the JSON can change without a format decision.
+
+### `cmd.skill-triage`
+
+- **Related:** `cmd.triage`, `cmd.init`, `cmd.update`
+- **Why:** Two runs can word rules differently, but neither can skip a unit without saying so.
+
+History:
+
+- 2026-12-02 · decided · [ADR 0009 · 7. The skill starts from triage](../../docs/adr/0009-reading-adrs.md#7-the-skill-starts-from-triage) · Two runs can word rules differently, but neither can skip a unit without saying so.
+
+### `cmd.triage-blocks`
+
+- **Related:** `cmd.triage`
+
+History:
+
+- 2026-12-02 · proposed · [ADR 0009 · 8. Left for ADR 0010](../../docs/adr/0009-reading-adrs.md#8-left-for-adr-0010) · Most rules combine sentences of one block; whether heuristics are good enough waits for an eval and ADR 0010.
+
+### `cmd.pair-cosmetic`
+
+- **Related:** `cmd.pair-no-rules`, `cmd.change-cosmetic`
+- **Why:** A flag for an edit the CLI can see changes no fact is busywork; the printed line keeps it visible.
+
+History:
+
+- 2026-12-02 · decided · [ADR 0007 · Amended 2026-12-02: pairing per unit](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#amended-2026-12-02-pairing-per-unit) · A flag for an edit the CLI can see changes no fact is busywork; the printed line keeps it visible.
+
 ## Format
 
 The registry format: rules, events, refs, concepts and keywords. Prefix `fmt`.
@@ -653,6 +764,9 @@ The registry format: rules, events, refs, concepts and keywords. Prefix `fmt`.
 | `fmt.rules-lines-sections` | Under an ADR's `## Decision`, a decision is a numbered `###` heading when there are any, otherwise a top-level numbered item, otherwise each `###` section. A heading that says "amended" or "clarified" is an amendment, and a `Rules:` line inside a code fence doesn't count. |  | active | since `0.1.0` |
 | `fmt.keywords` | Keywords are a fixed vocabulary in `rules/keywords.json`, each with an id, a label, a one-line definition and aliases. A rule names its keywords in `keywords`, and `archeion check` fails on an unknown one. | `42 keywords to start` | active | since `0.1.0` |
 | `fmt.symbols` | Symbols are derived from backticked names in statements, knobs and errors, feed search and the shared-symbol links, and are never written by hand. |  | active | since `0.1.0` |
+| `fmt.adr-parser` | ADRs and source documents are read by Archeion's own block parser, in TypeScript, for a subset of Markdown: ATX headings, fenced and indented code, list items nested by indentation, paragraphs, tables and blockquotes. Heading anchors, `Rules:` lines and decision units all come from that one reading. |  | decided | target `0.2.0` |
+| `fmt.inline-notes` | Inside a decision, a note that opens with `(amended` or `(clarified` and a date, with or without emphasis, is a sub-unit of that decision and shares its `Rules:` line. |  | decided | target `0.2.0` |
+| `fmt.section-kinds` | Each `##` section of an ADR has a kind from its heading: `context`, `decision`, `consequences`, `alternatives` (a heading that starts with "Alternatives", "Options" or "Not taken") or `other`. |  | decided | target `0.2.0` |
 
 ### `fmt.one-fact`
 
@@ -939,6 +1053,33 @@ History:
 - 2026-11-28 · decided · [ADR 0003 · 11. Keywords and symbols](../../docs/adr/0003-the-registry-format.md#11-keywords-and-symbols) · With hundreds of names, symbols work as search, not as filters.
 - 2026-11-28 · built · [isoloop/isoloop#510](https://github.com/isoloop/isoloop/issues/510) · In force from the PR that built Archeion's design system, the page shell and the build-time model.
 - 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
+
+### `fmt.adr-parser`
+
+- **Related:** `fmt.rules-lines-sections`, `cmd.triage-unparsed`
+- **Why:** Line-by-line regexes see no blocks; a library would be the first runtime dependency, and oxc has no Markdown parser.
+
+History:
+
+- 2026-12-02 · decided · [ADR 0009 · 2. Archeion's own block parser](../../docs/adr/0009-reading-adrs.md#2-archeions-own-block-parser) · Line-by-line regexes see no blocks; a library would be the first runtime dependency, and oxc has no Markdown parser.
+
+### `fmt.inline-notes`
+
+- **Related:** `fmt.rules-lines-sections`
+- **Why:** isoloop marks about 78 amendments inline; `update` has to see them.
+
+History:
+
+- 2026-12-02 · decided · [ADR 0009 · 3. Units, inline notes and section kinds](../../docs/adr/0009-reading-adrs.md#3-units-inline-notes-and-section-kinds) · isoloop marks about 78 amendments inline; `update` has to see them.
+
+### `fmt.section-kinds`
+
+- **Related:** `cmd.triage`
+- **Why:** 51 of isoloop's 64 rejected events cite its Alternatives considered sections.
+
+History:
+
+- 2026-12-02 · decided · [ADR 0009 · 3. Units, inline notes and section kinds](../../docs/adr/0009-reading-adrs.md#3-units-inline-notes-and-section-kinds) · 51 of isoloop's 64 rejected events cite its Alternatives considered sections.
 
 ## Views
 
