@@ -1,6 +1,6 @@
 # ADR 0003: The registry format
 
-- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#15); clarified 2026-11-29 (#19); amended 2026-12-02 (proposed)
+- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#15); clarified 2026-11-29 (#19); amended 2026-12-02 (#69)
 - **Date:** 2026-11-28
 - **From:** isoloop's [ADR 0026](https://github.com/isoloop/isoloop/blob/main/docs/adr/0026-rules-registry.md) (decisions 1–9 and its amendments of 2026-11-27 and 2026-11-28), where the format was grilled and accepted. Their history continues here; isoloop keeps only how it uses Archeion.
 
@@ -116,7 +116,7 @@ Rules: `fmt.line-endings`, `fmt.ref-precedence`
 
 ### Amended 2026-12-02: ADR numbers and file names
 
-Proposed 2026-12-02, waiting for review. A survey of 21 public repos ([ADR 0009](0009-reading-adrs.md), amended 2026-12-02) found ADR files named `adr-020-name.md`, `ADR-7-name.md`, `022-name.md` and `0004-name/README.md`, as well as `NNNN-name.md`.
+Accepted 2026-12-02 (#69). A survey of 21 public repos ([ADR 0009](0009-reading-adrs.md), amended 2026-12-02) found ADR files named `adr-020-name.md`, `ADR-7-name.md`, `022-name.md` and `0004-name/README.md`, as well as `NNNN-name.md`.
 
 - **Files:** an ADR is a file in the ADR folder named `<number>-<name>.md`, `adr-<number>-<name>.md` in any case, or `<number>-<name>/README.md`, plus any pattern under `adr.files` in `archeion.json`. Its number is the digits in that name.
 - **Refs:** an ADR ref keeps the number as the file writes it (`adr/020#anchor`, `adr/7#anchor`), and numbers compare as numbers: `adr/20`, `adr/020` and `adr/0020` find the same ADR. Refs written `adr/NNNN` keep working.
