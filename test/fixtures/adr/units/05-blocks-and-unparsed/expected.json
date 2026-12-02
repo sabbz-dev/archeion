@@ -1,0 +1,55 @@
+{
+  "sections": [
+    {
+      "line": 6,
+      "heading": "Context",
+      "kind": "context"
+    },
+    {
+      "line": 10,
+      "heading": "Decision",
+      "kind": "decision"
+    }
+  ],
+  "units": [
+    {
+      "line": 12,
+      "kind": "decision",
+      "number": 1,
+      "heading": "1. One config file",
+      "anchor": "1-one-config-file",
+      "rules": ["cfg.file", "cfg.port", "cfg.host"],
+      "notes": []
+    },
+    {
+      "line": 34,
+      "kind": "decision",
+      "number": 2,
+      "heading": "2. Unknown keys fail",
+      "anchor": "2-unknown-keys-fail",
+      "rules": ["cfg.unknown-keys"],
+      "notes": []
+    },
+    {
+      "line": 43,
+      "kind": "decision",
+      "number": 3,
+      "heading": "3. Comments",
+      "anchor": "3-comments",
+      "rules": ["cfg.no-comments"],
+      "notes": []
+    }
+  ],
+  "unparsed": [
+    {
+      "from": 45,
+      "to": 48,
+      "what": "html"
+    },
+    {
+      "from": 54,
+      "to": 55,
+      "what": "setext heading"
+    }
+  ]
+}

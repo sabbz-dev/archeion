@@ -1,0 +1,76 @@
+{
+  "sections": [
+    {
+      "line": 6,
+      "heading": "Context",
+      "kind": "context"
+    },
+    {
+      "line": 10,
+      "heading": "Decision",
+      "kind": "decision"
+    },
+    {
+      "line": 19,
+      "heading": "Consequences",
+      "kind": "consequences"
+    }
+  ],
+  "units": [
+    {
+      "line": 12,
+      "kind": "decision",
+      "number": 1,
+      "heading": null,
+      "anchor": null,
+      "rules": [],
+      "notes": []
+    },
+    {
+      "line": 13,
+      "kind": "decision",
+      "number": 2,
+      "heading": null,
+      "anchor": null,
+      "rules": [],
+      "notes": []
+    },
+    {
+      "line": 14,
+      "kind": "decision",
+      "number": 3,
+      "heading": null,
+      "anchor": null,
+      "rules": [],
+      "notes": []
+    },
+    {
+      "line": 15,
+      "kind": "decision",
+      "number": 4,
+      "heading": null,
+      "anchor": null,
+      "rules": [],
+      "notes": []
+    },
+    {
+      "line": 16,
+      "kind": "decision",
+      "number": 5,
+      "heading": null,
+      "anchor": null,
+      "rules": [],
+      "notes": []
+    },
+    {
+      "line": 17,
+      "kind": "decision",
+      "number": 6,
+      "heading": null,
+      "anchor": null,
+      "rules": [],
+      "notes": []
+    }
+  ],
+  "unparsed": []
+}

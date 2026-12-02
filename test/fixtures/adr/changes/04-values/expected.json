@@ -1,0 +1,15 @@
+{
+  "units": [
+    {
+      "before": "1-retry-failed-calls",
+      "after": "1-retry-failed-calls",
+      "kind": "changed"
+    },
+    {
+      "before": "2-only-safe-calls",
+      "after": "2-only-safe-calls",
+      "kind": "changed"
+    }
+  ],
+  "outside": []
+}

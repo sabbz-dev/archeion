@@ -1,0 +1,40 @@
+{
+  "sections": [
+    {
+      "line": 6,
+      "heading": "Decision",
+      "kind": "decision"
+    },
+    {
+      "line": 20,
+      "heading": "Consequences",
+      "kind": "consequences"
+    }
+  ],
+  "units": [
+    {
+      "line": 8,
+      "kind": "decision",
+      "number": 9,
+      "heading": "9. Breaking changes wait for a major version",
+      "anchor": "9-breaking-changes-wait-for-a-major-version",
+      "rules": ["rel.breaking-major"],
+      "notes": []
+    },
+    {
+      "line": 14,
+      "kind": "decision",
+      "number": 10,
+      "heading": "10. A breaking change ships with a codemod (amended 2026-11-24)",
+      "anchor": "10-a-breaking-change-ships-with-a-codemod-amended-2026-11-24",
+      "rules": ["rel.codemod"],
+      "notes": [
+        {
+          "line": 14,
+          "date": "2026-11-24"
+        }
+      ]
+    }
+  ],
+  "unparsed": []
+}

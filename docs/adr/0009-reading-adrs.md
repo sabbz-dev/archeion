@@ -1,6 +1,6 @@
 # ADR 0009: Reading ADRs
 
-- **Status:** Proposed 2026-12-02, waiting for review
+- **Status:** Accepted 2026-12-02 (#67); clarified 2026-12-02 (proposed)
 - **Date:** 2026-12-02
 
 ## Context
@@ -97,6 +97,19 @@ Rules: `cmd.skill-triage`
 Which blocks of a unit state a fact, and style checks on a rule's statement (a why in it, two facts in one), are decided in ADR 0010, after an eval shows how well heuristics do on real ADRs. They work on blocks (a list item or a paragraph), not sentences, since most rules combine sentences of one block. The signal words are English by default and a repo can change them in `archeion.json`; the key is designed there.
 
 Rules: `cmd.triage-blocks`
+
+### Clarified 2026-12-02: what the fixture settled
+
+Proposed 2026-12-02, waiting for review. Labelling the fixture on real ADRs (#68) found cases this ADR's text didn't cover, grilled as questions 28 to 33.
+
+- **Acceptance lines are cosmetic:** inside an amendment, "Proposed DATE, waiting for review." becoming "Accepted DATE (#N)." is cosmetic, like the Status line, though it adds a number.
+- **The Status line is a log:** any change to it is cosmetic unless it adds superseded, rejected or deprecated, which is a `status` change.
+- **A nested unit's `Rules:` line is its own:** a `Rules:` line inside a unit nested in another (a `####` amendment inside a `###` decision) belongs to the nested unit only.
+- **A numbered heading that says amended stays a decision:** `### 10. … (amended DATE)` is decision 10 with an inline note, not an amendment unit.
+- **A unit with no fact of its own** marks its line ``Rules: (bears on) `id` ``, naming the rule it bears on most directly. The forward direction of decision 4 skips such a line; the backward direction still applies.
+- **`triage` takes `--base <rev>`,** with the same meaning as `check --base`: the merge base of `<rev>` and `HEAD`.
+
+Rules: `cmd.change-cosmetic`, `fmt.nested-rules-lines`, `fmt.inline-notes`, `fmt.bears-on`, `cmd.check-rules-link`, `cmd.triage`, `cmd.triage-base`
 
 ## Consequences
 

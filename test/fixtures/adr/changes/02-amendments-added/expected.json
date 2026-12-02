@@ -1,0 +1,20 @@
+{
+  "units": [
+    {
+      "before": null,
+      "after": "amended-2026-11-29-the-history-the-check-needs",
+      "kind": "added"
+    },
+    {
+      "before": null,
+      "after": "clarified-2026-11-29-the-date-fallback",
+      "kind": "added"
+    }
+  ],
+  "outside": [
+    {
+      "what": "status",
+      "kind": "cosmetic"
+    }
+  ]
+}
