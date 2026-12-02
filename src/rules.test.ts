@@ -247,6 +247,14 @@ describe('registry helpers', () => {
     expect(a.has('consequences-1')).toBe(true);
   });
 
+  it('reads CRLF files the same as LF ones', () => {
+    const md =
+      '# ADR\n\n## Changelog\n\n* 2019-11-06: Draft\n\n## Decision\n\n### One\n\nRules: `a.b`\n';
+    const crlf = md.replaceAll('\n', '\r\n');
+    expect(readAdr(crlf)).toEqual(readAdr(md));
+    expect(readRulesLines(crlf)).toEqual(['a.b']);
+  });
+
   it('skips Rules: lines in code fences, and reads indented ones', () => {
     expect(readRulesLines('```md\nRules: `x.y`\n```\n   Rules: `a.b`\n')).toEqual(['a.b']);
   });
@@ -255,7 +263,6 @@ describe('registry helpers', () => {
     const md = [
       '# ADR 0030: X',
       '## Decision',
-      '### One part',
       '1. **First.** Text.',
       '',
       '   Rules: `sup.a`',
@@ -274,6 +281,9 @@ describe('registry helpers', () => {
       'decision 2',
       'decision 3',
     ]);
+    // Inside a heading, the items are that heading's unit, whose Rules: line is item 1's.
+    const grouped = md.replace('## Decision', '## Decision\n### One part');
+    expect(unruledSections(grouped)).toEqual(['amendment "Amended: a change (2026-12-01)"']);
   });
 
   it('counts numbered ### headings as decisions when an ADR uses them', () => {
@@ -1268,6 +1278,22 @@ describe('the config', () => {
     expect(() => parseConfig({ github: { x: 'y' } })).toThrow(/unknown field "github.x"/);
     expect(() => parseConfig({ symbolsIgnore: [1] })).toThrow(/array of strings/);
     expect(() => parseConfig([])).toThrow(/must be an object/);
+  });
+
+  it('reads ### headings that hold items as the units, and an alternatives heading as none', () => {
+    const md = [
+      '## Decision',
+      '### Two parts',
+      '1. **A CLI.** Text.',
+      '2. **A skill.** Text.',
+      '### Alternatives considered for the skill',
+      '1. **A plugin.** Not taken.',
+    ].join('\n\n');
+    expect(readAdr(md).units.map((u) => u.name)).toEqual(['section "Two parts"']);
+    const custom = md.replace('Alternatives considered', 'Roads not taken');
+    expect(readAdr(custom).units.map((u) => u.name)).toHaveLength(2);
+    const names = parseConfig({ adr: { alternatives: ['Roads not taken'] } }).adr;
+    expect(readAdr(custom, names).units.map((u) => u.name)).toEqual(['section "Two parts"']);
   });
 
   it("adds section names from the adr key to the reader's defaults", () => {

@@ -1,6 +1,6 @@
 # ADR 0009: Reading ADRs
 
-- **Status:** Accepted 2026-12-02 (#67); clarified 2026-12-02 (#68); amended 2026-12-02 (#69); clarified 2026-12-02 (proposed)
+- **Status:** Accepted 2026-12-02 (#67); clarified 2026-12-02 (#68); amended 2026-12-02 (#69); clarified 2026-12-02 (#71); amended 2026-12-02 (proposed)
 - **Date:** 2026-12-02
 
 ## Context
@@ -133,7 +133,7 @@ Rules: `fmt.decision-section`, `fmt.whole-section-unit`, `fmt.bold-items`, `fmt.
 
 ### Clarified 2026-12-02: the reader as built
 
-Proposed 2026-12-02, waiting for review. Built in #70; these are the details that build settled.
+Accepted 2026-12-02 (#71). Built in #70; these are the details that build settled.
 
 - **A whole-section unit needs text of its own:** a decision section becomes one unit only when it has text before its first sub-heading. A section that holds only amendment headings has no decision unit of its own. The large test fixture has such ADRs.
 - **A `(bears on)` line can sit beside a plain `Rules:` line** in the same unit. A unit that decides its own rules can also name, on a second line, rules another ADR decided and it only touches. ADR 0008's page rounds name the design-system rules ADR 0006 decided this way, and ADR 0006 names a rule of ADR 0008's.
@@ -141,6 +141,21 @@ Proposed 2026-12-02, waiting for review. Built in #70; these are the details tha
 - **`adr.files`** is read with the file patterns of ADR 0003, amended 2026-12-02, not before.
 
 Rules: `fmt.whole-section-unit`, `fmt.bears-on`, `fmt.not-units`
+
+### Amended 2026-12-02: headings hold their items
+
+Proposed 2026-12-02, waiting for review. Grilled as questions 50 to 53 after comparing the reader's units with the rules both registries cite. As first written, the unit order put bold items before other `###` headings, so a decision section written as `### Two parts`, `### One folder` with bold items inside (ADR 0002, and many of isoloop's) read as its items, which have no anchor. The headings the rules cite weren't units, and the two-way check couldn't see those ADRs: 11 of Archeion's 303 citations and 112 of isoloop's missed. Read this way, all 303 of Archeion's land on a unit, and 376 of isoloop's 510; most of isoloop's rest cite `#decision` or an alternatives section.
+
+A blind check followed, questions 54 to 57. Five model agents labelled 79 ADRs without seeing this ADR or the reader: 6 from each of 10 public repos (adr-tools, MADR, log4brains, CometBFT, Cosmos SDK, Backstage, JabRef, GOV.UK AWS, Mozilla FxA, Arachne), Archeion's 9 and 10 of isoloop's. Each listed the separate things its ADRs decide, their status, later changes and rejected options; a script compared that with the reader. With the changes below, the labelled decisions that fall inside a unit are 158 of 235 in the public sample, 389 of 389 in Archeion's and 285 of 287 in isoloop's (151, 389 and 249 before). The status reads the same in 36 of 36 public files, and the changes the labellers found are all read in the public files. Of the public misses, 48 sit under Tendermint's "Detailed Design", which their Decision section points to. Two agents labelled 15 files each and listed 110 and 88 decisions, 83 of them the same, so how finely to split a decision is partly a judgement call. The check also found that files with Windows line endings lost their changelog and status. The labels quote third-party text and stay out of the repo; the method is above, to run again.
+
+- **Bold items count only directly under the decision section:** the order is numbered `###` headings, otherwise bold items before the section's first `###`, otherwise the other `###` headings, otherwise the whole section. Items inside a `###` belong to that heading's unit, so a change to one of them is a change to the heading's unit when pairing.
+- **Lead text is a unit of its own:** when the units are `###` headings and the section has text before its first one, that text is one more unit, with the section's anchor, like a whole-section unit. It is often the main decision ("We will add a `cache` module …"), with the headings giving its parts.
+- **A `###` named like an alternative isn't a unit:** under the decision section, a heading starting with a built-in alternatives name (Alternative…, Options, Rejected, Not taken, …) or one under `adr.alternatives` is not a unit, like the consequences headings.
+- **"Detailed Design" isn't a decision name by default:** in the sample it holds open options as well as choices. A repo whose Decision section points to it adds it under `adr.decision`.
+- **The skill proposes the `adr` key, the CLI stays deterministic:** when `archeion triage` finds many ADRs with no units, the skill reads a few and proposes `adr` names for the maintainer to accept. The CLI uses no model.
+- **Two files, one number:** `0007-a.md` and `7-b.md` in one folder are an error naming both, since a ref couldn't tell them apart (built in #72).
+
+Rules: `fmt.whole-section-unit`, `fmt.not-units`, `fmt.adr-files`, `cmd.skill-adr-config`
 
 ## Consequences
 

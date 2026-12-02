@@ -1,0 +1,58 @@
+{
+  "sections": [
+    {
+      "line": 3,
+      "heading": "Status",
+      "kind": "other"
+    },
+    {
+      "line": 7,
+      "heading": "Context",
+      "kind": "context"
+    },
+    {
+      "line": 11,
+      "heading": "Decision",
+      "kind": "decision"
+    },
+    {
+      "line": 33,
+      "heading": "Consequences",
+      "kind": "consequences"
+    }
+  ],
+  "units": [
+    {
+      "line": 11,
+      "kind": "decision",
+      "number": null,
+      "heading": "Decision",
+      "anchor": "decision",
+      "rules": ["cache.module"],
+      "notes": []
+    },
+    {
+      "line": 17,
+      "kind": "decision",
+      "number": null,
+      "heading": "Keys",
+      "anchor": "keys",
+      "rules": ["cache.keys"],
+      "notes": []
+    },
+    {
+      "line": 23,
+      "kind": "decision",
+      "number": null,
+      "heading": "Eviction",
+      "anchor": "eviction",
+      "rules": ["cache.eviction"],
+      "notes": []
+    }
+  ],
+  "unparsed": [],
+  "status": {
+    "form": "section",
+    "value": "Accepted"
+  }
+}

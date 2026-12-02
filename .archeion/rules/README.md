@@ -116,6 +116,7 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.triage-unparsed` | `archeion triage` lists every block the parser couldn't place, such as a setext heading or an HTML block, with its lines; `archeion check` doesn't report them. |  | decided | target `0.2.0` |
 | `cmd.triage-json` | `archeion triage --json` carries `"version": 1` and is read only by the skill of the same version; it isn't part of the registry format. |  | decided | target `0.2.0` |
 | `cmd.skill-triage` | `/archeion init` and `/archeion update` start from `archeion triage --json`, and every unit it lists gets rules or events, or appears in the PR body as an open point with the reason it has none. |  | decided | target `0.2.0` |
+| `cmd.skill-adr-config` | When `archeion triage` finds many ADRs with no units, the skill reads a few of them and proposes names for the `adr` key in `archeion.json` for the maintainer to accept; the CLI itself uses no model. |  | decided | target `0.2.0` |
 | `cmd.triage-blocks` | `archeion triage` labels each block of a unit (a list item or a paragraph) by kind, from English signal words a repo can change in `archeion.json`. |  | proposed |  |
 | `cmd.pair-per-unit` | For each counted ADR, `archeion check` fails when a unit that changed since the base, other than cosmetically, has no change to a rule on its `Rules:` line and no new id on that line, or when the ADR's Status line ended it and no rule citing it changed. A changed unit with no `Rules:` line needs any change under `rules/`. |  | decided | target `0.2.0` |
 | `cmd.pair-cosmetic` | An ADR whose changes since the base are all cosmetic passes pairing without `--no-rules`, and `archeion check` prints a line for each ADR it passed this way. |  | decided | target `0.2.0` |
@@ -722,6 +723,15 @@ History:
 
 - 2026-12-02 · decided · [ADR 0009 · 7. The skill starts from triage](../../docs/adr/0009-reading-adrs.md#7-the-skill-starts-from-triage) · Two runs can word rules differently, but neither can skip a unit without saying so.
 
+### `cmd.skill-adr-config`
+
+- **Related:** `cmd.skill-triage`, `cmd.config-adr`
+- **Why:** A blind labelling of 79 ADRs found templates whose decisions sit under names the reader has no default for.
+
+History:
+
+- 2026-12-02 · decided · [ADR 0009 · Amended 2026-12-02: headings hold their items](../../docs/adr/0009-reading-adrs.md#amended-2026-12-02-headings-hold-their-items) · A blind labelling of 79 ADRs found templates whose decisions sit under names the reader has no default for.
+
 ### `cmd.triage-blocks`
 
 - **Related:** `cmd.triage`
@@ -796,14 +806,14 @@ The registry format: rules, events, refs, concepts and keywords. Prefix `fmt`.
 | `fmt.bears-on` | A unit with no fact of its own marks its line ``Rules: (bears on) `id` ``, naming the rule it bears on most directly. A unit that decides rules of its own can name, on a second line marked the same way, rules that another ADR decided and it only touches. |  | decided | target `0.2.0` |
 | `fmt.section-kinds` | Each `##` section of an ADR has a kind from its heading: `context`, `decision`, `consequences`, `alternatives` or `other`. An alternatives heading starts with "Alternative", "Options", "Considered Options", "Pros and Cons of the Options", "Rejected", "Solution Space" or "Not taken", or a name under `adr.alternatives`. |  | decided | target `0.2.0` |
 | `fmt.decision-section` | An ADR's decision section is the `##` heading "Decision", "Decisions" or "Decision Outcome", or a name under `adr.decision`; "Decision Drivers" is not one. |  | decided | target `0.2.0` |
-| `fmt.whole-section-unit` | A decision section's units are its numbered `###` headings, otherwise its numbered items with a bold lead, otherwise its other `###` headings that are units. When it has none of these and has text of its own before its first sub-heading, the whole section is one unit, with the section's anchor as a unit anchor, and its `Rules:` line goes at its end. |  | decided | target `0.2.0` |
+| `fmt.whole-section-unit` | A decision section's units are its numbered `###` headings, otherwise its numbered items with a bold lead that come before its first `###`, otherwise its other `###` headings that are units, and items inside a `###` belong to that heading's unit. When the units are headings and the section has text of its own before the first, that text is one more unit; when it has none of these and has text of its own, the whole section is one unit. Either takes the section's anchor as a unit anchor. |  | decided | target `0.2.0` |
 | `fmt.bold-items` | A numbered item is a decision unit only when it opens with a bold lead (`1. **…**`), and is matched across versions by the lead's text; other numbered items stay in the unit around them. |  | decided | target `0.2.0` |
-| `fmt.not-units` | Under the decision section, `###` headings for consequences, positive or negative consequences, confirmation, pros or cons, or a name under `adr.notUnits`, are sections of their own kind, not units, and an `UPDATE DATE` heading is an inline note of the unit around it. |  | decided | target `0.2.0` |
+| `fmt.not-units` | Under the decision section, `###` headings for consequences, positive or negative consequences, confirmation, pros or cons, or a name under `adr.notUnits`, and headings starting with an alternatives name or a name under `adr.alternatives`, are sections of their own kind, not units, and an `UPDATE DATE` heading is an inline note of the unit around it. |  | decided | target `0.2.0` |
 | `fmt.status-forms` | An ADR's status is read from front matter, a `## Status` section, or a `Status:` bullet or line, with emoji removed; an ADR with no status has no status readings, and nothing fails for it. |  | decided | target `0.2.0` |
 | `fmt.front-matter` | Front matter between `---` lines at the top of an ADR is read as flat `key: value` pairs; only `status` and `date` are used, and nested YAML is listed as unparsed. |  | decided | target `0.2.0` |
 | `fmt.change-markers` | "Amends", "Amended by" and "Superseded by" links, and dated items in a `## Changelog` section or a `Changelog:` list, are change markers of the whole ADR: `archeion triage` lists them with their dates, and pairing ignores them. |  | decided | target `0.2.0` |
 | `fmt.adr-scope` | Archeion reads Markdown ADRs in the ADR folder itself; RST, AsciiDoc and ADRs in its subfolders are not read. |  | decided | target `0.2.0` |
-| `fmt.adr-files` | An ADR is a file in the ADR folder named `<number>-<name>.md`, `adr-<number>-<name>.md` in any case, or `<number>-<name>/README.md`, or matching a pattern under `adr.files`; its number is the digits in that name. |  | decided | target `0.2.0` |
+| `fmt.adr-files` | An ADR is a file in the ADR folder named `<number>-<name>.md`, `adr-<number>-<name>.md` in any case, or `<number>-<name>/README.md`, or matching a pattern under `adr.files`; its number is the digits in that name, and two files with the same number are an error. |  | decided | target `0.2.0` |
 | `fmt.adr-ref-numbers` | An ADR ref keeps the number as the file writes it, and numbers compare as numbers: `adr/20`, `adr/020` and `adr/0020` find the same ADR. |  | decided | target `0.2.0` |
 
 ### `fmt.one-fact`
@@ -1166,13 +1176,14 @@ History:
 
 - **Code:** `src/adr.ts`
 - **Related:** `fmt.rules-lines-sections`, `cmd.check-rules-link`
-- **Why:** A section that holds only amendment headings has no decision of its own; #70 found such ADRs in the large fixture.
+- **Why:** Headings that group bold items were read as their items, which have no anchor; the lead text before them, often the main decision, belonged to no unit.
 
 History:
 
 - 2026-12-02 · decided · [ADR 0009 · Amended 2026-12-02: ADRs in other templates](../../docs/adr/0009-reading-adrs.md#amended-2026-12-02-adrs-in-other-templates) · Measured on 960 ADR files in 21 public repos: 70% of decision sections are prose and plain lists, which left 79% of ADRs with no unit.
 - 2026-12-02 · built · [#70](https://github.com/sabbz-dev/archeion/issues/70) · The unit order is numbered ###, bold items, other ###, then the whole section when it has text of its own.
 - 2026-12-02 · clarified · [ADR 0009 · Clarified 2026-12-02: the reader as built](../../docs/adr/0009-reading-adrs.md#clarified-2026-12-02-the-reader-as-built) · A section that holds only amendment headings has no decision of its own; #70 found such ADRs in the large fixture. Before: A decision section's units are its numbered `###` headings, otherwise its numbered items with a bold lead, otherwise its other `###` headings that are units. When it has none of these, the whole section is one unit, with the section's anchor as a unit anchor, and its `Rules:` line goes at its end.
+- 2026-12-02 · amended · [ADR 0009 · Amended 2026-12-02: headings hold their items](../../docs/adr/0009-reading-adrs.md#amended-2026-12-02-headings-hold-their-items) · Headings that group bold items were read as their items, which have no anchor; the lead text before them, often the main decision, belonged to no unit. Before: A decision section's units are its numbered `###` headings, otherwise its numbered items with a bold lead, otherwise its other `###` headings that are units. When it has none of these and has text of its own before its first sub-heading, the whole section is one unit, with the section's anchor as a unit anchor, and its `Rules:` line goes at its end.
 
 ### `fmt.bold-items`
 
@@ -1189,13 +1200,14 @@ History:
 
 - **Code:** `src/adr.ts`
 - **Related:** `fmt.decision-section`
-- **Why:** Some repos mark a later change with an UPDATE heading inside the decision.
+- **Why:** ADR 0002's alternatives heading inside its Decision section read as a decision.
 
 History:
 
 - 2026-12-02 · decided · [ADR 0009 · Amended 2026-12-02: ADRs in other templates](../../docs/adr/0009-reading-adrs.md#amended-2026-12-02-adrs-in-other-templates) · In MADR they were 22% of all units found, and none is a decision.
 - 2026-12-02 · built · [#70](https://github.com/sabbz-dev/archeion/issues/70) · Consequences, Confirmation, Pros and Cons ### under the decision, plus adr.notUnits, are not units.
 - 2026-12-02 · clarified · [ADR 0009 · Clarified 2026-12-02: the reader as built](../../docs/adr/0009-reading-adrs.md#clarified-2026-12-02-the-reader-as-built) · Some repos mark a later change with an UPDATE heading inside the decision. Before: Under the decision section, `###` headings for consequences, positive or negative consequences, confirmation, pros or cons, or a name under `adr.notUnits`, are sections of their own kind, not units.
+- 2026-12-02 · amended · [ADR 0009 · Amended 2026-12-02: headings hold their items](../../docs/adr/0009-reading-adrs.md#amended-2026-12-02-headings-hold-their-items) · ADR 0002's alternatives heading inside its Decision section read as a decision. Before: Under the decision section, `###` headings for consequences, positive or negative consequences, confirmation, pros or cons, or a name under `adr.notUnits`, are sections of their own kind, not units, and an `UPDATE DATE` heading is an inline note of the unit around it.
 
 ### `fmt.status-forms`
 
@@ -1243,12 +1255,13 @@ History:
 
 - **Code:** `src/adr.ts`, `src/registry.ts`
 - **Related:** `fmt.adr-ref-numbers`, `cmd.config-adr`
-- **Why:** Public repos name ADRs `adr-020-…`, `ADR-7-…`, `022-…` and `0004-…/README.md`.
+- **Why:** A ref could not tell two such files apart.
 
 History:
 
 - 2026-12-02 · decided · [ADR 0003 · Amended 2026-12-02: ADR numbers and file names](../../docs/adr/0003-the-registry-format.md#amended-2026-12-02-adr-numbers-and-file-names) · Public repos name ADRs `adr-020-…`, `ADR-7-…`, `022-…` and `0004-…/README.md`.
 - 2026-12-02 · built · [#72](https://github.com/sabbz-dev/archeion/issues/72) · readAdrs takes the three built-in names and adr.files patterns; two files with one number are an error.
+- 2026-12-02 · clarified · [ADR 0009 · Amended 2026-12-02: headings hold their items](../../docs/adr/0009-reading-adrs.md#amended-2026-12-02-headings-hold-their-items) · A ref could not tell two such files apart. Before: An ADR is a file in the ADR folder named `<number>-<name>.md`, `adr-<number>-<name>.md` in any case, or `<number>-<name>/README.md`, or matching a pattern under `adr.files`; its number is the digits in that name.
 
 ### `fmt.adr-ref-numbers`
 

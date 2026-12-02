@@ -67,7 +67,7 @@ Archeion has two kinds of work. Reading ADRs and deciding what the rules are nee
 
 9. **`archeion check`** validates the registry, and the pairing when `Rules:` lines are in use. It's meant for CI.
 
-   Rules: `cmd.check`
+   Rules: (bears on) `cmd.check`
 
 10. **`archeion ship <version>`** marks rules that were planned for a release as shipped. It's for repos that version releases.
 
