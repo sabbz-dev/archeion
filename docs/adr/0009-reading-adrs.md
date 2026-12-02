@@ -1,6 +1,6 @@
 # ADR 0009: Reading ADRs
 
-- **Status:** Accepted 2026-12-02 (#67); clarified 2026-12-02 (proposed); amended 2026-12-02 (proposed)
+- **Status:** Accepted 2026-12-02 (#67); clarified 2026-12-02 (#68); amended 2026-12-02 (proposed)
 - **Date:** 2026-12-02
 
 ## Context
@@ -100,7 +100,7 @@ Rules: `cmd.triage-blocks`
 
 ### Clarified 2026-12-02: what the fixture settled
 
-Proposed 2026-12-02, waiting for review. Labelling the fixture on real ADRs (#68) found cases this ADR's text didn't cover, grilled as questions 28 to 33.
+Accepted 2026-12-02 (#68). Labelling the fixture on real ADRs (#68) found cases this ADR's text didn't cover, grilled as questions 28 to 33.
 
 - **Acceptance lines are cosmetic:** inside an amendment, "Proposed DATE, waiting for review." becoming "Accepted DATE (#N)." is cosmetic, like the Status line, though it adds a number.
 - **The Status line is a log:** any change to it is cosmetic unless it adds superseded, rejected or deprecated, which is a `status` change.
