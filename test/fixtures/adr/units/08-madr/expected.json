@@ -1,0 +1,47 @@
+{
+  "template": "madr",
+  "status": {
+    "form": "front matter",
+    "value": "accepted"
+  },
+  "sections": [
+    {
+      "line": 9,
+      "heading": "Context and Problem Statement",
+      "kind": "context"
+    },
+    {
+      "line": 13,
+      "heading": "Decision Drivers",
+      "kind": "other"
+    },
+    {
+      "line": 18,
+      "heading": "Considered Options",
+      "kind": "alternatives"
+    },
+    {
+      "line": 24,
+      "heading": "Decision Outcome",
+      "kind": "decision"
+    },
+    {
+      "line": 37,
+      "heading": "Pros and Cons of the Options",
+      "kind": "alternatives"
+    }
+  ],
+  "units": [
+    {
+      "line": 24,
+      "kind": "decision",
+      "number": null,
+      "heading": "Decision Outcome",
+      "anchor": "decision-outcome",
+      "rules": [],
+      "notes": []
+    }
+  ],
+  "markers": [],
+  "unparsed": []
+}

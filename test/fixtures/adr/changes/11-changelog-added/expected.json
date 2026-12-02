@@ -1,0 +1,15 @@
+{
+  "units": [
+    {
+      "before": "pruning",
+      "after": "pruning",
+      "kind": "changed"
+    }
+  ],
+  "outside": [
+    {
+      "what": "section Changelog",
+      "kind": "changed"
+    }
+  ]
+}

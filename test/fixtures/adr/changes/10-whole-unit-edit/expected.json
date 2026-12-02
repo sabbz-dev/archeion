@@ -1,0 +1,15 @@
+{
+  "units": [
+    {
+      "before": "decision",
+      "after": "decision",
+      "kind": "changed"
+    }
+  ],
+  "outside": [
+    {
+      "what": "status",
+      "kind": "cosmetic"
+    }
+  ]
+}
