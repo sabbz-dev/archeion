@@ -933,7 +933,7 @@
   },
   {
     "id": "fmt.whole-section-unit",
-    "statement": "A decision section's units are its numbered `###` headings, otherwise its numbered items with a bold lead, otherwise its other `###` headings that are units. When it has none of these and has text of its own before its first sub-heading, the whole section is one unit, with the section's anchor as a unit anchor, and its `Rules:` line goes at its end.",
+    "statement": "A decision section's units are its numbered `###` headings, otherwise its numbered items with a bold lead that come before its first `###`, otherwise its other `###` headings that are units, and items inside a `###` belong to that heading's unit. When the units are headings and the section has text of its own before the first, that text is one more unit; when it has none of these and has text of its own, the whole section is one unit. Either takes the section's anchor as a unit anchor.",
     "status": "decided",
     "target": "0.2.0",
     "related": ["fmt.rules-lines-sections", "cmd.check-rules-link"],
@@ -956,6 +956,13 @@
         "ref": "adr/0009#clarified-2026-12-02-the-reader-as-built",
         "why": "A section that holds only amendment headings has no decision of its own; #70 found such ADRs in the large fixture.",
         "prev": "A decision section's units are its numbered `###` headings, otherwise its numbered items with a bold lead, otherwise its other `###` headings that are units. When it has none of these, the whole section is one unit, with the section's anchor as a unit anchor, and its `Rules:` line goes at its end."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-02",
+        "ref": "adr/0009#amended-2026-12-02-headings-hold-their-items",
+        "why": "Headings that group bold items were read as their items, which have no anchor; the lead text before them, often the main decision, belonged to no unit.",
+        "prev": "A decision section's units are its numbered `###` headings, otherwise its numbered items with a bold lead, otherwise its other `###` headings that are units. When it has none of these and has text of its own before its first sub-heading, the whole section is one unit, with the section's anchor as a unit anchor, and its `Rules:` line goes at its end."
       }
     ],
     "code": ["src/adr.ts"]
@@ -984,7 +991,7 @@
   },
   {
     "id": "fmt.not-units",
-    "statement": "Under the decision section, `###` headings for consequences, positive or negative consequences, confirmation, pros or cons, or a name under `adr.notUnits`, are sections of their own kind, not units, and an `UPDATE DATE` heading is an inline note of the unit around it.",
+    "statement": "Under the decision section, `###` headings for consequences, positive or negative consequences, confirmation, pros or cons, or a name under `adr.notUnits`, and headings starting with an alternatives name or a name under `adr.alternatives`, are sections of their own kind, not units, and an `UPDATE DATE` heading is an inline note of the unit around it.",
     "status": "decided",
     "target": "0.2.0",
     "related": ["fmt.decision-section"],
@@ -1007,6 +1014,13 @@
         "ref": "adr/0009#clarified-2026-12-02-the-reader-as-built",
         "why": "Some repos mark a later change with an UPDATE heading inside the decision.",
         "prev": "Under the decision section, `###` headings for consequences, positive or negative consequences, confirmation, pros or cons, or a name under `adr.notUnits`, are sections of their own kind, not units."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-02",
+        "ref": "adr/0009#amended-2026-12-02-headings-hold-their-items",
+        "why": "ADR 0002's alternatives heading inside its Decision section read as a decision.",
+        "prev": "Under the decision section, `###` headings for consequences, positive or negative consequences, confirmation, pros or cons, or a name under `adr.notUnits`, are sections of their own kind, not units, and an `UPDATE DATE` heading is an inline note of the unit around it."
       }
     ],
     "code": ["src/adr.ts"]
@@ -1094,7 +1108,7 @@
   },
   {
     "id": "fmt.adr-files",
-    "statement": "An ADR is a file in the ADR folder named `<number>-<name>.md`, `adr-<number>-<name>.md` in any case, or `<number>-<name>/README.md`, or matching a pattern under `adr.files`; its number is the digits in that name.",
+    "statement": "An ADR is a file in the ADR folder named `<number>-<name>.md`, `adr-<number>-<name>.md` in any case, or `<number>-<name>/README.md`, or matching a pattern under `adr.files`; its number is the digits in that name, and two files with the same number are an error.",
     "status": "decided",
     "target": "0.2.0",
     "related": ["fmt.adr-ref-numbers", "cmd.config-adr"],
@@ -1110,6 +1124,13 @@
         "date": "2026-12-02",
         "ref": "#72",
         "why": "readAdrs takes the three built-in names and adr.files patterns; two files with one number are an error."
+      },
+      {
+        "type": "clarified",
+        "date": "2026-12-02",
+        "ref": "adr/0009#amended-2026-12-02-headings-hold-their-items",
+        "why": "A ref could not tell two such files apart.",
+        "prev": "An ADR is a file in the ADR folder named `<number>-<name>.md`, `adr-<number>-<name>.md` in any case, or `<number>-<name>/README.md`, or matching a pattern under `adr.files`; its number is the digits in that name."
       }
     ],
     "code": ["src/adr.ts", "src/registry.ts"]

@@ -41,7 +41,7 @@ interface Line {
 
 function linesOf(md: string): Line[] {
   let fence: string | undefined;
-  return md.split('\n').map((text, i) => {
+  return md.split(/\r?\n/).map((text, i) => {
     const f = FENCE.exec(text);
     if (f) {
       if (fence === undefined) fence = f[1]!.slice(0, 3);
@@ -126,7 +126,7 @@ const TABLE_RULE = /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)+\|?\s*$/;
  * blocks are `unparsed`, so whoever reads the result can see what wasn't read.
  */
 export function readBlocks(md: string): Block[] {
-  const lines = md.split('\n');
+  const lines = md.split(/\r?\n/);
   const out: Block[] = [];
   /** The content indent of each open list item, innermost last. */
   const items: number[] = [];
@@ -417,8 +417,8 @@ const stripEmoji = (s: string): string => s.replace(/[\p{Extended_Pictographic}ï
  * Everything Archeion reads from one ADR (ADR 0009 and its amendments):
  * - **sections:** each `##` heading and its kind;
  * - **units:** under the decision section, the numbered `###` headings, otherwise
- *   the numbered items with a bold lead, otherwise the other `###` headings that
- *   are units, otherwise the whole section; plus every heading that says
+ *   the numbered items with a bold lead directly under it, otherwise the other
+ *   `###` headings that are units, otherwise the whole section; plus every heading that says
  *   amended or clarified, except a numbered decision heading, which keeps its
  *   number and gets an inline note;
  * - **`Rules:` lines,** each belonging to the innermost unit around it;
@@ -455,7 +455,13 @@ export function readAdr(md: string, names: AdrNames = NO_NAMES): AdrReading {
     const inside = headings.filter((h) => h.from > s.line && h.from <= end && h.level === 3);
     const candidates = inside.filter((h) => {
       const t = headingText(h.text);
-      return !NOT_UNITS.test(t) && !startsWithAny(t, names.notUnits) && !isUpdateHeading(t);
+      return (
+        !NOT_UNITS.test(t) &&
+        !startsWithAny(t, names.notUnits) &&
+        !startsWithAny(t, ALTERNATIVES) &&
+        !startsWithAny(t, names.alternatives) &&
+        !isUpdateHeading(t)
+      );
     });
     const numbered = candidates.filter((h) => /^\d+\.\s/.test(headingText(h.text)));
     const items = blocks.filter(
@@ -466,9 +472,29 @@ export function readAdr(md: string, names: AdrNames = NO_NAMES): AdrReading {
         b.text.startsWith('**') &&
         b.from > s.line &&
         b.from <= end &&
+        // Directly under the section: items inside a `###` belong to that heading's unit.
+        !inside.some((h) => h.from < b.from) &&
         !/^\s/.test(lines[b.from - 1]!.text),
     );
     const others = candidates.filter((h) => !isAmendmentHeading(headingText(h.text)));
+    // Text of the section's own before its first sub-heading.
+    const firstSub = headings.find((h) => h.from > s.line && h.from <= end)?.from ?? end + 1;
+    const hasLead = blocks.some(
+      (b) => b.kind !== 'heading' && b.from > s.line && b.from < firstSub,
+    );
+    const sectionUnit = (to: number) =>
+      unit({
+        line: s.line,
+        end: to,
+        kind: 'decision',
+        number: null,
+        heading: s.heading,
+        anchor: s.anchor,
+        name: `section "${s.heading}"`,
+      });
+    // Headings are the units: the lead text before them is one more (ADR 0009, amended 2026-12-02).
+    if ((numbered.length > 0 || (items.length === 0 && others.length > 0)) && hasLead)
+      sectionUnit(firstSub - 1);
     if (numbered.length > 0)
       for (const h of numbered) {
         const heading = headingText(h.text);
@@ -511,21 +537,8 @@ export function readAdr(md: string, names: AdrNames = NO_NAMES): AdrReading {
           name: `section "${heading}"`,
         });
       }
-    else if (
-      // A section that is only amendment headings has no decision of its own.
-      blocks.some(
-        (b) => b.kind !== 'heading' && b.from > s.line && b.from < (inside[0]?.from ?? end + 1),
-      )
-    )
-      unit({
-        line: s.line,
-        end,
-        kind: 'decision',
-        number: null,
-        heading: s.heading,
-        anchor: s.anchor,
-        name: `section "${s.heading}"`,
-      });
+    // A section that is only amendment headings has no decision of its own.
+    else if (hasLead) sectionUnit(end);
   }
   // Amendments and clarifications, wherever they are.
   for (const h of headings) {

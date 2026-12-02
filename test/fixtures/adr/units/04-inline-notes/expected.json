@@ -23,27 +23,17 @@
   ],
   "units": [
     {
-      "line": 14,
+      "line": 12,
       "kind": "decision",
-      "number": 1,
-      "heading": null,
-      "anchor": null,
-      "rules": ["bal.tick"],
+      "number": null,
+      "heading": "When the balancer acts",
+      "anchor": "when-the-balancer-acts",
+      "rules": ["bal.tick", "bal.behind", "bal.behind-event"],
       "notes": [
         {
           "line": 14,
           "date": "2026-11-16"
-        }
-      ]
-    },
-    {
-      "line": 17,
-      "kind": "decision",
-      "number": 2,
-      "heading": null,
-      "anchor": null,
-      "rules": ["bal.behind", "bal.behind-event"],
-      "notes": [
+        },
         {
           "line": 18,
           "date": "2026-11-24"
@@ -55,11 +45,11 @@
       ]
     },
     {
-      "line": 26,
+      "line": 24,
       "kind": "decision",
-      "number": 3,
-      "heading": null,
-      "anchor": null,
+      "number": null,
+      "heading": "What it never does",
+      "anchor": "what-it-never-does",
       "rules": ["bal.pinned"],
       "notes": []
     }

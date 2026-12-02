@@ -1570,6 +1570,21 @@
     ]
   },
   {
+    "id": "cmd.skill-adr-config",
+    "statement": "When `archeion triage` finds many ADRs with no units, the skill reads a few of them and proposes names for the `adr` key in `archeion.json` for the maintainer to accept; the CLI itself uses no model.",
+    "status": "decided",
+    "target": "0.2.0",
+    "related": ["cmd.skill-triage", "cmd.config-adr"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-02",
+        "ref": "adr/0009#amended-2026-12-02-headings-hold-their-items",
+        "why": "A blind labelling of 79 ADRs found templates whose decisions sit under names the reader has no default for."
+      }
+    ]
+  },
+  {
     "id": "cmd.triage-blocks",
     "statement": "`archeion triage` labels each block of a unit (a list item or a paragraph) by kind, from English signal words a repo can change in `archeion.json`.",
     "status": "proposed",
