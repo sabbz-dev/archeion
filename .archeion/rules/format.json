@@ -783,8 +783,15 @@
         "date": "2026-12-02",
         "ref": "adr/0009#2-archeions-own-block-parser",
         "why": "Line-by-line regexes see no blocks; a library would be the first runtime dependency, and oxc has no Markdown parser."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-02",
+        "ref": "#70",
+        "why": "src/adr.ts reads ADRs with its own block scanner; no runtime dependency."
       }
-    ]
+    ],
+    "code": ["src/adr.ts"]
   },
   {
     "id": "fmt.inline-notes",
@@ -812,8 +819,15 @@
         "ref": "adr/0009#amended-2026-12-02-adrs-in-other-templates",
         "why": "Other repos mark changes inside a decision as \"Update from DATE:\" or \"UPDATE DATE\".",
         "prev": "Inside a decision, a note that opens with `(amended` or `(clarified` and a date, in any case and with or without emphasis, is a sub-unit of that decision, and so is a paragraph that opens with `Amended` or `Clarified` and a date. A numbered `###` heading that ends in such a note stays a decision, with the note as its sub-unit. Each shares the decision's `Rules:` line."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-02",
+        "ref": "#70",
+        "why": "readAdr reads (amended DATE), Amended DATE, Update from DATE and UPDATE DATE as notes of the unit around them."
       }
-    ]
+    ],
+    "code": ["src/adr.ts"]
   },
   {
     "id": "fmt.nested-rules-lines",
@@ -827,8 +841,15 @@
         "date": "2026-12-02",
         "ref": "adr/0009#clarified-2026-12-02-what-the-fixture-settled",
         "why": "Counting it for the outer unit too would make the two-way check report mismatches that aren't real."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-02",
+        "ref": "#70",
+        "why": "A Rules: line belongs to the innermost unit around it."
       }
-    ]
+    ],
+    "code": ["src/adr.ts"]
   },
   {
     "id": "fmt.bears-on",
@@ -842,8 +863,15 @@
         "date": "2026-12-02",
         "ref": "adr/0009#clarified-2026-12-02-what-the-fixture-settled",
         "why": "No event of that rule cites the unit, so the line has to say it is a pointer."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-02",
+        "ref": "#70",
+        "why": "readAdr reads `Rules: (bears on)` lines; ADRs 0006 and 0008 use them."
       }
-    ]
+    ],
+    "code": ["src/adr.ts"]
   },
   {
     "id": "fmt.section-kinds",
@@ -864,8 +892,15 @@
         "ref": "adr/0009#amended-2026-12-02-adrs-in-other-templates",
         "why": "Only about 20 of some 410 alternatives headings in 21 public repos started with the first three words.",
         "prev": "Each `##` section of an ADR has a kind from its heading: `context`, `decision`, `consequences`, `alternatives` (a heading that starts with \"Alternatives\", \"Options\" or \"Not taken\") or `other`."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-02",
+        "ref": "#70",
+        "why": "readAdr gives each ## section a kind, with the alternatives names from the survey."
       }
-    ]
+    ],
+    "code": ["src/adr.ts"]
   },
   {
     "id": "fmt.decision-section",
@@ -879,8 +914,15 @@
         "date": "2026-12-02",
         "ref": "adr/0009#amended-2026-12-02-adrs-in-other-templates",
         "why": "Measured on 960 ADR files in 21 public repos: MADR uses \"Decision Outcome\" and \"Decision Drivers\", others \"Decisions\"."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-02",
+        "ref": "#70",
+        "why": "Decision, Decisions and Decision Outcome, not Decision Drivers, plus adr.decision."
       }
-    ]
+    ],
+    "code": ["src/adr.ts"]
   },
   {
     "id": "fmt.whole-section-unit",
@@ -894,8 +936,15 @@
         "date": "2026-12-02",
         "ref": "adr/0009#amended-2026-12-02-adrs-in-other-templates",
         "why": "Measured on 960 ADR files in 21 public repos: 70% of decision sections are prose and plain lists, which left 79% of ADRs with no unit."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-02",
+        "ref": "#70",
+        "why": "The unit order is numbered ###, bold items, other ###, then the whole section when it has text of its own."
       }
-    ]
+    ],
+    "code": ["src/adr.ts"]
   },
   {
     "id": "fmt.bold-items",
@@ -909,8 +958,15 @@
         "date": "2026-12-02",
         "ref": "adr/0009#amended-2026-12-02-adrs-in-other-templates",
         "why": "Plain numbered items in other repos are steps or requirements, and their numbers restart."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-02",
+        "ref": "#70",
+        "why": "Only numbered items with a bold lead at column 0 are units."
       }
-    ]
+    ],
+    "code": ["src/adr.ts"]
   },
   {
     "id": "fmt.not-units",
@@ -924,8 +980,15 @@
         "date": "2026-12-02",
         "ref": "adr/0009#amended-2026-12-02-adrs-in-other-templates",
         "why": "In MADR they were 22% of all units found, and none is a decision."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-02",
+        "ref": "#70",
+        "why": "Consequences, Confirmation, Pros and Cons ### under the decision, plus adr.notUnits, are not units."
       }
-    ]
+    ],
+    "code": ["src/adr.ts"]
   },
   {
     "id": "fmt.status-forms",
@@ -939,8 +1002,15 @@
         "date": "2026-12-02",
         "ref": "adr/0009#amended-2026-12-02-adrs-in-other-templates",
         "why": "Measured on 960 ADR files in 21 public repos: 376 `## Status` sections, 182 front matters and 276 with none, against 66 bullets."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-02",
+        "ref": "#70",
+        "why": "readAdr reads the status from front matter, a ## Status section, or a bullet or line."
       }
-    ]
+    ],
+    "code": ["src/adr.ts"]
   },
   {
     "id": "fmt.front-matter",
@@ -954,8 +1024,15 @@
         "date": "2026-12-02",
         "ref": "adr/0009#amended-2026-12-02-adrs-in-other-templates",
         "why": "About 290 files had front matter; a YAML library would be a runtime dependency."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-02",
+        "ref": "#70",
+        "why": "Front matter is a block of flat key: value lines; only status is read."
       }
-    ]
+    ],
+    "code": ["src/adr.ts"]
   },
   {
     "id": "fmt.change-markers",
@@ -984,8 +1061,15 @@
         "date": "2026-12-02",
         "ref": "adr/0009#amended-2026-12-02-adrs-in-other-templates",
         "why": "RST and AsciiDoc were 6% of the files surveyed, and one repo of 21 used subfolders."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-02",
+        "ref": "#70",
+        "why": "The reader reads Markdown files in the ADR folder only."
       }
-    ]
+    ],
+    "code": ["src/adr.ts"]
   },
   {
     "id": "fmt.adr-files",

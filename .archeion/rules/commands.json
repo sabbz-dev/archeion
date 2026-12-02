@@ -1433,8 +1433,15 @@
         "ref": "adr/0009#clarified-2026-12-02-what-the-fixture-settled",
         "why": "A unit with no fact of its own names a rule it bears on, which no event of that rule cites.",
         "prev": "For each heading unit in a counted ADR, `archeion check` fails when an id on the unit's `Rules:` line belongs to a rule with no event citing the unit's anchor, or when an event cites the anchor and its rule isn't on the line. Units that are numbered list items, and anchors that aren't units, are not checked."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-02",
+        "ref": "#70",
+        "why": "archeion check fails when a heading unit's Rules: line and the events citing it disagree."
       }
-    ]
+    ],
+    "code": ["src/check.ts"]
   },
   {
     "id": "cmd.change-kinds",

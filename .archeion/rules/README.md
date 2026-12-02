@@ -646,6 +646,7 @@ History:
 
 ### `cmd.check-rules-link`
 
+- **Code:** `src/check.ts`
 - **Related:** `cmd.check`, `fmt.rules-lines-sections`
 - **Why:** A unit with no fact of its own names a rule it bears on, which no event of that rule cites.
 
@@ -653,6 +654,7 @@ History:
 
 - 2026-12-02 · decided · [ADR 0009 · 4. Refs and Rules: lines agree](../../docs/adr/0009-reading-adrs.md#4-refs-and-rules-lines-agree) · The `Rules:` lines and the refs are two indexes of the same link, and they drifted: about 15 mismatches here and 27 in isoloop.
 - 2026-12-02 · clarified · [ADR 0009 · Clarified 2026-12-02: what the fixture settled](../../docs/adr/0009-reading-adrs.md#clarified-2026-12-02-what-the-fixture-settled) · A unit with no fact of its own names a rule it bears on, which no event of that rule cites. Before: For each heading unit in a counted ADR, `archeion check` fails when an id on the unit's `Rules:` line belongs to a rule with no event citing the unit's anchor, or when an event cites the anchor and its rule isn't on the line. Units that are numbered list items, and anchors that aren't units, are not checked.
+- 2026-12-02 · built · [#70](https://github.com/sabbz-dev/archeion/issues/70) · archeion check fails when a heading unit's Rules: line and the events citing it disagree.
 
 ### `cmd.change-kinds`
 
@@ -1090,15 +1092,18 @@ History:
 
 ### `fmt.adr-parser`
 
+- **Code:** `src/adr.ts`
 - **Related:** `fmt.rules-lines-sections`, `cmd.triage-unparsed`
 - **Why:** Line-by-line regexes see no blocks; a library would be the first runtime dependency, and oxc has no Markdown parser.
 
 History:
 
 - 2026-12-02 · decided · [ADR 0009 · 2. Archeion's own block parser](../../docs/adr/0009-reading-adrs.md#2-archeions-own-block-parser) · Line-by-line regexes see no blocks; a library would be the first runtime dependency, and oxc has no Markdown parser.
+- 2026-12-02 · built · [#70](https://github.com/sabbz-dev/archeion/issues/70) · src/adr.ts reads ADRs with its own block scanner; no runtime dependency.
 
 ### `fmt.inline-notes`
 
+- **Code:** `src/adr.ts`
 - **Related:** `fmt.rules-lines-sections`
 - **Why:** Other repos mark changes inside a decision as "Update from DATE:" or "UPDATE DATE".
 
@@ -1107,27 +1112,33 @@ History:
 - 2026-12-02 · decided · [ADR 0009 · 3. Units, inline notes and section kinds](../../docs/adr/0009-reading-adrs.md#3-units-inline-notes-and-section-kinds) · isoloop marks about 78 amendments inline; `update` has to see them.
 - 2026-12-02 · clarified · [ADR 0009 · Clarified 2026-12-02: what the fixture settled](../../docs/adr/0009-reading-adrs.md#clarified-2026-12-02-what-the-fixture-settled) · isoloop has 10 numbered headings like `### 10. … (amended DATE)`; reading them as amendments lost their decision. Before: Inside a decision, a note that opens with `(amended` or `(clarified` and a date, in any case and with or without emphasis, is a sub-unit of that decision, and so is a paragraph that opens with `Amended` or `Clarified` and a date. Each shares the decision's `Rules:` line.
 - 2026-12-02 · clarified · [ADR 0009 · Amended 2026-12-02: ADRs in other templates](../../docs/adr/0009-reading-adrs.md#amended-2026-12-02-adrs-in-other-templates) · Other repos mark changes inside a decision as "Update from DATE:" or "UPDATE DATE". Before: Inside a decision, a note that opens with `(amended` or `(clarified` and a date, in any case and with or without emphasis, is a sub-unit of that decision, and so is a paragraph that opens with `Amended` or `Clarified` and a date. A numbered `###` heading that ends in such a note stays a decision, with the note as its sub-unit. Each shares the decision's `Rules:` line.
+- 2026-12-02 · built · [#70](https://github.com/sabbz-dev/archeion/issues/70) · readAdr reads (amended DATE), Amended DATE, Update from DATE and UPDATE DATE as notes of the unit around them.
 
 ### `fmt.nested-rules-lines`
 
+- **Code:** `src/adr.ts`
 - **Related:** `fmt.rules-lines-sections`, `cmd.check-rules-link`
 - **Why:** Counting it for the outer unit too would make the two-way check report mismatches that aren't real.
 
 History:
 
 - 2026-12-02 · decided · [ADR 0009 · Clarified 2026-12-02: what the fixture settled](../../docs/adr/0009-reading-adrs.md#clarified-2026-12-02-what-the-fixture-settled) · Counting it for the outer unit too would make the two-way check report mismatches that aren't real.
+- 2026-12-02 · built · [#70](https://github.com/sabbz-dev/archeion/issues/70) · A Rules: line belongs to the innermost unit around it.
 
 ### `fmt.bears-on`
 
+- **Code:** `src/adr.ts`
 - **Related:** `cmd.check-rules-link`, `cmd.skill-triage`
 - **Why:** No event of that rule cites the unit, so the line has to say it is a pointer.
 
 History:
 
 - 2026-12-02 · decided · [ADR 0009 · Clarified 2026-12-02: what the fixture settled](../../docs/adr/0009-reading-adrs.md#clarified-2026-12-02-what-the-fixture-settled) · No event of that rule cites the unit, so the line has to say it is a pointer.
+- 2026-12-02 · built · [#70](https://github.com/sabbz-dev/archeion/issues/70) · readAdr reads `Rules: (bears on)` lines; ADRs 0006 and 0008 use them.
 
 ### `fmt.section-kinds`
 
+- **Code:** `src/adr.ts`
 - **Related:** `cmd.triage`
 - **Why:** Only about 20 of some 410 alternatives headings in 21 public repos started with the first three words.
 
@@ -1135,60 +1146,73 @@ History:
 
 - 2026-12-02 · decided · [ADR 0009 · 3. Units, inline notes and section kinds](../../docs/adr/0009-reading-adrs.md#3-units-inline-notes-and-section-kinds) · 51 of isoloop's 64 rejected events cite its Alternatives considered sections.
 - 2026-12-02 · clarified · [ADR 0009 · Amended 2026-12-02: ADRs in other templates](../../docs/adr/0009-reading-adrs.md#amended-2026-12-02-adrs-in-other-templates) · Only about 20 of some 410 alternatives headings in 21 public repos started with the first three words. Before: Each `##` section of an ADR has a kind from its heading: `context`, `decision`, `consequences`, `alternatives` (a heading that starts with "Alternatives", "Options" or "Not taken") or `other`.
+- 2026-12-02 · built · [#70](https://github.com/sabbz-dev/archeion/issues/70) · readAdr gives each ## section a kind, with the alternatives names from the survey.
 
 ### `fmt.decision-section`
 
+- **Code:** `src/adr.ts`
 - **Related:** `fmt.rules-lines-sections`, `cmd.config-adr`
 - **Why:** Measured on 960 ADR files in 21 public repos: MADR uses "Decision Outcome" and "Decision Drivers", others "Decisions".
 
 History:
 
 - 2026-12-02 · decided · [ADR 0009 · Amended 2026-12-02: ADRs in other templates](../../docs/adr/0009-reading-adrs.md#amended-2026-12-02-adrs-in-other-templates) · Measured on 960 ADR files in 21 public repos: MADR uses "Decision Outcome" and "Decision Drivers", others "Decisions".
+- 2026-12-02 · built · [#70](https://github.com/sabbz-dev/archeion/issues/70) · Decision, Decisions and Decision Outcome, not Decision Drivers, plus adr.decision.
 
 ### `fmt.whole-section-unit`
 
+- **Code:** `src/adr.ts`
 - **Related:** `fmt.rules-lines-sections`, `cmd.check-rules-link`
 - **Why:** Measured on 960 ADR files in 21 public repos: 70% of decision sections are prose and plain lists, which left 79% of ADRs with no unit.
 
 History:
 
 - 2026-12-02 · decided · [ADR 0009 · Amended 2026-12-02: ADRs in other templates](../../docs/adr/0009-reading-adrs.md#amended-2026-12-02-adrs-in-other-templates) · Measured on 960 ADR files in 21 public repos: 70% of decision sections are prose and plain lists, which left 79% of ADRs with no unit.
+- 2026-12-02 · built · [#70](https://github.com/sabbz-dev/archeion/issues/70) · The unit order is numbered ###, bold items, other ###, then the whole section when it has text of its own.
 
 ### `fmt.bold-items`
 
+- **Code:** `src/adr.ts`
 - **Related:** `fmt.rules-lines-sections`, `cmd.change-kinds`
 - **Why:** Plain numbered items in other repos are steps or requirements, and their numbers restart.
 
 History:
 
 - 2026-12-02 · decided · [ADR 0009 · Amended 2026-12-02: ADRs in other templates](../../docs/adr/0009-reading-adrs.md#amended-2026-12-02-adrs-in-other-templates) · Plain numbered items in other repos are steps or requirements, and their numbers restart.
+- 2026-12-02 · built · [#70](https://github.com/sabbz-dev/archeion/issues/70) · Only numbered items with a bold lead at column 0 are units.
 
 ### `fmt.not-units`
 
+- **Code:** `src/adr.ts`
 - **Related:** `fmt.decision-section`
 - **Why:** In MADR they were 22% of all units found, and none is a decision.
 
 History:
 
 - 2026-12-02 · decided · [ADR 0009 · Amended 2026-12-02: ADRs in other templates](../../docs/adr/0009-reading-adrs.md#amended-2026-12-02-adrs-in-other-templates) · In MADR they were 22% of all units found, and none is a decision.
+- 2026-12-02 · built · [#70](https://github.com/sabbz-dev/archeion/issues/70) · Consequences, Confirmation, Pros and Cons ### under the decision, plus adr.notUnits, are not units.
 
 ### `fmt.status-forms`
 
+- **Code:** `src/adr.ts`
 - **Related:** `cmd.change-cosmetic`, `fmt.front-matter`
 - **Why:** Measured on 960 ADR files in 21 public repos: 376 `## Status` sections, 182 front matters and 276 with none, against 66 bullets.
 
 History:
 
 - 2026-12-02 · decided · [ADR 0009 · Amended 2026-12-02: ADRs in other templates](../../docs/adr/0009-reading-adrs.md#amended-2026-12-02-adrs-in-other-templates) · Measured on 960 ADR files in 21 public repos: 376 `## Status` sections, 182 front matters and 276 with none, against 66 bullets.
+- 2026-12-02 · built · [#70](https://github.com/sabbz-dev/archeion/issues/70) · readAdr reads the status from front matter, a ## Status section, or a bullet or line.
 
 ### `fmt.front-matter`
 
+- **Code:** `src/adr.ts`
 - **Related:** `fmt.status-forms`, `fmt.adr-parser`
 - **Why:** About 290 files had front matter; a YAML library would be a runtime dependency.
 
 History:
 
 - 2026-12-02 · decided · [ADR 0009 · Amended 2026-12-02: ADRs in other templates](../../docs/adr/0009-reading-adrs.md#amended-2026-12-02-adrs-in-other-templates) · About 290 files had front matter; a YAML library would be a runtime dependency.
+- 2026-12-02 · built · [#70](https://github.com/sabbz-dev/archeion/issues/70) · Front matter is a block of flat key: value lines; only status is read.
 
 ### `fmt.change-markers`
 
@@ -1201,12 +1225,14 @@ History:
 
 ### `fmt.adr-scope`
 
+- **Code:** `src/adr.ts`
 - **Related:** `fmt.adr-parser`, `fmt.adr-files`
 - **Why:** RST and AsciiDoc were 6% of the files surveyed, and one repo of 21 used subfolders.
 
 History:
 
 - 2026-12-02 · decided · [ADR 0009 · Amended 2026-12-02: ADRs in other templates](../../docs/adr/0009-reading-adrs.md#amended-2026-12-02-adrs-in-other-templates) · RST and AsciiDoc were 6% of the files surveyed, and one repo of 21 used subfolders.
+- 2026-12-02 · built · [#70](https://github.com/sabbz-dev/archeion/issues/70) · The reader reads Markdown files in the ADR folder only.
 
 ### `fmt.adr-files`
 
