@@ -34,28 +34,13 @@ It comes in three parts:
 
 ## How it works
 
-Your agent does the reading and judging; the CLI does everything exact.
+- **You write decisions as ADRs,** in your usual template; Archeion reads them with its own parser, no model involved.
+- **Your agent turns each decision into rules** (`/archeion init`, `/archeion update`) and opens them as a pull request for you to review.
+- **Each decision's `Rules:` line names its rules, and each rule cites the decision back;** `archeion check` fails when the two disagree.
+- **In CI, a decision that changed needs a change to one of its rules;** cosmetic edits pass on their own.
+- **`archeion ship` dates rules by release, and `archeion build` writes the page.**
 
-```mermaid
-flowchart LR
-  adrs["Your ADRs"]
-  pr["A pull request<br/>of rule changes"]
-  registry[("The registry")]
-  tag["A release tag"]
-  page["The page"]
-
-  adrs -->|"/archeion init or update"| pr
-  pr -->|"archeion check, then your review"| registry
-  tag -->|"archeion ship"| registry
-  registry -->|"archeion build"| page
-```
-
-1. **You write decisions as ADRs,** as you do now.
-2. **Your agent turns them into rules.** `/archeion init` reads every ADR once; `/archeion update` reads the ADRs that changed since the last run. Each decision becomes one or more rules, one fact each, and each rule gets an event for what happened to it (decided, amended, built and so on) with a link to its source and a one-line why. The agent opens the changes as a pull request.
-3. **You review that pull request** like code, and merge it.
-4. **CI keeps the two in step.** `archeion check` validates the registry and, for the ADRs it tracks, fails a pull request that changes a decision in an ADR but none of the rules on that decision's `Rules:` line, so the registry can't drift from the decisions. A cosmetic edit (spacing, punctuation, case, a link target, a `Rules:` line, an acceptance line) passes on its own; another edit that changes no fact passes with `--no-rules`.
-5. **A release dates them.** `archeion ship <version>` marks the rules planned for that version as shipped, dated by the release tag.
-6. **`archeion build` writes the page,** one HTML file you can open locally or host anywhere. `archeion serve` shows it on localhost and rebuilds it as you edit. This repo's [live example](https://sabbz-dev.github.io/archeion/) is built by its CI on every merge to `main`.
+The details, with a diagram: [How Archeion works](docs/how-it-works.md).
 
 ## Getting started
 
