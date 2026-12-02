@@ -1,0 +1,25 @@
+{
+  "units": [
+    {
+      "before": "2-only-safe-calls",
+      "after": null,
+      "kind": "removed"
+    },
+    {
+      "before": "3-give-up-loudly",
+      "after": null,
+      "kind": "removed"
+    },
+    {
+      "before": null,
+      "after": "2-give-up-loudly",
+      "kind": "added"
+    },
+    {
+      "before": null,
+      "after": "3-a-budget-per-minute",
+      "kind": "added"
+    }
+  ],
+  "outside": []
+}

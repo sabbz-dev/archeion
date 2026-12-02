@@ -1,0 +1,68 @@
+{
+  "sections": [
+    {
+      "line": 6,
+      "heading": "Context",
+      "kind": "context"
+    },
+    {
+      "line": 10,
+      "heading": "Decision",
+      "kind": "decision"
+    },
+    {
+      "line": 30,
+      "heading": "Consequences",
+      "kind": "consequences"
+    },
+    {
+      "line": 34,
+      "heading": "Alternatives considered",
+      "kind": "alternatives"
+    }
+  ],
+  "units": [
+    {
+      "line": 14,
+      "kind": "decision",
+      "number": 1,
+      "heading": null,
+      "anchor": null,
+      "rules": ["bal.tick"],
+      "notes": [
+        {
+          "line": 14,
+          "date": "2026-11-16"
+        }
+      ]
+    },
+    {
+      "line": 17,
+      "kind": "decision",
+      "number": 2,
+      "heading": null,
+      "anchor": null,
+      "rules": ["bal.behind", "bal.behind-event"],
+      "notes": [
+        {
+          "line": 18,
+          "date": "2026-11-24"
+        },
+        {
+          "line": 20,
+          "date": "2026-11-20"
+        }
+      ]
+    },
+    {
+      "line": 26,
+      "kind": "decision",
+      "number": 3,
+      "heading": null,
+      "anchor": null,
+      "rules": ["bal.pinned"],
+      "notes": []
+    }
+  ],
+  "unparsed": []
+}

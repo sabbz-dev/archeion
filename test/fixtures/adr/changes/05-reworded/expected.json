@@ -1,0 +1,10 @@
+{
+  "units": [
+    {
+      "before": "2-only-safe-calls",
+      "after": "2-only-safe-calls",
+      "kind": "reworded"
+    }
+  ],
+  "outside": []
+}

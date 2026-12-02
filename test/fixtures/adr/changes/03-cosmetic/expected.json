@@ -1,0 +1,20 @@
+{
+  "units": [
+    {
+      "before": "1-retry-failed-calls",
+      "after": "1-retry-failed-calls",
+      "kind": "cosmetic"
+    },
+    {
+      "before": "2-only-safe-calls",
+      "after": "2-only-safe-calls",
+      "kind": "cosmetic"
+    }
+  ],
+  "outside": [
+    {
+      "what": "section Context",
+      "kind": "cosmetic"
+    }
+  ]
+}

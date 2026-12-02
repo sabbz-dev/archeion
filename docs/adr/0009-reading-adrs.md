@@ -1,6 +1,6 @@
 # ADR 0009: Reading ADRs
 
-- **Status:** Proposed 2026-12-02, waiting for review
+- **Status:** Accepted 2026-12-02 (#67)
 - **Date:** 2026-12-02
 
 ## Context

@@ -1,0 +1,117 @@
+{
+  "sections": [
+    {
+      "line": 7,
+      "heading": "Context",
+      "kind": "context"
+    },
+    {
+      "line": 15,
+      "heading": "Decision",
+      "kind": "decision"
+    },
+    {
+      "line": 103,
+      "heading": "Consequences",
+      "kind": "consequences"
+    },
+    {
+      "line": 110,
+      "heading": "Alternatives considered",
+      "kind": "alternatives"
+    }
+  ],
+  "units": [
+    {
+      "line": 17,
+      "kind": "decision",
+      "number": 1,
+      "heading": "1. A part of archeion check",
+      "anchor": "1-a-part-of-archeion-check",
+      "rules": ["cmd.pair"],
+      "notes": []
+    },
+    {
+      "line": 23,
+      "kind": "decision",
+      "number": 2,
+      "heading": "2. The base commit",
+      "anchor": "2-the-base-commit",
+      "rules": ["cmd.pair-base", "cmd.pair-date-fallback", "cmd.pair-base-flag"],
+      "notes": []
+    },
+    {
+      "line": 31,
+      "kind": "decision",
+      "number": 3,
+      "heading": "3. Which ADR changes count",
+      "anchor": "3-which-adr-changes-count",
+      "rules": ["cmd.pair-counted", "cmd.pair-rules-changed"],
+      "notes": []
+    },
+    {
+      "line": 39,
+      "kind": "decision",
+      "number": 4,
+      "heading": "4. No rule id disappears",
+      "anchor": "4-no-rule-id-disappears",
+      "rules": ["cmd.pair-ids-kept"],
+      "notes": []
+    },
+    {
+      "line": 45,
+      "kind": "decision",
+      "number": 5,
+      "heading": "5. Two exemptions, as flags",
+      "anchor": "5-two-exemptions-as-flags",
+      "rules": ["cmd.pair-no-rules", "cmd.pair-rules-moved"],
+      "notes": []
+    },
+    {
+      "line": 54,
+      "kind": "decision",
+      "number": 6,
+      "heading": "6. Read-only unless told to record",
+      "anchor": "6-read-only-unless-told-to-record",
+      "rules": ["cmd.pair-read-only", "cmd.pair-record"],
+      "notes": []
+    },
+    {
+      "line": 60,
+      "kind": "decision",
+      "number": 7,
+      "heading": "7. No base, no pairing",
+      "anchor": "7-no-base-no-pairing",
+      "rules": ["cmd.pair-no-state"],
+      "notes": []
+    },
+    {
+      "line": 66,
+      "kind": "amendment",
+      "number": null,
+      "heading": "Amended 2026-11-29: the history the check needs",
+      "anchor": "amended-2026-11-29-the-history-the-check-needs",
+      "rules": ["cmd.pair-full-history", "cmd.pair-no-state", "cmd.pair-record"],
+      "notes": []
+    },
+    {
+      "line": 82,
+      "kind": "clarification",
+      "number": null,
+      "heading": "Clarified 2026-11-29: the date fallback",
+      "anchor": "clarified-2026-11-29-the-date-fallback",
+      "rules": ["cmd.pair-date-fallback"],
+      "notes": []
+    },
+    {
+      "line": 90,
+      "kind": "amendment",
+      "number": null,
+      "heading": "Amended 2026-12-02: pairing per unit",
+      "anchor": "amended-2026-12-02-pairing-per-unit",
+      "rules": ["cmd.pair-per-unit", "cmd.pair-cosmetic"],
+      "notes": []
+    }
+  ],
+  "unparsed": []
+}

@@ -1,0 +1,21 @@
+{
+  "units": [],
+  "outside": [
+    {
+      "what": "status",
+      "kind": "cosmetic"
+    },
+    {
+      "what": "date",
+      "kind": "cosmetic"
+    },
+    {
+      "what": "section Context",
+      "kind": "reworded"
+    },
+    {
+      "what": "section Consequences",
+      "kind": "reworded"
+    }
+  ]
+}

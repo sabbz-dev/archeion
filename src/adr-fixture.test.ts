@@ -1,0 +1,121 @@
+/**
+ * The hand-labelled ADR fixture (ADR 0009): what `src/adr.ts` must read from
+ * each case. Until the parser exists, these tests hold the labels to the
+ * files they describe, so a label can't point at the wrong line.
+ */
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { readAnchors, unruledSections } from './registry.ts';
+
+const ROOT = join(import.meta.dirname, '..', 'test', 'fixtures', 'adr');
+
+interface UnitsCase {
+  sections: { line: number; heading: string; kind: string }[];
+  units: {
+    line: number;
+    kind: 'decision' | 'amendment' | 'clarification';
+    number: number | null;
+    heading: string | null;
+    anchor: string | null;
+    rules: string[];
+    notes: { line: number; date: string }[];
+  }[];
+  unparsed: { from: number; to: number; what: string }[];
+}
+
+interface ChangesCase {
+  units: { before: string | null; after: string | null; kind: string }[];
+  outside: { what: string; kind: string }[];
+}
+
+const SECTION_KINDS = ['context', 'decision', 'consequences', 'alternatives', 'other'];
+const CHANGE_KINDS = ['cosmetic', 'reworded', 'changed', 'added', 'removed', 'status'];
+
+const cases = (kind: string) =>
+  readdirSync(join(ROOT, kind))
+    .filter((d) => !d.startsWith('.'))
+    .sort();
+const read = (...p: string[]) => readFileSync(join(ROOT, ...p), 'utf8');
+const json = <T>(...p: string[]) => JSON.parse(read(...p)) as T;
+
+describe('ADR fixture: units', () => {
+  for (const c of cases('units')) {
+    describe(c, () => {
+      const md = read('units', c, 'adr.md');
+      const lines = md.split('\n');
+      const exp = json<UnitsCase>('units', c, 'expected.json');
+      const anchors = readAnchors(md);
+
+      it('names each section on its heading line, with a known kind', () => {
+        for (const s of exp.sections) {
+          expect(lines[s.line - 1]).toMatch(/^## /);
+          expect(SECTION_KINDS).toContain(s.kind);
+        }
+      });
+
+      it('puts each unit on a heading or a numbered item, with an anchor that exists', () => {
+        for (const u of exp.units) {
+          const line = lines[u.line - 1]!;
+          if (u.anchor === null) expect(line).toMatch(/^\d+\.\s/);
+          else {
+            expect(line).toMatch(/^#{3,6}\s/);
+            expect(anchors.has(u.anchor)).toBe(true);
+          }
+        }
+      });
+
+      it('takes every rule id from a Rules: line, and every note from a dated line', () => {
+        const ruled = lines.filter((l) => /^\s*Rules:/.test(l)).join('\n');
+        for (const u of exp.units) {
+          for (const id of u.rules) expect(ruled).toContain('`' + id + '`');
+          for (const n of u.notes) expect(lines[n.line - 1]!.toLowerCase()).toContain(n.date);
+        }
+      });
+
+      it('marks unparsed blocks inside the file', () => {
+        for (const b of exp.unparsed) {
+          expect(b.from).toBeGreaterThan(0);
+          expect(b.to).toBeGreaterThanOrEqual(b.from);
+          expect(b.to).toBeLessThanOrEqual(lines.length);
+        }
+      });
+
+      it('agrees with the Rules: line check on which units have no line', () => {
+        expect(unruledSections(md).length).toBe(
+          exp.units.filter((u) => u.rules.length === 0).length,
+        );
+      });
+
+      it.todo('is read the same way by src/adr.ts');
+    });
+  }
+});
+
+describe('ADR fixture: changes', () => {
+  for (const c of cases('changes')) {
+    describe(c, () => {
+      const before = readAnchors(read('changes', c, 'before.md'));
+      const after = readAnchors(read('changes', c, 'after.md'));
+      const exp = json<ChangesCase>('changes', c, 'expected.json');
+
+      it('has a before and an after that differ', () => {
+        expect(existsSync(join(ROOT, 'changes', c, 'before.md'))).toBe(true);
+        expect(read('changes', c, 'before.md')).not.toBe(read('changes', c, 'after.md'));
+      });
+
+      it('names units by anchors that exist on their side, with a known kind', () => {
+        for (const u of exp.units) {
+          if (u.before !== null) expect(before.has(u.before)).toBe(true);
+          if (u.after !== null) expect(after.has(u.after)).toBe(true);
+          expect(CHANGE_KINDS).toContain(u.kind);
+          expect(u.kind === 'added').toBe(u.before === null);
+          expect(u.kind === 'removed').toBe(u.after === null);
+        }
+        for (const o of exp.outside) expect(CHANGE_KINDS).toContain(o.kind);
+      });
+
+      it.todo('gets the same change kinds from src/adr.ts');
+    });
+  }
+});

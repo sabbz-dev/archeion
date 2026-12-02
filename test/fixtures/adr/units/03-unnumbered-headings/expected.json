@@ -1,0 +1,54 @@
+{
+  "sections": [
+    {
+      "line": 6,
+      "heading": "Context",
+      "kind": "context"
+    },
+    {
+      "line": 10,
+      "heading": "Decision",
+      "kind": "decision"
+    },
+    {
+      "line": 30,
+      "heading": "Consequences",
+      "kind": "consequences"
+    },
+    {
+      "line": 34,
+      "heading": "Options",
+      "kind": "alternatives"
+    }
+  ],
+  "units": [
+    {
+      "line": 12,
+      "kind": "decision",
+      "number": null,
+      "heading": "The cache",
+      "anchor": "the-cache",
+      "rules": ["cache.ttl"],
+      "notes": []
+    },
+    {
+      "line": 18,
+      "kind": "decision",
+      "number": null,
+      "heading": "What is never cached",
+      "anchor": "what-is-never-cached",
+      "rules": ["cache.no-cookies"],
+      "notes": []
+    },
+    {
+      "line": 24,
+      "kind": "amendment",
+      "number": null,
+      "heading": "Amended 2026-10-20: errors",
+      "anchor": "amended-2026-10-20-errors",
+      "rules": ["cache.no-errors"],
+      "notes": []
+    }
+  ],
+  "unparsed": []
+}
