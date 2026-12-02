@@ -300,6 +300,9 @@ export function adrFileNumber(path: string, patterns: readonly string[] = []): s
 /** ADR numbers compare as numbers: `20`, `020` and `0020` are the same ADR. */
 export const sameAdr = (a: string, b: string): boolean => Number(a) === Number(b);
 
+/** One spelling for an ADR number, four digits or more, where refs that write it differently must meet. */
+export const adrKey = (n: string): string => String(Number(n)).padStart(4, '0');
+
 /** The ADR a ref's number names, however many zeros either writes. */
 export function adrNumbered<T extends { number: string }>(
   adrs: ReadonlyMap<string, T>,

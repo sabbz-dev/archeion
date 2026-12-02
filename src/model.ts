@@ -1,6 +1,7 @@
 // What the rules page derives from the registry when it's built (ADR 0026,
 // amended 2026-11-28): symbols, links between rules, and each keyword's rules.
 // The views read the result; nothing here is written back to the registry.
+import { adrKey } from './adr.ts';
 import { type EventType, parseRef, type Keyword, type Rule, type Status } from './registry.ts';
 
 export type LinkKind = 'related' | 'section' | 'symbol' | 'code';
@@ -193,12 +194,12 @@ export function symbolsOf(rule: Rule, ignore: ReadonlySet<string> = new Set()): 
   return [...out];
 }
 
-/** The ADR sections a rule's events cite, as `adr/NNNN#anchor`. */
+/** The ADR sections a rule's events cite, as `adr/NNNN#anchor`, however the refs write the number. */
 export function sectionsOf(rule: Rule): string[] {
   const out = new Set<string>();
   for (const e of rule.events) {
     const ref = parseRef(e.ref);
-    if (ref?.kind === 'adr' && ref.anchor) out.add(`adr/${ref.number}#${ref.anchor}`);
+    if (ref?.kind === 'adr' && ref.anchor) out.add(`adr/${adrKey(ref.number)}#${ref.anchor}`);
   }
   return [...out];
 }
@@ -284,7 +285,7 @@ export function keywordRules(
 export function sourceOf(rule: Rule): { adr: string; type: string } | null {
   for (const e of rule.events) {
     const ref = parseRef(e.ref);
-    if (ref?.kind === 'adr') return { adr: ref.number, type: e.type };
+    if (ref?.kind === 'adr') return { adr: adrKey(ref.number), type: e.type };
   }
   return null;
 }
@@ -313,7 +314,7 @@ export function sourceFlows(rules: readonly RuleIn[]): Flow[] {
   const out = [...by.values()];
   out.sort(
     (a, b) =>
-      a.adr.localeCompare(b.adr) ||
+      (a.adr === '' ? -1 : Number(a.adr)) - (b.adr === '' ? -1 : Number(b.adr)) ||
       b.rules.length - a.rules.length ||
       a.concept.localeCompare(b.concept),
   );

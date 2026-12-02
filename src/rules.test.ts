@@ -883,9 +883,22 @@ describe('the derived model', () => {
         { type: 'decided', date: '2026-11-03', ref: 'adr/0007#one', why: 'x' },
         { type: 'built', date: '2026-11-04', ref: '#12', why: 'x' },
         { type: 'amended', date: '2026-11-05', ref: 'adr/0007#one', why: 'x', prev: 'y' },
+        { type: 'clarified', date: '2026-11-06', ref: 'adr/7#one', why: 'x', prev: 'y' },
       ],
     });
     expect(sectionsOf(r)).toEqual(['adr/0007#one']);
+  });
+
+  it('meets refs to one ADR however they write its number, in number order', () => {
+    const flows = sourceFlows([
+      cite('sup.a', 'adr/10#x'),
+      cite('sup.b', 'adr/7#x'),
+      cite('sup.c', 'adr/0007#y'),
+    ]);
+    expect(flows.map((f) => [f.adr, f.rules])).toEqual([
+      ['0007', ['sup.b', 'sup.c']],
+      ['0010', ['sup.a']],
+    ]);
   });
 
   it('links written pairs once with weight 1, through aliases', () => {
@@ -988,6 +1001,14 @@ describe('the derived model', () => {
     expect(near['iso.g']).toBeUndefined();
   });
 });
+
+/** A rule whose one event, decided, cites `ref`. */
+function cite(id: string, ref: string) {
+  return {
+    concept: 'sup',
+    rule: rule(id, { events: [{ type: 'decided', date: '2026-11-03', ref, why: 'x' }] }),
+  };
+}
 
 const at = (concept: string, r: Rule) => ({ concept, rule: r });
 

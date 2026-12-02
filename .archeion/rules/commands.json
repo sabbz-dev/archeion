@@ -1625,7 +1625,14 @@
         "date": "2026-12-02",
         "ref": "adr/0009#amended-2026-12-02-adrs-in-other-templates",
         "why": "One reader with defaults from the survey, which a repo can extend, instead of a profile per template."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-02",
+        "ref": "#72",
+        "why": "archeion.json reads adr.files, decision, alternatives and notUnits; any other key fails."
       }
-    ]
+    ],
+    "code": ["src/config.ts"]
   }
 ]

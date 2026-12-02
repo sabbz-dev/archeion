@@ -750,12 +750,14 @@ History:
 
 ### `cmd.config-adr`
 
+- **Code:** `src/config.ts`
 - **Related:** `cmd.config`, `fmt.decision-section`
 - **Why:** One reader with defaults from the survey, which a repo can extend, instead of a profile per template.
 
 History:
 
 - 2026-12-02 · decided · [ADR 0009 · Amended 2026-12-02: ADRs in other templates](../../docs/adr/0009-reading-adrs.md#amended-2026-12-02-adrs-in-other-templates) · One reader with defaults from the survey, which a repo can extend, instead of a profile per template.
+- 2026-12-02 · built · [#72](https://github.com/sabbz-dev/archeion/issues/72) · archeion.json reads adr.files, decision, alternatives and notUnits; any other key fails.
 
 ## Format
 
@@ -1236,21 +1238,25 @@ History:
 
 ### `fmt.adr-files`
 
+- **Code:** `src/adr.ts`, `src/registry.ts`
 - **Related:** `fmt.adr-ref-numbers`, `cmd.config-adr`
 - **Why:** Public repos name ADRs `adr-020-…`, `ADR-7-…`, `022-…` and `0004-…/README.md`.
 
 History:
 
 - 2026-12-02 · decided · [ADR 0003 · Amended 2026-12-02: ADR numbers and file names](../../docs/adr/0003-the-registry-format.md#amended-2026-12-02-adr-numbers-and-file-names) · Public repos name ADRs `adr-020-…`, `ADR-7-…`, `022-…` and `0004-…/README.md`.
+- 2026-12-02 · built · [#72](https://github.com/sabbz-dev/archeion/issues/72) · readAdrs takes the three built-in names and adr.files patterns; two files with one number are an error.
 
 ### `fmt.adr-ref-numbers`
 
+- **Code:** `src/adr.ts`, `src/registry.ts`, `src/model.ts`
 - **Related:** `fmt.refs`, `fmt.adr-files`
 - **Why:** Three-digit and unpadded numbers are common outside this repo; `adr/NNNN` refs keep working.
 
 History:
 
 - 2026-12-02 · decided · [ADR 0003 · Amended 2026-12-02: ADR numbers and file names](../../docs/adr/0003-the-registry-format.md#amended-2026-12-02-adr-numbers-and-file-names) · Three-digit and unpadded numbers are common outside this repo; `adr/NNNN` refs keep working.
+- 2026-12-02 · built · [#72](https://github.com/sabbz-dev/archeion/issues/72) · Refs take any digits and find their ADR numerically, in check, links, labels, pairing and the Sources tab.
 
 ## Views
 
