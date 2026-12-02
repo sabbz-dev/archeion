@@ -35,16 +35,65 @@ const CHANGE_KINDS = ['cosmetic', 'reworded', 'changed', 'added', 'removed', 'st
 const cases = (kind: string) =>
   readdirSync(join(ROOT, kind))
     .filter((d) => !d.startsWith('.'))
-    .sort();
+    .toSorted();
 const read = (...p: string[]) => readFileSync(join(ROOT, ...p), 'utf8');
-const json = <T>(...p: string[]) => JSON.parse(read(...p)) as T;
+const json = (...p: string[]): unknown => JSON.parse(read(...p));
+
+const isObj = (x: unknown): x is Record<string, unknown> =>
+  typeof x === 'object' && x !== null && !Array.isArray(x);
+const isArr = (x: unknown, each: (y: unknown) => boolean): boolean =>
+  Array.isArray(x) && x.every(each);
+const isNum = (x: unknown) => typeof x === 'number';
+const isStr = (x: unknown) => typeof x === 'string';
+const orNull = (f: (x: unknown) => boolean) => (x: unknown) => x === null || f(x);
+
+function isUnitsCase(x: unknown): x is UnitsCase {
+  return (
+    isObj(x) &&
+    isArr(
+      x['sections'],
+      (s) => isObj(s) && isNum(s['line']) && isStr(s['heading']) && isStr(s['kind']),
+    ) &&
+    isArr(
+      x['units'],
+      (u) =>
+        isObj(u) &&
+        isNum(u['line']) &&
+        isStr(u['kind']) &&
+        orNull(isNum)(u['number']) &&
+        orNull(isStr)(u['heading']) &&
+        orNull(isStr)(u['anchor']) &&
+        isArr(u['rules'], isStr) &&
+        isArr(u['notes'], (n) => isObj(n) && isNum(n['line']) && isStr(n['date'])),
+    ) &&
+    isArr(x['unparsed'], (b) => isObj(b) && isNum(b['from']) && isNum(b['to']) && isStr(b['what']))
+  );
+}
+
+function isChangesCase(x: unknown): x is ChangesCase {
+  return (
+    isObj(x) &&
+    isArr(
+      x['units'],
+      (u) =>
+        isObj(u) && orNull(isStr)(u['before']) && orNull(isStr)(u['after']) && isStr(u['kind']),
+    ) &&
+    isArr(x['outside'], (o) => isObj(o) && isStr(o['what']) && isStr(o['kind']))
+  );
+}
+
+function load<T>(guard: (x: unknown) => x is T, ...p: string[]): T {
+  const x = json(...p);
+  if (!guard(x)) throw new Error(`${p.join('/')} doesn't have the expected shape`);
+  return x;
+}
 
 describe('ADR fixture: units', () => {
   for (const c of cases('units')) {
     describe(c, () => {
       const md = read('units', c, 'adr.md');
       const lines = md.split('\n');
-      const exp = json<UnitsCase>('units', c, 'expected.json');
+      const exp = load(isUnitsCase, 'units', c, 'expected.json');
       const anchors = readAnchors(md);
 
       it('names each section on its heading line, with a known kind', () => {
@@ -97,7 +146,7 @@ describe('ADR fixture: changes', () => {
     describe(c, () => {
       const before = readAnchors(read('changes', c, 'before.md'));
       const after = readAnchors(read('changes', c, 'after.md'));
-      const exp = json<ChangesCase>('changes', c, 'expected.json');
+      const exp = load(isChangesCase, 'changes', c, 'expected.json');
 
       it('has a before and an after that differ', () => {
         expect(existsSync(join(ROOT, 'changes', c, 'before.md'))).toBe(true);
