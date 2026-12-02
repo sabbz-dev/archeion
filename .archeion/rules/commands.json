@@ -1416,7 +1416,7 @@
   },
   {
     "id": "cmd.check-rules-link",
-    "statement": "For each heading unit in a counted ADR, `archeion check` fails when an id on the unit's `Rules:` line belongs to a rule with no event citing the unit's anchor, or when an event cites the anchor and its rule isn't on the line. Units that are numbered list items, and anchors that aren't units, are not checked.",
+    "statement": "For each heading unit in a counted ADR, `archeion check` fails when an id on the unit's `Rules:` line belongs to a rule with no event citing the unit's anchor, unless the line is marked `(bears on)`, or when an event cites the anchor and its rule isn't on the line. Units that are numbered list items, and anchors that aren't units, are not checked.",
     "status": "decided",
     "target": "0.2.0",
     "related": ["cmd.check", "fmt.rules-lines-sections"],
@@ -1426,6 +1426,13 @@
         "date": "2026-12-02",
         "ref": "adr/0009#4-refs-and-rules-lines-agree",
         "why": "The `Rules:` lines and the refs are two indexes of the same link, and they drifted: about 15 mismatches here and 27 in isoloop."
+      },
+      {
+        "type": "clarified",
+        "date": "2026-12-02",
+        "ref": "adr/0009#clarified-2026-12-02-what-the-fixture-settled",
+        "why": "A unit with no fact of its own names a rule it bears on, which no event of that rule cites.",
+        "prev": "For each heading unit in a counted ADR, `archeion check` fails when an id on the unit's `Rules:` line belongs to a rule with no event citing the unit's anchor, or when an event cites the anchor and its rule isn't on the line. Units that are numbered list items, and anchors that aren't units, are not checked."
       }
     ]
   },
@@ -1446,7 +1453,7 @@
   },
   {
     "id": "cmd.change-cosmetic",
-    "statement": "An ADR change is cosmetic when a unit's backticked spans and numbers are identical byte for byte and only whitespace, punctuation, case or link targets changed outside them, or when only a Status line moving between Proposed and Accepted, a Date line or a `Rules:` line changed.",
+    "statement": "An ADR change is cosmetic when a unit's backticked spans and numbers are identical byte for byte and only whitespace, punctuation, case or link targets changed outside them, or when only a `Rules:` line, a Date line, an amendment's acceptance line or the Status line changed, unless the Status line gains superseded, rejected or deprecated.",
     "status": "decided",
     "target": "0.2.0",
     "related": ["cmd.change-kinds", "cmd.pair-cosmetic"],
@@ -1456,12 +1463,19 @@
         "date": "2026-12-02",
         "ref": "adr/0009#5-what-an-adr-change-did",
         "why": "Accepting an ADR, fixing a link or adding `Rules:` lines changes no fact."
+      },
+      {
+        "type": "clarified",
+        "date": "2026-12-02",
+        "ref": "adr/0009#clarified-2026-12-02-what-the-fixture-settled",
+        "why": "Real ADRs keep a log in the Status line and accept each amendment with its own line; neither changes a fact.",
+        "prev": "An ADR change is cosmetic when a unit's backticked spans and numbers are identical byte for byte and only whitespace, punctuation, case or link targets changed outside them, or when only a Status line moving between Proposed and Accepted, a Date line or a `Rules:` line changed."
       }
     ]
   },
   {
     "id": "cmd.triage",
-    "statement": "`archeion triage [--since <rev>] [--json]` lists, for each counted ADR, its units and inline notes with the ids on their `Rules:` lines and the rules whose events cite them, the mismatches between the two, and the items under an alternatives section; with `--since`, each changed unit and its kind, and the changes outside units.",
+    "statement": "`archeion triage [--base <rev>] [--json]` lists, for each counted ADR, its units and inline notes with the ids on their `Rules:` lines and the rules whose events cite them, the mismatches between the two, and the items under an alternatives section, then each unit changed since the base and its kind, and the changes outside units.",
     "status": "decided",
     "target": "0.2.0",
     "related": ["cmd.skill-triage", "cmd.adr-reading"],
@@ -1471,12 +1485,19 @@
         "date": "2026-12-02",
         "ref": "adr/0009#6-archeion-triage",
         "why": "It gives the skill a fixed worklist, so the model decides what each unit means but not what to look at."
+      },
+      {
+        "type": "clarified",
+        "date": "2026-12-02",
+        "ref": "adr/0009#clarified-2026-12-02-what-the-fixture-settled",
+        "why": "`check` already names the same idea `--base`.",
+        "prev": "`archeion triage [--since <rev>] [--json]` lists, for each counted ADR, its units and inline notes with the ids on their `Rules:` lines and the rules whose events cite them, the mismatches between the two, and the items under an alternatives section; with `--since`, each changed unit and its kind, and the changes outside units."
       }
     ]
   },
   {
     "id": "cmd.triage-base",
-    "statement": "Without `--since`, `archeion triage` uses the base pairing uses: the commit in `state.json`, or its date when the commit is gone.",
+    "statement": "Without `--base`, `archeion triage` uses the base pairing uses: the commit in `state.json`, or its date when the commit is gone. `--base <rev>` uses the merge base of `<rev>` and `HEAD`, as `check --base` does.",
     "status": "decided",
     "target": "0.2.0",
     "related": ["cmd.triage", "cmd.pair-base"],
@@ -1486,6 +1507,13 @@
         "date": "2026-12-02",
         "ref": "adr/0009#6-archeion-triage",
         "why": "`triage`, `check` and `/archeion update` look at the same set of changes."
+      },
+      {
+        "type": "clarified",
+        "date": "2026-12-02",
+        "ref": "adr/0009#clarified-2026-12-02-what-the-fixture-settled",
+        "why": "`check` already names the same idea `--base`.",
+        "prev": "Without `--since`, `archeion triage` uses the base pairing uses: the commit in `state.json`, or its date when the commit is gone."
       }
     ]
   },

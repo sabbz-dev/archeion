@@ -788,7 +788,7 @@
   },
   {
     "id": "fmt.inline-notes",
-    "statement": "Inside a decision, a note that opens with `(amended` or `(clarified` and a date, in any case and with or without emphasis, is a sub-unit of that decision, and so is a paragraph that opens with `Amended` or `Clarified` and a date. Each shares the decision's `Rules:` line.",
+    "statement": "Inside a decision, a note that opens with `(amended` or `(clarified` and a date, in any case and with or without emphasis, is a sub-unit of that decision, and so is a paragraph that opens with `Amended` or `Clarified` and a date. A numbered `###` heading that ends in such a note stays a decision, with the note as its sub-unit. Each shares the decision's `Rules:` line.",
     "status": "decided",
     "target": "0.2.0",
     "related": ["fmt.rules-lines-sections"],
@@ -798,6 +798,43 @@
         "date": "2026-12-02",
         "ref": "adr/0009#3-units-inline-notes-and-section-kinds",
         "why": "isoloop marks about 78 amendments inline; `update` has to see them."
+      },
+      {
+        "type": "clarified",
+        "date": "2026-12-02",
+        "ref": "adr/0009#clarified-2026-12-02-what-the-fixture-settled",
+        "why": "isoloop has 10 numbered headings like `### 10. … (amended DATE)`; reading them as amendments lost their decision.",
+        "prev": "Inside a decision, a note that opens with `(amended` or `(clarified` and a date, in any case and with or without emphasis, is a sub-unit of that decision, and so is a paragraph that opens with `Amended` or `Clarified` and a date. Each shares the decision's `Rules:` line."
+      }
+    ]
+  },
+  {
+    "id": "fmt.nested-rules-lines",
+    "statement": "A `Rules:` line inside a unit nested in another, such as a `####` amendment inside a `###` decision, belongs to the nested unit only.",
+    "status": "decided",
+    "target": "0.2.0",
+    "related": ["fmt.rules-lines-sections", "cmd.check-rules-link"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-02",
+        "ref": "adr/0009#clarified-2026-12-02-what-the-fixture-settled",
+        "why": "Counting it for the outer unit too would make the two-way check report mismatches that aren't real."
+      }
+    ]
+  },
+  {
+    "id": "fmt.bears-on",
+    "statement": "A unit with no fact of its own marks its line ``Rules: (bears on) `id` ``, naming the rule it bears on most directly.",
+    "status": "decided",
+    "target": "0.2.0",
+    "related": ["cmd.check-rules-link", "cmd.skill-triage"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-02",
+        "ref": "adr/0009#clarified-2026-12-02-what-the-fixture-settled",
+        "why": "No event of that rule cites the unit, so the line has to say it is a pointer."
       }
     ]
   },
