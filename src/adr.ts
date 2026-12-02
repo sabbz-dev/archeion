@@ -261,12 +261,52 @@ function continues(next: string, base: number): boolean {
 
 /** Extra names from the `adr` key in archeion.json, each added to the defaults. */
 export interface AdrNames {
+  /** File patterns, relative to the ADR folder: `<n>` is the number, `*` any name without a slash. */
+  files: string[];
   decision: string[];
   alternatives: string[];
   notUnits: string[];
 }
 
-export const NO_NAMES: AdrNames = { decision: [], alternatives: [], notUnits: [] };
+export const NO_NAMES: AdrNames = { files: [], decision: [], alternatives: [], notUnits: [] };
+
+// --- ADR files and numbers (ADR 0003, amended 2026-12-02) -----------------------
+
+const BUILT_IN_FILES = [/^(\d+)-[^/]+\.md$/, /^adr-(\d+)-[^/]+\.md$/i, /^(\d+)-[^/]+\/README\.md$/];
+
+/** A pattern from `adr.files` as a regular expression with the number as its one group. */
+function filePattern(p: string): RegExp {
+  const parts = p.split('<n>').map((s) =>
+    s
+      .split('*')
+      .map((x) => x.replaceAll(/[.+?^${}()|[\]\\]/g, String.raw`\$&`))
+      .join('[^/]*'),
+  );
+  return new RegExp(`^${parts.join(String.raw`(\d+)`)}$`);
+}
+
+/**
+ * The number of an ADR file, from its path relative to the ADR folder, or
+ * `undefined` when the path isn't an ADR. The number keeps its zeros.
+ */
+export function adrFileNumber(path: string, patterns: readonly string[] = []): string | undefined {
+  for (const re of [...BUILT_IN_FILES, ...patterns.map(filePattern)]) {
+    const m = re.exec(path);
+    if (m?.[1] !== undefined) return m[1];
+  }
+  return undefined;
+}
+
+/** ADR numbers compare as numbers: `20`, `020` and `0020` are the same ADR. */
+export const sameAdr = (a: string, b: string): boolean => Number(a) === Number(b);
+
+/** The ADR a ref's number names, however many zeros either writes. */
+export function adrNumbered<T extends { number: string }>(
+  adrs: ReadonlyMap<string, T>,
+  n: string,
+): T | undefined {
+  return adrs.get(n) ?? [...adrs.values()].find((a) => sameAdr(a.number, n));
+}
 
 export type SectionKind = 'context' | 'decision' | 'consequences' | 'alternatives' | 'other';
 

@@ -18,12 +18,14 @@ function decide(opts: {
   noRules?: boolean;
   rulesMoved?: boolean;
   rulesLinesFrom?: string;
+  adrFiles?: string[];
 }) {
   const files = opts.files;
   const ruleFiles = Object.keys(files).filter((p) => isRuleFile(p, RULES));
   return pairProblems({
     changed: opts.changed,
     adrDir: 'docs/adr',
+    adrFiles: opts.adrFiles ?? [],
     rulesDir: RULES,
     rulesLinesFrom: opts.rulesLinesFrom ?? '0026',
     baseRuleFiles: ruleFiles.filter((p) => files[p]!.base !== undefined),
@@ -80,6 +82,28 @@ describe('pairing ADR changes with rule changes', () => {
     });
     expect(p).toHaveLength(1);
     expect(p[0]!.message).toContain(".archeion/rules/ didn't");
+  });
+
+  it('reads every ADR file name, comparing numbers as numbers', () => {
+    const head = { head: '## Decision\n\nText.\n' };
+    const names = [
+      'docs/adr/31-new.md',
+      'docs/adr/adr-031-new.md',
+      'docs/adr/ADR-31-new.md',
+      'docs/adr/0031-new/README.md',
+      'docs/adr/RFC031.md',
+    ];
+    for (const name of names) {
+      const p = decide({ changed: [name], files: { [name]: head }, adrFiles: ['RFC<n>.md'] });
+      expect(p.map((x) => x.file)).toEqual([name]);
+    }
+    const below = decide({ changed: ['docs/adr/9-old.md'], files: { 'docs/adr/9-old.md': head } });
+    expect(below).toEqual([]);
+    const notAdr = decide({
+      changed: ['docs/adr/RFC031.md'],
+      files: { 'docs/adr/RFC031.md': head },
+    });
+    expect(notAdr).toEqual([]);
   });
 
   it('counts a new ADR with Rules: lines, and a deleted one that had them', () => {

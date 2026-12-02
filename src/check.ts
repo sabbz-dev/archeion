@@ -7,6 +7,7 @@
 // have some; an ADR ref from a rule is always checked.
 import { existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { adrNumbered } from './adr.ts';
 import { renderReadme, workspaceTheme } from './build.ts';
 import { cfg, readText, type Workspace } from './config.ts';
 import { THEME_FILE } from './theme.ts';
@@ -266,7 +267,7 @@ export function checkRules(input: CheckInput): Problem[] {
           `${where}: a ${type} event's ref must be ${REF_KINDS[type].join(' or ')}, not ${ref.kind}`,
         );
       if (ref.kind === 'adr') {
-        const adr = adrs.get(ref.number);
+        const adr = adrNumbered(adrs, ref.number);
         if (!adr) at(file, `${where}: ref "${e['ref']}": no ADR ${ref.number} in ${adrDir()}`);
         else if (!adr.anchors.has(ref.anchor))
           at(file, `${where}: ref "${e['ref']}": no heading #${ref.anchor} in ${adr.file}`);
@@ -329,7 +330,7 @@ export function checkRules(input: CheckInput): Problem[] {
 
   // ADRs from 0026 on: every decision and amendment has a `Rules:` line.
   for (const adr of adrs.values())
-    if (adr.number >= rulesLinesFrom())
+    if (Number(adr.number) >= Number(rulesLinesFrom()))
       for (const u of adr.unruled) at(`${adrDir()}/${adr.file}`, `${u} has no Rules: line`);
 
   // ADRs with `Rules:` lines.
@@ -351,16 +352,16 @@ export function checkRules(input: CheckInput): Problem[] {
     for (const e of r['events']) {
       const ref = isObj(e) && isStr(e['ref']) ? parseRef(e['ref']) : undefined;
       if (ref?.kind !== 'adr') continue;
-      const key = `${ref.number}#${ref.anchor}`;
+      const key = `${Number(ref.number)}#${ref.anchor}`;
       citing.set(key, (citing.get(key) ?? new Set()).add(r['id']));
     }
   }
   for (const adr of adrs.values()) {
-    if (adr.number < rulesLinesFrom() && adr.rulesIds.length === 0) continue;
+    if (Number(adr.number) < Number(rulesLinesFrom()) && adr.rulesIds.length === 0) continue;
     const file = `${adrDir()}/${adr.file}`;
     for (const u of adr.units) {
       if (u.anchor === null) continue;
-      const cites = citing.get(`${adr.number}#${u.anchor}`) ?? new Set<string>();
+      const cites = citing.get(`${Number(adr.number)}#${u.anchor}`) ?? new Set<string>();
       const named = new Set(u.rules.map((id) => idOf.get(id) ?? id));
       for (const id of u.rules) {
         const rule = idOf.get(id);

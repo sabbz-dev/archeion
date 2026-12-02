@@ -66,7 +66,7 @@ export const DEFAULTS: Config = {
   symbolsIgnore: [],
   theme: 'archeion',
   mark: true,
-  adr: { decision: [], alternatives: [], notUnits: [] },
+  adr: { files: [], decision: [], alternatives: [], notUnits: [] },
 };
 
 /** The page's and the rules README's name: "<project> Archeion", or "Archeion" when no project is set. */
@@ -147,9 +147,9 @@ export function parseConfig(raw: unknown): Config {
 /** The `adr` key: lists of section names, each added to the reader's defaults. */
 function parseAdrNames(v: unknown): AdrNames {
   if (!isRec(v)) throw new Error(`${CONFIG_FILE}: "adr" must be an object`);
-  const out: AdrNames = { decision: [], alternatives: [], notUnits: [] };
+  const out: AdrNames = { files: [], decision: [], alternatives: [], notUnits: [] };
   for (const [k, list] of Object.entries(v)) {
-    if (k !== 'decision' && k !== 'alternatives' && k !== 'notUnits')
+    if (k !== 'files' && k !== 'decision' && k !== 'alternatives' && k !== 'notUnits')
       throw new Error(`${CONFIG_FILE}: unknown field "adr.${k}"`);
     if (!Array.isArray(list) || !list.every((x) => typeof x === 'string'))
       throw new Error(`${CONFIG_FILE}: "adr.${k}" must be an array of strings`);
