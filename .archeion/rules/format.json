@@ -770,5 +770,50 @@
         "why": "First released in 0.1.0."
       }
     ]
+  },
+  {
+    "id": "fmt.adr-parser",
+    "statement": "ADRs and source documents are read by Archeion's own block parser, in TypeScript, for a subset of Markdown: ATX headings, fenced and indented code, list items nested by indentation, paragraphs, tables and blockquotes. Heading anchors, `Rules:` lines and decision units all come from that one reading.",
+    "status": "decided",
+    "target": "0.2.0",
+    "related": ["fmt.rules-lines-sections", "cmd.triage-unparsed"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-02",
+        "ref": "adr/0009#2-archeions-own-block-parser",
+        "why": "Line-by-line regexes see no blocks; a library would be the first runtime dependency, and oxc has no Markdown parser."
+      }
+    ]
+  },
+  {
+    "id": "fmt.inline-notes",
+    "statement": "Inside a decision, a note that opens with `(amended` or `(clarified` and a date, in any case and with or without emphasis, is a sub-unit of that decision, and so is a paragraph that opens with `Amended` or `Clarified` and a date. Each shares the decision's `Rules:` line.",
+    "status": "decided",
+    "target": "0.2.0",
+    "related": ["fmt.rules-lines-sections"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-02",
+        "ref": "adr/0009#3-units-inline-notes-and-section-kinds",
+        "why": "isoloop marks about 78 amendments inline; `update` has to see them."
+      }
+    ]
+  },
+  {
+    "id": "fmt.section-kinds",
+    "statement": "Each `##` section of an ADR has a kind from its heading: `context`, `decision`, `consequences`, `alternatives` (a heading that starts with \"Alternatives\", \"Options\" or \"Not taken\") or `other`.",
+    "status": "decided",
+    "target": "0.2.0",
+    "related": ["cmd.triage"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-02",
+        "ref": "adr/0009#3-units-inline-notes-and-section-kinds",
+        "why": "51 of isoloop's 64 rejected events cite its Alternatives considered sections."
+      }
+    ]
   }
 ]

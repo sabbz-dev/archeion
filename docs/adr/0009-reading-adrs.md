@@ -1,0 +1,120 @@
+# ADR 0009: Reading ADRs
+
+- **Status:** Proposed 2026-12-02, waiting for review
+- **Date:** 2026-12-02
+
+## Context
+
+Turning ADRs into rules is the skill's job, and today all of it is the model's judgement: which parts of an ADR are decisions, what a change to an ADR did, which rules it touches. The CLI checks the registry's shape, that refs open and that `Rules:` lines name rules that exist, but it can't say whether the registry matches what the ADRs say. Two runs of `/archeion init` on the same ADRs can give different rules, and the only guard is the reviewer.
+
+The CLI reads ADRs with about 150 lines of regular expressions in `src/registry.ts`, a line at a time: headings and their anchors, code fences, `Rules:` lines and decision units. It sees no blocks (list items, paragraphs, tables), ties no indented line to the item above it, and never compares two versions of an ADR. Pairing ([ADR 0007](0007-pairing-adr-changes-with-rule-changes.md)) only knows that a file changed.
+
+The design was grilled on 2026-12-02 (questions 1 to 27), with two measurements:
+
+- **How ADRs are written,** across isoloop's 25 ADRs (483 rules) and Archeion's 8 (187 rules):
+  - Of 50 sampled rules, 30 combine 2 or 3 sentences of one list item or paragraph, usually without the sentence that gives the why. 9 match one sentence, 7 one list item, 2 a table row, and none a single clause.
+  - ADRs are mostly edited in place: 98 of the 112 commits to isoloop's ADRs and 22 of the 25 to Archeion's change an existing file. Some edits only move a Status line from Proposed to Accepted; one changed a value without a note.
+  - isoloop marks about 78 amendments inline, as `(amended DATE…)` inside a list item, against 22 amendment headings. Archeion uses 47 headings and 3 inline notes.
+  - 51 of isoloop's 64 `rejected` events cite `#alternatives-considered`.
+- **What exact checks would find** in the two registries today:
+  - Values don't tell a clarification from an amendment. 20 of Archeion's 29 `clarified` events and 10 of isoloop's 11 change a backticked value or a number, since a clarification often adds detail, while 31 of Archeion's 70 `amended` events keep every value.
+  - No `prev` equals the statement after its event.
+  - The link between refs and `Rules:` lines has about 15 mismatches across Archeion's 107 heading units and 27 across isoloop's 124, counted by a script that follows ADR 0003's units, not by the check itself.
+
+## Decision
+
+### 1. Deterministic, and a gate only where exact
+
+Archeion reads ADRs with heuristics in its own code: no model, no network and no natural-language library, so the same files always give the same reading. A reading decides the outcome of `archeion check` only when it can be stated exactly: the link between refs and `Rules:` lines fails it (decision 4), and cosmetic and status changes decide what pairing asks for (decision 5, and [ADR 0007](0007-pairing-adr-changes-with-rule-changes.md), amended 2026-12-02). Every other reading, such as whether a change reworded a unit or changed it, only guides the skill, through `archeion triage` (decision 6).
+
+Rules: `cmd.adr-reading`
+
+### 2. Archeion's own block parser
+
+ADRs are read by a block parser in `src/adr.ts`, written in TypeScript like the rest of the CLI, for the subset of Markdown ADRs use: ATX headings, fenced and indented code, list items nested by indentation with their continuation lines, paragraphs, tables and blockquotes. The package keeps no runtime dependency, and the parser has no native or WebAssembly part.
+
+Heading anchors, `Rules:` lines and decision units all come from that one reading. `slug`, `headingText`, `readAnchors`, `readRulesLines` and `unruledSections` move into `src/adr.ts` on top of it, and their tests pass unchanged. Source documents are read by the same parser.
+
+Rules: `fmt.adr-parser`
+
+### 3. Units, inline notes and section kinds
+
+Decision units stay as [ADR 0003](0003-the-registry-format.md) decision 10 defines them. Two readings are added:
+
+- **Inline notes:** inside a decision, a note that opens with `(amended` or `(clarified` and a date, in any case and with or without emphasis, is a sub-unit of that decision, and so is a paragraph that opens with `Amended` or `Clarified` and a date. It shares the decision's `Rules:` line, as the skill already says.
+- **Section kinds:** each `##` section has a kind from its heading: `context`, `decision`, `consequences`, `alternatives` (a heading that starts with "Alternatives", "Options" or "Not taken") or `other`.
+
+Rules: `fmt.inline-notes`, `fmt.section-kinds`
+
+### 4. Refs and `Rules:` lines agree
+
+For each heading unit in a counted ADR (as ADR 0003 decision 10 defines them: the numbered `###` headings, or each `###` when none is numbered, and every heading that says amended or clarified), `archeion check` fails in either direction:
+
+- an id on the unit's `Rules:` line belongs to a rule with no event citing the unit's anchor;
+- an event cites the unit's anchor, and its rule's id isn't on the unit's `Rules:` line.
+
+A unit that is a numbered list item has no anchor, so it isn't checked, and neither is a ref to an anchor that isn't a unit, such as `#decision` or `#alternatives-considered`. A mismatch is put right by an event on the rule that cites the unit, or by taking the id off the line. The check fails from the release it ships in, with no warning period: Archeion's mismatches are fixed in the PR that adds it, and isoloop's when it upgrades.
+
+Rules: `cmd.check-rules-link`
+
+### 5. What an ADR change did
+
+To compare an ADR with its version at a base, Archeion reads the base version with `git show <base>:<path>`, parses both, and matches units by anchor, or by number for list items. It never parses `git diff` output. Each changed unit gets one kind:
+
+- **`cosmetic`:** the unit's values (its backticked spans and numbers) are identical byte for byte, and outside them only whitespace, punctuation, case or link targets changed.
+- **`reworded`:** the words changed, and the values are identical.
+- **`changed`:** a value was added, removed or altered.
+- **`added`** or **`removed`:** the unit is new, or gone.
+
+Lines outside the units are read too. A Status line that moves between Proposed and Accepted, a Date line and a `Rules:` line are cosmetic. A Status line that ends the ADR (superseded, rejected or deprecated) is a change of kind **`status`**.
+
+Only `cosmetic` and `status` are exact. `reworded` and `changed` guide the skill towards a `clarified` or an `amended` event, and nothing fails on them.
+
+Rules: `cmd.change-kinds`, `cmd.change-cosmetic`
+
+### 6. `archeion triage`
+
+`archeion triage [--since <rev>] [--json]` prints what the skill needs to bring the registry in step, for every counted ADR:
+
+- its units and inline notes, each with the ids on its `Rules:` line and the rules whose events cite it;
+- the mismatches of decision 4;
+- the items under an `alternatives` section, as candidates for `rejected` rules;
+- with `--since`, each changed unit and its kind, and the changes outside units;
+- every block the parser couldn't place, such as a setext heading or an HTML block, with its lines, so nothing is skipped without anyone seeing it. `archeion check` says nothing about them.
+
+Without `--since`, it uses the base pairing uses: the commit in `state.json`, or its date when the commit is gone. The JSON carries `"version": 1` and is read only by the skill of the same version; it isn't part of the registry format.
+
+Rules: `cmd.triage`, `cmd.triage-base`, `cmd.triage-unparsed`, `cmd.triage-json`
+
+### 7. The skill starts from `triage`
+
+`/archeion init` and `/archeion update` start from `archeion triage --json`. Every unit it lists either gets rules or events, or appears in the PR body as an open point with the reason it has none.
+
+Rules: `cmd.skill-triage`
+
+### 8. Left for ADR 0010
+
+Which blocks of a unit state a fact, and style checks on a rule's statement (a why in it, two facts in one), are decided in ADR 0010, after an eval shows how well heuristics do on real ADRs. They work on blocks (a list item or a paragraph), not sentences, since most rules combine sentences of one block. The signal words are English by default and a repo can change them in `archeion.json`; the key is designed there.
+
+Rules: `cmd.triage-blocks`
+
+## Consequences
+
+- `archeion check` fails on mismatches that pass today. The PR that adds decision 4 fixes Archeion's; isoloop fixes its own when it moves to the release with this check, during its planned trial.
+- Pairing works per unit ([ADR 0007](0007-pairing-adr-changes-with-rule-changes.md), amended 2026-12-02), and a cosmetic edit no longer needs `--no-rules`.
+- The skill no longer decides what to look at, only what each unit means. Two runs can still word rules differently, but neither can skip a unit without saying so.
+- The parser handles CommonMark's edge cases only as far as real ADRs need them. What it can't place is listed, not guessed at. If the subset ever stops being enough, a library can go behind the same interface.
+- The work lands in this order, each step a PR: this ADR; a hand-labelled fixture in `test/fixtures/adr/` (excerpts and before and after pairs from Archeion's ADRs and their history, plus written edge cases, each with an `expected.json` the maintainer reviews); the parser and decision 4; decision 5 and the pairing amendment; then `triage` and the skill. isoloop's ADRs are measured against the classifiers, not copied into this repo.
+- It ships as 0.2.0: a new command and a stricter `check`.
+
+## Alternatives considered
+
+- **A model as the classifier:** not deterministic, needs a key and a network, and can't run in `check`. The skill already supplies a model's judgement; the classifiers check it and narrow what it has to judge.
+- **A Markdown library** (micromark or mdast): full CommonMark, but Archeion's first runtime dependency, installed on every `npx`.
+- **oxc:** its parser reads only JavaScript and TypeScript. oxfmt formats Markdown with a bundled copy of Prettier's parser, but that isn't public API, and oxfmt is a development tool.
+- **The parser in Rust,** as native binaries or WebAssembly: a build for every platform on every release, or a Rust toolchain and glue code, for speed nothing needs. `archeion check` runs in 57 ms on this repo, parsing included.
+- **Failing a `clarified` event whose values changed:** it would fail about 30 correct events in the two registries.
+- **Checking `prev` against the statement before it:** it found nothing in either registry.
+- **Parsing `git diff` hunks:** hunks follow lines, not units, and break when text moves.
+- **A warning period for decision 4:** isoloop is the only other user, and before 1.0 a release of warnings costs more than it saves.
+- **Classifying sentences:** 41 of 50 sampled rules don't match one sentence.

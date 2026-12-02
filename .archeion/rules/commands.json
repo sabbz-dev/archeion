@@ -1398,5 +1398,184 @@
         "why": "First released in 0.1.0."
       }
     ]
+  },
+  {
+    "id": "cmd.adr-reading",
+    "statement": "Archeion reads ADRs with heuristics in its own code, with no model, network or natural-language library, so the same files always give the same reading. Only exact readings decide the outcome of `archeion check`: a mismatch between refs and `Rules:` lines fails it, and cosmetic and status changes decide what pairing asks for; the rest only guide the skill through `archeion triage`.",
+    "status": "decided",
+    "target": "0.2.0",
+    "related": ["cmd.triage", "cmd.check-rules-link"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-02",
+        "ref": "adr/0009#1-deterministic-and-a-gate-only-where-exact",
+        "why": "A gate that is sometimes wrong trains people to reach for the exemption; a model can't run in `check`."
+      }
+    ]
+  },
+  {
+    "id": "cmd.check-rules-link",
+    "statement": "For each heading unit in a counted ADR, `archeion check` fails when an id on the unit's `Rules:` line belongs to a rule with no event citing the unit's anchor, or when an event cites the anchor and its rule isn't on the line. Units that are numbered list items, and anchors that aren't units, are not checked.",
+    "status": "decided",
+    "target": "0.2.0",
+    "related": ["cmd.check", "fmt.rules-lines-sections"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-02",
+        "ref": "adr/0009#4-refs-and-rules-lines-agree",
+        "why": "The `Rules:` lines and the refs are two indexes of the same link, and they drifted: about 15 mismatches here and 27 in isoloop."
+      }
+    ]
+  },
+  {
+    "id": "cmd.change-kinds",
+    "statement": "Archeion compares an ADR with its version at a base by parsing both and matching units by anchor, or by number for list items, and gives each changed unit a kind: `cosmetic`, `reworded` (the same backticked values and numbers), `changed` (a value differs), `added` or `removed`. A Status line that ends the ADR is a `status` change.",
+    "status": "decided",
+    "target": "0.2.0",
+    "related": ["cmd.change-cosmetic", "cmd.triage"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-02",
+        "ref": "adr/0009#5-what-an-adr-change-did",
+        "why": "Pairing and the skill need to know which unit changed and how, not only that a file changed."
+      }
+    ]
+  },
+  {
+    "id": "cmd.change-cosmetic",
+    "statement": "An ADR change is cosmetic when a unit's backticked spans and numbers are identical byte for byte and only whitespace, punctuation, case or link targets changed outside them, or when only a Status line moving between Proposed and Accepted, a Date line or a `Rules:` line changed.",
+    "status": "decided",
+    "target": "0.2.0",
+    "related": ["cmd.change-kinds", "cmd.pair-cosmetic"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-02",
+        "ref": "adr/0009#5-what-an-adr-change-did",
+        "why": "Accepting an ADR, fixing a link or adding `Rules:` lines changes no fact."
+      }
+    ]
+  },
+  {
+    "id": "cmd.triage",
+    "statement": "`archeion triage [--since <rev>] [--json]` lists, for each counted ADR, its units and inline notes with the ids on their `Rules:` lines and the rules whose events cite them, the mismatches between the two, and the items under an alternatives section; with `--since`, each changed unit and its kind, and the changes outside units.",
+    "status": "decided",
+    "target": "0.2.0",
+    "related": ["cmd.skill-triage", "cmd.adr-reading"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-02",
+        "ref": "adr/0009#6-archeion-triage",
+        "why": "It gives the skill a fixed worklist, so the model decides what each unit means but not what to look at."
+      }
+    ]
+  },
+  {
+    "id": "cmd.triage-base",
+    "statement": "Without `--since`, `archeion triage` uses the base pairing uses: the commit in `state.json`, or its date when the commit is gone.",
+    "status": "decided",
+    "target": "0.2.0",
+    "related": ["cmd.triage", "cmd.pair-base"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-02",
+        "ref": "adr/0009#6-archeion-triage",
+        "why": "`triage`, `check` and `/archeion update` look at the same set of changes."
+      }
+    ]
+  },
+  {
+    "id": "cmd.triage-unparsed",
+    "statement": "`archeion triage` lists every block the parser couldn't place, such as a setext heading or an HTML block, with its lines; `archeion check` doesn't report them.",
+    "status": "decided",
+    "target": "0.2.0",
+    "related": ["cmd.triage", "fmt.adr-parser"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-02",
+        "ref": "adr/0009#6-archeion-triage",
+        "why": "Nothing the parser skips is skipped without anyone seeing it."
+      }
+    ]
+  },
+  {
+    "id": "cmd.triage-json",
+    "statement": "`archeion triage --json` carries `\"version\": 1` and is read only by the skill of the same version; it isn't part of the registry format.",
+    "status": "decided",
+    "target": "0.2.0",
+    "related": ["cmd.triage"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-02",
+        "ref": "adr/0009#6-archeion-triage",
+        "why": "The skill and the CLI ship together, so the JSON can change without a format decision."
+      }
+    ]
+  },
+  {
+    "id": "cmd.skill-triage",
+    "statement": "`/archeion init` and `/archeion update` start from `archeion triage --json`, and every unit it lists gets rules or events, or appears in the PR body as an open point with the reason it has none.",
+    "status": "decided",
+    "target": "0.2.0",
+    "related": ["cmd.triage", "cmd.init", "cmd.update"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-02",
+        "ref": "adr/0009#7-the-skill-starts-from-triage",
+        "why": "Two runs can word rules differently, but neither can skip a unit without saying so."
+      }
+    ]
+  },
+  {
+    "id": "cmd.triage-blocks",
+    "statement": "`archeion triage` labels each block of a unit (a list item or a paragraph) by kind, from English signal words a repo can change in `archeion.json`.",
+    "status": "proposed",
+    "related": ["cmd.triage"],
+    "events": [
+      {
+        "type": "proposed",
+        "date": "2026-12-02",
+        "ref": "adr/0009#8-left-for-adr-0010",
+        "why": "Most rules combine sentences of one block; whether heuristics are good enough waits for an eval and ADR 0010."
+      }
+    ]
+  },
+  {
+    "id": "cmd.pair-per-unit",
+    "statement": "For each counted ADR, `archeion check` fails when a unit that changed since the base, other than cosmetically, has no change to a rule on its `Rules:` line and no new id on that line, or when the ADR's Status line ended it and no rule citing it changed. A changed unit with no `Rules:` line needs any change under `rules/`.",
+    "status": "decided",
+    "target": "0.2.0",
+    "related": ["cmd.pair-rules-changed", "cmd.check-rules-link", "cmd.change-kinds"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-02",
+        "ref": "adr/0007#amended-2026-12-02-pairing-per-unit",
+        "why": "Per change set, an ADR edit could pass next to an unrelated rule edit; the link between units and rules now says which rules a change needs."
+      }
+    ]
+  },
+  {
+    "id": "cmd.pair-cosmetic",
+    "statement": "An ADR whose changes since the base are all cosmetic passes pairing without `--no-rules`, and `archeion check` prints a line for each ADR it passed this way.",
+    "status": "decided",
+    "target": "0.2.0",
+    "related": ["cmd.pair-no-rules", "cmd.change-cosmetic"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-02",
+        "ref": "adr/0007#amended-2026-12-02-pairing-per-unit",
+        "why": "A flag for an edit the CLI can see changes no fact is busywork; the printed line keeps it visible."
+      }
+    ]
   }
 ]

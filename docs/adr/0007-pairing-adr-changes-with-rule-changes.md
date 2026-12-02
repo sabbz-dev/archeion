@@ -1,6 +1,6 @@
 # ADR 0007: Pairing ADR changes with rule changes
 
-- **Status:** Accepted 2026-11-29 (#14); amended 2026-11-29 (#19)
+- **Status:** Accepted 2026-11-29 (#14); amended 2026-11-29 (#19); amended 2026-12-02 (proposed)
 - **Date:** 2026-11-29
 - **From:** isoloop's Rules workflow (`scripts/rules-pairing/pr.ts`, isoloop ADR 0026 decision 11), which did this for one repo.
 
@@ -86,6 +86,19 @@ Accepted 2026-11-29 (#19).
 When `state.commit` is gone, decision 2's base is the last commit on `HEAD`'s first-parent history whose commit date is at or before `state.date`. With no `date` in `state.json`, or no such commit, the check fails and says to fetch the full history or pass `--base`.
 
 Rules: `cmd.pair-date-fallback`
+
+### Amended 2026-12-02: pairing per unit
+
+Proposed 2026-12-02, waiting for review. [ADR 0009](0009-reading-adrs.md) reads what each ADR change did and links every heading unit to the rules that cite it, so the pairing can say which rules a change needs, as this ADR's alternatives left for later.
+
+- **Per unit:** for each counted ADR, each unit that changed since the base, other than cosmetically (ADR 0009 decision 5), needs a change to a rule on its `Rules:` line, or a new id on that line. A change to a rule is any difference in its JSON object. Adding an id to the line answers the misfire this ADR's alternatives noted.
+- **A unit with no `Rules:` line,** in an ADR that counts only because other units have one, pairs as before: any change under `rules/` answers it.
+- **Outside the units:** changes to Context, Consequences, Alternatives and other sections need no rule change; `archeion triage` lists them. A Status line that ends the ADR needs a change to a rule that cites the ADR.
+- **Cosmetic changes need no flag:** an ADR whose changes are all cosmetic passes without `--no-rules`, and `archeion check` prints a line for each ADR it let through this way. `--no-rules` stays for an edit the reading can't tell is cosmetic.
+
+When this ships, `cmd.pair-rules-changed` is superseded by `cmd.pair-per-unit`.
+
+Rules: `cmd.pair-per-unit`, `cmd.pair-cosmetic`
 
 ## Consequences
 
