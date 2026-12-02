@@ -1,6 +1,6 @@
 # ADR 0009: Reading ADRs
 
-- **Status:** Accepted 2026-12-02 (#67); clarified 2026-12-02 (proposed)
+- **Status:** Accepted 2026-12-02 (#67); clarified 2026-12-02 (#68); amended 2026-12-02 (proposed)
 - **Date:** 2026-12-02
 
 ## Context
@@ -100,7 +100,7 @@ Rules: `cmd.triage-blocks`
 
 ### Clarified 2026-12-02: what the fixture settled
 
-Proposed 2026-12-02, waiting for review. Labelling the fixture on real ADRs (#68) found cases this ADR's text didn't cover, grilled as questions 28 to 33.
+Accepted 2026-12-02 (#68). Labelling the fixture on real ADRs (#68) found cases this ADR's text didn't cover, grilled as questions 28 to 33.
 
 - **Acceptance lines are cosmetic:** inside an amendment, "Proposed DATE, waiting for review." becoming "Accepted DATE (#N)." is cosmetic, like the Status line, though it adds a number.
 - **The Status line is a log:** any change to it is cosmetic unless it adds superseded, rejected or deprecated, which is a `status` change.
@@ -110,6 +110,26 @@ Proposed 2026-12-02, waiting for review. Labelling the fixture on real ADRs (#68
 - **`triage` takes `--base <rev>`,** with the same meaning as `check --base`: the merge base of `<rev>` and `HEAD`.
 
 Rules: `cmd.change-cosmetic`, `fmt.nested-rules-lines`, `fmt.inline-notes`, `fmt.bears-on`, `cmd.check-rules-link`, `cmd.triage`, `cmd.triage-base`
+
+### Amended 2026-12-02: ADRs in other templates
+
+Proposed 2026-12-02, waiting for review. The decisions above were measured on two repos by one author. A survey of 960 ADR files in 21 public repos (Nygard and adr-tools, MADR 2 to 4, log4brains, Tendermint and Cosmos, GOV.UK, Backstage, Airflow, JabRef, Mozilla and others) found that decision 3's units leave 79% of them with none. In 70% of real decision sections the decision is prose and plain lists, with no `###` heading and no numbered item. Status is a `## Status` section in 376 files, front matter in 182 and absent in 276, against 66 `Status:` bullets. No repo writes dated amendment headings; they change ADRs through changelogs, "Amended by" links and edits in place. Grilled as questions 34 to 49.
+
+- **Markdown in other templates, in 0.2.0:** one reader, with no named templates. RST and AsciiDoc (6% of the files) and ADRs in subfolders of the ADR folder are not read.
+- **The decision section** is the `##` heading "Decision", "Decisions" or "Decision Outcome". "Decision Drivers" is not.
+- **A decision section with no sub-structure is one unit:** units are still the numbered `###` headings, otherwise the numbered items with a bold lead, otherwise the other `###` headings. When the section has none of these, the whole section is the unit, with the section's anchor, and its `Rules:` line goes at its end. That anchor is then a unit anchor for decision 4 and for pairing.
+- **A numbered item is a unit only with a bold lead** (`1. **…**`), and is matched across versions by the lead's text, since numbers restart. Plain numbered items are steps or requirements, and stay in the unit around them.
+- **Not units:** under the decision section, `###` headings for consequences, positive or negative consequences, confirmation, pros or cons are sections of their own kind.
+- **Alternatives** also include headings that start with "Alternative", "Considered Options", "Pros and Cons of the Options", "Rejected" or "Solution Space".
+- **Status** is read from front matter, a `## Status` section, or a `Status:` bullet or line, with emoji removed. An ADR with no status has no status readings and nothing fails for it.
+- **Front matter** between `---` lines at the top is read as flat `key: value` pairs; only `status` and `date` are used, and nested YAML is listed as unparsed. There's no YAML library.
+- **Change markers of the whole ADR:** "Amends", "Amended by" and "Superseded by" links, and dated items in a `## Changelog` section or a `Changelog:` list. `triage` lists them with their dates; pairing ignores them, since the edit they describe is inside a unit, which pairing already sees.
+- **More inline notes:** inside a unit, an "Update from DATE:" note or an "UPDATE DATE" heading is an inline note of that unit.
+- **Configuration:** `archeion.json` may have an `adr` key with lists `files`, `decision`, `alternatives` and `notUnits`, each added to the built-in defaults, never replacing them. `archeion check` fails on any other key in it.
+
+When this ships, `fmt.rules-lines-sections` is amended to match.
+
+Rules: `fmt.decision-section`, `fmt.whole-section-unit`, `fmt.bold-items`, `fmt.not-units`, `fmt.section-kinds`, `fmt.status-forms`, `fmt.front-matter`, `fmt.change-markers`, `fmt.inline-notes`, `cmd.config-adr`, `fmt.adr-scope`
 
 ## Consequences
 

@@ -11,6 +11,10 @@ import { readAnchors, unruledSections } from './registry.ts';
 const ROOT = join(import.meta.dirname, '..', 'test', 'fixtures', 'adr');
 
 interface UnitsCase {
+  /** Absent for Archeion's house style; otherwise the template the case imitates. */
+  template?: string;
+  status?: { form: string; value: string };
+  markers?: { line: number; kind: string; date: string | null }[];
   sections: { line: number; heading: string; kind: string }[];
   units: {
     line: number;
@@ -29,6 +33,8 @@ interface ChangesCase {
   outside: { what: string; kind: string }[];
 }
 
+const STATUS_FORMS = ['bullet', 'line', 'section', 'front matter'];
+const MARKER_KINDS = ['amends', 'amended-by', 'superseded-by', 'changelog'];
 const SECTION_KINDS = ['context', 'decision', 'consequences', 'alternatives', 'other'];
 const CHANGE_KINDS = ['cosmetic', 'reworded', 'changed', 'added', 'removed', 'status'];
 
@@ -66,7 +72,18 @@ function isUnitsCase(x: unknown): x is UnitsCase {
         isArr(u['rules'], isStr) &&
         isArr(u['notes'], (n) => isObj(n) && isNum(n['line']) && isStr(n['date'])),
     ) &&
-    isArr(x['unparsed'], (b) => isObj(b) && isNum(b['from']) && isNum(b['to']) && isStr(b['what']))
+    isArr(
+      x['unparsed'],
+      (b) => isObj(b) && isNum(b['from']) && isNum(b['to']) && isStr(b['what']),
+    ) &&
+    (x['template'] === undefined || isStr(x['template'])) &&
+    (x['status'] === undefined ||
+      (isObj(x['status']) && isStr(x['status']['form']) && isStr(x['status']['value']))) &&
+    (x['markers'] === undefined ||
+      isArr(
+        x['markers'],
+        (m) => isObj(m) && isNum(m['line']) && isStr(m['kind']) && orNull(isStr)(m['date']),
+      ))
   );
 }
 
@@ -108,7 +125,7 @@ describe('ADR fixture: units', () => {
           const line = lines[u.line - 1]!;
           if (u.anchor === null) expect(line).toMatch(/^\d+\.\s/);
           else {
-            expect(line).toMatch(/^#{3,6}\s/);
+            expect(line).toMatch(/^#{2,6}\s/);
             expect(anchors.has(u.anchor)).toBe(true);
           }
         }
@@ -130,11 +147,23 @@ describe('ADR fixture: units', () => {
         }
       });
 
-      it('agrees with the Rules: line check on which units have no line', () => {
-        expect(unruledSections(md).length).toBe(
-          exp.units.filter((u) => u.rules.length === 0).length,
-        );
+      it('names its status form and markers on lines of the file', () => {
+        if (exp.status) expect(STATUS_FORMS).toContain(exp.status.form);
+        for (const m of exp.markers ?? []) {
+          expect(MARKER_KINDS).toContain(m.kind);
+          expect(lines[m.line - 1]!.trim()).not.toBe('');
+          if (m.date !== null) expect(lines[m.line - 1]).toContain(m.date);
+        }
       });
+
+      it.skipIf(exp.template !== undefined)(
+        'agrees with the Rules: line check on which units have no line',
+        () => {
+          expect(unruledSections(md).length).toBe(
+            exp.units.filter((u) => u.rules.length === 0).length,
+          );
+        },
+      );
 
       it.todo('is read the same way by src/adr.ts');
     });

@@ -1,0 +1,72 @@
+{
+  "template": "tendermint",
+  "status": {
+    "form": "section",
+    "value": "ACCEPTED"
+  },
+  "sections": [
+    {
+      "line": 3,
+      "heading": "Changelog",
+      "kind": "other"
+    },
+    {
+      "line": 8,
+      "heading": "Status",
+      "kind": "other"
+    },
+    {
+      "line": 12,
+      "heading": "Context",
+      "kind": "context"
+    },
+    {
+      "line": 16,
+      "heading": "Decision",
+      "kind": "decision"
+    },
+    {
+      "line": 30,
+      "heading": "Consequences",
+      "kind": "consequences"
+    },
+    {
+      "line": 36,
+      "heading": "References",
+      "kind": "other"
+    }
+  ],
+  "units": [
+    {
+      "line": 18,
+      "kind": "decision",
+      "number": null,
+      "heading": "Snapshot interval",
+      "anchor": "snapshot-interval",
+      "rules": [],
+      "notes": []
+    },
+    {
+      "line": 22,
+      "kind": "decision",
+      "number": null,
+      "heading": "Pruning",
+      "anchor": "pruning",
+      "rules": [],
+      "notes": []
+    }
+  ],
+  "markers": [
+    {
+      "line": 5,
+      "kind": "changelog",
+      "date": "2023-04-02"
+    },
+    {
+      "line": 6,
+      "kind": "changelog",
+      "date": "2023-05-10"
+    }
+  ],
+  "unparsed": []
+}

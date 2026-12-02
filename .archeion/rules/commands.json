@@ -1605,5 +1605,20 @@
         "why": "A flag for an edit the CLI can see changes no fact is busywork; the printed line keeps it visible."
       }
     ]
+  },
+  {
+    "id": "cmd.config-adr",
+    "statement": "`archeion.json` may have an `adr` key with lists `files`, `decision`, `alternatives` and `notUnits`, each added to the built-in defaults; `archeion check` fails on any other key in it.",
+    "status": "decided",
+    "target": "0.2.0",
+    "related": ["cmd.config", "fmt.decision-section"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-02",
+        "ref": "adr/0009#amended-2026-12-02-adrs-in-other-templates",
+        "why": "One reader with defaults from the survey, which a repo can extend, instead of a profile per template."
+      }
+    ]
   }
 ]

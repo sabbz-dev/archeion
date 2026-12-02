@@ -1,0 +1,46 @@
+{
+  "template": "house, with a plural heading and plain steps",
+  "status": {
+    "form": "bullet",
+    "value": "Accepted"
+  },
+  "sections": [
+    {
+      "line": 6,
+      "heading": "Decisions",
+      "kind": "decision"
+    },
+    {
+      "line": 20,
+      "heading": "Consequences",
+      "kind": "consequences"
+    }
+  ],
+  "units": [
+    {
+      "line": 8,
+      "kind": "decision",
+      "number": 1,
+      "heading": null,
+      "anchor": null,
+      "rules": ["rel.train"],
+      "notes": []
+    },
+    {
+      "line": 11,
+      "kind": "decision",
+      "number": 2,
+      "heading": null,
+      "anchor": null,
+      "rules": ["rel.hotfix"],
+      "notes": [
+        {
+          "line": 16,
+          "date": "2026-10-12"
+        }
+      ]
+    }
+  ],
+  "markers": [],
+  "unparsed": []
+}

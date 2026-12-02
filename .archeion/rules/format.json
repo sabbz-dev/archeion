@@ -788,7 +788,7 @@
   },
   {
     "id": "fmt.inline-notes",
-    "statement": "Inside a decision, a note that opens with `(amended` or `(clarified` and a date, in any case and with or without emphasis, is a sub-unit of that decision, and so is a paragraph that opens with `Amended` or `Clarified` and a date. A numbered `###` heading that ends in such a note stays a decision, with the note as its sub-unit. Each shares the decision's `Rules:` line.",
+    "statement": "Inside a decision, a note that opens with `(amended` or `(clarified` and a date, in any case and with or without emphasis, is a sub-unit of that decision, and so is a paragraph that opens with `Amended` or `Clarified` and a date. A numbered `###` heading that ends in such a note stays a decision, with the note as its sub-unit. So is an \"Update from DATE:\" note or an \"UPDATE DATE\" heading inside a unit. Each shares the decision's `Rules:` line.",
     "status": "decided",
     "target": "0.2.0",
     "related": ["fmt.rules-lines-sections"],
@@ -805,6 +805,13 @@
         "ref": "adr/0009#clarified-2026-12-02-what-the-fixture-settled",
         "why": "isoloop has 10 numbered headings like `### 10. … (amended DATE)`; reading them as amendments lost their decision.",
         "prev": "Inside a decision, a note that opens with `(amended` or `(clarified` and a date, in any case and with or without emphasis, is a sub-unit of that decision, and so is a paragraph that opens with `Amended` or `Clarified` and a date. Each shares the decision's `Rules:` line."
+      },
+      {
+        "type": "clarified",
+        "date": "2026-12-02",
+        "ref": "adr/0009#amended-2026-12-02-adrs-in-other-templates",
+        "why": "Other repos mark changes inside a decision as \"Update from DATE:\" or \"UPDATE DATE\".",
+        "prev": "Inside a decision, a note that opens with `(amended` or `(clarified` and a date, in any case and with or without emphasis, is a sub-unit of that decision, and so is a paragraph that opens with `Amended` or `Clarified` and a date. A numbered `###` heading that ends in such a note stays a decision, with the note as its sub-unit. Each shares the decision's `Rules:` line."
       }
     ]
   },
@@ -840,7 +847,7 @@
   },
   {
     "id": "fmt.section-kinds",
-    "statement": "Each `##` section of an ADR has a kind from its heading: `context`, `decision`, `consequences`, `alternatives` (a heading that starts with \"Alternatives\", \"Options\" or \"Not taken\") or `other`.",
+    "statement": "Each `##` section of an ADR has a kind from its heading: `context`, `decision`, `consequences`, `alternatives` or `other`. An alternatives heading starts with \"Alternative\", \"Options\", \"Considered Options\", \"Pros and Cons of the Options\", \"Rejected\", \"Solution Space\" or \"Not taken\", or a name under `adr.alternatives`.",
     "status": "decided",
     "target": "0.2.0",
     "related": ["cmd.triage"],
@@ -850,6 +857,163 @@
         "date": "2026-12-02",
         "ref": "adr/0009#3-units-inline-notes-and-section-kinds",
         "why": "51 of isoloop's 64 rejected events cite its Alternatives considered sections."
+      },
+      {
+        "type": "clarified",
+        "date": "2026-12-02",
+        "ref": "adr/0009#amended-2026-12-02-adrs-in-other-templates",
+        "why": "Only about 20 of some 410 alternatives headings in 21 public repos started with the first three words.",
+        "prev": "Each `##` section of an ADR has a kind from its heading: `context`, `decision`, `consequences`, `alternatives` (a heading that starts with \"Alternatives\", \"Options\" or \"Not taken\") or `other`."
+      }
+    ]
+  },
+  {
+    "id": "fmt.decision-section",
+    "statement": "An ADR's decision section is the `##` heading \"Decision\", \"Decisions\" or \"Decision Outcome\", or a name under `adr.decision`; \"Decision Drivers\" is not one.",
+    "status": "decided",
+    "target": "0.2.0",
+    "related": ["fmt.rules-lines-sections", "cmd.config-adr"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-02",
+        "ref": "adr/0009#amended-2026-12-02-adrs-in-other-templates",
+        "why": "Measured on 960 ADR files in 21 public repos: MADR uses \"Decision Outcome\" and \"Decision Drivers\", others \"Decisions\"."
+      }
+    ]
+  },
+  {
+    "id": "fmt.whole-section-unit",
+    "statement": "A decision section's units are its numbered `###` headings, otherwise its numbered items with a bold lead, otherwise its other `###` headings that are units. When it has none of these, the whole section is one unit, with the section's anchor as a unit anchor, and its `Rules:` line goes at its end.",
+    "status": "decided",
+    "target": "0.2.0",
+    "related": ["fmt.rules-lines-sections", "cmd.check-rules-link"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-02",
+        "ref": "adr/0009#amended-2026-12-02-adrs-in-other-templates",
+        "why": "Measured on 960 ADR files in 21 public repos: 70% of decision sections are prose and plain lists, which left 79% of ADRs with no unit."
+      }
+    ]
+  },
+  {
+    "id": "fmt.bold-items",
+    "statement": "A numbered item is a decision unit only when it opens with a bold lead (`1. **…**`), and is matched across versions by the lead's text; other numbered items stay in the unit around them.",
+    "status": "decided",
+    "target": "0.2.0",
+    "related": ["fmt.rules-lines-sections", "cmd.change-kinds"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-02",
+        "ref": "adr/0009#amended-2026-12-02-adrs-in-other-templates",
+        "why": "Plain numbered items in other repos are steps or requirements, and their numbers restart."
+      }
+    ]
+  },
+  {
+    "id": "fmt.not-units",
+    "statement": "Under the decision section, `###` headings for consequences, positive or negative consequences, confirmation, pros or cons, or a name under `adr.notUnits`, are sections of their own kind, not units.",
+    "status": "decided",
+    "target": "0.2.0",
+    "related": ["fmt.decision-section"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-02",
+        "ref": "adr/0009#amended-2026-12-02-adrs-in-other-templates",
+        "why": "In MADR they were 22% of all units found, and none is a decision."
+      }
+    ]
+  },
+  {
+    "id": "fmt.status-forms",
+    "statement": "An ADR's status is read from front matter, a `## Status` section, or a `Status:` bullet or line, with emoji removed; an ADR with no status has no status readings, and nothing fails for it.",
+    "status": "decided",
+    "target": "0.2.0",
+    "related": ["cmd.change-cosmetic", "fmt.front-matter"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-02",
+        "ref": "adr/0009#amended-2026-12-02-adrs-in-other-templates",
+        "why": "Measured on 960 ADR files in 21 public repos: 376 `## Status` sections, 182 front matters and 276 with none, against 66 bullets."
+      }
+    ]
+  },
+  {
+    "id": "fmt.front-matter",
+    "statement": "Front matter between `---` lines at the top of an ADR is read as flat `key: value` pairs; only `status` and `date` are used, and nested YAML is listed as unparsed.",
+    "status": "decided",
+    "target": "0.2.0",
+    "related": ["fmt.status-forms", "fmt.adr-parser"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-02",
+        "ref": "adr/0009#amended-2026-12-02-adrs-in-other-templates",
+        "why": "About 290 files had front matter; a YAML library would be a runtime dependency."
+      }
+    ]
+  },
+  {
+    "id": "fmt.change-markers",
+    "statement": "\"Amends\", \"Amended by\" and \"Superseded by\" links, and dated items in a `## Changelog` section or a `Changelog:` list, are change markers of the whole ADR: `archeion triage` lists them with their dates, and pairing ignores them.",
+    "status": "decided",
+    "target": "0.2.0",
+    "related": ["cmd.triage", "fmt.inline-notes"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-02",
+        "ref": "adr/0009#amended-2026-12-02-adrs-in-other-templates",
+        "why": "No public repo surveyed writes dated amendment headings; they keep changelogs and links instead."
+      }
+    ]
+  },
+  {
+    "id": "fmt.adr-scope",
+    "statement": "Archeion reads Markdown ADRs in the ADR folder itself; RST, AsciiDoc and ADRs in its subfolders are not read.",
+    "status": "decided",
+    "target": "0.2.0",
+    "related": ["fmt.adr-parser", "fmt.adr-files"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-02",
+        "ref": "adr/0009#amended-2026-12-02-adrs-in-other-templates",
+        "why": "RST and AsciiDoc were 6% of the files surveyed, and one repo of 21 used subfolders."
+      }
+    ]
+  },
+  {
+    "id": "fmt.adr-files",
+    "statement": "An ADR is a file in the ADR folder named `<number>-<name>.md`, `adr-<number>-<name>.md` in any case, or `<number>-<name>/README.md`, or matching a pattern under `adr.files`; its number is the digits in that name.",
+    "status": "decided",
+    "target": "0.2.0",
+    "related": ["fmt.adr-ref-numbers", "cmd.config-adr"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-02",
+        "ref": "adr/0003#amended-2026-12-02-adr-numbers-and-file-names",
+        "why": "Public repos name ADRs `adr-020-…`, `ADR-7-…`, `022-…` and `0004-…/README.md`."
+      }
+    ]
+  },
+  {
+    "id": "fmt.adr-ref-numbers",
+    "statement": "An ADR ref keeps the number as the file writes it, and numbers compare as numbers: `adr/20`, `adr/020` and `adr/0020` find the same ADR.",
+    "status": "decided",
+    "target": "0.2.0",
+    "related": ["fmt.refs", "fmt.adr-files"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-02",
+        "ref": "adr/0003#amended-2026-12-02-adr-numbers-and-file-names",
+        "why": "Three-digit and unpadded numbers are common outside this repo; `adr/NNNN` refs keep working."
       }
     ]
   }

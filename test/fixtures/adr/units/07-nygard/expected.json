@@ -1,0 +1,48 @@
+{
+  "template": "nygard",
+  "status": {
+    "form": "section",
+    "value": "Accepted"
+  },
+  "sections": [
+    {
+      "line": 5,
+      "heading": "Status",
+      "kind": "other"
+    },
+    {
+      "line": 11,
+      "heading": "Context",
+      "kind": "context"
+    },
+    {
+      "line": 15,
+      "heading": "Decision",
+      "kind": "decision"
+    },
+    {
+      "line": 20,
+      "heading": "Consequences",
+      "kind": "consequences"
+    }
+  ],
+  "units": [
+    {
+      "line": 15,
+      "kind": "decision",
+      "number": null,
+      "heading": "Decision",
+      "anchor": "decision",
+      "rules": [],
+      "notes": []
+    }
+  ],
+  "markers": [
+    {
+      "line": 9,
+      "kind": "amended-by",
+      "date": null
+    }
+  ],
+  "unparsed": []
+}
