@@ -1,0 +1,618 @@
+// Reading ADRs (ADR 0009): a block scanner for the subset of Markdown ADRs use,
+// and what Archeion reads from an ADR on top of it: sections and their kinds,
+// decision units, inline notes, `Rules:` lines, the status and change markers.
+// Nothing here knows about one particular repo: extra section names come from
+// the `adr` key in archeion.json.
+
+// --- Headings and anchors -------------------------------------------------------
+
+/** Heading text as shown: inline code, links, emphasis and HTML comments reduced to their text. */
+export function headingText(raw: string): string {
+  return raw
+    .replace(/<!--.*?-->/g, '')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/`([^`]*)`/g, '$1')
+    .replace(/(\*\*|__|\*)(.*?)\1/g, '$2')
+    .trim();
+}
+
+/**
+ * GitHub's heading anchor: lower case, punctuation removed (letters, digits,
+ * spaces, `-` and `_` kept), each space a `-`. Repeats get `-1`, `-2`, … in
+ * readAnchors.
+ */
+export function slug(text: string): string {
+  return headingText(text)
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s_-]/gu, '')
+    .replace(/ /g, '-');
+}
+
+const FENCE = /^\s*(```+|~~~+)/;
+const ATX = /^ {0,3}(#{1,6})\s+(.+?)\s*#*\s*$/;
+const RULES_LINE = /^\s*Rules:(.*)$/;
+
+/** Each line of a Markdown file with its number (from 1) and whether it's inside a code fence. */
+interface Line {
+  n: number;
+  text: string;
+  fenced: boolean;
+}
+
+function linesOf(md: string): Line[] {
+  let fence: string | undefined;
+  return md.split('\n').map((text, i) => {
+    const f = FENCE.exec(text);
+    if (f) {
+      if (fence === undefined) fence = f[1]!.slice(0, 3);
+      else if (f[1]!.startsWith(fence)) fence = undefined;
+      return { n: i + 1, text, fenced: true };
+    }
+    return { n: i + 1, text, fenced: fence !== undefined };
+  });
+}
+
+/** Anchor → heading text, for every heading outside code fences. */
+export function readAnchors(md: string): Map<string, string> {
+  const out = new Map<string, string>();
+  const seen = new Map<string, number>();
+  for (const { text, fenced } of linesOf(md)) {
+    if (fenced) continue;
+    const h = /^#{1,6}\s+(.+?)\s*#*\s*$/.exec(text);
+    if (!h) continue;
+    const base = slug(h[1]!);
+    const n = seen.get(base) ?? 0;
+    seen.set(base, n + 1);
+    out.set(n === 0 ? base : `${base}-${n}`, headingText(h[1]!));
+  }
+  return out;
+}
+
+/** The ids on an ADR's `Rules:` lines: backticked, comma-separated, outside fences. */
+export function readRulesLines(md: string): string[] {
+  const ids: string[] = [];
+  for (const { text, fenced } of linesOf(md)) {
+    if (fenced) continue;
+    const m = RULES_LINE.exec(text);
+    if (m) ids.push(...idsOn(m[1]!));
+  }
+  return ids;
+}
+
+const idsOn = (rest: string): string[] => [...rest.matchAll(/`([^`]+)`/g)].map((m) => m[1]!);
+
+// --- Blocks ---------------------------------------------------------------------
+
+export type BlockKind =
+  | 'heading'
+  | 'paragraph'
+  | 'item'
+  | 'table'
+  | 'code'
+  | 'quote'
+  | 'front-matter'
+  | 'break'
+  | 'unparsed';
+
+/** A block: its kind, its first and last line (from 1), and how deep in lists it sits. */
+export interface Block {
+  kind: BlockKind;
+  from: number;
+  to: number;
+  /** 0 at the top level, 1 inside a list item, and so on. */
+  depth: number;
+  /** The first line's text, without its indent (and, for an item, without its marker). */
+  text: string;
+  /** A heading's level. */
+  level?: number;
+  /** An item's number, when it's a numbered item. */
+  number?: number;
+  /** For an unparsed block: what it is. */
+  what?: string;
+}
+
+const indentOf = (s: string): number => /^ */.exec(s)![0].length;
+const blank = (s: string): boolean => s.trim() === '';
+const ITEM = /^( *)([-*+]|(\d+)[.)])( +)(.*)$/;
+const SETEXT = /^ {0,3}(=+|-+)\s*$/;
+const BREAK = /^ {0,3}([-*_])( *\1){2,}\s*$/;
+const HTML = /^ {0,3}<(\/?[A-Za-z][\w-]*[\s/>]|!--)/;
+const TABLE_RULE = /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)+\|?\s*$/;
+
+/**
+ * The blocks of a Markdown file, for the subset ADRs use: ATX headings, fenced
+ * and indented code, list items nested by indentation, paragraphs, tables,
+ * blockquotes, thematic breaks and front matter. Setext headings and HTML
+ * blocks are `unparsed`, so whoever reads the result can see what wasn't read.
+ */
+export function readBlocks(md: string): Block[] {
+  const lines = md.split('\n');
+  const out: Block[] = [];
+  /** The content indent of each open list item, innermost last. */
+  const items: number[] = [];
+  let i = 0;
+
+  if (lines[0] === '---') {
+    const end = lines.indexOf('---', 1);
+    if (end > 0) {
+      out.push({ kind: 'front-matter', from: 1, to: end + 1, depth: 0, text: '---' });
+      i = end + 1;
+    }
+  }
+
+  while (i < lines.length) {
+    const line = lines[i]!;
+    if (blank(line)) {
+      i++;
+      continue;
+    }
+    const indent = indentOf(line);
+    while (items.length > 0 && indent < items.at(-1)!) items.pop();
+    const depth = items.length;
+    const base = items.at(-1) ?? 0;
+    const rel = line.slice(Math.min(base, indent));
+    const start = i;
+    const push = (kind: BlockKind, to: number, extra: Partial<Block> = {}) =>
+      out.push({ kind, from: start + 1, to: to + 1, depth, text: rel.trim(), ...extra });
+
+    const fence = FENCE.exec(line);
+    if (fence) {
+      const mark = fence[1]!.slice(0, 3);
+      let j = i + 1;
+      while (j < lines.length && !lines[j]!.trimStart().startsWith(mark)) j++;
+      push('code', Math.min(j, lines.length - 1));
+      i = j + 1;
+      continue;
+    }
+    if (indent - base >= 4) {
+      let j = i;
+      while (j + 1 < lines.length && (indentOf(lines[j + 1]!) - base >= 4 || blank(lines[j + 1]!)))
+        j++;
+      while (blank(lines[j]!)) j--;
+      push('code', j);
+      i = j + 1;
+      continue;
+    }
+    const h = ATX.exec(rel);
+    if (h) {
+      items.length = 0;
+      out.push({
+        kind: 'heading',
+        from: i + 1,
+        to: i + 1,
+        depth: 0,
+        level: h[1]!.length,
+        text: h[2]!,
+      });
+      i++;
+      continue;
+    }
+    if (BREAK.exec(rel) && !ITEM.exec(rel)) {
+      push('break', i);
+      i++;
+      continue;
+    }
+    if (HTML.exec(rel)) {
+      let j = i;
+      while (j + 1 < lines.length && !blank(lines[j + 1]!)) j++;
+      push('unparsed', j, { what: 'html' });
+      i = j + 1;
+      continue;
+    }
+    if (/^ {0,3}>/.test(rel)) {
+      let j = i;
+      while (j + 1 < lines.length && /^\s*>/.test(lines[j + 1]!)) j++;
+      push('quote', j);
+      i = j + 1;
+      continue;
+    }
+    if (rel.includes('|') && i + 1 < lines.length && TABLE_RULE.test(lines[i + 1]!)) {
+      let j = i + 1;
+      while (j + 1 < lines.length && lines[j + 1]!.includes('|') && !blank(lines[j + 1]!)) j++;
+      push('table', j);
+      i = j + 1;
+      continue;
+    }
+    const item = ITEM.exec(line.slice(Math.min(base, indent)));
+    if (item) {
+      const content = Math.min(base, indent) + item[1]!.length + item[2]!.length + item[4]!.length;
+      const num = item[3] === undefined ? {} : { number: Number(item[3]) };
+      // The item's own first paragraph: up to a blank line, a nested block or another item.
+      let j = i;
+      while (j + 1 < lines.length && continues(lines[j + 1]!, content)) j++;
+      out.push({ kind: 'item', from: i + 1, to: j + 1, depth, text: item[5]!, ...num });
+      items.push(content);
+      i = j + 1;
+      continue;
+    }
+    // A paragraph, or a setext heading when its next line underlines it.
+    let j = i;
+    while (j + 1 < lines.length && continues(lines[j + 1]!, base)) {
+      if (SETEXT.test(lines[j + 1]!)) break;
+      j++;
+    }
+    if (j + 1 < lines.length && SETEXT.test(lines[j + 1]!) && !blank(lines[j]!)) {
+      push('unparsed', j + 1, { what: 'setext heading' });
+      i = j + 2;
+      continue;
+    }
+    push('paragraph', j);
+    i = j + 1;
+  }
+  return out;
+}
+
+/** Whether a line carries on the paragraph above it, inside content indented by `base`. */
+function continues(next: string, base: number): boolean {
+  if (blank(next)) return false;
+  const rel = next.slice(Math.min(base, indentOf(next)));
+  if (indentOf(next) < base && ITEM.test(next)) return false;
+  return !(
+    ITEM.test(rel) ||
+    ATX.test(rel) ||
+    FENCE.test(rel) ||
+    HTML.test(rel) ||
+    /^ {0,3}>/.test(rel) ||
+    (BREAK.test(rel) && !SETEXT.test(rel))
+  );
+}
+
+// --- What an ADR says -------------------------------------------------------------
+
+/** Extra names from the `adr` key in archeion.json, each added to the defaults. */
+export interface AdrNames {
+  decision: string[];
+  alternatives: string[];
+  notUnits: string[];
+}
+
+export const NO_NAMES: AdrNames = { decision: [], alternatives: [], notUnits: [] };
+
+export type SectionKind = 'context' | 'decision' | 'consequences' | 'alternatives' | 'other';
+
+export interface Section {
+  line: number;
+  heading: string;
+  anchor: string;
+  kind: SectionKind;
+}
+
+export type UnitKind = 'decision' | 'amendment' | 'clarification';
+
+export interface Unit {
+  line: number;
+  /** The last line of the unit. */
+  end: number;
+  kind: UnitKind;
+  number: number | null;
+  heading: string | null;
+  anchor: string | null;
+  /** Every id on the unit's own `Rules:` lines, bears-on lines included. */
+  rules: string[];
+  /** The ids on lines marked `Rules: (bears on)`. */
+  bearsOn: string[];
+  notes: { line: number; date: string }[];
+  /** How check names a unit with no `Rules:` line. */
+  name: string;
+}
+
+export interface Status {
+  form: 'bullet' | 'line' | 'section' | 'front matter';
+  value: string;
+  line: number;
+}
+
+export type MarkerKind = 'amends' | 'amended-by' | 'superseded-by' | 'changelog';
+
+export interface Marker {
+  line: number;
+  kind: MarkerKind;
+  date: string | null;
+}
+
+export interface AdrReading {
+  sections: Section[];
+  units: Unit[];
+  status: Status | undefined;
+  markers: Marker[];
+  unparsed: { from: number; to: number; what: string }[];
+}
+
+const startsWithAny = (text: string, names: readonly string[]): boolean =>
+  names.some((n) => text.toLowerCase().startsWith(n.toLowerCase()));
+
+const ALTERNATIVES = [
+  'alternative',
+  'options',
+  'considered options',
+  'pros and cons of the options',
+  'rejected',
+  'solution space',
+  'not taken',
+];
+const NOT_UNITS =
+  /^(consequences|positive consequences|negative consequences|confirmation|pros and cons|pros|cons)\b/i;
+
+function sectionKind(text: string, names: AdrNames): SectionKind {
+  if (/^decision drivers\b/i.test(text)) return 'other';
+  if (/^decisions?\b/i.test(text) || startsWithAny(text, names.decision)) return 'decision';
+  if (/^context\b/i.test(text)) return 'context';
+  if (/^consequences\b/i.test(text)) return 'consequences';
+  if (startsWithAny(text, ALTERNATIVES) || startsWithAny(text, names.alternatives))
+    return 'alternatives';
+  return 'other';
+}
+
+const ISO = /\d{4}-\d{2}-\d{2}/;
+/** `01.10.2025` → `2025-10-01`; an ISO date as it is. */
+function isoDate(s: string): string | null {
+  const iso = ISO.exec(s);
+  if (iso) return iso[0];
+  const dmy = /(\d{2})\.(\d{2})\.(\d{4})/.exec(s);
+  return dmy ? `${dmy[3]}-${dmy[2]}-${dmy[1]}` : null;
+}
+
+/** An inline note's date: `(amended DATE`, a paragraph opening `Amended DATE`, or `Update from DATE` / `UPDATE DATE`. */
+function noteDate(text: string, isHeading: boolean): string | null {
+  const paren = /\((?:amended|clarified)\s+(\d{4}-\d{2}-\d{2})/i.exec(text);
+  if (paren) return paren[1]!;
+  if (isHeading && !/^#+\s+update\b/i.test(text.trim())) return null;
+  const lead =
+    /^\s*(?:#+\s+)?[*_]*(?:(?:amended|clarified)\s+(\d{4}-\d{2}-\d{2})|update(?:\s+from)?\s+(\S+))/i.exec(
+      text,
+    );
+  if (!lead) return null;
+  return lead[1] ?? isoDate(lead[2] ?? '');
+}
+
+const isUpdateHeading = (text: string): boolean =>
+  /^update\b/i.test(text) && isoDate(text) !== null;
+const isAmendmentHeading = (text: string): boolean => /amended|clarified/i.test(text);
+const stripEmoji = (s: string): string => s.replace(/[\p{Extended_Pictographic}️‍]/gu, '').trim();
+
+/**
+ * Everything Archeion reads from one ADR (ADR 0009 and its amendments):
+ * - **sections:** each `##` heading and its kind;
+ * - **units:** under the decision section, the numbered `###` headings, otherwise
+ *   the numbered items with a bold lead, otherwise the other `###` headings that
+ *   are units, otherwise the whole section; plus every heading that says
+ *   amended or clarified, except a numbered decision heading, which keeps its
+ *   number and gets an inline note;
+ * - **`Rules:` lines,** each belonging to the innermost unit around it;
+ * - **inline notes, the status and change markers,** and the blocks the
+ *   scanner couldn't place.
+ */
+export function readAdr(md: string, names: AdrNames = NO_NAMES): AdrReading {
+  const lines = linesOf(md);
+  const blocks = readBlocks(md);
+  const headings = blocks.filter((b) => b.kind === 'heading');
+  const last = lines.length;
+
+  const headingEnd = (h: Block): number => {
+    const next = headings.find((o) => o.from > h.from && o.level! <= h.level!);
+    return next ? next.from - 1 : last;
+  };
+
+  const sections: Section[] = headings
+    .filter((h) => h.level === 2)
+    .map((h) => {
+      const heading = headingText(h.text);
+      return { line: h.from, heading, anchor: slug(h.text), kind: sectionKind(heading, names) };
+    });
+
+  const units: Unit[] = [];
+  const unit = (u: Omit<Unit, 'rules' | 'bearsOn' | 'notes'>) =>
+    units.push({ ...u, rules: [], bearsOn: [], notes: [] });
+
+  // The decision units of each decision section.
+  const decisionHeadings = new Set<number>();
+  for (const s of sections.filter((x) => x.kind === 'decision')) {
+    const sh = headings.find((h) => h.from === s.line)!;
+    const end = headingEnd(sh);
+    const inside = headings.filter((h) => h.from > s.line && h.from <= end && h.level === 3);
+    const candidates = inside.filter((h) => {
+      const t = headingText(h.text);
+      return !NOT_UNITS.test(t) && !startsWithAny(t, names.notUnits) && !isUpdateHeading(t);
+    });
+    const numbered = candidates.filter((h) => /^\d+\.\s/.test(headingText(h.text)));
+    const items = blocks.filter(
+      (b) =>
+        b.kind === 'item' &&
+        b.depth === 0 &&
+        b.number !== undefined &&
+        b.text.startsWith('**') &&
+        b.from > s.line &&
+        b.from <= end &&
+        !/^\s/.test(lines[b.from - 1]!.text),
+    );
+    const others = candidates.filter((h) => !isAmendmentHeading(headingText(h.text)));
+    if (numbered.length > 0)
+      for (const h of numbered) {
+        const heading = headingText(h.text);
+        decisionHeadings.add(h.from);
+        unit({
+          line: h.from,
+          end: headingEnd(h),
+          kind: 'decision',
+          number: Number(/^(\d+)\./.exec(heading)![1]),
+          heading,
+          anchor: slug(h.text),
+          name: `decision ${/^(\d+)\./.exec(heading)![1]}`,
+        });
+      }
+    else if (items.length > 0)
+      items.forEach((b, k) => {
+        const nextItem = items[k + 1]?.from ?? Infinity;
+        const nextHeading = headings.find((h) => h.from > b.from)?.from ?? Infinity;
+        unit({
+          line: b.from,
+          end: Math.min(nextItem, nextHeading, end + 1) - 1,
+          kind: 'decision',
+          number: b.number!,
+          heading: null,
+          anchor: null,
+          name: `decision ${b.number}`,
+        });
+      });
+    else if (others.length > 0)
+      for (const h of others) {
+        const heading = headingText(h.text);
+        decisionHeadings.add(h.from);
+        unit({
+          line: h.from,
+          end: headingEnd(h),
+          kind: 'decision',
+          number: null,
+          heading,
+          anchor: slug(h.text),
+          name: `section "${heading}"`,
+        });
+      }
+    else if (
+      // A section that is only amendment headings has no decision of its own.
+      blocks.some(
+        (b) => b.kind !== 'heading' && b.from > s.line && b.from < (inside[0]?.from ?? end + 1),
+      )
+    )
+      unit({
+        line: s.line,
+        end,
+        kind: 'decision',
+        number: null,
+        heading: s.heading,
+        anchor: s.anchor,
+        name: `section "${s.heading}"`,
+      });
+  }
+  // Amendments and clarifications, wherever they are.
+  for (const h of headings) {
+    const heading = headingText(h.text);
+    if (decisionHeadings.has(h.from) || !isAmendmentHeading(heading)) continue;
+    const kind: UnitKind = /amended/i.test(heading) ? 'amendment' : 'clarification';
+    unit({
+      line: h.from,
+      end: headingEnd(h),
+      kind,
+      number: null,
+      heading,
+      anchor: slug(h.text),
+      name: `${kind} "${heading}"`,
+    });
+  }
+  units.sort((a, b) => a.line - b.line);
+
+  // Rules: lines and inline notes go to the innermost unit around them.
+  const innermost = (n: number): Unit | undefined =>
+    units.findLast((u) => u.line <= n && n <= u.end);
+  for (const { n, text, fenced } of lines) {
+    if (fenced) continue;
+    const u = innermost(n);
+    if (!u) continue;
+    const r = RULES_LINE.exec(text);
+    if (r) {
+      const ids = idsOn(r[1]!);
+      u.rules.push(...ids);
+      if (/^\s*\(bears on\)/i.test(r[1]!)) u.bearsOn.push(...ids);
+      continue;
+    }
+    const isHeading = /^ {0,3}#{1,6}\s/.test(text);
+    if (isHeading && n === u.line && !decisionHeadings.has(n)) continue;
+    const date = noteDate(text, isHeading);
+    if (date) u.notes.push({ line: n, date });
+  }
+
+  return {
+    sections,
+    units,
+    status: readStatus(lines, blocks, sections),
+    markers: readMarkers(lines, blocks, sections),
+    unparsed: blocks
+      .filter((b) => b.kind === 'unparsed')
+      .map((b) => ({ from: b.from, to: b.to, what: b.what! })),
+  };
+}
+
+const sectionEnd = (sections: Section[], s: Section, last: number): number =>
+  (sections.find((o) => o.line > s.line)?.line ?? last + 1) - 1;
+
+function readStatus(lines: Line[], blocks: Block[], sections: Section[]): Status | undefined {
+  const fm = blocks.find((b) => b.kind === 'front-matter');
+  if (fm)
+    for (const { n, text } of lines.slice(fm.from, fm.to - 1)) {
+      const m = /^status:\s*(.*)$/i.exec(text);
+      if (m)
+        return {
+          form: 'front matter',
+          value: stripEmoji(m[1]!.replace(/^["']|["']$/g, '')),
+          line: n,
+        };
+    }
+  const sec = sections.find((s) => /^status$/i.test(s.heading));
+  if (sec) {
+    const end = sectionEnd(sections, sec, lines.length);
+    const first = lines.slice(sec.line, end).find((l) => !blank(l.text));
+    if (first)
+      return { form: 'section', value: stripEmoji(first.text.replace(/[*_]/g, '')), line: first.n };
+  }
+  for (const { n, text, fenced } of lines) {
+    if (fenced) continue;
+    const bullet = /^\s*[-*]\s+(?:\*\*)?status:?(?:\*\*)?:?\s*(.+)$/i.exec(text);
+    if (bullet) return { form: 'bullet', value: stripEmoji(bullet[1]!), line: n };
+    const line = /^(?:\*\*)?status:?(?:\*\*)?:\s*(.+)$/i.exec(text);
+    if (line) return { form: 'line', value: stripEmoji(line[1]!), line: n };
+  }
+  return undefined;
+}
+
+function readMarkers(lines: Line[], blocks: Block[], sections: Section[]): Marker[] {
+  const out: Marker[] = [];
+  const firstSection = sections[0]?.line ?? lines.length + 1;
+  const status = sections.find((s) => /^status$/i.test(s.heading));
+  const inStatus = (n: number) =>
+    n < firstSection ||
+    (status !== undefined && n > status.line && n <= sectionEnd(sections, status, lines.length));
+  for (const { n, text, fenced } of lines) {
+    if (fenced || !inStatus(n) || !text.includes('](')) continue;
+    const m = /\b(amends|amended by|superseded by)\b/i.exec(text);
+    if (!m) continue;
+    const word = m[1]!.toLowerCase();
+    const kind: MarkerKind =
+      word === 'amends' ? 'amends' : word === 'amended by' ? 'amended-by' : 'superseded-by';
+    out.push({ line: n, kind, date: null });
+  }
+  // A `## Changelog` section's items, and the items after a `Changelog:` line.
+  const changelog = sections.find((s) => /^changelog\b/i.test(s.heading));
+  const ranges: [number, number][] = [];
+  if (changelog) ranges.push([changelog.line, sectionEnd(sections, changelog, lines.length)]);
+  for (const { n, text, fenced } of lines)
+    if (!fenced && /^\s*[*_]*changelog[*_]*:[*_]*\s*$/i.test(text)) {
+      const after = blocks.find((b) => b.from > n);
+      if (after?.kind === 'item') {
+        let to = after.to;
+        for (const next of blocks.filter((x) => x.from > after.from))
+          if (next.kind === 'item' && next.from === to + 1) to = next.to;
+          else break;
+        ranges.push([n, to]);
+      }
+    }
+  for (const [from, to] of ranges)
+    for (const b of blocks)
+      if (b.kind === 'item' && b.depth === 0 && b.from > from && b.from <= to)
+        out.push({ line: b.from, kind: 'changelog', date: isoDate(b.text) });
+  return out.toSorted((a, b) => a.line - b.line);
+}
+
+const ruled = (u: Unit): boolean => u.rules.length > 0;
+
+/** The names of the units with no `Rules:` line of their own, amendments first, as `archeion check` names them. */
+export function unruledOf(units: readonly Unit[]): string[] {
+  return [
+    ...units.filter((u) => u.kind !== 'decision' && !ruled(u)),
+    ...units.filter((u) => u.kind === 'decision' && !ruled(u)),
+  ].map((u) => u.name);
+}
+
+/** The decisions and amendments in an ADR that have no `Rules:` line of their own. */
+export function unruledSections(md: string, names: AdrNames = NO_NAMES): string[] {
+  return unruledOf(readAdr(md, names).units);
+}

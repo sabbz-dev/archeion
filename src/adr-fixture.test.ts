@@ -6,7 +6,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { readAnchors, unruledSections } from './registry.ts';
+import { readAdr, readAnchors, unruledSections } from './adr.ts';
 
 const ROOT = join(import.meta.dirname, '..', 'test', 'fixtures', 'adr');
 
@@ -165,7 +165,27 @@ describe('ADR fixture: units', () => {
         },
       );
 
-      it.todo('is read the same way by src/adr.ts');
+      it('is read the same way by src/adr.ts', () => {
+        const got = readAdr(md);
+        expect(got.sections.map(({ line, heading, kind }) => ({ line, heading, kind }))).toEqual(
+          exp.sections,
+        );
+        expect(
+          got.units.map(({ line, kind, number, heading, anchor, rules, notes }) => ({
+            line,
+            kind,
+            number,
+            heading,
+            anchor,
+            rules,
+            notes,
+          })),
+        ).toEqual(exp.units);
+        expect(got.unparsed).toEqual(exp.unparsed);
+        if (exp.status)
+          expect({ form: got.status?.form, value: got.status?.value }).toEqual(exp.status);
+        expect(got.markers).toEqual(exp.markers ?? []);
+      });
     });
   }
 });

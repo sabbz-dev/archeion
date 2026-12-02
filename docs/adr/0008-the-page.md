@@ -24,7 +24,7 @@ Rules: `view.page-stays`
 
 The page has five tabs, routed by the URL's hash: Board, Agenda, Hive, Map and Timeline. One tab fills the main column at a time. Each tab is its own module next to a shell that holds the top bar, the filter drawer and the rule panel.
 
-Rules: `view.five-tabs`, `view.modules`
+Rules: `view.five-tabs`, `view.modules`, `view.tabs`
 
 ### 3. The top bar
 
@@ -38,7 +38,7 @@ Filters sit in a drawer on the left that minimises to a narrow rail. The rail sh
 
 Keywords are a facet in the drawer, with the keyword's definition and a find box of their own, and they list only keywords that tag a rule the other filters leave visible. Choosing a keyword narrows every tab.
 
-Rules: `view.drawer`, `view.status-filter`, `view.keywords-facet`
+Rules: `view.drawer`, `view.status-filter`, `view.keywords-facet`, `view.keywords`
 
 ### 5. The rule panel
 
@@ -46,7 +46,7 @@ Choosing a rule on any tab opens it in one panel on the right. On a wide screen 
 
 The panel shows, in this order: its History, each event with its why and its source, and the wording before each amendment; Related rules; Connected rules, grouped by link kind with at most 24 per kind; Keywords; and Sources: the ADR sections it was decided in, its `code` paths, and the health checks that name it, or "no warnings".
 
-Rules: `view.panel`, `view.panel-sections`, `view.panel-sources`
+Rules: `view.panel`, `view.panel-sections`, `view.panel-sources`, `view.sources`
 
 ### 6. Board
 
@@ -125,7 +125,7 @@ As built (#38):
 - Below 760 pixels the keyword map labels only the picked keyword, its ties and the cursor, and the Sankey shows ADR numbers without counts.
 - A Health check that names rules is a filter that holds one check at a time, counted over the rules the statuses, concepts and keyword leave; a check with none is disabled. A check that names ADR files or concepts opens a list instead, and a listed concept toggles the concept filter.
 
-Rules: `view.six-tabs`, `view.sources-tab`, `view.health-filter`
+Rules: `view.six-tabs`, `view.sources-tab`, `view.health-filter`, `view.five-tabs`, `view.keys`
 
 ### Amended 2026-11-29: link kinds, As of's changes and the theme dialog
 
@@ -159,7 +159,9 @@ Accepted 2026-11-30 (#37). Settled while building the shell (#30).
 - The panel's "Decided in" shows the ADR section's title, or its anchor when the build has no title for it, never the raw ref (#39).
 - The panel's "No keywords" note says the keyword filter and the keyword map can't find such rules (#38, #39).
 
-Rules: `view.search`, `view.changed-since`, `view.board`, `view.keys`
+Rules: `view.search`, `view.changed-since`, `view.board`
+
+Rules: (bears on) `view.keys`
 
 ### Clarified 2026-11-29: Agenda, as built
 
@@ -503,7 +505,9 @@ Accepted 2026-12-01 (#55). The maintainer's walk-through of the Timeline, grille
 - The smoke test checks: the tabs' order, keys 1 to 6 and a divider before Agenda, Hive and Sources only, at 3:1 against the top bar and at least a tab's text high; a Timeline mark is 14 pixels with a 12-pixel icon and its marks a spacing step apart both ways; the first row's top divider, a label's divider and the row hover; on the Timeline, the Hive, the Map and each Sources view, that no data mark has a native title and hovering one the pointer can reach shows the tooltip inside the window; on the Timeline, that keyboard focus shows it with `aria-describedby`, that Escape hides it and leaves the focus where it was, that "+n" lists the hidden events, that a tab change hides it, and that it's dark in dark mode and light in light mode.
 - The smoke test's Centre on rule check waits until the rule's dot is where it was a frame before (or 2 seconds) before measuring its distance from the centre (question 33); it had failed once in CI by measuring mid-move. Its Hive selection check clicks a dot big enough to click, since on the 2,000-rule repo the first dot sits on a crowded axis.
 
-Rules: `view.six-tabs`, `view.tab-groups`, `view.timeline-cells`, `view.timeline-marks`, `view.timeline-rows`, `view.tooltips`, `view.mark-targets`, `ds.tooltip`, `ds.tab-divider`, `ds.data-tip`
+Rules: `view.six-tabs`, `view.tab-groups`, `view.timeline-cells`, `view.timeline-marks`, `view.timeline-rows`, `view.tooltips`, `view.mark-targets`
+
+Rules: (bears on) `ds.tooltip`, `ds.tab-divider`, `ds.data-tip`
 
 ### Amended 2026-12-01: bigger targets, one tooltip for controls, and Archeion's own look
 
@@ -538,7 +542,9 @@ Accepted 2026-12-01 (#59). Two rounds built into `redesign`: the follow-up the T
 - On the 2,000-rule repo the Hive and the Map pan and zoom at 16.7 milliseconds a frame, median and p95, with the targets; the first pointer move after a zoom, which measures every dot's centre again, takes under a millisecond. These come from a new timing harness, so they don't compare with the Map round's numbers.
 - The smoke test checks: a click at the centre of the smallest mark, and 10 pixels beside a small lone one, selects it; a click just below a keyword's dot picks it; near keywords aren't chips and Enter picks one; no element on any tab has a native `title` and a tab's tooltip shows on hover; the mark, its name and tooltip, and the two words' equal weight; and each of `archeion` with `"mark": false`, `neutral` and a custom theme, in light and dark, with its own colours, the Theme dialog naming it and no pair below AA.
 
-Rules: `view.mark-targets`, `view.top-bar`, `view.mark`, `view.theme-dialog`, `ds.hits`, `ds.data-tip`, `ds.check`, `cmd.config`
+Rules: `view.mark-targets`, `view.top-bar`, `view.mark`, `view.theme-dialog`
+
+Rules: (bears on) `ds.hits`, `ds.data-tip`, `ds.check`, `cmd.config`
 
 ## Consequences
 

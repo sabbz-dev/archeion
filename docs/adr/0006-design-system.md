@@ -168,7 +168,9 @@ Accepted 2026-12-01 (#51). Added for the Hive's round ([ADR 0008](0008-the-page.
 - **Hive tokens:** `--ar-hive-min-gap`, the gap between dots at which an axis reads well, which sets how far the Hive zooms in; and `--ar-hive-ring-min`, the smallest radius of a dot drawn as an outline.
 - **Keys too common to draw ship their rules.** The build lists each key over the link cap with the ids of the rules that share it, so the page can judge the cap on the rules in view. On the 2,000-rule repo the page grows by 5.8 KB (0.15%), on isoloop's by 4.0 KB.
 
-Rules: `ds.zoom`, `ds.chip`, `ds.link-contrast`, `ds.check`, `ds.faded`, `view.common-keys`
+Rules: `ds.zoom`, `ds.chip`, `ds.link-contrast`, `ds.check`, `ds.faded`
+
+Rules: (bears on) `view.common-keys`
 
 ### Amended 2026-12-01: a chip that shows its state, and marks that grow with the zoom
 

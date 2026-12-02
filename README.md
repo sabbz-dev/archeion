@@ -79,7 +79,7 @@ npx @sabbz/archeion <command>
 | --- | --- |
 | `serve` | The site on localhost, on port 2724 or the next free one, rebuilt when a rule or an ADR changes. `--port <n>` is the first port to try. |
 | `build` | The rules `README.md` and the site: `web/index.html` (self-contained) and `web/rules.json`. `--out <dir>` and `--base <path>` for hosting it elsewhere; `--specimen` also writes the design system's specimen page. |
-| `check` | Validates the registry: fields, ids, events, refs to ADRs and other decision documents, and `Rules:` lines, and that the README is current. It also pairs ADR changes with rule changes since the commit in `state.json`, and fails when a rule id disappears ([ADR 0007](docs/adr/0007-pairing-adr-changes-with-rule-changes.md)). `--base <rev>` pairs against a PR's base instead; `--no-rules` and `--rules-moved` are the two exemptions; `--record` writes `HEAD` to `state.json` after a pass. For CI, with the full history checked out. |
+| `check` | Validates the registry: fields, ids, events, refs to ADRs and other decision documents, `Rules:` lines, and that each ADR heading's `Rules:` line names exactly the rules whose events cite it ([ADR 0009](docs/adr/0009-reading-adrs.md)), and that the README is current. It also pairs ADR changes with rule changes since the commit in `state.json`, and fails when a rule id disappears ([ADR 0007](docs/adr/0007-pairing-adr-changes-with-rule-changes.md)). `--base <rev>` pairs against a PR's base instead; `--no-rules` and `--rules-moved` are the two exemptions; `--record` writes `HEAD` to `state.json` after a pass. For CI, with the full history checked out. |
 | `ship <version>` | Marks the rules planned for `<version>` as shipped, dated by the `v<version>` tag. `--date <YYYY-MM-DD>` dates them when there's no tag; `--dry` lists them without writing. |
 | `skill` | Installs or updates the skill for coding agents (see above). `check` notes a copy whose version differs from the CLI's. |
 
@@ -166,6 +166,7 @@ Colours meet WCAG AA in both built-in themes, light and dark. Every chart has a 
 | `links` | `{ "cap": n }`: a key shared by more than `n` rules in view is too common to draw as links. | `{ "cap": 12 }` |
 | `symbolsIgnore` | Backticked names that aren't symbols worth linking or searching by. | `[]` |
 | `readmeIntro` | The rules README's first paragraph, in Markdown. | a generic one |
+| `adr` | Section names added to the ADR reader's defaults: `{ "decision": ["Proposal"], "alternatives": ["Rejected ideas"], "notUnits": ["Risks"] }` ([ADR 0009](docs/adr/0009-reading-adrs.md)). | none |
 
 ### Theming
 
