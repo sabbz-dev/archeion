@@ -853,7 +853,7 @@
   },
   {
     "id": "fmt.bears-on",
-    "statement": "A unit with no fact of its own marks its line ``Rules: (bears on) `id` ``, naming the rule it bears on most directly.",
+    "statement": "A unit with no fact of its own marks its line ``Rules: (bears on) `id` ``, naming the rule it bears on most directly. A unit that decides rules of its own can name, on a second line marked the same way, rules that another ADR decided and it only touches.",
     "status": "decided",
     "target": "0.2.0",
     "related": ["cmd.check-rules-link", "cmd.skill-triage"],
@@ -869,6 +869,13 @@
         "date": "2026-12-02",
         "ref": "#70",
         "why": "readAdr reads `Rules: (bears on)` lines; ADRs 0006 and 0008 use them."
+      },
+      {
+        "type": "clarified",
+        "date": "2026-12-02",
+        "ref": "adr/0009#clarified-2026-12-02-the-reader-as-built",
+        "why": "ADR 0008's page rounds name design-system rules that ADR 0006 decided.",
+        "prev": "A unit with no fact of its own marks its line ``Rules: (bears on) `id` ``, naming the rule it bears on most directly."
       }
     ],
     "code": ["src/adr.ts"]
@@ -926,7 +933,7 @@
   },
   {
     "id": "fmt.whole-section-unit",
-    "statement": "A decision section's units are its numbered `###` headings, otherwise its numbered items with a bold lead, otherwise its other `###` headings that are units. When it has none of these, the whole section is one unit, with the section's anchor as a unit anchor, and its `Rules:` line goes at its end.",
+    "statement": "A decision section's units are its numbered `###` headings, otherwise its numbered items with a bold lead, otherwise its other `###` headings that are units. When it has none of these and has text of its own before its first sub-heading, the whole section is one unit, with the section's anchor as a unit anchor, and its `Rules:` line goes at its end.",
     "status": "decided",
     "target": "0.2.0",
     "related": ["fmt.rules-lines-sections", "cmd.check-rules-link"],
@@ -942,6 +949,13 @@
         "date": "2026-12-02",
         "ref": "#70",
         "why": "The unit order is numbered ###, bold items, other ###, then the whole section when it has text of its own."
+      },
+      {
+        "type": "clarified",
+        "date": "2026-12-02",
+        "ref": "adr/0009#clarified-2026-12-02-the-reader-as-built",
+        "why": "A section that holds only amendment headings has no decision of its own; #70 found such ADRs in the large fixture.",
+        "prev": "A decision section's units are its numbered `###` headings, otherwise its numbered items with a bold lead, otherwise its other `###` headings that are units. When it has none of these, the whole section is one unit, with the section's anchor as a unit anchor, and its `Rules:` line goes at its end."
       }
     ],
     "code": ["src/adr.ts"]
@@ -970,7 +984,7 @@
   },
   {
     "id": "fmt.not-units",
-    "statement": "Under the decision section, `###` headings for consequences, positive or negative consequences, confirmation, pros or cons, or a name under `adr.notUnits`, are sections of their own kind, not units.",
+    "statement": "Under the decision section, `###` headings for consequences, positive or negative consequences, confirmation, pros or cons, or a name under `adr.notUnits`, are sections of their own kind, not units, and an `UPDATE DATE` heading is an inline note of the unit around it.",
     "status": "decided",
     "target": "0.2.0",
     "related": ["fmt.decision-section"],
@@ -986,6 +1000,13 @@
         "date": "2026-12-02",
         "ref": "#70",
         "why": "Consequences, Confirmation, Pros and Cons ### under the decision, plus adr.notUnits, are not units."
+      },
+      {
+        "type": "clarified",
+        "date": "2026-12-02",
+        "ref": "adr/0009#clarified-2026-12-02-the-reader-as-built",
+        "why": "Some repos mark a later change with an UPDATE heading inside the decision.",
+        "prev": "Under the decision section, `###` headings for consequences, positive or negative consequences, confirmation, pros or cons, or a name under `adr.notUnits`, are sections of their own kind, not units."
       }
     ],
     "code": ["src/adr.ts"]

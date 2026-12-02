@@ -791,12 +791,12 @@ The registry format: rules, events, refs, concepts and keywords. Prefix `fmt`.
 | `fmt.adr-parser` | ADRs and source documents are read by Archeion's own block parser, in TypeScript, for a subset of Markdown: ATX headings, fenced and indented code, list items nested by indentation, paragraphs, tables and blockquotes. Heading anchors, `Rules:` lines and decision units all come from that one reading. |  | decided | target `0.2.0` |
 | `fmt.inline-notes` | Inside a decision, a note that opens with `(amended` or `(clarified` and a date, in any case and with or without emphasis, is a sub-unit of that decision, and so is a paragraph that opens with `Amended` or `Clarified` and a date. A numbered `###` heading that ends in such a note stays a decision, with the note as its sub-unit. So is an "Update from DATE:" note or an "UPDATE DATE" heading inside a unit. Each shares the decision's `Rules:` line. |  | decided | target `0.2.0` |
 | `fmt.nested-rules-lines` | A `Rules:` line inside a unit nested in another, such as a `####` amendment inside a `###` decision, belongs to the nested unit only. |  | decided | target `0.2.0` |
-| `fmt.bears-on` | A unit with no fact of its own marks its line ``Rules: (bears on) `id` ``, naming the rule it bears on most directly. |  | decided | target `0.2.0` |
+| `fmt.bears-on` | A unit with no fact of its own marks its line ``Rules: (bears on) `id` ``, naming the rule it bears on most directly. A unit that decides rules of its own can name, on a second line marked the same way, rules that another ADR decided and it only touches. |  | decided | target `0.2.0` |
 | `fmt.section-kinds` | Each `##` section of an ADR has a kind from its heading: `context`, `decision`, `consequences`, `alternatives` or `other`. An alternatives heading starts with "Alternative", "Options", "Considered Options", "Pros and Cons of the Options", "Rejected", "Solution Space" or "Not taken", or a name under `adr.alternatives`. |  | decided | target `0.2.0` |
 | `fmt.decision-section` | An ADR's decision section is the `##` heading "Decision", "Decisions" or "Decision Outcome", or a name under `adr.decision`; "Decision Drivers" is not one. |  | decided | target `0.2.0` |
-| `fmt.whole-section-unit` | A decision section's units are its numbered `###` headings, otherwise its numbered items with a bold lead, otherwise its other `###` headings that are units. When it has none of these, the whole section is one unit, with the section's anchor as a unit anchor, and its `Rules:` line goes at its end. |  | decided | target `0.2.0` |
+| `fmt.whole-section-unit` | A decision section's units are its numbered `###` headings, otherwise its numbered items with a bold lead, otherwise its other `###` headings that are units. When it has none of these and has text of its own before its first sub-heading, the whole section is one unit, with the section's anchor as a unit anchor, and its `Rules:` line goes at its end. |  | decided | target `0.2.0` |
 | `fmt.bold-items` | A numbered item is a decision unit only when it opens with a bold lead (`1. **…**`), and is matched across versions by the lead's text; other numbered items stay in the unit around them. |  | decided | target `0.2.0` |
-| `fmt.not-units` | Under the decision section, `###` headings for consequences, positive or negative consequences, confirmation, pros or cons, or a name under `adr.notUnits`, are sections of their own kind, not units. |  | decided | target `0.2.0` |
+| `fmt.not-units` | Under the decision section, `###` headings for consequences, positive or negative consequences, confirmation, pros or cons, or a name under `adr.notUnits`, are sections of their own kind, not units, and an `UPDATE DATE` heading is an inline note of the unit around it. |  | decided | target `0.2.0` |
 | `fmt.status-forms` | An ADR's status is read from front matter, a `## Status` section, or a `Status:` bullet or line, with emoji removed; an ADR with no status has no status readings, and nothing fails for it. |  | decided | target `0.2.0` |
 | `fmt.front-matter` | Front matter between `---` lines at the top of an ADR is read as flat `key: value` pairs; only `status` and `date` are used, and nested YAML is listed as unparsed. |  | decided | target `0.2.0` |
 | `fmt.change-markers` | "Amends", "Amended by" and "Superseded by" links, and dated items in a `## Changelog` section or a `Changelog:` list, are change markers of the whole ADR: `archeion triage` lists them with their dates, and pairing ignores them. |  | decided | target `0.2.0` |
@@ -1129,12 +1129,13 @@ History:
 
 - **Code:** `src/adr.ts`
 - **Related:** `cmd.check-rules-link`, `cmd.skill-triage`
-- **Why:** No event of that rule cites the unit, so the line has to say it is a pointer.
+- **Why:** ADR 0008's page rounds name design-system rules that ADR 0006 decided.
 
 History:
 
 - 2026-12-02 · decided · [ADR 0009 · Clarified 2026-12-02: what the fixture settled](../../docs/adr/0009-reading-adrs.md#clarified-2026-12-02-what-the-fixture-settled) · No event of that rule cites the unit, so the line has to say it is a pointer.
 - 2026-12-02 · built · [#70](https://github.com/sabbz-dev/archeion/issues/70) · readAdr reads `Rules: (bears on)` lines; ADRs 0006 and 0008 use them.
+- 2026-12-02 · clarified · [ADR 0009 · Clarified 2026-12-02: the reader as built](../../docs/adr/0009-reading-adrs.md#clarified-2026-12-02-the-reader-as-built) · ADR 0008's page rounds name design-system rules that ADR 0006 decided. Before: A unit with no fact of its own marks its line ``Rules: (bears on) `id` ``, naming the rule it bears on most directly.
 
 ### `fmt.section-kinds`
 
@@ -1163,12 +1164,13 @@ History:
 
 - **Code:** `src/adr.ts`
 - **Related:** `fmt.rules-lines-sections`, `cmd.check-rules-link`
-- **Why:** Measured on 960 ADR files in 21 public repos: 70% of decision sections are prose and plain lists, which left 79% of ADRs with no unit.
+- **Why:** A section that holds only amendment headings has no decision of its own; #70 found such ADRs in the large fixture.
 
 History:
 
 - 2026-12-02 · decided · [ADR 0009 · Amended 2026-12-02: ADRs in other templates](../../docs/adr/0009-reading-adrs.md#amended-2026-12-02-adrs-in-other-templates) · Measured on 960 ADR files in 21 public repos: 70% of decision sections are prose and plain lists, which left 79% of ADRs with no unit.
 - 2026-12-02 · built · [#70](https://github.com/sabbz-dev/archeion/issues/70) · The unit order is numbered ###, bold items, other ###, then the whole section when it has text of its own.
+- 2026-12-02 · clarified · [ADR 0009 · Clarified 2026-12-02: the reader as built](../../docs/adr/0009-reading-adrs.md#clarified-2026-12-02-the-reader-as-built) · A section that holds only amendment headings has no decision of its own; #70 found such ADRs in the large fixture. Before: A decision section's units are its numbered `###` headings, otherwise its numbered items with a bold lead, otherwise its other `###` headings that are units. When it has none of these, the whole section is one unit, with the section's anchor as a unit anchor, and its `Rules:` line goes at its end.
 
 ### `fmt.bold-items`
 
@@ -1185,12 +1187,13 @@ History:
 
 - **Code:** `src/adr.ts`
 - **Related:** `fmt.decision-section`
-- **Why:** In MADR they were 22% of all units found, and none is a decision.
+- **Why:** Some repos mark a later change with an UPDATE heading inside the decision.
 
 History:
 
 - 2026-12-02 · decided · [ADR 0009 · Amended 2026-12-02: ADRs in other templates](../../docs/adr/0009-reading-adrs.md#amended-2026-12-02-adrs-in-other-templates) · In MADR they were 22% of all units found, and none is a decision.
 - 2026-12-02 · built · [#70](https://github.com/sabbz-dev/archeion/issues/70) · Consequences, Confirmation, Pros and Cons ### under the decision, plus adr.notUnits, are not units.
+- 2026-12-02 · clarified · [ADR 0009 · Clarified 2026-12-02: the reader as built](../../docs/adr/0009-reading-adrs.md#clarified-2026-12-02-the-reader-as-built) · Some repos mark a later change with an UPDATE heading inside the decision. Before: Under the decision section, `###` headings for consequences, positive or negative consequences, confirmation, pros or cons, or a name under `adr.notUnits`, are sections of their own kind, not units.
 
 ### `fmt.status-forms`
 

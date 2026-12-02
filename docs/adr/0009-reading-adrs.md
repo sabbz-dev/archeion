@@ -1,6 +1,6 @@
 # ADR 0009: Reading ADRs
 
-- **Status:** Accepted 2026-12-02 (#67); clarified 2026-12-02 (#68); amended 2026-12-02 (proposed)
+- **Status:** Accepted 2026-12-02 (#67); clarified 2026-12-02 (#68); amended 2026-12-02 (#69); clarified 2026-12-02 (proposed)
 - **Date:** 2026-12-02
 
 ## Context
@@ -113,7 +113,7 @@ Rules: `cmd.change-cosmetic`, `fmt.nested-rules-lines`, `fmt.inline-notes`, `fmt
 
 ### Amended 2026-12-02: ADRs in other templates
 
-Proposed 2026-12-02, waiting for review. The decisions above were measured on two repos by one author. A survey of 960 ADR files in 21 public repos (Nygard and adr-tools, MADR 2 to 4, log4brains, Tendermint and Cosmos, GOV.UK, Backstage, Airflow, JabRef, Mozilla and others) found that decision 3's units leave 79% of them with none. In 70% of real decision sections the decision is prose and plain lists, with no `###` heading and no numbered item. Status is a `## Status` section in 376 files, front matter in 182 and absent in 276, against 66 `Status:` bullets. No repo writes dated amendment headings; they change ADRs through changelogs, "Amended by" links and edits in place. Grilled as questions 34 to 49.
+Accepted 2026-12-02 (#69). The decisions above were measured on two repos by one author. A survey of 960 ADR files in 21 public repos (Nygard and adr-tools, MADR 2 to 4, log4brains, Tendermint and Cosmos, GOV.UK, Backstage, Airflow, JabRef, Mozilla and others) found that decision 3's units leave 79% of them with none. In 70% of real decision sections the decision is prose and plain lists, with no `###` heading and no numbered item. Status is a `## Status` section in 376 files, front matter in 182 and absent in 276, against 66 `Status:` bullets. No repo writes dated amendment headings; they change ADRs through changelogs, "Amended by" links and edits in place. Grilled as questions 34 to 49.
 
 - **Markdown in other templates, in 0.2.0:** one reader, with no named templates. RST and AsciiDoc (6% of the files) and ADRs in subfolders of the ADR folder are not read.
 - **The decision section** is the `##` heading "Decision", "Decisions" or "Decision Outcome". "Decision Drivers" is not.
@@ -130,6 +130,17 @@ Proposed 2026-12-02, waiting for review. The decisions above were measured on tw
 When this ships, `fmt.rules-lines-sections` is amended to match.
 
 Rules: `fmt.decision-section`, `fmt.whole-section-unit`, `fmt.bold-items`, `fmt.not-units`, `fmt.section-kinds`, `fmt.status-forms`, `fmt.front-matter`, `fmt.change-markers`, `fmt.inline-notes`, `cmd.config-adr`, `fmt.adr-scope`
+
+### Clarified 2026-12-02: the reader as built
+
+Proposed 2026-12-02, waiting for review. Built in #70; these are the details that build settled.
+
+- **A whole-section unit needs text of its own:** a decision section becomes one unit only when it has text before its first sub-heading. A section that holds only amendment headings has no decision unit of its own. The large test fixture has such ADRs.
+- **A `(bears on)` line can sit beside a plain `Rules:` line** in the same unit. A unit that decides its own rules can also name, on a second line, rules another ADR decided and it only touches. ADR 0008's page rounds name the design-system rules ADR 0006 decided this way, and ADR 0006 names a rule of ADR 0008's.
+- **An `UPDATE DATE` heading** under the decision section is an inline note of the unit around it, not a unit.
+- **`adr.files`** is read with the file patterns of ADR 0003, amended 2026-12-02, not before.
+
+Rules: `fmt.whole-section-unit`, `fmt.bears-on`, `fmt.not-units`
 
 ## Consequences
 
