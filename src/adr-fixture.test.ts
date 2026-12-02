@@ -6,7 +6,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { readAdr, readAnchors, unruledSections } from './adr.ts';
+import { diffAdr, readAdr, readAnchors, unruledSections } from './adr.ts';
 
 const ROOT = join(import.meta.dirname, '..', 'test', 'fixtures', 'adr');
 
@@ -190,6 +190,10 @@ describe('ADR fixture: units', () => {
   }
 });
 
+/** A unit change's place in a sorted list. */
+const order = (x: { before: string | null; after: string | null }) =>
+  `${x.before ?? ''}>${x.after ?? ''}`;
+
 describe('ADR fixture: changes', () => {
   for (const c of cases('changes')) {
     describe(c, () => {
@@ -213,7 +217,20 @@ describe('ADR fixture: changes', () => {
         for (const o of exp.outside) expect(CHANGE_KINDS).toContain(o.kind);
       });
 
-      it.todo('gets the same change kinds from src/adr.ts');
+      it('gets the same change kinds from src/adr.ts', () => {
+        const got = diffAdr(read('changes', c, 'before.md'), read('changes', c, 'after.md'));
+        const units = got.units.map(({ before: b, after: a, kind }) => ({
+          before: b,
+          after: a,
+          kind,
+        }));
+        expect(units.toSorted((x, y) => order(x).localeCompare(order(y)))).toEqual(
+          exp.units.toSorted((x, y) => order(x).localeCompare(order(y))),
+        );
+        expect(got.outside.toSorted((x, y) => x.what.localeCompare(y.what))).toEqual(
+          exp.outside.toSorted((x, y) => x.what.localeCompare(y.what)),
+        );
+      });
     });
   }
 });

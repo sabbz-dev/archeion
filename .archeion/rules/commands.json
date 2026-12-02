@@ -1445,7 +1445,7 @@
   },
   {
     "id": "cmd.change-kinds",
-    "statement": "Archeion compares an ADR with its version at a base by parsing both and matching units by anchor, or by number for list items, and gives each changed unit a kind: `cosmetic`, `reworded` (the same backticked values and numbers), `changed` (a value differs), `added` or `removed`. A Status line that ends the ADR is a `status` change.",
+    "statement": "Archeion compares an ADR with its version at a base by parsing both and matching units by anchor, or by an item's bold lead, and gives each changed unit a kind: `cosmetic`, `reworded` (the same backticked values and numbers), `changed` (a value differs), `added` or `removed`; a unit's text is its own, less the units nested in it. A Status line that ends the ADR is a `status` change, and each part outside the units (the text before the first `##`, and each `##` section) gets a kind too.",
     "status": "decided",
     "target": "0.2.0",
     "related": ["cmd.change-cosmetic", "cmd.triage"],
@@ -1455,12 +1455,26 @@
         "date": "2026-12-02",
         "ref": "adr/0009#5-what-an-adr-change-did",
         "why": "Pairing and the skill need to know which unit changed and how, not only that a file changed."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-02",
+        "ref": "#74",
+        "why": "diffAdr reads both versions, matches units by anchor or bold lead, and gives each changed unit and outside part a kind."
+      },
+      {
+        "type": "clarified",
+        "date": "2026-12-02",
+        "ref": "adr/0009#clarified-2026-12-02-change-kinds-as-built",
+        "why": "Items have matched by bold lead since ADR 0009 was amended for other templates; the build settled what a unit's text and the outside parts are.",
+        "prev": "Archeion compares an ADR with its version at a base by parsing both and matching units by anchor, or by number for list items, and gives each changed unit a kind: `cosmetic`, `reworded` (the same backticked values and numbers), `changed` (a value differs), `added` or `removed`. A Status line that ends the ADR is a `status` change."
       }
-    ]
+    ],
+    "code": ["src/adr.ts"]
   },
   {
     "id": "cmd.change-cosmetic",
-    "statement": "An ADR change is cosmetic when a unit's backticked spans and numbers are identical byte for byte and only whitespace, punctuation, case or link targets changed outside them, or when only a `Rules:` line, a Date line, an amendment's acceptance line or the Status line changed, unless the Status line gains superseded, rejected or deprecated.",
+    "statement": "An ADR change is cosmetic when a unit's backticked spans and numbers are identical byte for byte and only whitespace, punctuation, case or link targets changed outside them, or when only a `Rules:` line, a Date line, an amendment's acceptance line or the Status line changed, unless the Status line gains superseded, rejected or deprecated. List and heading numbers and link targets aren't values, and a `## Status` section is read as the Status line.",
     "status": "decided",
     "target": "0.2.0",
     "related": ["cmd.change-kinds", "cmd.pair-cosmetic"],
@@ -1477,8 +1491,22 @@
         "ref": "adr/0009#clarified-2026-12-02-what-the-fixture-settled",
         "why": "Real ADRs keep a log in the Status line and accept each amendment with its own line; neither changes a fact.",
         "prev": "An ADR change is cosmetic when a unit's backticked spans and numbers are identical byte for byte and only whitespace, punctuation, case or link targets changed outside them, or when only a Status line moving between Proposed and Accepted, a Date line or a `Rules:` line changed."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-02",
+        "ref": "#74",
+        "why": "Values compared byte for byte; spacing, punctuation, case, link targets, Rules: lines, acceptance lines, the status log and the date are cosmetic."
+      },
+      {
+        "type": "clarified",
+        "date": "2026-12-02",
+        "ref": "adr/0009#clarified-2026-12-02-change-kinds-as-built",
+        "why": "Renumbered items and links with numbers in their targets read as changed values until the build left them out.",
+        "prev": "An ADR change is cosmetic when a unit's backticked spans and numbers are identical byte for byte and only whitespace, punctuation, case or link targets changed outside them, or when only a `Rules:` line, a Date line, an amendment's acceptance line or the Status line changed, unless the Status line gains superseded, rejected or deprecated."
       }
-    ]
+    ],
+    "code": ["src/adr.ts"]
   },
   {
     "id": "cmd.triage",
@@ -1600,7 +1628,7 @@
   },
   {
     "id": "cmd.pair-per-unit",
-    "statement": "For each counted ADR, `archeion check` fails when a unit that changed since the base, other than cosmetically, has no change to a rule on its `Rules:` line and no new id on that line, or when the ADR's Status line ended it and no rule citing it changed. A changed unit with no `Rules:` line needs any change under `rules/`.",
+    "statement": "For each counted ADR, `archeion check` fails when a unit that changed since the base, other than cosmetically, has no change to a rule on its `Rules:` line and no new id on that line, or when the ADR's Status line ended it and no rule citing it changed. A change to a rule is a change to its JSON object, not to the file's formatting. A changed unit with no `Rules:` line needs any change under `rules/`.",
     "status": "decided",
     "target": "0.2.0",
     "related": ["cmd.pair-rules-changed", "cmd.check-rules-link", "cmd.change-kinds"],
@@ -1610,8 +1638,22 @@
         "date": "2026-12-02",
         "ref": "adr/0007#amended-2026-12-02-pairing-per-unit",
         "why": "Per change set, an ADR edit could pass next to an unrelated rule edit; the link between units and rules now says which rules a change needs."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-02",
+        "ref": "#74",
+        "why": "Each non-cosmetic changed unit needs a change to a rule on its Rules: line or a new id; an ending status needs a change to a rule citing the ADR."
+      },
+      {
+        "type": "clarified",
+        "date": "2026-12-02",
+        "ref": "adr/0009#clarified-2026-12-02-change-kinds-as-built",
+        "why": "The build settled what counts as a change to a rule.",
+        "prev": "For each counted ADR, `archeion check` fails when a unit that changed since the base, other than cosmetically, has no change to a rule on its `Rules:` line and no new id on that line, or when the ADR's Status line ended it and no rule citing it changed. A changed unit with no `Rules:` line needs any change under `rules/`."
       }
-    ]
+    ],
+    "code": ["src/pairing.ts"]
   },
   {
     "id": "cmd.pair-cosmetic",
@@ -1625,8 +1667,15 @@
         "date": "2026-12-02",
         "ref": "adr/0007#amended-2026-12-02-pairing-per-unit",
         "why": "A flag for an edit the CLI can see changes no fact is busywork; the printed line keeps it visible."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-02",
+        "ref": "#74",
+        "why": "An ADR changed only cosmetically, or outside its units, passes without --no-rules, with a note."
       }
-    ]
+    ],
+    "code": ["src/pairing.ts"]
   },
   {
     "id": "cmd.config-adr",
