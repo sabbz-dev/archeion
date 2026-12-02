@@ -7,7 +7,7 @@ import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { homeRel, readText, type Workspace } from './config.ts';
 import { changedBetween, commitOf, filesAt, type Git, showAt } from './git.ts';
-import { readRulesLines } from './adr.ts';
+import { adrFileNumber, readRulesLines } from './adr.ts';
 import { adrDir, NOT_RULE_FILES, type Problem, rulesDir } from './registry.ts';
 
 /** The file in the Archeion folder that holds the base commit (ADR 0002, decision 4). */
@@ -26,6 +26,8 @@ export interface PairInput {
   /** Paths that differ between the base and HEAD, relative to the repo root. */
   changed: string[];
   adrDir: string;
+  /** `adr.files` from archeion.json. */
+  adrFiles: readonly string[];
   rulesDir: string;
   rulesLinesFrom: string;
   /** The rules files at the base and at HEAD. */
@@ -74,13 +76,14 @@ export function isRuleFile(path: string, dir: string): boolean {
 export function pairProblems(input: PairInput): Problem[] {
   const { read } = input;
   const problems: Problem[] = [];
-  const adrRe = new RegExp(`^${escapeRe(input.adrDir)}/(\\d{4})-[^/]+\\.md$`);
+  const prefix = `${input.adrDir}/`;
 
   // Decision 3: which ADR changes count.
   const counted = input.changed.filter((p) => {
-    const m = adrRe.exec(p);
-    if (!m) return false;
-    if (m[1]! >= input.rulesLinesFrom) return true;
+    if (!p.startsWith(prefix)) return false;
+    const n = adrFileNumber(p.slice(prefix.length), input.adrFiles);
+    if (n === undefined) return false;
+    if (Number(n) >= Number(input.rulesLinesFrom)) return true;
     const { base, head } = read(p);
     return readRulesLines(base ?? '').length > 0 || readRulesLines(head ?? '').length > 0;
   });
@@ -104,8 +107,6 @@ export function pairProblems(input: PairInput): Problem[] {
     });
   return problems;
 }
-
-const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // --- The base -------------------------------------------------------------------
 
@@ -209,6 +210,7 @@ export function runPairing(ws: Workspace, git: Git, opts: PairOptions = {}): Pai
   const problems = pairProblems({
     changed,
     adrDir: adrDir(),
+    adrFiles: ws.config.adr.files,
     rulesDir: dir,
     rulesLinesFrom: ws.config.rulesLinesFrom,
     baseRuleFiles: ruleFiles(base.commit),

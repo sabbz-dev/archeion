@@ -142,7 +142,7 @@ export function boardData(
     cap: cfg().links.cap,
     symbolsIgnore: cfg().symbolsIgnore,
   });
-  // readAdrs reads the ADR files in name order, so the list is in number order.
+  // readAdrs sorts the ADRs by number.
   const adrList = [...adrs.values()].map((a) => ({
     file: a.file,
     hasRules: a.rulesIds.length > 0,

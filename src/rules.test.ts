@@ -22,7 +22,14 @@ import {
   sourceOf,
   symbolsOf,
 } from './model.ts';
-import { readAdr, readAnchors, readRulesLines, slug, unruledSections } from './adr.ts';
+import {
+  adrFileNumber,
+  readAdr,
+  readAnchors,
+  readRulesLines,
+  slug,
+  unruledSections,
+} from './adr.ts';
 import { checkRules, type CheckInput } from './check.ts';
 import {
   type Adr,
@@ -31,6 +38,7 @@ import {
   parseRef,
   refLabel,
   refUrl,
+  readAdrs,
   readRegistry,
   readSources,
   REF_KINDS,
@@ -512,6 +520,15 @@ describe('rules:check', () => {
     );
   });
 
+  it('finds an ADR from a ref with fewer zeros', () => {
+    expect(
+      withRule((r) => (evs(r)[0]!['ref'] = 'adr/7#1-supervise-the-bus-like-an-isolate')),
+    ).toEqual([]);
+    expect(withRule((r) => (evs(r)[0]!['ref'] = 'adr/8#decision'))).toContainEqual(
+      expect.stringContaining('no ADR 8 in docs/adr'),
+    );
+  });
+
   it('fails on a Rules: line naming an unknown id', () => {
     const a = new Map([
       ['0007', parseAdr('0007-bus-worker-supervision.md', `${ADR_7}\nRules: \`sup.gone\`\n`)!],
@@ -866,9 +883,22 @@ describe('the derived model', () => {
         { type: 'decided', date: '2026-11-03', ref: 'adr/0007#one', why: 'x' },
         { type: 'built', date: '2026-11-04', ref: '#12', why: 'x' },
         { type: 'amended', date: '2026-11-05', ref: 'adr/0007#one', why: 'x', prev: 'y' },
+        { type: 'clarified', date: '2026-11-06', ref: 'adr/7#one', why: 'x', prev: 'y' },
       ],
     });
     expect(sectionsOf(r)).toEqual(['adr/0007#one']);
+  });
+
+  it('meets refs to one ADR however they write its number, in number order', () => {
+    const flows = sourceFlows([
+      cite('sup.a', 'adr/10#x'),
+      cite('sup.b', 'adr/7#x'),
+      cite('sup.c', 'adr/0007#y'),
+    ]);
+    expect(flows.map((f) => [f.adr, f.rules])).toEqual([
+      ['0007', ['sup.b', 'sup.c']],
+      ['0010', ['sup.a']],
+    ]);
   });
 
   it('links written pairs once with weight 1, through aliases', () => {
@@ -971,6 +1001,14 @@ describe('the derived model', () => {
     expect(near['iso.g']).toBeUndefined();
   });
 });
+
+/** A rule whose one event, decided, cites `ref`. */
+function cite(id: string, ref: string) {
+  return {
+    concept: 'sup',
+    rule: rule(id, { events: [{ type: 'decided', date: '2026-11-03', ref, why: 'x' }] }),
+  };
+}
 
 const at = (concept: string, r: Rule) => ({ concept, rule: r });
 
@@ -1234,14 +1272,75 @@ describe('the config', () => {
 
   it("adds section names from the adr key to the reader's defaults", () => {
     const c = parseConfig({ adr: { decision: ['Proposal'], notUnits: ['Risks'] } });
-    expect(c.adr).toEqual({ decision: ['Proposal'], alternatives: [], notUnits: ['Risks'] });
+    expect(c.adr).toEqual({
+      files: [],
+      decision: ['Proposal'],
+      alternatives: [],
+      notUnits: ['Risks'],
+    });
     const md = '## Proposal\n\n### Shape\n\nText.\n\n### Risks\n\nMore.\n';
     expect(readAdr(md, c.adr).units.map((u) => u.name)).toEqual(['section "Shape"']);
     expect(readAdr(md).units).toEqual([]);
-    expect(() => parseConfig({ adr: { files: ['x'] } })).toThrow(/unknown field "adr.files"/);
+    expect(() => parseConfig({ adr: { pattern: ['x'] } })).toThrow(/unknown field "adr.pattern"/);
     expect(() => parseConfig({ adr: { decision: 'Proposal' } })).toThrow(
       /"adr.decision" must be an array of strings/,
     );
+  });
+});
+
+/** A repo with these ADR files, as the workspace. */
+const repoWith = (files: Record<string, string>, config: unknown = {}): string => {
+  const root = mkdtempSync(join(tmpdir(), 'archeion-adrs-'));
+  for (const [path, text] of Object.entries(files)) {
+    mkdirSync(join(root, 'docs/adr', path, '..'), { recursive: true });
+    writeFileSync(join(root, 'docs/adr', path), text);
+  }
+  useWorkspace({ repoRoot: root, home: join(root, '.archeion'), config: parseConfig(config) });
+  return root;
+};
+
+describe('ADR files and numbers (ADR 0003, amended 2026-12-02)', () => {
+  it('reads the number from each built-in name and from adr.files', () => {
+    expect(adrFileNumber('0007-bus.md')).toBe('0007');
+    expect(adrFileNumber('7-bus.md')).toBe('7');
+    expect(adrFileNumber('adr-020-name.md')).toBe('020');
+    expect(adrFileNumber('ADR-7-name.md')).toBe('7');
+    expect(adrFileNumber('0004-name/README.md')).toBe('0004');
+    expect(adrFileNumber('README.md')).toBeUndefined();
+    expect(adrFileNumber('0004-name/notes.md')).toBeUndefined();
+    expect(adrFileNumber('template.md')).toBeUndefined();
+    expect(adrFileNumber('RFC.031.md', ['RFC.<n>.md'])).toBe('031');
+    expect(adrFileNumber('RFCx031.md', ['RFC.<n>.md'])).toBeUndefined();
+    expect(adrFileNumber('dec-12-a-b.md', ['dec-<n>-*.md'])).toBe('12');
+  });
+
+  it('reads every form, in number order, and finds refs whatever their zeros', () => {
+    const root = repoWith(
+      {
+        '10-ten.md': '# Ten\n\n## Decision\n',
+        'adr-002-two.md': '# Two\n\n## Decision\n',
+        '0003-three/README.md': '# Three\n\n## Decision\n',
+        'RFC4.md': '# Four\n\n## Decision\n',
+        'notes.md': '# Notes\n',
+      },
+      { adr: { files: ['RFC<n>.md'] } },
+    );
+    const found = readAdrs(root);
+    expect([...found.values()].map((a) => a.file)).toEqual([
+      'adr-002-two.md',
+      '0003-three/README.md',
+      'RFC4.md',
+      '10-ten.md',
+    ]);
+    const ref = parseRef('adr/0002#decision');
+    expect(ref).toMatchObject({ kind: 'adr', number: '0002' });
+    expect(refLabel(ref!, found)).toBe('ADR 0002 · Decision');
+    expect(refLabel(parseRef('adr/3#decision')!, found)).toBe('ADR 3 · Decision');
+  });
+
+  it('refuses two files with the same number', () => {
+    const root = repoWith({ '0007-a.md': '# A\n', '7-b.md': '# B\n' });
+    expect(() => readAdrs(root)).toThrow(/0007-a\.md and 7-b\.md are both ADR 7/);
   });
 });
 
@@ -1304,7 +1403,7 @@ describe('proposals and source documents (ADR 0003, amended 2026-11-29)', () => 
     });
     expect(parseRef('isoloop/isoloop#483')).toMatchObject({ kind: 'issue', number: 483 });
     expect(parseRef('adr/0007#decision')).toMatchObject({ kind: 'adr' });
-    expect(parseRef('adr/7#decision')).toBeUndefined();
+    expect(parseRef('adr/7#decision')).toEqual({ kind: 'adr', number: '7', anchor: 'decision' });
     expect(parseRef('rfc/0001')).toBeUndefined();
     for (const [type, kinds] of Object.entries(REF_KINDS))
       expect(kinds.includes('source'), type).toBe(kinds.includes('adr'));

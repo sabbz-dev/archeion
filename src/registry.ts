@@ -3,7 +3,16 @@
 // needs a dependency.
 import { existsSync, readdirSync } from 'node:fs';
 import { join, posix } from 'node:path';
-import { readAdr, readAnchors, readRulesLines, type Unit, unruledOf } from './adr.ts';
+import {
+  adrFileNumber,
+  adrNumbered,
+  readAdr,
+  readAnchors,
+  readRulesLines,
+  sameAdr,
+  type Unit,
+  unruledOf,
+} from './adr.ts';
 import { cfg, homeRel, readText, toLf } from './config.ts';
 
 // Paths relative to the repo root, read from the current workspace.
@@ -169,7 +178,7 @@ export type Ref =
  *   a PR in another repo, which comes first.
  */
 export function parseRef(ref: string): Ref | undefined {
-  let m = /^adr\/(\d{4})#([a-z0-9_-]+)$/.exec(ref);
+  let m = /^adr\/(\d+)#([a-z0-9_-]+)$/.exec(ref);
   if (m) return { kind: 'adr', number: m[1]!, anchor: m[2]! };
   m = /^(?:(?:([A-Za-z0-9][\w.-]*)\/)?([A-Za-z0-9][\w.-]*))?#(\d+)$/.exec(ref);
   if (m) {
@@ -201,7 +210,7 @@ export function refUrl(
     return gh ? `${gh}/${repo}/blob/main/${dir}/${doc.file}#${ref.anchor}` : undefined;
   }
   if (ref.kind === 'adr') {
-    const adr = adrs.get(ref.number);
+    const adr = adrNumbered(adrs, ref.number);
     if (!adr) return undefined;
     let base: string;
     if (relativeAdr) base = `${posix.relative(rulesDir(), adrDir())}/${adr.file}`;
@@ -223,7 +232,7 @@ export function refLabel(ref: Ref, adrs: Map<string, Adr>, sources: Sources = ne
     return heading ? `${ref.source} ${ref.name} · ${heading}` : `${ref.source} ${ref.name}`;
   }
   if (ref.kind === 'adr') {
-    const heading = ref.anchor ? adrs.get(ref.number)?.anchors.get(ref.anchor) : undefined;
+    const heading = ref.anchor ? adrNumbered(adrs, ref.number)?.anchors.get(ref.anchor) : undefined;
     return heading ? `ADR ${ref.number} · ${heading}` : `ADR ${ref.number}`;
   }
   if (ref.kind === 'issue')
@@ -233,13 +242,14 @@ export function refLabel(ref: Ref, adrs: Map<string, Adr>, sources: Sources = ne
 
 // --- ADRs ---------------------------------------------------------------------
 
+/** An ADR from its path relative to the ADR folder, or `undefined` when the path isn't an ADR. */
 export function parseAdr(file: string, md: string): Adr | undefined {
-  const m = /^(\d{4})-.+\.md$/.exec(file);
-  if (!m) return undefined;
+  const number = adrFileNumber(file, cfg().adr.files);
+  if (number === undefined) return undefined;
   const text = toLf(md);
   const { units } = readAdr(text, cfg().adr);
   return {
-    number: m[1]!,
+    number,
     file,
     anchors: readAnchors(text),
     rulesIds: readRulesLines(text),
@@ -252,11 +262,22 @@ export function readAdrs(root: string): Map<string, Adr> {
   const out = new Map<string, Adr>();
   const dir = join(root, adrDir());
   if (!existsSync(dir)) return out;
-  const files = readdirSync(dir);
-  files.sort();
-  for (const file of files) {
-    const adr = parseAdr(file, readText(join(dir, file)));
-    if (adr) out.set(adr.number, adr);
+  // The ADR folder's files, and those one folder down for `<n>-<name>/README.md`.
+  const files: string[] = [];
+  for (const e of readdirSync(dir, { withFileTypes: true }))
+    if (e.isFile()) files.push(e.name);
+    else if (e.isDirectory())
+      for (const f of readdirSync(join(dir, e.name), { withFileTypes: true }))
+        if (f.isFile()) files.push(`${e.name}/${f.name}`);
+  const adrs = files
+    .filter((f) => f.endsWith('.md'))
+    .flatMap((f) => parseAdr(f, readText(join(dir, f))) ?? []);
+  adrs.sort((a, b) => Number(a.number) - Number(b.number) || a.file.localeCompare(b.file));
+  for (const adr of adrs) {
+    const twin = [...out.values()].find((a) => sameAdr(a.number, adr.number));
+    if (twin)
+      throw new Error(`${adrDir()}: ${twin.file} and ${adr.file} are both ADR ${adr.number}`);
+    out.set(adr.number, adr);
   }
   return out;
 }
