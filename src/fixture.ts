@@ -13,16 +13,10 @@
 // - every event type, with ADR, RFC, issue and tag refs that all resolve.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { slug } from './adr.ts';
 import { renderReadme } from './build.ts';
 import { parseConfig, useWorkspace } from './config.ts';
-import {
-  readAdrs,
-  readRegistry,
-  readSources,
-  slug,
-  type Rule,
-  type RuleEvent,
-} from './registry.ts';
+import { readAdrs, readRegistry, readSources, type Rule, type RuleEvent } from './registry.ts';
 
 /** The fixture's size and span; tests and smoke read them to know what to expect. */
 export const LARGE = {
@@ -163,6 +157,8 @@ export function writeLargeFixture(dir: string): number {
   const adrOf = (d: string) => 1 + Math.floor(daysBetween(LARGE.start, d) / 7);
   const adrs = new Map<number, Map<string, Section>>();
   const section = (d: string, label: string, numbered: boolean, id: string): string => {
+    // An event after the end is dropped, so it adds no section and names no rule.
+    if (d > LARGE.end) return `adr/${String(adrOf(d)).padStart(4, '0')}#dropped`;
     const n = adrOf(d);
     const secs = adrs.get(n) ?? new Map<string, Section>();
     adrs.set(n, secs);

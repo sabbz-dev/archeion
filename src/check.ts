@@ -338,6 +338,47 @@ export function checkRules(input: CheckInput): Problem[] {
       if (!known(id))
         at(`${adrDir()}/${adr.file}`, `Rules: line names "${id}", which isn't in ${rulesDir()}`);
 
+  // ADR 0009 decision 4: for each heading unit of a counted ADR, the ids on its
+  // `Rules:` line and the rules whose events cite its anchor are the same set.
+  // A line marked `(bears on)` names a rule no event of which needs to cite it.
+  const idOf = new Map<string, string>();
+  const citing = new Map<string, Set<string>>();
+  for (const { r } of rules) {
+    if (!isStr(r['id'])) continue;
+    for (const a of [r['id'], ...(isStrArr(r['aliases']) ? r['aliases'] : [])])
+      idOf.set(a, r['id']);
+    if (!Array.isArray(r['events'])) continue;
+    for (const e of r['events']) {
+      const ref = isObj(e) && isStr(e['ref']) ? parseRef(e['ref']) : undefined;
+      if (ref?.kind !== 'adr') continue;
+      const key = `${ref.number}#${ref.anchor}`;
+      citing.set(key, (citing.get(key) ?? new Set()).add(r['id']));
+    }
+  }
+  for (const adr of adrs.values()) {
+    if (adr.number < rulesLinesFrom() && adr.rulesIds.length === 0) continue;
+    const file = `${adrDir()}/${adr.file}`;
+    for (const u of adr.units) {
+      if (u.anchor === null) continue;
+      const cites = citing.get(`${adr.number}#${u.anchor}`) ?? new Set<string>();
+      const named = new Set(u.rules.map((id) => idOf.get(id) ?? id));
+      for (const id of u.rules) {
+        const rule = idOf.get(id);
+        if (rule !== undefined && !u.bearsOn.includes(id) && !cites.has(rule))
+          at(
+            file,
+            `${u.name}: its Rules: line names "${id}", but no event of it cites #${u.anchor}`,
+          );
+      }
+      for (const id of cites)
+        if (!named.has(id))
+          at(
+            file,
+            `${u.name}: "${id}" has an event citing #${u.anchor}, but isn't on its Rules: line`,
+          );
+    }
+  }
+
   // The generated README, only once the registry itself is sound.
   if (problems.length === 0) {
     const want = renderReadme(reg, adrs, sources);

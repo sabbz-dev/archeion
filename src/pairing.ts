@@ -7,7 +7,8 @@ import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { homeRel, readText, type Workspace } from './config.ts';
 import { changedBetween, commitOf, filesAt, type Git, showAt } from './git.ts';
-import { adrDir, NOT_RULE_FILES, type Problem, readRulesLines, rulesDir } from './registry.ts';
+import { readRulesLines } from './adr.ts';
+import { adrDir, NOT_RULE_FILES, type Problem, rulesDir } from './registry.ts';
 
 /** The file in the Archeion folder that holds the base commit (ADR 0002, decision 4). */
 export const STATE_FILE = 'state.json';

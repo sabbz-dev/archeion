@@ -4,6 +4,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
+import type { AdrNames } from './adr.ts';
 
 /** Text with CRLF and lone CR line endings turned into LF, so a Windows checkout reads the same. */
 export const toLf = (text: string): string => text.replace(/\r\n?/g, '\n');
@@ -48,6 +49,8 @@ export interface Config {
   theme: ThemeName;
   /** Whether the page shows the Archeion mark, linking to Archeion's repo, in its top bar. */
   mark: boolean;
+  /** Section names added to the ADR reader's defaults (ADR 0009, amended 2026-12-02). */
+  adr: AdrNames;
 }
 
 export const DEFAULTS: Config = {
@@ -63,6 +66,7 @@ export const DEFAULTS: Config = {
   symbolsIgnore: [],
   theme: 'archeion',
   mark: true,
+  adr: { decision: [], alternatives: [], notUnits: [] },
 };
 
 /** The page's and the rules README's name: "<project> Archeion", or "Archeion" when no project is set. */
@@ -113,6 +117,10 @@ export function parseConfig(raw: unknown): Config {
       out.sources = parseSources(v);
       continue;
     }
+    if (k === 'adr') {
+      out.adr = parseAdrNames(v);
+      continue;
+    }
     if (typeof want === 'string') {
       if (typeof v !== 'string') throw new Error(`${CONFIG_FILE}: "${k}" must be a string`);
       Reflect.set(out, k, v);
@@ -132,6 +140,20 @@ export function parseConfig(raw: unknown): Config {
       }
       Reflect.set(out, k, merged);
     }
+  }
+  return out;
+}
+
+/** The `adr` key: lists of section names, each added to the reader's defaults. */
+function parseAdrNames(v: unknown): AdrNames {
+  if (!isRec(v)) throw new Error(`${CONFIG_FILE}: "adr" must be an object`);
+  const out: AdrNames = { decision: [], alternatives: [], notUnits: [] };
+  for (const [k, list] of Object.entries(v)) {
+    if (k !== 'decision' && k !== 'alternatives' && k !== 'notUnits')
+      throw new Error(`${CONFIG_FILE}: unknown field "adr.${k}"`);
+    if (!Array.isArray(list) || !list.every((x) => typeof x === 'string'))
+      throw new Error(`${CONFIG_FILE}: "adr.${k}" must be an array of strings`);
+    out[k] = list;
   }
   return out;
 }

@@ -22,6 +22,7 @@ import {
   sourceOf,
   symbolsOf,
 } from './model.ts';
+import { readAdr, readAnchors, readRulesLines, slug, unruledSections } from './adr.ts';
 import { checkRules, type CheckInput } from './check.ts';
 import {
   type Adr,
@@ -30,20 +31,16 @@ import {
   parseRef,
   refLabel,
   refUrl,
-  readAnchors,
   readRegistry,
-  readRulesLines,
   readSources,
   REF_KINDS,
   type Sources,
   sourceName,
   sourceProblems,
   rulesOf,
-  unruledSections,
   rulesIn,
   type Registry,
   type Rule,
-  slug,
 } from './registry.ts';
 import { inDateOrder, ship } from './ship.ts';
 
@@ -60,6 +57,8 @@ Rules: \`sup.restart-limit\`
 \`\`\`md
 ## Not a heading
 \`\`\`
+
+Rules: \`sup.restart-limit\`
 
 ## Consequences
 
@@ -591,6 +590,44 @@ describe('rules:check', () => {
     ]);
     expect(messages(input(registry(), { adrs: a }))).toEqual([
       'docs/adr/0026-rules.md: decision 2 has no Rules: line',
+    ]);
+  });
+
+  it("fails when a heading unit's Rules: line and the refs to it disagree, unless the line bears on", () => {
+    const md = [
+      '# ADR 0042',
+      '',
+      '## Decision',
+      '',
+      '### 1. One',
+      '',
+      'Rules: `sup.restart-limit`, `sup.short-runs`',
+      '',
+      '### 2. Two',
+      '',
+      'Rules: (bears on) `sup.short-runs`',
+      '',
+      '1. **An item, not checked.**',
+      '',
+      '   Rules: `sup.short-runs`',
+    ].join('\n');
+    const r = rules();
+    for (const ref of ['adr/0042#1-one', 'adr/0042#2-two'])
+      pushEvent(raw(r.sup[0]), {
+        type: 'clarified',
+        date: '2026-11-30',
+        ref,
+        why: 'Reworded.',
+        prev: 'Before.',
+      });
+    const a = new Map([
+      ['0007', parseAdr('0007-bus-worker-supervision.md', ADR_7)!],
+      ['0042', parseAdr('0042-x.md', md)!],
+    ]);
+    const reg = registry(r);
+    expect(messages(input(reg, { adrs: a, readme: safeReadme(reg, a) }))).toEqual([
+      'docs/adr/0042-x.md: decision 1: its Rules: line names "sup.short-runs", but no event of it cites #1-one',
+      'docs/adr/0042-x.md: decision 2: "sup.restart-limit" has an event citing #2-two, but isn\'t on its Rules: line',
     ]);
   });
 
@@ -1194,6 +1231,18 @@ describe('the config', () => {
     expect(() => parseConfig({ symbolsIgnore: [1] })).toThrow(/array of strings/);
     expect(() => parseConfig([])).toThrow(/must be an object/);
   });
+
+  it("adds section names from the adr key to the reader's defaults", () => {
+    const c = parseConfig({ adr: { decision: ['Proposal'], notUnits: ['Risks'] } });
+    expect(c.adr).toEqual({ decision: ['Proposal'], alternatives: [], notUnits: ['Risks'] });
+    const md = '## Proposal\n\n### Shape\n\nText.\n\n### Risks\n\nMore.\n';
+    expect(readAdr(md, c.adr).units.map((u) => u.name)).toEqual(['section "Shape"']);
+    expect(readAdr(md).units).toEqual([]);
+    expect(() => parseConfig({ adr: { files: ['x'] } })).toThrow(/unknown field "adr.files"/);
+    expect(() => parseConfig({ adr: { decision: 'Proposal' } })).toThrow(
+      /"adr.decision" must be an array of strings/,
+    );
+  });
 });
 
 const RFC_1 = '# RFC 0001: Threaded runtime\n\n## Kernel config\n\nText.\n';
@@ -1222,7 +1271,8 @@ const sources = (): Sources =>
 /** The check's messages with the first supervision rule's first (decided) event pointed at `ref`. */
 const refTo = (ref: string): string[] => {
   const r = rules();
-  const list: unknown = raw(r.sup[0])['events'];
+  // sup.short-runs: its decided event cites #decision, which isn't a unit, so no Rules: line names it.
+  const list: unknown = raw(r.sup[1])['events'];
   if (Array.isArray(list)) raw(list[0])['ref'] = ref;
   const reg = registry(r);
   const s = sources();
