@@ -26,6 +26,7 @@ The layout, the commands and the format are fixed by Archeion's ADRs: [0002](../
 | --- | --- |
 | `archeion build [--out <dir>] [--base <path>] [--specimen]` | Writes `rules/README.md` and the site (`web/index.html`, `web/rules.json`). Run it after every registry change. |
 | `archeion check [--base <rev>] [--no-rules] [--rules-moved] [--record]` | Validates the registry, and pairs ADR changes with rule changes since the commit in `state.json`. Run it before you show or commit anything; exit code 0 means it passed. `--record` writes `HEAD` and its date to `state.json` after a pass. |
+| `archeion triage [--base <rev>] [--json]` | What each ADR decides and what changed since the commit in `state.json`, read without a model: every unit with the ids on its `Rules:` line and the rules citing it, their mismatches, the items under alternatives sections, the blocks it couldn't read, and each change since the base with its kind (`cosmetic`, `reworded`, `changed`, `added`, `removed`, `status`). It reads the working tree, so uncommitted edits show. Start `init` and `update` from `--json`. |
 | `archeion serve [--port <n>]` | The site on localhost, port 2724 or the next free one, rebuilt on change. |
 | `archeion ship <version> [--date YYYY-MM-DD] [--dry]` | Marks the rules targeting `<version>` as shipped. Try `--dry` first. |
 | `archeion skill [--dir <path>] [--force]` | Installs or updates this skill in `.agents/skills/archeion/`, and in `.claude/skills/archeion/` when the repo uses Claude Code. It refuses to replace a copy someone edited, unless `--force`. |
@@ -44,20 +45,21 @@ Every command except `skill` takes `--root <dir>`, and every command rejects fla
 ## init, step by step
 
 1. **Find the ADRs.** Look for `docs/adr`, `doc/adr`, `adr`, `docs/decisions`; ask if none or several. Ask where the Archeion folder goes (default `.archeion/`), and create it with:
-   - `archeion.json`: `{ "project": "<Project>", "adrDir": "<adr folder>", "github": { "owner": "<owner>", "repo": "<repo>" } }`, plus `"sources": { "rfc": "docs/rfcs", "plan": "docs/plans" }` for any folders of RFCs, plans or other decision documents the rules should cite. Take the owner and repo from `git remote get-url origin`; when there's no remote, ask the user. Leave `rulesLinesFrom` out for now (step 7 adds it). Leave `theme` out too, for the default look (`archeion`), unless the user asks for `"neutral"`, or for `"custom"` with a `theme.json` beside it;
+   - `archeion.json`: `{ "project": "<Project>", "adrDir": "<adr folder>", "github": { "owner": "<owner>", "repo": "<repo>" } }`, plus `"sources": { "rfc": "docs/rfcs", "plan": "docs/plans" }` for any folders of RFCs, plans or other decision documents the rules should cite. Take the owner and repo from `git remote get-url origin`; when there's no remote, ask the user. Leave `rulesLinesFrom` out for now (step 8 adds it). Leave `theme` out too, for the default look (`archeion`), unless the user asks for `"neutral"`, or for `"custom"` with a `theme.json` beside it;
    - `rules/concepts.json`, one `rules/<concept id>.json` per concept, and `rules/keywords.json` as `[]`;
    - a `.gitignore` line for `<folder>/web/`.
-2. **Read every ADR in full,** amendments included, and the code where a fact names a default, a limit, an error code or an event name. A fact must be true **today**: when an ADR and the code disagree, the rule follows the code and you list the mismatch for the user (don't fix their ADR). When there's no code to compare with, say so: report those facts as **not verifiable**, never as "no mismatch".
-3. **Propose concepts:** the areas the rules group into, each with a short prefix. Fit the number to the repo: a few for a handful of ADRs, up to about 20 for a large registry. Show them and let the user adjust before extracting.
-4. **Extract the rules** (see **Writing rules** and **The format**), concept by concept.
-5. **Run `archeion build`, then `archeion check`,** and fix every failure.
-6. **Show the counts** (total and per concept), the mismatches and not-verifiable facts you found, and anything you couldn't settle.
-7. **Ask before adding `Rules:` lines** to the user's ADRs (it edits their files). If yes: add the lines (see **`Rules:` lines**), set `"rulesLinesFrom"` in `archeion.json` to the first ADR number that has them, and run `archeion build` and `archeion check` again until they pass.
+2. **Run `archeion triage --json`.** It lists every ADR's units: each is a decision or amendment you account for. When `withoutUnits` names many ADRs, their template puts decisions where the reader has no name for them: read a few, propose names for the `adr` key in `archeion.json` (`"adr": { "decision": ["Proposal"] }`, also `alternatives` and `notUnits`), and once the user accepts, run `triage` again. Each ADR's `alternatives` are the candidates for rejected rules.
+3. **Read every ADR in full,** amendments included, and the code where a fact names a default, a limit, an error code or an event name. A fact must be true **today**: when an ADR and the code disagree, the rule follows the code and you list the mismatch for the user (don't fix their ADR). When there's no code to compare with, say so: report those facts as **not verifiable**, never as "no mismatch".
+4. **Propose concepts:** the areas the rules group into, each with a short prefix. Fit the number to the repo: a few for a handful of ADRs, up to about 20 for a large registry. Show them and let the user adjust before extracting.
+5. **Extract the rules** (see **Writing rules** and **The format**), concept by concept.
+6. **Run `archeion build`, then `archeion check`,** and fix every failure.
+7. **Show the counts** (total and per concept), the mismatches and not-verifiable facts you found, and anything you couldn't settle.
+8. **Ask before adding `Rules:` lines** to the user's ADRs (it edits their files). If yes: add the lines (see **`Rules:` lines**), set `"rulesLinesFrom"` in `archeion.json` to the first ADR number that has them, and run `archeion build` and `archeion check` again until they pass. `triage` lists the units still without a line and every mismatch between a line and the events citing its heading.
    - **Offer the CI workflow** (template below).
    - **When the repo has a `package.json`, ask once:** install `@sabbz/archeion` as a devDependency pinned to {{version}} (faster, offline, locked in the lockfile), or keep using `npx`. Both are fine; don't push either. A repo without a `package.json` isn't asked.
    - **Commit the skill folders** `archeion skill` wrote (`.agents/skills/archeion/`, and `.claude/skills/archeion/` if it wrote one), so the team shares one version. To upgrade later: bump the version, run `archeion skill`, commit.
-8. **Ask: one PR for everything, or one PR per concept?** When `Rules:` lines name rules from more than one concept, recommend one PR: a per-concept PR fails `check` until the others are in.
-9. **Commit the work on the PR branch, then run `archeion check --record`** to write that commit and its date to `state.json`; commit `state.json` too. Open the PRs. Each PR body lists every rule (id, status, statement) and the open points.
+9. **Ask: one PR for everything, or one PR per concept?** When `Rules:` lines name rules from more than one concept, recommend one PR: a per-concept PR fails `check` until the others are in.
+10. **Commit the work on the PR branch, then run `archeion check --record`** to write that commit and its date to `state.json`; commit `state.json` too. Open the PRs. Each PR body lists every rule (id, status, statement) and the open points: every unit `triage` listed either has rules or events, or is an open point with the reason it has none.
 
 ### The CI workflow
 
@@ -98,14 +100,22 @@ jobs:
 
 ## update
 
-1. **Read `git log <state.commit>..HEAD -- <adr folder>`** and the diff of each changed ADR. If that commit is gone (after a squash merge it usually is), use its recorded date and say so.
-2. **For each change, audit the registry.** Often the PR that changed the ADR already changed its rules, since `check` pairs them. For each fact the change adds or changes:
+1. **Run `archeion triage --json`.** It compares each ADR with its version at the commit in `state.json` (or its recorded date when a squash merge removed it, and it says so) and lists each changed unit with its kind:
+   - `added`: a new decision or amendment, usually new rules or new events;
+   - `changed` (a value differs): usually an `amended` event, with `prev`;
+   - `reworded` (same values): usually a `clarified` event, with `prev`, or nothing when the meaning is the same;
+   - `cosmetic`: nothing;
+   - `removed`, or a `status` change outside the units: the rules it decided are superseded, withdrawn or rejected;
+   - changes outside the units (Context, Consequences): read them, but they rarely change a rule.
+
+   The kinds guide you; only `cosmetic` and `status` are exact. Read each changed unit in full before you decide.
+2. **For each changed unit, audit the registry.** Often the PR that changed the ADR already changed its rules, since `check` pairs them unit by unit. For each fact the change adds or changes:
    - no rule yet: add a **new rule**;
    - the rule's events don't cover the change: add the event (`amended`, `clarified`, `superseded`, `withdrawn`, `removed`, `corrected`, `reopened`);
    - the change is in force (merged code, or for a repo rule the merged PR that put it in force) and the rule has no `built` event for it: add the `built` event, with that PR as its ref, from `git log` and the PR history;
    - otherwise nothing.
 
-   Never delete a rule or change an id.
+   Never delete a rule or change an id. Every changed unit `triage` listed either gets rules or events, or is an open point in the PR body with the reason it has none.
 3. **Run `archeion build`, commit the rule changes on the PR branch, then run `archeion check --record`.** It pairs the committed changes and moves `state.json` to that commit once everything passes; commit `state.json` and open one PR. When the audit found nothing to change, the PR holds only `state.json`, and its body says the registry was already in step.
 
 ## Writing rules
@@ -149,9 +159,10 @@ What `check` holds the registry to, from ADR 0003:
 ## `Rules:` lines
 
 - In an ADR numbered at or above `rulesLinesFrom`, **every decision and every amendment** ends with `Rules: \`id\`, \`id\``, naming the rules it adds or changes. `check` fails on one without a line.
-- **The units:** under `## Decision`, each numbered `###` heading when there are any, otherwise each top-level numbered item, otherwise each `###` section. Every heading whose text says "amended" or "clarified" is a unit of its own, up to the next heading of the same or a higher level.
+- **The units** are what `archeion triage` lists. Under the decision section (`## Decision`, `Decisions` or `Decision Outcome`, plus names under `adr.decision`): each numbered `###` heading when there are any; otherwise each numbered item with a bold lead (`1. **…**`) directly under the section; otherwise each other `###` heading, holding the items inside it. Text before the first `###` is a unit of its own, and a section with no structure is one unit. Headings for consequences, confirmation, pros, cons or alternatives are not units. Every heading whose text says "amended" or "clarified" is a unit of its own, up to the next heading of the same or a higher level.
 - An amendment written as an inline note rather than a heading belongs to the decision it sits in: that decision's line names its rules too.
-- When a unit adds or changes no fact of its own (a milestone note, a pointer elsewhere), name the rule it bears on most directly, and list it as an open point.
+- **The line and the events agree,** both ways, for every heading unit: each rule on the line has an event citing the heading, and each rule with an event citing the heading is on the line. `check` fails on a mismatch; `triage` lists them.
+- When a unit names a rule it doesn't decide (a milestone note, a pointer elsewhere, a rule another ADR decided), put it on a line of its own marked ``Rules: (bears on) `id` ``; such a line needs no event citing the heading. A unit can have both kinds of line. When a unit adds or changes no fact of its own, name the rule it bears on most directly this way, and list it as an open point.
 - When two rules come from the same spot, list both ids on one line. A `Rules:` line inside a code fence doesn't count. Source documents take no `Rules:` lines.
 
 ## Working in parallel
@@ -161,5 +172,6 @@ When the registry is large, split extraction across subagents **one concept each
 ## Before you finish
 
 - `archeion check` passes.
+- Every unit `triage` listed is accounted for: rules, events, or an open point with its reason.
 - Every open point is in a PR body, not only in your reply.
 - You report the PR links, the counts, the ADR-vs-code mismatches, and the facts you couldn't verify.

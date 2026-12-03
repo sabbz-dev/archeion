@@ -84,7 +84,8 @@ Each of those rules has an event whose ref points back at the heading, here `adr
 - **The rules already written:** all of Archeion's citations land on a decision the reader finds.
 - **A blind check:** AI agents labelled 79 ADRs from 12 repos without seeing the reader, and a script compared their labels with what it reads. ADR 0009 records the numbers and the method, so the check can be run again.
 
-## Coming in 0.2.0
+## How the skill starts
 
-- **`archeion triage`** lists, for each changed ADR, what changed in each decision and which rules each change touches, so the skill starts from facts rather than reading the ADR cold.
-- **The skill starts from triage.** It accounts for every changed decision, and proposes the `adr` key in `archeion.json` when it meets a template the reader has no names for.
+`archeion triage` lists what the reader found: each ADR's decisions with their `Rules:` lines and the rules citing them, the mismatches between the two, the alternatives (candidates for rejected rules), the blocks it couldn't read, and, for each ADR changed since the base, what each change did. It reads the working tree, so edits not yet committed show.
+
+`/archeion init` and `/archeion update` start from `archeion triage --json`, so the agent starts from facts rather than reading each ADR cold. Every decision triage lists ends up with rules or events, or as an open point in the pull request with its reason. When many ADRs read with no decisions at all, the agent reads a few and proposes names for the `adr` key in `archeion.json` for you to accept.

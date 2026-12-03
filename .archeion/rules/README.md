@@ -111,8 +111,8 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.check-rules-link` | For each heading unit in a counted ADR, `archeion check` fails when an id on the unit's `Rules:` line belongs to a rule with no event citing the unit's anchor, unless the line is marked `(bears on)`, or when an event cites the anchor and its rule isn't on the line. Units that are numbered list items, and anchors that aren't units, are not checked. |  | decided | target `0.2.0` |
 | `cmd.change-kinds` | Archeion compares an ADR with its version at a base by parsing both and matching units by anchor, or by an item's bold lead, and gives each changed unit a kind: `cosmetic`, `reworded` (the same backticked values and numbers), `changed` (a value differs), `added` or `removed`; a unit's text is its own, less the units nested in it. A Status line that ends the ADR is a `status` change, and each part outside the units (the text before the first `##`, and each `##` section) gets a kind too. |  | decided | target `0.2.0` |
 | `cmd.change-cosmetic` | An ADR change is cosmetic when a unit's backticked spans and numbers are identical byte for byte and only whitespace, punctuation, case or link targets changed outside them, or when only a `Rules:` line, a Date line, an amendment's acceptance line or the Status line changed, unless the Status line gains superseded, rejected or deprecated. List and heading numbers and link targets aren't values, and a `## Status` section is read as the Status line. |  | decided | target `0.2.0` |
-| `cmd.triage` | `archeion triage [--base <rev>] [--json]` lists, for each counted ADR, its units and inline notes with the ids on their `Rules:` lines and the rules whose events cite them, the mismatches between the two, and the items under an alternatives section, then each unit changed since the base and its kind, and the changes outside units. |  | decided | target `0.2.0` |
-| `cmd.triage-base` | Without `--base`, `archeion triage` uses the base pairing uses: the commit in `state.json`, or its date when the commit is gone. `--base <rev>` uses the merge base of `<rev>` and `HEAD`, as `check --base` does. |  | decided | target `0.2.0` |
+| `cmd.triage` | `archeion triage [--base <rev>] [--json]` lists every ADR, marking whether `check` counts it, with its units and inline notes, the ids on their `Rules:` lines and the rules whose events cite them, the mismatches between the two, and the items and sub-headings under its alternatives sections; then each unit changed since the base and its kind, the changes outside units, and the ADRs with no units. |  | decided | target `0.2.0` |
+| `cmd.triage-base` | Without `--base`, `archeion triage` uses the base pairing uses: the commit in `state.json`, or its date when the commit is gone. `--base <rev>` uses the merge base of `<rev>` and `HEAD`, as `check --base` does. It compares the base with the working tree, so uncommitted edits show. |  | decided | target `0.2.0` |
 | `cmd.triage-unparsed` | `archeion triage` lists every block the parser couldn't place, such as a setext heading or an HTML block, with its lines; `archeion check` doesn't report them. |  | decided | target `0.2.0` |
 | `cmd.triage-json` | `archeion triage --json` carries `"version": 1` and is read only by the skill of the same version; it isn't part of the registry format. |  | decided | target `0.2.0` |
 | `cmd.skill-triage` | `/archeion init` and `/archeion update` start from `archeion triage --json`, and every unit it lists gets rules or events, or appears in the PR body as an open point with the reason it has none. |  | decided | target `0.2.0` |
@@ -684,59 +684,73 @@ History:
 
 ### `cmd.triage`
 
+- **Code:** `src/triage.ts`, `src/links.ts`
 - **Related:** `cmd.skill-triage`, `cmd.adr-reading`
-- **Why:** `check` already names the same idea `--base`.
+- **Why:** `init` runs it before any ADR has a `Rules:` line, so it lists every ADR, not only counted ones.
 
 History:
 
 - 2026-12-02 · decided · [ADR 0009 · 6. archeion triage](../../docs/adr/0009-reading-adrs.md#6-archeion-triage) · It gives the skill a fixed worklist, so the model decides what each unit means but not what to look at.
 - 2026-12-02 · clarified · [ADR 0009 · Clarified 2026-12-02: what the fixture settled](../../docs/adr/0009-reading-adrs.md#clarified-2026-12-02-what-the-fixture-settled) · `check` already names the same idea `--base`. Before: `archeion triage [--since <rev>] [--json]` lists, for each counted ADR, its units and inline notes with the ids on their `Rules:` lines and the rules whose events cite them, the mismatches between the two, and the items under an alternatives section; with `--since`, each changed unit and its kind, and the changes outside units.
+- 2026-12-03 · clarified · [ADR 0009 · Clarified 2026-12-03: triage as built](../../docs/adr/0009-reading-adrs.md#clarified-2026-12-03-triage-as-built) · `init` runs it before any ADR has a `Rules:` line, so it lists every ADR, not only counted ones. Before: `archeion triage [--base <rev>] [--json]` lists, for each counted ADR, its units and inline notes with the ids on their `Rules:` lines and the rules whose events cite them, the mismatches between the two, and the items under an alternatives section, then each unit changed since the base and its kind, and the changes outside units.
+- 2026-12-03 · built · [#75](https://github.com/sabbz-dev/archeion/issues/75) · archeion triage lists every ADR, its units, links, mismatches, alternatives and changes, as text or JSON.
 
 ### `cmd.triage-base`
 
+- **Code:** `src/triage.ts`
 - **Related:** `cmd.triage`, `cmd.pair-base`
-- **Why:** `check` already names the same idea `--base`.
+- **Why:** The skill runs it on edits it hasn't committed yet.
 
 History:
 
 - 2026-12-02 · decided · [ADR 0009 · 6. archeion triage](../../docs/adr/0009-reading-adrs.md#6-archeion-triage) · `triage`, `check` and `/archeion update` look at the same set of changes.
 - 2026-12-02 · clarified · [ADR 0009 · Clarified 2026-12-02: what the fixture settled](../../docs/adr/0009-reading-adrs.md#clarified-2026-12-02-what-the-fixture-settled) · `check` already names the same idea `--base`. Before: Without `--since`, `archeion triage` uses the base pairing uses: the commit in `state.json`, or its date when the commit is gone.
+- 2026-12-03 · clarified · [ADR 0009 · Clarified 2026-12-03: triage as built](../../docs/adr/0009-reading-adrs.md#clarified-2026-12-03-triage-as-built) · The skill runs it on edits it hasn't committed yet. Before: Without `--base`, `archeion triage` uses the base pairing uses: the commit in `state.json`, or its date when the commit is gone. `--base <rev>` uses the merge base of `<rev>` and `HEAD`, as `check --base` does.
+- 2026-12-03 · built · [#75](https://github.com/sabbz-dev/archeion/issues/75) · It reads the base pairing uses, or --base, against the working tree.
 
 ### `cmd.triage-unparsed`
 
+- **Code:** `src/triage.ts`
 - **Related:** `cmd.triage`, `fmt.adr-parser`
 - **Why:** Nothing the parser skips is skipped without anyone seeing it.
 
 History:
 
 - 2026-12-02 · decided · [ADR 0009 · 6. archeion triage](../../docs/adr/0009-reading-adrs.md#6-archeion-triage) · Nothing the parser skips is skipped without anyone seeing it.
+- 2026-12-03 · built · [#75](https://github.com/sabbz-dev/archeion/issues/75) · Each ADR's unparsed blocks are listed with their lines.
 
 ### `cmd.triage-json`
 
+- **Code:** `src/triage.ts`
 - **Related:** `cmd.triage`
 - **Why:** The skill and the CLI ship together, so the JSON can change without a format decision.
 
 History:
 
 - 2026-12-02 · decided · [ADR 0009 · 6. archeion triage](../../docs/adr/0009-reading-adrs.md#6-archeion-triage) · The skill and the CLI ship together, so the JSON can change without a format decision.
+- 2026-12-03 · built · [#75](https://github.com/sabbz-dev/archeion/issues/75) · The JSON carries "version": 1.
 
 ### `cmd.skill-triage`
 
+- **Code:** `skill/SKILL.md`
 - **Related:** `cmd.triage`, `cmd.init`, `cmd.update`
 - **Why:** Two runs can word rules differently, but neither can skip a unit without saying so.
 
 History:
 
 - 2026-12-02 · decided · [ADR 0009 · 7. The skill starts from triage](../../docs/adr/0009-reading-adrs.md#7-the-skill-starts-from-triage) · Two runs can word rules differently, but neither can skip a unit without saying so.
+- 2026-12-03 · built · [#75](https://github.com/sabbz-dev/archeion/issues/75) · SKILL.md starts init and update from archeion triage --json, and accounts for every unit it lists.
 
 ### `cmd.skill-adr-config`
 
+- **Code:** `skill/SKILL.md`
 - **Related:** `cmd.skill-triage`, `cmd.config-adr`
 - **Why:** A blind labelling of 79 ADRs found templates whose decisions sit under names the reader has no default for.
 
 History:
 
 - 2026-12-02 · decided · [ADR 0009 · Amended 2026-12-02: headings hold their items](../../docs/adr/0009-reading-adrs.md#amended-2026-12-02-headings-hold-their-items) · A blind labelling of 79 ADRs found templates whose decisions sit under names the reader has no default for.
+- 2026-12-03 · built · [#75](https://github.com/sabbz-dev/archeion/issues/75) · SKILL.md proposes adr names when triage names many ADRs with no units.
 
 ### `cmd.triage-blocks`
 

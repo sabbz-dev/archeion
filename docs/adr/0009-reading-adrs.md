@@ -1,6 +1,6 @@
 # ADR 0009: Reading ADRs
 
-- **Status:** Accepted 2026-12-02 (#67); clarified 2026-12-02 (#68); amended 2026-12-02 (#69); clarified 2026-12-02 (#71); amended 2026-12-02 (#73); clarified 2026-12-02 (proposed)
+- **Status:** Accepted 2026-12-02 (#67); clarified 2026-12-02 (#68); amended 2026-12-02 (#69); clarified 2026-12-02 (#71); amended 2026-12-02 (#73); clarified 2026-12-02 (#74); clarified 2026-12-03 (proposed)
 - **Date:** 2026-12-02
 
 ## Context
@@ -159,7 +159,7 @@ Rules: `fmt.whole-section-unit`, `fmt.not-units`, `fmt.adr-files`, `cmd.skill-ad
 
 ### Clarified 2026-12-02: change kinds as built
 
-Proposed 2026-12-02, waiting for review. Built in #74; these are the details that build settled.
+Accepted 2026-12-03 (#74). Built in #74; these are the details that build settled.
 
 - **A unit's text is its own:** a unit's lines less the units nested in it, so a new amendment inside a decision is an added unit and leaves the decision unchanged.
 - **List and heading numbers aren't values,** and neither are link targets: renumbering items, or a link whose target holds a number, doesn't make a change `changed`.
@@ -168,6 +168,18 @@ Proposed 2026-12-02, waiting for review. Built in #74; these are the details tha
 - **A change to a rule is a change to its JSON object;** reformatting the file is not one.
 
 Rules: `cmd.change-kinds`, `cmd.change-cosmetic`, `cmd.pair-per-unit`
+
+### Clarified 2026-12-03: triage as built
+
+Proposed 2026-12-03, waiting for review. Built in #75; these are the details that build settled.
+
+- **Every ADR, not only counted ones:** `init` runs `triage` before any ADR has a `Rules:` line, so it lists every ADR and marks whether `check` counts it. `withoutUnits` names the ADRs it found no units in, for the skill's proposal of the `adr` key.
+- **The working tree against the base:** the base side comes from git, the other from the files as they are, so ADR edits not yet committed show. An ADR is `added`, `changed` or `removed` since the base, or unchanged.
+- **No registry yet is not an error:** while `init` hasn't written a readable registry, `triage` lists the ADRs with no rules and says so.
+- **The alternatives** are the top-level items and the sub-headings under each alternatives section.
+- **The text output** shows in full each ADR that changed or has a mismatch, and the rest one line each; the JSON has everything.
+
+Rules: `cmd.triage`, `cmd.triage-base`
 
 ## Consequences
 
