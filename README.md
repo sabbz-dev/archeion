@@ -6,6 +6,14 @@
   </picture>
 </h1>
 
+<p align="center">
+  <a href="https://www.npmjs.com/package/@sabbz/archeion"><img alt="npm" src="https://img.shields.io/npm/v/@sabbz/archeion"></a>
+  <a href="https://github.com/sabbz-dev/archeion/actions/workflows/ci.yml?query=branch%3Amain"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/sabbz-dev/archeion/ci.yml?branch=main&label=CI"></a>
+  <a href="LICENSE"><img alt="Licence: MIT" src="https://img.shields.io/npm/l/@sabbz/archeion"></a>
+  <a href="package.json"><img alt="Node" src="https://img.shields.io/node/v/@sabbz/archeion"></a>
+  <a href="https://sabbz-dev.github.io/archeion/"><img alt="Live example" src="https://img.shields.io/badge/live_example-registry-blue"></a>
+</p>
+
 Archeion turns a repo's decision records (ADRs) into a registry of facts, one rule per fact, each with its history: when it was decided, amended, built and shipped, and why. From that registry it builds a self-contained page with six views of it:
 
 - **Board**: the concepts as columns and their rules as cards.
@@ -27,6 +35,7 @@ It comes in three parts:
 
 - [Status](#status)
 - [How it works](#how-it-works)
+- [Install](#install)
 - [Getting started](#getting-started)
 - [Commands](#commands)
 - [The page](#the-page)
@@ -48,9 +57,33 @@ It comes in three parts:
 
 The details, with a diagram: [How Archeion works](docs/how-it-works.md).
 
+## Install
+
+Archeion needs Node 22.12 or later. There are three ways to run it.
+
+**Without installing, with `npx`.** Good for trying it and for one-off commands such as `skill`. npx fetches the package for the command and adds nothing to the repo:
+
+```sh
+npx @sabbz/archeion <command>
+```
+
+**As a dev dependency, for a team's Node repo.** This is the recommended way when the repo has a `package.json`. The version is pinned in `package.json` and the lockfile, so everyone on the team, the skill and `archeion check` in CI run the same one:
+
+```sh
+npm install --save-dev --save-exact @sabbz/archeion
+npx archeion <command>
+```
+
+**Globally, for your own use across repos.** One `archeion` command everywhere. Its version isn't pinned to any repo, so it can drift from the one the repo's skill expects; the skill never uses it:
+
+```sh
+npm install --global @sabbz/archeion
+archeion <command>
+```
+
 ## Getting started
 
-The skill ships in the package. From your repo's root, with Node 22.12 or later:
+The skill ships in the package. From your repo's root:
 
 ```sh
 npx @sabbz/archeion skill
@@ -58,7 +91,7 @@ npx @sabbz/archeion skill
 
 It writes `.agents/skills/archeion/`, which Codex, Gemini CLI, GitHub Copilot and Cursor read, and also `.claude/skills/archeion/` when the repo has a `.claude/` folder or a `CLAUDE.md`. `--dir <path>` writes one skills folder of your choice instead. Commit what it writes, so everyone on the team runs the same version. Then ask your agent for `/archeion init`: it creates the Archeion folder, reads your ADRs and proposes the first rules as a pull request.
 
-The skill runs the CLI of its own version: the repo's install when there is one, otherwise `npx @sabbz/archeion@<that version>`, which adds nothing to the repo. In a Node repo you can install it instead (`npm install --save-dev --save-exact @sabbz/archeion`); `/archeion init` offers this. To upgrade, bump the version and run `archeion skill` again: it replaces copies nobody edited and refuses edited ones unless `--force`.
+The skill runs the CLI of its own version: the repo's install when there is one, otherwise `npx @sabbz/archeion@<that version>`, which adds nothing to the repo. In a Node repo, `/archeion init` offers the dev dependency ([Install](#install)). To upgrade, bump the version and run `archeion skill` again: it replaces copies nobody edited and refuses edited ones unless `--force`.
 
 ## Commands
 
