@@ -1,4 +1,10 @@
-# Archeion
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/sabbz-dev/archeion/main/docs/assets/archeion-banner-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/sabbz-dev/archeion/main/docs/assets/archeion-banner-light.png">
+    <img alt="Archeion" src="https://raw.githubusercontent.com/sabbz-dev/archeion/main/docs/assets/archeion-banner-light.png" width="800">
+  </picture>
+</h1>
 
 Archeion turns a repo's decision records (ADRs) into a registry of facts, one rule per fact, each with its history: when it was decided, amended, built and shipped, and why. From that registry it builds a self-contained page with six views of it:
 
