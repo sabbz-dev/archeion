@@ -672,3 +672,207 @@ export function unruledOf(units: readonly Unit[]): string[] {
 export function unruledSections(md: string, names: AdrNames = NO_NAMES): string[] {
   return unruledOf(readAdr(md, names).units);
 }
+
+// --- What an ADR change did (ADR 0009, decision 5) ------------------------------
+
+/** What a change did to a unit, or to a part of the ADR outside the units. */
+export type ChangeKind = 'cosmetic' | 'reworded' | 'changed' | 'added' | 'removed' | 'status';
+
+export interface UnitChange {
+  /** The unit's key on each side: its anchor, or `item: <bold lead>` for an item unit. */
+  before: string | null;
+  after: string | null;
+  kind: ChangeKind;
+  /** How check names the unit, from the side it is on now (the base side once removed). */
+  name: string;
+  /** The ids on the unit's `Rules:` lines at the base and now. */
+  rulesBefore: string[];
+  rulesAfter: string[];
+}
+
+export interface OutsideChange {
+  /** `status`, `date`, `preamble`, or `section <heading>`. */
+  what: string;
+  kind: ChangeKind;
+}
+
+export interface AdrChanges {
+  units: UnitChange[];
+  outside: OutsideChange[];
+}
+
+const ACCEPTANCE =
+  /^(?:proposed \d{4}-\d{2}-\d{2}, waiting for review\.|accepted \d{4}-\d{2}-\d{2} \(#\d+\)\.)\s*/i;
+const DATE_LINE = /^\s*(?:[-*]\s+)?[*_]*date[*_]*\s*:/i;
+const ENDING = /\b(superseded|rejected|deprecated)\b/i;
+
+/** The values in a text: its backticked spans and its numbers, in order (decision 5). */
+function valuesOf(text: string): string[] {
+  const out: string[] = [];
+  for (const line of text.split('\n')) {
+    // List and heading numbers order the text; they are not values.
+    const body = line.replace(/^\s*(?:#+\s+)?(?:\d+[.)]\s+)?/, '').replaceAll(/\]\([^)]*\)/g, ']');
+    const rest = body.replace(/`[^`]*`/g, (span) => {
+      out.push(span);
+      return ' ';
+    });
+    for (const m of rest.matchAll(/\d+(?:[.,:]\d+)*/g)) out.push(m[0]);
+  }
+  return out;
+}
+
+/** The words of a text, ignoring case, punctuation, spacing and link targets. */
+const wordsOf = (text: string): string =>
+  text
+    .replaceAll(/\]\([^)]*\)/g, ']')
+    .toLowerCase()
+    .replaceAll(/[^\p{L}\p{N}`\s]/gu, ' ')
+    .replaceAll(/\s+/g, ' ')
+    .trim();
+
+/** A part's text less its `Rules:` lines and acceptance lines, which are cosmetic. */
+const clean = (t: string): string =>
+  t
+    .split('\n')
+    .filter((l) => !RULES_LINE.test(l))
+    .map((l) => l.replace(ACCEPTANCE, ''))
+    .join('\n');
+
+/** The kind of a change between two texts of one part, or `undefined` when they are the same. */
+function kindOf(before: string, after: string): ChangeKind | undefined {
+  if (before === after) return undefined;
+  const a = clean(before);
+  const b = clean(after);
+  const va = valuesOf(a);
+  const vb = valuesOf(b);
+  if (va.length !== vb.length || va.some((v, i) => v !== vb[i])) return 'changed';
+  return wordsOf(a) === wordsOf(b) ? 'cosmetic' : 'reworded';
+}
+
+interface Side {
+  reading: AdrReading;
+  lines: string[];
+  /** Each unit's key and its own text: its lines, less the units nested in it. */
+  units: Map<string, { unit: Unit; text: string }>;
+  outside: Map<string, string>;
+  date: string;
+  /** The status as written: its value, or the whole `## Status` section. */
+  status: string;
+}
+
+function sideOf(md: string | undefined, names: AdrNames): Side {
+  const text = md ?? '';
+  const reading = readAdr(text, names);
+  const lines = text.split(/\r?\n/);
+  const inUnit = new Set<number>();
+  const units = new Map<string, { unit: Unit; text: string }>();
+  for (const u of reading.units) {
+    const own: string[] = [];
+    for (let n = u.line; n <= u.end; n++) {
+      const nested = reading.units.some(
+        (o) => o !== u && o.line > u.line && o.line <= n && n <= o.end && o.end <= u.end,
+      );
+      if (!nested) own.push(lines[n - 1] ?? '');
+      inUnit.add(n);
+    }
+    const lead = /^\s*\d+[.)]\s+\*\*(.+?)\*\*/.exec(lines[u.line - 1] ?? '')?.[1];
+    const key = u.anchor ?? `item: ${lead ?? u.name}`;
+    if (!units.has(key)) units.set(key, { unit: u, text: own.join('\n') });
+  }
+  // Front matter, the status and the date are read on their own.
+  const skip = new Set<number>();
+  if (lines[0] === '---') {
+    const close = lines.indexOf('---', 1);
+    for (let n = 1; n <= (close === -1 ? 0 : close + 1); n++) skip.add(n);
+  }
+  if (reading.status && reading.status.form !== 'section') skip.add(reading.status.line);
+  const dates: string[] = [];
+  lines.forEach((l, i) => {
+    if (!inUnit.has(i + 1) && DATE_LINE.test(l)) {
+      skip.add(i + 1);
+      dates.push(l.trim());
+    }
+  });
+  const outside = new Map<string, string[]>();
+  const statusLines: string[] = [];
+  const firstSection = reading.sections[0]?.line ?? lines.length + 1;
+  lines.forEach((l, i) => {
+    const n = i + 1;
+    if (inUnit.has(n) || skip.has(n)) return;
+    const sec = reading.sections.findLast((s) => s.line <= n);
+    if (sec && /^status\b/i.test(sec.heading)) {
+      if (sec.line !== n) statusLines.push(l);
+      return;
+    }
+    const what = n < firstSection || !sec ? 'preamble' : `section ${sec.heading}`;
+    const list = outside.get(what) ?? [];
+    list.push(l);
+    outside.set(what, list);
+  });
+  return {
+    reading,
+    lines,
+    units,
+    outside: new Map([...outside].map(([k, v]) => [k, v.join('\n').trim()])),
+    date: dates.join('\n'),
+    status: statusLines.length > 0 ? statusLines.join('\n').trim() : (reading.status?.value ?? ''),
+  };
+}
+
+/**
+ * What changed between two versions of an ADR (ADR 0009, decision 5): each
+ * unit that changed, matched by anchor or by an item's bold lead, with its
+ * kind, and each part outside the units that changed. `undefined` is a side
+ * where the file doesn't exist.
+ */
+export function diffAdr(
+  before: string | undefined,
+  after: string | undefined,
+  names: AdrNames = NO_NAMES,
+): AdrChanges {
+  const a = sideOf(before, names);
+  const b = sideOf(after, names);
+  const units: UnitChange[] = [];
+  for (const [key, x] of a.units) {
+    const y = b.units.get(key);
+    const kind = y ? kindOf(x.text, y.text) : 'removed';
+    if (kind)
+      units.push({
+        before: key,
+        after: y ? key : null,
+        kind,
+        name: (y ?? x).unit.name,
+        rulesBefore: x.unit.rules,
+        rulesAfter: y?.unit.rules ?? [],
+      });
+  }
+  for (const [key, y] of b.units)
+    if (!a.units.has(key))
+      units.push({
+        before: null,
+        after: key,
+        kind: 'added',
+        name: y.unit.name,
+        rulesBefore: [],
+        rulesAfter: y.unit.rules,
+      });
+
+  const outside: OutsideChange[] = [];
+  const sa = a.status;
+  const sb = b.status;
+  if (sa !== sb)
+    outside.push({
+      what: 'status',
+      kind: ENDING.test(sb) && !ENDING.test(sa) ? 'status' : 'cosmetic',
+    });
+  if (a.date !== b.date) outside.push({ what: 'date', kind: 'cosmetic' });
+  const parts = new Set([...a.outside.keys(), ...b.outside.keys()]);
+  for (const what of parts) {
+    const x = a.outside.get(what);
+    const y = b.outside.get(what);
+    if (before === undefined || after === undefined) continue;
+    const kind = x === undefined ? 'added' : y === undefined ? 'removed' : kindOf(x, y);
+    if (kind && !((x ?? '') === '' && (y ?? '') === '')) outside.push({ what, kind });
+  }
+  return { units, outside };
+}

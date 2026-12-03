@@ -109,8 +109,8 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.page-name` | The page, its `<title>` and the rules README are called "<project> Archeion", from `archeion.json`'s `project`, or "Archeion" when no project is set; `build` and `check` reject a config that still has `title`. |  | active | since `0.1.0` |
 | `cmd.adr-reading` | Archeion reads ADRs with heuristics in its own code, with no model, network or natural-language library, so the same files always give the same reading. Only exact readings decide the outcome of `archeion check`: a mismatch between refs and `Rules:` lines fails it, and cosmetic and status changes decide what pairing asks for; the rest only guide the skill through `archeion triage`. |  | decided | target `0.2.0` |
 | `cmd.check-rules-link` | For each heading unit in a counted ADR, `archeion check` fails when an id on the unit's `Rules:` line belongs to a rule with no event citing the unit's anchor, unless the line is marked `(bears on)`, or when an event cites the anchor and its rule isn't on the line. Units that are numbered list items, and anchors that aren't units, are not checked. |  | decided | target `0.2.0` |
-| `cmd.change-kinds` | Archeion compares an ADR with its version at a base by parsing both and matching units by anchor, or by number for list items, and gives each changed unit a kind: `cosmetic`, `reworded` (the same backticked values and numbers), `changed` (a value differs), `added` or `removed`. A Status line that ends the ADR is a `status` change. |  | decided | target `0.2.0` |
-| `cmd.change-cosmetic` | An ADR change is cosmetic when a unit's backticked spans and numbers are identical byte for byte and only whitespace, punctuation, case or link targets changed outside them, or when only a `Rules:` line, a Date line, an amendment's acceptance line or the Status line changed, unless the Status line gains superseded, rejected or deprecated. |  | decided | target `0.2.0` |
+| `cmd.change-kinds` | Archeion compares an ADR with its version at a base by parsing both and matching units by anchor, or by an item's bold lead, and gives each changed unit a kind: `cosmetic`, `reworded` (the same backticked values and numbers), `changed` (a value differs), `added` or `removed`; a unit's text is its own, less the units nested in it. A Status line that ends the ADR is a `status` change, and each part outside the units (the text before the first `##`, and each `##` section) gets a kind too. |  | decided | target `0.2.0` |
+| `cmd.change-cosmetic` | An ADR change is cosmetic when a unit's backticked spans and numbers are identical byte for byte and only whitespace, punctuation, case or link targets changed outside them, or when only a `Rules:` line, a Date line, an amendment's acceptance line or the Status line changed, unless the Status line gains superseded, rejected or deprecated. List and heading numbers and link targets aren't values, and a `## Status` section is read as the Status line. |  | decided | target `0.2.0` |
 | `cmd.triage` | `archeion triage [--base <rev>] [--json]` lists, for each counted ADR, its units and inline notes with the ids on their `Rules:` lines and the rules whose events cite them, the mismatches between the two, and the items under an alternatives section, then each unit changed since the base and its kind, and the changes outside units. |  | decided | target `0.2.0` |
 | `cmd.triage-base` | Without `--base`, `archeion triage` uses the base pairing uses: the commit in `state.json`, or its date when the commit is gone. `--base <rev>` uses the merge base of `<rev>` and `HEAD`, as `check --base` does. |  | decided | target `0.2.0` |
 | `cmd.triage-unparsed` | `archeion triage` lists every block the parser couldn't place, such as a setext heading or an HTML block, with its lines; `archeion check` doesn't report them. |  | decided | target `0.2.0` |
@@ -118,7 +118,7 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.skill-triage` | `/archeion init` and `/archeion update` start from `archeion triage --json`, and every unit it lists gets rules or events, or appears in the PR body as an open point with the reason it has none. |  | decided | target `0.2.0` |
 | `cmd.skill-adr-config` | When `archeion triage` finds many ADRs with no units, the skill reads a few of them and proposes names for the `adr` key in `archeion.json` for the maintainer to accept; the CLI itself uses no model. |  | decided | target `0.2.0` |
 | `cmd.triage-blocks` | `archeion triage` labels each block of a unit (a list item or a paragraph) by kind, from English signal words a repo can change in `archeion.json`. |  | proposed |  |
-| `cmd.pair-per-unit` | For each counted ADR, `archeion check` fails when a unit that changed since the base, other than cosmetically, has no change to a rule on its `Rules:` line and no new id on that line, or when the ADR's Status line ended it and no rule citing it changed. A changed unit with no `Rules:` line needs any change under `rules/`. |  | decided | target `0.2.0` |
+| `cmd.pair-per-unit` | For each counted ADR, `archeion check` fails when a unit that changed since the base, other than cosmetically, has no change to a rule on its `Rules:` line and no new id on that line, or when the ADR's Status line ended it and no rule citing it changed. A change to a rule is a change to its JSON object, not to the file's formatting. A changed unit with no `Rules:` line needs any change under `rules/`. |  | decided | target `0.2.0` |
 | `cmd.pair-cosmetic` | An ADR whose changes since the base are all cosmetic passes pairing without `--no-rules`, and `archeion check` prints a line for each ADR it passed this way. |  | decided | target `0.2.0` |
 | `cmd.config-adr` | `archeion.json` may have an `adr` key with lists `files`, `decision`, `alternatives` and `notUnits`, each added to the built-in defaults; `archeion check` fails on any other key in it. |  | decided | target `0.2.0` |
 
@@ -659,22 +659,28 @@ History:
 
 ### `cmd.change-kinds`
 
+- **Code:** `src/adr.ts`
 - **Related:** `cmd.change-cosmetic`, `cmd.triage`
-- **Why:** Pairing and the skill need to know which unit changed and how, not only that a file changed.
+- **Why:** Items have matched by bold lead since ADR 0009 was amended for other templates; the build settled what a unit's text and the outside parts are.
 
 History:
 
 - 2026-12-02 · decided · [ADR 0009 · 5. What an ADR change did](../../docs/adr/0009-reading-adrs.md#5-what-an-adr-change-did) · Pairing and the skill need to know which unit changed and how, not only that a file changed.
+- 2026-12-02 · built · [#74](https://github.com/sabbz-dev/archeion/issues/74) · diffAdr reads both versions, matches units by anchor or bold lead, and gives each changed unit and outside part a kind.
+- 2026-12-02 · clarified · [ADR 0009 · Clarified 2026-12-02: change kinds as built](../../docs/adr/0009-reading-adrs.md#clarified-2026-12-02-change-kinds-as-built) · Items have matched by bold lead since ADR 0009 was amended for other templates; the build settled what a unit's text and the outside parts are. Before: Archeion compares an ADR with its version at a base by parsing both and matching units by anchor, or by number for list items, and gives each changed unit a kind: `cosmetic`, `reworded` (the same backticked values and numbers), `changed` (a value differs), `added` or `removed`. A Status line that ends the ADR is a `status` change.
 
 ### `cmd.change-cosmetic`
 
+- **Code:** `src/adr.ts`
 - **Related:** `cmd.change-kinds`, `cmd.pair-cosmetic`
-- **Why:** Real ADRs keep a log in the Status line and accept each amendment with its own line; neither changes a fact.
+- **Why:** Renumbered items and links with numbers in their targets read as changed values until the build left them out.
 
 History:
 
 - 2026-12-02 · decided · [ADR 0009 · 5. What an ADR change did](../../docs/adr/0009-reading-adrs.md#5-what-an-adr-change-did) · Accepting an ADR, fixing a link or adding `Rules:` lines changes no fact.
 - 2026-12-02 · clarified · [ADR 0009 · Clarified 2026-12-02: what the fixture settled](../../docs/adr/0009-reading-adrs.md#clarified-2026-12-02-what-the-fixture-settled) · Real ADRs keep a log in the Status line and accept each amendment with its own line; neither changes a fact. Before: An ADR change is cosmetic when a unit's backticked spans and numbers are identical byte for byte and only whitespace, punctuation, case or link targets changed outside them, or when only a Status line moving between Proposed and Accepted, a Date line or a `Rules:` line changed.
+- 2026-12-02 · built · [#74](https://github.com/sabbz-dev/archeion/issues/74) · Values compared byte for byte; spacing, punctuation, case, link targets, Rules: lines, acceptance lines, the status log and the date are cosmetic.
+- 2026-12-02 · clarified · [ADR 0009 · Clarified 2026-12-02: change kinds as built](../../docs/adr/0009-reading-adrs.md#clarified-2026-12-02-change-kinds-as-built) · Renumbered items and links with numbers in their targets read as changed values until the build left them out. Before: An ADR change is cosmetic when a unit's backticked spans and numbers are identical byte for byte and only whitespace, punctuation, case or link targets changed outside them, or when only a `Rules:` line, a Date line, an amendment's acceptance line or the Status line changed, unless the Status line gains superseded, rejected or deprecated.
 
 ### `cmd.triage`
 
@@ -742,21 +748,26 @@ History:
 
 ### `cmd.pair-per-unit`
 
+- **Code:** `src/pairing.ts`
 - **Related:** `cmd.pair-rules-changed`, `cmd.check-rules-link`, `cmd.change-kinds`
-- **Why:** Per change set, an ADR edit could pass next to an unrelated rule edit; the link between units and rules now says which rules a change needs.
+- **Why:** The build settled what counts as a change to a rule.
 
 History:
 
 - 2026-12-02 · decided · [ADR 0007 · Amended 2026-12-02: pairing per unit](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#amended-2026-12-02-pairing-per-unit) · Per change set, an ADR edit could pass next to an unrelated rule edit; the link between units and rules now says which rules a change needs.
+- 2026-12-02 · built · [#74](https://github.com/sabbz-dev/archeion/issues/74) · Each non-cosmetic changed unit needs a change to a rule on its Rules: line or a new id; an ending status needs a change to a rule citing the ADR.
+- 2026-12-02 · clarified · [ADR 0009 · Clarified 2026-12-02: change kinds as built](../../docs/adr/0009-reading-adrs.md#clarified-2026-12-02-change-kinds-as-built) · The build settled what counts as a change to a rule. Before: For each counted ADR, `archeion check` fails when a unit that changed since the base, other than cosmetically, has no change to a rule on its `Rules:` line and no new id on that line, or when the ADR's Status line ended it and no rule citing it changed. A changed unit with no `Rules:` line needs any change under `rules/`.
 
 ### `cmd.pair-cosmetic`
 
+- **Code:** `src/pairing.ts`
 - **Related:** `cmd.pair-no-rules`, `cmd.change-cosmetic`
 - **Why:** A flag for an edit the CLI can see changes no fact is busywork; the printed line keeps it visible.
 
 History:
 
 - 2026-12-02 · decided · [ADR 0007 · Amended 2026-12-02: pairing per unit](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#amended-2026-12-02-pairing-per-unit) · A flag for an edit the CLI can see changes no fact is busywork; the printed line keeps it visible.
+- 2026-12-02 · built · [#74](https://github.com/sabbz-dev/archeion/issues/74) · An ADR changed only cosmetically, or outside its units, passes without --no-rules, with a note.
 
 ### `cmd.config-adr`
 

@@ -1,6 +1,6 @@
 # ADR 0009: Reading ADRs
 
-- **Status:** Accepted 2026-12-02 (#67); clarified 2026-12-02 (#68); amended 2026-12-02 (#69); clarified 2026-12-02 (#71); amended 2026-12-02 (proposed)
+- **Status:** Accepted 2026-12-02 (#67); clarified 2026-12-02 (#68); amended 2026-12-02 (#69); clarified 2026-12-02 (#71); amended 2026-12-02 (#73); clarified 2026-12-02 (proposed)
 - **Date:** 2026-12-02
 
 ## Context
@@ -144,7 +144,7 @@ Rules: `fmt.whole-section-unit`, `fmt.bears-on`, `fmt.not-units`
 
 ### Amended 2026-12-02: headings hold their items
 
-Proposed 2026-12-02, waiting for review. Grilled as questions 50 to 53 after comparing the reader's units with the rules both registries cite. As first written, the unit order put bold items before other `###` headings, so a decision section written as `### Two parts`, `### One folder` with bold items inside (ADR 0002, and many of isoloop's) read as its items, which have no anchor. The headings the rules cite weren't units, and the two-way check couldn't see those ADRs: 11 of Archeion's 303 citations and 112 of isoloop's missed. Read this way, all 303 of Archeion's land on a unit, and 376 of isoloop's 510; most of isoloop's rest cite `#decision` or an alternatives section.
+Accepted 2026-12-02 (#73). Grilled as questions 50 to 53 after comparing the reader's units with the rules both registries cite. As first written, the unit order put bold items before other `###` headings, so a decision section written as `### Two parts`, `### One folder` with bold items inside (ADR 0002, and many of isoloop's) read as its items, which have no anchor. The headings the rules cite weren't units, and the two-way check couldn't see those ADRs: 11 of Archeion's 303 citations and 112 of isoloop's missed. Read this way, all 303 of Archeion's land on a unit, and 376 of isoloop's 510; most of isoloop's rest cite `#decision` or an alternatives section.
 
 A blind check followed, questions 54 to 57. Five model agents labelled 79 ADRs without seeing this ADR or the reader: 6 from each of 10 public repos (adr-tools, MADR, log4brains, CometBFT, Cosmos SDK, Backstage, JabRef, GOV.UK AWS, Mozilla FxA, Arachne), Archeion's 9 and 10 of isoloop's. Each listed the separate things its ADRs decide, their status, later changes and rejected options; a script compared that with the reader. With the changes below, the labelled decisions that fall inside a unit are 158 of 235 in the public sample, 389 of 389 in Archeion's and 285 of 287 in isoloop's (151, 389 and 249 before). The status reads the same in 36 of 36 public files, and the changes the labellers found are all read in the public files. Of the public misses, 48 sit under Tendermint's "Detailed Design", which their Decision section points to. Two agents labelled 15 files each and listed 110 and 88 decisions, 83 of them the same, so how finely to split a decision is partly a judgement call. The check also found that files with Windows line endings lost their changelog and status. The labels quote third-party text and stay out of the repo; the method is above, to run again.
 
@@ -156,6 +156,18 @@ A blind check followed, questions 54 to 57. Five model agents labelled 79 ADRs w
 - **Two files, one number:** `0007-a.md` and `7-b.md` in one folder are an error naming both, since a ref couldn't tell them apart (built in #72).
 
 Rules: `fmt.whole-section-unit`, `fmt.not-units`, `fmt.adr-files`, `cmd.skill-adr-config`
+
+### Clarified 2026-12-02: change kinds as built
+
+Proposed 2026-12-02, waiting for review. Built in #74; these are the details that build settled.
+
+- **A unit's text is its own:** a unit's lines less the units nested in it, so a new amendment inside a decision is an added unit and leaves the decision unchanged.
+- **List and heading numbers aren't values,** and neither are link targets: renumbering items, or a link whose target holds a number, doesn't make a change `changed`.
+- **The `## Status` section is the status:** any change in it, such as an added "Amended by" link, is read as the Status line is, cosmetic unless it adds superseded, rejected or deprecated.
+- **Outside the units, the parts are the text before the first `##` and each `##` section,** less the units, the status and the Date line. A new or removed part is `added` or `removed`.
+- **A change to a rule is a change to its JSON object;** reformatting the file is not one.
+
+Rules: `cmd.change-kinds`, `cmd.change-cosmetic`, `cmd.pair-per-unit`
 
 ## Consequences
 

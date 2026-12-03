@@ -7,7 +7,7 @@ import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { homeRel, readText, type Workspace } from './config.ts';
 import { changedBetween, commitOf, filesAt, type Git, showAt } from './git.ts';
-import { adrFileNumber, readRulesLines } from './adr.ts';
+import { adrFileNumber, type AdrNames, diffAdr, readRulesLines, sameAdr } from './adr.ts';
 import { adrDir, NOT_RULE_FILES, type Problem, rulesDir } from './registry.ts';
 
 /** The file in the Archeion folder that holds the base commit (ADR 0002, decision 4). */
@@ -26,8 +26,8 @@ export interface PairInput {
   /** Paths that differ between the base and HEAD, relative to the repo root. */
   changed: string[];
   adrDir: string;
-  /** `adr.files` from archeion.json. */
-  adrFiles: readonly string[];
+  /** The `adr` key from archeion.json. */
+  adrNames: AdrNames;
   rulesDir: string;
   rulesLinesFrom: string;
   /** The rules files at the base and at HEAD. */
@@ -74,26 +74,147 @@ export function isRuleFile(path: string, dir: string): boolean {
 
 /** Decisions 3 to 5: the pairing problems between the base and HEAD. */
 export function pairProblems(input: PairInput): Problem[] {
+  return pairing(input).problems;
+}
+
+/** Each rule's JSON at the base and at HEAD, by id and by alias, and the ADR numbers each cites at HEAD. */
+interface RulesContext {
+  base: Map<string, string>;
+  head: Map<string, string>;
+  cites: Map<string, Set<number>>;
+}
+
+function rulesIn(text: string | undefined): Record<string, unknown>[] {
+  if (text === undefined) return [];
+  try {
+    const data: unknown = JSON.parse(text);
+    return Array.isArray(data)
+      ? data.filter((r): r is Record<string, unknown> => typeof r === 'object' && r !== null)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function rulesContext(input: PairInput): RulesContext {
+  const at = (files: string[], side: 'base' | 'head') => {
+    const out = new Map<string, string>();
+    for (const p of files)
+      for (const r of rulesIn(input.read(p)[side])) {
+        const json = JSON.stringify(r);
+        const aliases: unknown = r['aliases'];
+        const names: unknown[] = [
+          r['id'],
+          ...(Array.isArray(aliases) ? (aliases as unknown[]) : []),
+        ];
+        for (const n of names) if (typeof n === 'string') out.set(n, json);
+      }
+    return out;
+  };
+  const cites = new Map<string, Set<number>>();
+  for (const p of input.headRuleFiles)
+    for (const r of rulesIn(input.read(p).head)) {
+      if (typeof r['id'] !== 'string' || !Array.isArray(r['events'])) continue;
+      const set = new Set<number>();
+      for (const e of r['events'] as unknown[]) {
+        const ref: unknown =
+          typeof e === 'object' && e !== null ? Reflect.get(e, 'ref') : undefined;
+        const m = typeof ref === 'string' ? /^adr\/(\d+)/.exec(ref) : null;
+        if (m) set.add(Number(m[1]));
+      }
+      cites.set(r['id'], set);
+    }
+  return { base: at(input.baseRuleFiles, 'base'), head: at(input.headRuleFiles, 'head'), cites };
+}
+
+const VERB: Record<string, string> = {
+  added: 'was added',
+  removed: 'was removed',
+  reworded: 'was reworded',
+  changed: 'changed',
+};
+
+/**
+ * ADR 0007, amended 2026-12-02: each unit that changed other than cosmetically
+ * needs a change to a rule on its `Rules:` line, or a new id there; a unit
+ * with no line needs any change under rules/; an ending status needs a change
+ * to a rule that cites the ADR.
+ */
+function pairAdr(
+  p: string,
+  input: PairInput,
+  ctx: RulesContext,
+  touchesRules: boolean,
+): { problems: Problem[]; note?: string } {
+  const { base, head } = input.read(p);
+  const diff = diffAdr(base, head, input.adrNames);
+  const since = `since ${input.baseName}`;
+  const changed = (id: string) => ctx.base.get(id) !== ctx.head.get(id);
+  const problems: Problem[] = [];
+  const real = diff.units.filter((u) => u.kind !== 'cosmetic');
+  for (const u of real) {
+    const ids = [...new Set([...u.rulesBefore, ...u.rulesAfter])];
+    const verb = VERB[u.kind] ?? u.kind;
+    if (ids.length === 0) {
+      if (!touchesRules)
+        problems.push({
+          file: p,
+          message: `${u.name} ${verb} ${since}, but ${input.rulesDir}/ didn't: update the rules it adds or changes, or pass --no-rules if the edit changes no fact`,
+        });
+      continue;
+    }
+    const newId = u.rulesAfter.some((id) => !u.rulesBefore.includes(id));
+    if (!newId && !ids.some(changed))
+      problems.push({
+        file: p,
+        message: `${u.name} ${verb} ${since}, but no rule on its Rules: line changed (${ids.join(', ')}): update the rule it changes, add the id of a rule it now decides, or pass --no-rules if the edit changes no fact`,
+      });
+  }
+  const n = adrFileNumber(p.slice(input.adrDir.length + 1), input.adrNames.files);
+  if (diff.outside.some((o) => o.kind === 'status')) {
+    const citing = [...ctx.cites].filter(([, set]) =>
+      [...set].some((x) => n !== undefined && sameAdr(String(x), n)),
+    );
+    if (!citing.some(([id]) => changed(id)))
+      problems.push({
+        file: p,
+        message: `its status ended ${since}, but no rule citing ADR ${n ?? ''} changed: mark the rules it decided superseded, withdrawn or rejected, or pass --no-rules if no rule holds it`,
+      });
+  }
+  if (problems.length > 0 || real.length > 0) return { problems };
+  const outside = diff.outside.filter((o) => o.kind !== 'cosmetic').map((o) => o.what);
+  const note =
+    outside.length > 0
+      ? `${p}: changed outside its units only (${outside.join(', ')}) ${since}; no rule change needed`
+      : `${p}: changed only cosmetically ${since}; no rule change needed`;
+  return { problems: [], note };
+}
+
+/** The pairing problems, and a note for each counted ADR it let through with no rule change. */
+export function pairing(input: PairInput): { problems: Problem[]; notes: string[] } {
   const { read } = input;
   const problems: Problem[] = [];
+  const notes: string[] = [];
   const prefix = `${input.adrDir}/`;
 
   // Decision 3: which ADR changes count.
   const counted = input.changed.filter((p) => {
     if (!p.startsWith(prefix)) return false;
-    const n = adrFileNumber(p.slice(prefix.length), input.adrFiles);
+    const n = adrFileNumber(p.slice(prefix.length), input.adrNames.files);
     if (n === undefined) return false;
     if (Number(n) >= Number(input.rulesLinesFrom)) return true;
     const { base, head } = read(p);
     return readRulesLines(base ?? '').length > 0 || readRulesLines(head ?? '').length > 0;
   });
   const touchesRules = input.changed.some((p) => p.startsWith(`${input.rulesDir}/`));
-  if (counted.length > 0 && !touchesRules && !input.noRules)
-    for (const p of counted)
-      problems.push({
-        file: p,
-        message: `changed since ${input.baseName}, but ${input.rulesDir}/ didn't: update the rules it adds or changes, or pass --no-rules if the edit changes no fact`,
-      });
+  if (!input.noRules && counted.length > 0) {
+    const ctx = rulesContext(input);
+    for (const p of counted) {
+      const { problems: found, note } = pairAdr(p, input, ctx, touchesRules);
+      problems.push(...found);
+      if (note) notes.push(note);
+    }
+  }
 
   // Decision 4: no id or alias disappears.
   const before = new Set(input.baseRuleFiles.flatMap((p) => idsIn(read(p).base)));
@@ -105,7 +226,7 @@ export function pairProblems(input: PairInput): Problem[] {
       file: input.rulesDir,
       message: `rule ids removed since ${input.baseName}: ${gone.join(', ')}. A rule that stops holding changes status, and a renamed one keeps its old id in "aliases"; pass --rules-moved only when rules moved to another registry`,
     });
-  return problems;
+  return { problems, notes };
 }
 
 // --- The base -------------------------------------------------------------------
@@ -207,10 +328,10 @@ export function runPairing(ws: Workspace, git: Git, opts: PairOptions = {}): Pai
   const changed = changedBetween(git, base.commit, head) ?? [];
   const dir = rulesDir();
   const ruleFiles = (rev: string) => filesAt(git, rev, dir).filter((p) => isRuleFile(p, dir));
-  const problems = pairProblems({
+  const { problems, notes } = pairing({
     changed,
     adrDir: adrDir(),
-    adrFiles: ws.config.adr.files,
+    adrNames: ws.config.adr,
     rulesDir: dir,
     rulesLinesFrom: ws.config.rulesLinesFrom,
     baseRuleFiles: ruleFiles(base.commit),
@@ -220,7 +341,7 @@ export function runPairing(ws: Workspace, git: Git, opts: PairOptions = {}): Pai
     rulesMoved: opts.rulesMoved === true,
     baseName: base.name,
   });
-  return { problems, notes: base.note ? [base.note] : [] };
+  return { problems, notes: [...(base.note ? [base.note] : []), ...notes] };
 }
 
 /** Decision 6: writes HEAD and its date to state.json; returns the commit, or `undefined` with no commit. */

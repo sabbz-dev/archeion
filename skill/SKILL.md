@@ -94,7 +94,7 @@ jobs:
           npx --yes @sabbz/archeion@{{version}} check $flags
 ```
 
-`no-rules` is for an ADR edit that changes no fact (a typo, a link); `rules-moved` for rules moving to another registry. The label names are the repo's choice. A repo with the devDependency can run its install instead of `npx`.
+`no-rules` is for an ADR edit that changes no fact but isn't cosmetic, such as rewording a decision without changing it (spacing, punctuation, case, link targets, `Rules:` lines and acceptance lines already pass on their own); `rules-moved` for rules moving to another registry. The label names are the repo's choice. A repo with the devDependency can run its install instead of `npx`.
 
 ## update
 

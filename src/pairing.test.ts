@@ -5,12 +5,33 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { run } from './cli.ts';
 import { idsIn, isRuleFile, pairProblems } from './pairing.ts';
+import { NO_NAMES } from './adr.ts';
 
 // --- The decision (ADR 0007, decisions 3 to 5) ------------------------------------
 
 const RULES = '.archeion/rules';
 const sup = (ids: string[]) => JSON.stringify(ids.map((id) => ({ id })));
-const WITH_LINES = `# ADR\n\nRules: \`sup.restart-limit\`\n`;
+const WITH_LINES = [
+  '# ADR 0007',
+  '',
+  '- **Status:** Accepted',
+  '',
+  '## Context',
+  '',
+  'Workers crash.',
+  '',
+  '## Decision',
+  '',
+  '### 1. Restart',
+  '',
+  'Restart a worker up to `3` times.',
+  '',
+  'Rules: `sup.restart-limit`',
+  '',
+].join('\n');
+/** WITH_LINES with one change. */
+const edit = (from: string, to: string) => WITH_LINES.replace(from, to);
+const ruleJson = (statement: string) => JSON.stringify([{ id: 'sup.restart-limit', statement }]);
 
 function decide(opts: {
   changed: string[];
@@ -25,7 +46,7 @@ function decide(opts: {
   return pairProblems({
     changed: opts.changed,
     adrDir: 'docs/adr',
-    adrFiles: opts.adrFiles ?? [],
+    adrNames: { ...NO_NAMES, files: opts.adrFiles ?? [] },
     rulesDir: RULES,
     rulesLinesFrom: opts.rulesLinesFrom ?? '0026',
     baseRuleFiles: ruleFiles.filter((p) => files[p]!.base !== undefined),
@@ -37,31 +58,89 @@ function decide(opts: {
   });
 }
 
+/** A rules file whose one rule, in this status, cites ADR 7. */
+const cites = (status: string) =>
+  JSON.stringify([
+    { id: 'sup.restart-limit', status, events: [{ type: 'decided', ref: 'adr/7#1-restart' }] },
+  ]);
+
 describe('pairing ADR changes with rule changes', () => {
   const rulesFile = { base: sup(['sup.restart-limit']), head: sup(['sup.restart-limit']) };
 
-  it('fails an ADR change with Rules: lines and no rules change', () => {
-    const p = decide({
-      changed: ['docs/adr/0007-bus.md'],
+  const ADR7 = 'docs/adr/0007-bus.md';
+  const RULE_FILE = `${RULES}/supervision.json`;
+  const pair = (
+    head: string,
+    rules = rulesFile,
+    extra: Partial<Parameters<typeof decide>[0]> = {},
+  ) =>
+    decide({
+      changed: [ADR7, ...(rules.base === rules.head ? [] : [RULE_FILE])],
+      files: { [ADR7]: { base: WITH_LINES, head }, [RULE_FILE]: rules },
+      ...extra,
+    });
+
+  it('fails a unit that changed when no rule on its Rules: line did, even if another rules file did', () => {
+    const p = pair(edit('`3`', '`5`'));
+    expect(p).toHaveLength(1);
+    expect(p[0]).toMatchObject({ file: ADR7 });
+    expect(p[0]!.message).toContain(
+      'decision 1 changed since abc1234, but no rule on its Rules: line changed (sup.restart-limit)',
+    );
+    const other = decide({
+      changed: [ADR7, `${RULES}/durability.json`],
       files: {
-        'docs/adr/0007-bus.md': { base: WITH_LINES, head: `${WITH_LINES}more\n` },
-        [`${RULES}/supervision.json`]: rulesFile,
+        [ADR7]: { base: WITH_LINES, head: edit('`3`', '`5`') },
+        [RULE_FILE]: rulesFile,
+        [`${RULES}/durability.json`]: { base: sup(['dur.a']), head: sup(['dur.a', 'dur.b']) },
       },
     });
-    expect(p).toHaveLength(1);
-    expect(p[0]).toMatchObject({ file: 'docs/adr/0007-bus.md' });
-    expect(p[0]!.message).toContain("changed since abc1234, but .archeion/rules/ didn't");
+    expect(other).toHaveLength(1);
+    expect(pair(edit('Restart a', 'Start a'))[0]!.message).toContain('decision 1 was reworded');
   });
 
-  it('passes it with a rules change, or with --no-rules', () => {
-    const files = {
-      'docs/adr/0007-bus.md': { base: WITH_LINES, head: `${WITH_LINES}more\n` },
-      [`${RULES}/supervision.json`]: rulesFile,
-    };
-    expect(
-      decide({ changed: ['docs/adr/0007-bus.md', `${RULES}/supervision.json`], files }),
-    ).toEqual([]);
-    expect(decide({ changed: ['docs/adr/0007-bus.md'], files, noRules: true })).toEqual([]);
+  it('passes it with a change to a rule on the line, a new id on the line, or --no-rules', () => {
+    const changed = { base: ruleJson('Three restarts.'), head: ruleJson('Five restarts.') };
+    expect(pair(edit('`3`', '`5`'), changed)).toEqual([]);
+    const formatted = { base: ruleJson('Three.'), head: `${ruleJson('Three.')}\n` };
+    expect(pair(edit('`3`', '`5`'), formatted)).toHaveLength(1);
+    const newId = edit('`3`', '`5`').replace(
+      '`sup.restart-limit`',
+      '`sup.restart-limit`, `sup.backoff`',
+    );
+    expect(pair(newId)).toEqual([]);
+    expect(pair(edit('`3`', '`5`'), rulesFile, { noRules: true })).toEqual([]);
+  });
+
+  it('passes a cosmetic edit, or one outside the units, without --no-rules', () => {
+    expect(pair(edit('Restart a worker up to', 'restart a worker  up to'))).toEqual([]);
+    expect(pair(edit('Workers crash.', 'Workers crash under load.'))).toEqual([]);
+    expect(pair(edit('Accepted', 'Accepted 2026-11-20 (#12)'))).toEqual([]);
+  });
+
+  it('fails an ending status unless a rule citing the ADR changed', () => {
+    const superseded = edit('Accepted', 'Superseded by ADR 0009');
+    const p = pair(superseded, { base: cites('active'), head: cites('active') });
+    expect(p).toHaveLength(1);
+    expect(p[0]!.message).toContain(
+      'its status ended since abc1234, but no rule citing ADR 0007 changed',
+    );
+    expect(pair(superseded, { base: cites('active'), head: cites('superseded') })).toEqual([]);
+  });
+
+  it('pairs a unit with no Rules: line, in a counted ADR, against any rules change', () => {
+    const md =
+      '# ADR\n\n## Decision\n\n### 1. One\n\nRules: `sup.restart-limit`\n\n### 2. Two\n\nText.\n';
+    const files = (rules: { base?: string; head?: string }) => ({
+      [ADR7]: { base: md, head: md.replace('Text.', 'New text.') },
+      [RULE_FILE]: rules,
+    });
+    const p = decide({ changed: [ADR7], files: files(rulesFile) });
+    expect(p.map((x) => x.message)).toEqual([
+      "decision 2 was reworded since abc1234, but .archeion/rules/ didn't: update the rules it adds or changes, or pass --no-rules if the edit changes no fact",
+    ]);
+    const any = { base: sup(['sup.restart-limit']), head: sup(['sup.restart-limit', 'sup.x']) };
+    expect(decide({ changed: [ADR7, RULE_FILE], files: files(any) })).toEqual([]);
   });
 
   it('skips older ADRs with no Rules: lines, and files that are not ADRs', () => {
@@ -106,19 +185,24 @@ describe('pairing ADR changes with rule changes', () => {
     expect(notAdr).toEqual([]);
   });
 
-  it('counts a new ADR with Rules: lines, and a deleted one that had them', () => {
+  it('counts a new ADR and a deleted one, unit by unit', () => {
+    const withLine = { head: WITH_LINES };
     expect(
-      decide({
-        changed: ['docs/adr/0030-new.md'],
-        files: { 'docs/adr/0030-new.md': { head: WITH_LINES } },
-      }),
-    ).toHaveLength(1);
+      decide({ changed: ['docs/adr/0030-new.md'], files: { 'docs/adr/0030-new.md': withLine } }),
+    ).toEqual([]);
+    const noLine = { head: WITH_LINES.replace('Rules: `sup.restart-limit`', '') };
     expect(
-      decide({
-        changed: ['docs/adr/0003-old.md'],
-        files: { 'docs/adr/0003-old.md': { base: WITH_LINES } },
-      }),
+      decide({ changed: ['docs/adr/0030-new.md'], files: { 'docs/adr/0030-new.md': noLine } }),
     ).toHaveLength(1);
+    const deleted = decide({
+      changed: ['docs/adr/0003-old.md'],
+      files: { 'docs/adr/0003-old.md': { base: WITH_LINES } },
+    });
+    expect(deleted.map((x) => x.message)).toEqual([
+      expect.stringContaining(
+        'decision 1 was removed since abc1234, but no rule on its Rules: line changed',
+      ),
+    ]);
   });
 
   it('pairs nothing in a repo with no Rules: lines and no rulesLinesFrom', () => {
@@ -265,7 +349,7 @@ describe('archeion check: pairing', () => {
     append(root, ADR, '\nA new paragraph.\n');
     commit(root, 'edit the ADR');
     expect(await run(['check'])).toBe(1);
-    expect(out.join('\n')).toContain(`${ADR}: changed since`);
+    expect(out.join('\n')).toContain(`${ADR}: decision 2 was reworded since`);
     expect(await run(['check', '--no-rules'])).toBe(0);
   });
 
@@ -276,7 +360,16 @@ describe('archeion check: pairing', () => {
     append(root, ADR, '\nA new paragraph.\n');
     const file = join(root, '.archeion/rules/api.json');
     writeFileSync(file, readFileSync(file, 'utf8').replace(/\n$/, '\n\n'));
-    commit(root, 'edit the ADR and its rules');
+    commit(root, 'edit the ADR, and reformat its rules');
+    expect(await run(['check'])).toBe(1);
+    const rules: unknown = JSON.parse(readFileSync(file, 'utf8'));
+    if (!Array.isArray(rules)) throw new Error('not a list');
+    const errors: unknown = rules[1];
+    if (typeof errors !== 'object' || errors === null) throw new Error('no rule');
+    Reflect.set(errors, 'knob', '`ErrorBody.code`');
+    writeFileSync(file, `${JSON.stringify(rules, null, 2)}\n`);
+    expect(await run(['build'])).toBe(0);
+    commit(root, 'change the rule');
     expect(await run(['check'])).toBe(0);
   });
 
@@ -298,7 +391,7 @@ describe('archeion check: pairing', () => {
     append(root, ADR, '\nA new paragraph.\n');
     commit(root, 'edit the ADR');
     expect(await run(['check', '--base', 'main'])).toBe(1);
-    expect(out.join('\n')).toContain('changed since the merge base of main and HEAD');
+    expect(out.join('\n')).toContain('was reworded since the merge base of main and HEAD');
     expect(await run(['check', '--base', 'nope'])).toBe(1);
   });
 
