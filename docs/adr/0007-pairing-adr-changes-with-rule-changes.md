@@ -98,7 +98,7 @@ Accepted 2026-12-02 (#67). [ADR 0009](0009-reading-adrs.md) reads what each ADR 
 
 When this ships, `cmd.pair-rules-changed` is superseded by `cmd.pair-per-unit`.
 
-Rules: `cmd.pair-per-unit`, `cmd.pair-cosmetic`
+Rules: `cmd.pair-per-unit`, `cmd.pair-cosmetic`, `cmd.pair-rules-changed`
 
 ## Consequences
 

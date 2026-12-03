@@ -55,7 +55,7 @@ For each heading unit in a counted ADR (as ADR 0003 decision 10 defines them: th
 
 A unit that is a numbered list item has no anchor, so it isn't checked, and neither is a ref to an anchor that isn't a unit, such as `#decision` or `#alternatives-considered`. A mismatch is put right by an event on the rule that cites the unit, or by taking the id off the line. The check fails from the release it ships in, with no warning period: Archeion's mismatches are fixed in the PR that adds it, and isoloop's when it upgrades.
 
-Rules: `cmd.check-rules-link`
+Rules: `cmd.check-rules-link`, `cmd.check`
 
 ### 5. What an ADR change did
 
@@ -129,7 +129,7 @@ Accepted 2026-12-02 (#69). The decisions above were measured on two repos by one
 
 When this ships, `fmt.rules-lines-sections` is amended to match.
 
-Rules: `fmt.decision-section`, `fmt.whole-section-unit`, `fmt.bold-items`, `fmt.not-units`, `fmt.section-kinds`, `fmt.status-forms`, `fmt.front-matter`, `fmt.change-markers`, `fmt.inline-notes`, `cmd.config-adr`, `fmt.adr-scope`
+Rules: `fmt.decision-section`, `fmt.whole-section-unit`, `fmt.bold-items`, `fmt.not-units`, `fmt.section-kinds`, `fmt.status-forms`, `fmt.front-matter`, `fmt.change-markers`, `fmt.inline-notes`, `cmd.config-adr`, `fmt.adr-scope`, `fmt.rules-lines-sections`
 
 ### Clarified 2026-12-02: the reader as built
 

@@ -37,7 +37,9 @@
     "statement": "`skill/` is in the package's `files`, and `archeion skill` writes the skill into the repo; running it again updates it.",
     "status": "active",
     "since": "0.1.0",
-    "related": ["cmd.skill"],
+    "related": [
+      "cmd.skill"
+    ],
     "events": [
       {
         "type": "decided",
@@ -64,7 +66,9 @@
     "statement": "`archeion skill` always writes `.agents/skills/archeion/`, also writes `.claude/skills/archeion/` when the repo root has `.claude/` or `CLAUDE.md`, and writes nothing else; `--dir <path>` names one skills folder instead, read from the repo root unless absolute, and the skill goes in `archeion/` under it. It reports each folder it wrote and why.",
     "status": "active",
     "since": "0.1.0",
-    "related": ["cmd.skill"],
+    "related": [
+      "cmd.skill"
+    ],
     "events": [
       {
         "type": "decided",
@@ -98,7 +102,9 @@
     "statement": "`archeion skill` writes nothing over an identical copy, replaces a copy still matching the fingerprint in its frontmatter, and refuses an edited copy, or one it never wrote, naming the file, unless given `--force`.",
     "status": "active",
     "since": "0.1.0",
-    "related": ["cmd.skill"],
+    "related": [
+      "cmd.skill"
+    ],
     "events": [
       {
         "type": "decided",
@@ -132,7 +138,9 @@
     "statement": "The installed skill folders are committed, so a team shares one version; an upgrade is one PR: bump the version, run `archeion skill`, commit.",
     "status": "active",
     "since": "0.1.0",
-    "related": ["cmd.skill"],
+    "related": [
+      "cmd.skill"
+    ],
     "events": [
       {
         "type": "decided",
@@ -159,7 +167,9 @@
     "statement": "`archeion check` prints a notice, without failing, when a skill copy in `.agents/skills/archeion/` or `.claude/skills/archeion/` names a different version from the CLI's, or none.",
     "status": "active",
     "since": "0.1.0",
-    "related": ["cmd.skill"],
+    "related": [
+      "cmd.skill"
+    ],
     "events": [
       {
         "type": "decided",
@@ -193,7 +203,9 @@
     "statement": "The skill runs the repo's own `node_modules/.bin/archeion` when there is one, and otherwise `npx @sabbz/archeion@<version>` at its own exact version, adding nothing to the repo; without Node 22.12 or later it stops and says so.",
     "status": "active",
     "since": "0.1.0",
-    "related": ["cmd.skill"],
+    "related": [
+      "cmd.skill"
+    ],
     "events": [
       {
         "type": "decided",
@@ -220,7 +232,9 @@
     "statement": "`archeion skill` rewrites the skill's relative ADR links to GitHub at its version's tag, `https://github.com/sabbz-dev/archeion/blob/v<version>/docs/adr/…`, as it writes each copy; the package ships the links relative, and its build fails when one opens no file in the repo.",
     "status": "active",
     "since": "0.1.0",
-    "related": ["cmd.skill"],
+    "related": [
+      "cmd.skill"
+    ],
     "events": [
       {
         "type": "decided",
@@ -253,9 +267,13 @@
     "id": "cmd.skill-root",
     "statement": "`archeion skill` takes no `--root`; the repo root is git's top level, or the current folder outside a git repo.",
     "status": "active",
-    "code": ["src/skill.ts"],
+    "code": [
+      "src/skill.ts"
+    ],
     "since": "0.1.0",
-    "related": ["cmd.skill"],
+    "related": [
+      "cmd.skill"
+    ],
     "events": [
       {
         "type": "decided",
@@ -281,9 +299,13 @@
     "id": "cmd.skill-stamp",
     "statement": "An installed copy names its Archeion version and its fingerprint as `archeion-version` and `archeion-fingerprint` under the frontmatter's `metadata` field.",
     "status": "active",
-    "code": ["src/skill.ts"],
+    "code": [
+      "src/skill.ts"
+    ],
     "since": "0.1.0",
-    "related": ["cmd.skill"],
+    "related": [
+      "cmd.skill"
+    ],
     "events": [
       {
         "type": "decided",
@@ -309,9 +331,13 @@
     "id": "cmd.skill-refusal",
     "statement": "When `archeion skill` refuses any copy, it writes none, so the folders never end up on different versions.",
     "status": "active",
-    "code": ["src/skill.ts"],
+    "code": [
+      "src/skill.ts"
+    ],
     "since": "0.1.0",
-    "related": ["cmd.skill"],
+    "related": [
+      "cmd.skill"
+    ],
     "events": [
       {
         "type": "decided",
@@ -337,9 +363,13 @@
     "id": "cmd.skill-one-file",
     "statement": "`archeion skill` installs only `SKILL.md`; another file in `skill/` would need its own decision.",
     "status": "active",
-    "code": ["src/skill.ts"],
+    "code": [
+      "src/skill.ts"
+    ],
     "since": "0.1.0",
-    "related": ["cmd.skill"],
+    "related": [
+      "cmd.skill"
+    ],
     "events": [
       {
         "type": "decided",
@@ -365,7 +395,10 @@
     "id": "cmd.cli",
     "statement": "The `archeion` command, from `@sabbz/archeion`, does the exact work: `serve`, `build`, `check`, `ship` and `skill`. `/archeion run` and `/archeion build` call it.",
     "status": "active",
-    "code": ["src/cli.ts", "bin/archeion.js"],
+    "code": [
+      "src/cli.ts",
+      "bin/archeion.js"
+    ],
     "since": "0.1.0",
     "events": [
       {
@@ -530,8 +563,14 @@
     "id": "cmd.serve",
     "statement": "`archeion serve` serves the page on localhost only, on port 2724 or the next free port above it, and rebuilds it and reloads open tabs when the Archeion folder (except `web/`), the ADR folder, a `sources` folder or the page's own sources change; when watching a folder fails it says so on stderr, with what to do, and checks that folder once a second instead.",
     "status": "active",
-    "values": ["port 2724", "next free port"],
-    "code": ["src/serve.ts", "src/watch.ts"],
+    "values": [
+      "port 2724",
+      "next free port"
+    ],
+    "code": [
+      "src/serve.ts",
+      "src/watch.ts"
+    ],
     "since": "0.1.0",
     "events": [
       {
@@ -584,7 +623,9 @@
     "id": "cmd.build",
     "statement": "`archeion build` writes `web/` in the Archeion folder, or `--out <dir>`, with `--base <path>` for a sub-path: one self-contained `index.html` and `rules.json`.",
     "status": "active",
-    "code": ["src/build.ts"],
+    "code": [
+      "src/build.ts"
+    ],
     "since": "0.1.0",
     "events": [
       {
@@ -611,7 +652,9 @@
     "id": "cmd.ship",
     "statement": "`archeion ship <version>` makes every rule whose `target` is that version `active`, with `since`, a `shipped` event dated by the tag, and no `target`.",
     "status": "active",
-    "code": ["src/ship.ts"],
+    "code": [
+      "src/ship.ts"
+    ],
     "since": "0.1.0",
     "events": [
       {
@@ -638,7 +681,9 @@
     "id": "cmd.strict-flags",
     "statement": "Every `archeion` command rejects a flag it doesn't know, with exit code 2.",
     "status": "active",
-    "code": ["src/cli.ts"],
+    "code": [
+      "src/cli.ts"
+    ],
     "since": "0.1.0",
     "events": [
       {
@@ -665,9 +710,13 @@
     "id": "cmd.ship-dry",
     "statement": "`archeion ship --dry` lists the rules it would ship and writes nothing.",
     "status": "active",
-    "code": ["src/ship.ts"],
+    "code": [
+      "src/ship.ts"
+    ],
     "since": "0.1.0",
-    "related": ["cmd.ship"],
+    "related": [
+      "cmd.ship"
+    ],
     "events": [
       {
         "type": "decided",
@@ -691,10 +740,12 @@
   },
   {
     "id": "cmd.check",
-    "statement": "`archeion check` fails on a malformed registry, an unknown or repeated id, a broken ADR or source ref, a status that doesn't match its fields and events, a `Rules:` line naming an unknown rule, a missing `prev`, a `code` path that doesn't exist, an unknown keyword, and a README out of date.",
+    "statement": "`archeion check` fails on a malformed registry, an unknown or repeated id, a broken ADR or source ref, a status that doesn't match its fields and events, a `Rules:` line naming an unknown rule, a heading's `Rules:` line that disagrees with the events citing that heading, two ADR files with one number, a missing `prev`, a `code` path that doesn't exist, an unknown keyword, an unknown key under `adr` in `archeion.json`, and a README out of date.",
     "status": "active",
     "knob": "`pnpm rules:check`",
-    "code": ["src/check.ts"],
+    "code": [
+      "src/check.ts"
+    ],
     "since": "0.1.0",
     "events": [
       {
@@ -741,6 +792,13 @@
         "date": "2026-12-01",
         "ref": "v0.1.0",
         "why": "First released in 0.1.0."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-03",
+        "ref": "adr/0009#4-refs-and-rules-lines-agree",
+        "why": "It also fails when a heading's Rules: line and the events citing it disagree, on two ADR files with one number, and on an unknown adr key.",
+        "prev": "`archeion check` fails on a malformed registry, an unknown or repeated id, a broken ADR or source ref, a status that doesn't match its fields and events, a `Rules:` line naming an unknown rule, a missing `prev`, a `code` path that doesn't exist, an unknown keyword, and a README out of date."
       }
     ]
   },
@@ -748,7 +806,9 @@
     "id": "cmd.ship-due",
     "statement": "`archeion check` fails when a `decided` or `proposed` rule's `target` is at or below the version the repo's packages are at. Previews never trigger it.",
     "status": "active",
-    "code": ["src/check.ts"],
+    "code": [
+      "src/check.ts"
+    ],
     "since": "0.1.0",
     "events": [
       {
@@ -783,7 +843,9 @@
     "statement": "`archeion build` writes `rules/README.md`, which is committed: per concept, a table of rules, then each rule's history.",
     "status": "active",
     "knob": "`pnpm rules:build`",
-    "code": ["src/build.ts"],
+    "code": [
+      "src/build.ts"
+    ],
     "since": "0.1.0",
     "events": [
       {
@@ -818,7 +880,10 @@
     "statement": "`archeion build` writes one self-contained page with the registry inlined to `web/index.html` in the Archeion folder, which is gitignored; `archeion serve` serves the same page.",
     "status": "active",
     "knob": "`pnpm rules:board`",
-    "code": ["src/build.ts", "src/board/"],
+    "code": [
+      "src/build.ts",
+      "src/board/"
+    ],
     "since": "0.1.0",
     "events": [
       {
@@ -878,9 +943,13 @@
     "id": "cmd.config",
     "statement": "`archeion.json` holds what's particular to a repo: the project's name, the page's look (`theme`) and whether it shows Archeion's mark (`mark`), the ADR folder, the ADR number from which `Rules:` lines are required, the other source folders refs can open, the GitHub owner and repo for links, and the link cap.",
     "status": "active",
-    "code": ["src/config.ts"],
+    "code": [
+      "src/config.ts"
+    ],
     "since": "0.1.0",
-    "related": ["view.modules"],
+    "related": [
+      "view.modules"
+    ],
     "events": [
       {
         "type": "decided",
@@ -947,9 +1016,15 @@
     "id": "cmd.sources-valid",
     "statement": "A `sources` kind must be kebab-case and not `adr`, with a folder path as its value, or every command stops with an error; `archeion check` fails on a missing source folder or on two files in one folder that resolve to one name.",
     "status": "active",
-    "code": ["src/config.ts", "src/registry.ts"],
+    "code": [
+      "src/config.ts",
+      "src/registry.ts"
+    ],
     "since": "0.1.0",
-    "related": ["cmd.config", "fmt.sources"],
+    "related": [
+      "cmd.config",
+      "fmt.sources"
+    ],
     "events": [
       {
         "type": "decided",
@@ -976,7 +1051,10 @@
     "statement": "`archeion check` also pairs ADR changes with registry changes since a base commit; there's no separate command.",
     "status": "active",
     "since": "0.1.0",
-    "related": ["cmd.check", "cmd.update"],
+    "related": [
+      "cmd.check",
+      "cmd.update"
+    ],
     "events": [
       {
         "type": "decided",
@@ -1003,7 +1081,10 @@
     "statement": "The pairing's base is `state.commit` in `state.json`: the commit as of which the registry matches the ADRs.",
     "status": "active",
     "since": "0.1.0",
-    "related": ["cmd.check", "cmd.pair"],
+    "related": [
+      "cmd.check",
+      "cmd.pair"
+    ],
     "events": [
       {
         "type": "decided",
@@ -1030,7 +1111,10 @@
     "statement": "When `state.commit` no longer exists, the pairing uses the last commit on `HEAD`'s first-parent history from `state.date` or earlier, and says so; with no date or no such commit, the check fails.",
     "status": "active",
     "since": "0.1.0",
-    "related": ["cmd.check", "cmd.pair"],
+    "related": [
+      "cmd.check",
+      "cmd.pair"
+    ],
     "events": [
       {
         "type": "decided",
@@ -1064,7 +1148,10 @@
     "statement": "`archeion check --base <rev>` pairs against the merge base of `<rev>` and `HEAD` instead of `state.commit`.",
     "status": "active",
     "since": "0.1.0",
-    "related": ["cmd.check", "cmd.pair"],
+    "related": [
+      "cmd.check",
+      "cmd.pair"
+    ],
     "events": [
       {
         "type": "decided",
@@ -1090,9 +1177,14 @@
     "id": "cmd.pair-full-history",
     "statement": "The pairing needs the base commit and the history back to it in the clone; on a shallow clone where it's missing, `archeion check` fails and says to fetch the full history (`fetch-depth: 0`) or pass `--base`.",
     "status": "active",
-    "code": ["src/pairing.ts"],
+    "code": [
+      "src/pairing.ts"
+    ],
     "since": "0.1.0",
-    "related": ["cmd.pair", "cmd.pair-base-flag"],
+    "related": [
+      "cmd.pair",
+      "cmd.pair-base-flag"
+    ],
     "events": [
       {
         "type": "decided",
@@ -1119,7 +1211,10 @@
     "statement": "An ADR counts for pairing when its number is at or above `rulesLinesFrom`, or when it has `Rules:` lines before or after the change.",
     "status": "active",
     "since": "0.1.0",
-    "related": ["cmd.check", "cmd.pair"],
+    "related": [
+      "cmd.check",
+      "cmd.pair"
+    ],
     "events": [
       {
         "type": "decided",
@@ -1144,9 +1239,12 @@
   {
     "id": "cmd.pair-rules-changed",
     "statement": "When a counted ADR changed since the base, `archeion check` fails unless something under `rules/` changed too.",
-    "status": "active",
+    "status": "superseded",
     "since": "0.1.0",
-    "related": ["cmd.check", "cmd.pair"],
+    "related": [
+      "cmd.check",
+      "cmd.pair"
+    ],
     "events": [
       {
         "type": "decided",
@@ -1165,15 +1263,25 @@
         "date": "2026-12-01",
         "ref": "v0.1.0",
         "why": "First released in 0.1.0."
+      },
+      {
+        "type": "superseded",
+        "date": "2026-12-03",
+        "ref": "adr/0007#amended-2026-12-02-pairing-per-unit",
+        "why": "Pairing works unit by unit: a changed decision needs a change to a rule on its own Rules: line, and cosmetic changes need none."
       }
-    ]
+    ],
+    "supersededBy": "cmd.pair-per-unit"
   },
   {
     "id": "cmd.pair-ids-kept",
     "statement": "`archeion check` fails when an id or alias in the registry at the base is no longer an id or alias at `HEAD`.",
     "status": "active",
     "since": "0.1.0",
-    "related": ["cmd.check", "cmd.pair"],
+    "related": [
+      "cmd.check",
+      "cmd.pair"
+    ],
     "events": [
       {
         "type": "decided",
@@ -1200,7 +1308,10 @@
     "statement": "`archeion check --no-rules` lets a counted ADR change without a registry change.",
     "status": "active",
     "since": "0.1.0",
-    "related": ["cmd.check", "cmd.pair"],
+    "related": [
+      "cmd.check",
+      "cmd.pair"
+    ],
     "events": [
       {
         "type": "decided",
@@ -1227,7 +1338,10 @@
     "statement": "`archeion check --rules-moved` lets rule ids disappear.",
     "status": "active",
     "since": "0.1.0",
-    "related": ["cmd.check", "cmd.pair"],
+    "related": [
+      "cmd.check",
+      "cmd.pair"
+    ],
     "events": [
       {
         "type": "decided",
@@ -1254,7 +1368,10 @@
     "statement": "`archeion check` writes nothing unless it's given `--record`.",
     "status": "active",
     "since": "0.1.0",
-    "related": ["cmd.check", "cmd.pair"],
+    "related": [
+      "cmd.check",
+      "cmd.pair"
+    ],
     "events": [
       {
         "type": "decided",
@@ -1281,7 +1398,10 @@
     "statement": "`archeion check --record` writes the current `HEAD` and its commit date to `state.json` after every check passes.",
     "status": "active",
     "since": "0.1.0",
-    "related": ["cmd.check", "cmd.pair"],
+    "related": [
+      "cmd.check",
+      "cmd.pair"
+    ],
     "events": [
       {
         "type": "decided",
@@ -1315,7 +1435,10 @@
     "statement": "When `state.json` has no commit, outside a git repository, or before the first commit, `archeion check` skips the pairing with a notice and runs the rest.",
     "status": "active",
     "since": "0.1.0",
-    "related": ["cmd.check", "cmd.pair"],
+    "related": [
+      "cmd.check",
+      "cmd.pair"
+    ],
     "events": [
       {
         "type": "decided",
@@ -1348,7 +1471,9 @@
     "id": "cmd.theme-contrast",
     "statement": "`archeion build` and `archeion check` warn, and never fail, when a theme's text, muted text, accent text, status colours or chart slots fall below WCAG AA against its background or surface in a mode it supports.",
     "status": "active",
-    "code": ["src/theme.ts"],
+    "code": [
+      "src/theme.ts"
+    ],
     "since": "0.1.0",
     "events": [
       {
@@ -1375,9 +1500,15 @@
     "id": "cmd.page-name",
     "statement": "The page, its `<title>` and the rules README are called \"<project> Archeion\", from `archeion.json`'s `project`, or \"Archeion\" when no project is set; `build` and `check` reject a config that still has `title`.",
     "status": "active",
-    "code": ["src/config.ts", "src/build.ts"],
+    "code": [
+      "src/config.ts",
+      "src/build.ts"
+    ],
     "since": "0.1.0",
-    "related": ["cmd.config", "view.top-bar"],
+    "related": [
+      "cmd.config",
+      "view.top-bar"
+    ],
     "events": [
       {
         "type": "decided",
@@ -1402,9 +1533,18 @@
   {
     "id": "cmd.adr-reading",
     "statement": "Archeion reads ADRs with heuristics in its own code, with no model, network or natural-language library, so the same files always give the same reading. Only exact readings decide the outcome of `archeion check`: a mismatch between refs and `Rules:` lines fails it, and cosmetic and status changes decide what pairing asks for; the rest only guide the skill through `archeion triage`.",
-    "status": "decided",
-    "target": "0.2.0",
-    "related": ["cmd.triage", "cmd.check-rules-link"],
+    "status": "active",
+    "code": [
+      "src/adr.ts",
+      "src/links.ts",
+      "src/pairing.ts",
+      "src/triage.ts"
+    ],
+    "since": "0.2.0",
+    "related": [
+      "cmd.triage",
+      "cmd.check-rules-link"
+    ],
     "events": [
       {
         "type": "decided",
@@ -1417,16 +1557,27 @@
         "date": "2026-12-03",
         "ref": "#75",
         "why": "The reader is our own block scanner with no model or library; check fails only on its exact readings (two-way link, cosmetic and status changes), and the rest goes to the skill through triage."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-03",
+        "ref": "v0.2.0",
+        "why": "First released in 0.2.0."
       }
-    ],
-    "code": ["src/adr.ts", "src/links.ts", "src/pairing.ts", "src/triage.ts"]
+    ]
   },
   {
     "id": "cmd.check-rules-link",
     "statement": "For each heading unit in a counted ADR, `archeion check` fails when an id on the unit's `Rules:` line belongs to a rule with no event citing the unit's anchor, unless the line is marked `(bears on)`, or when an event cites the anchor and its rule isn't on the line. Units that are numbered list items, and anchors that aren't units, are not checked.",
-    "status": "decided",
-    "target": "0.2.0",
-    "related": ["cmd.check", "fmt.rules-lines-sections"],
+    "status": "active",
+    "code": [
+      "src/check.ts"
+    ],
+    "since": "0.2.0",
+    "related": [
+      "cmd.check",
+      "fmt.rules-lines-sections"
+    ],
     "events": [
       {
         "type": "decided",
@@ -1446,16 +1597,27 @@
         "date": "2026-12-02",
         "ref": "#70",
         "why": "archeion check fails when a heading unit's Rules: line and the events citing it disagree."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-03",
+        "ref": "v0.2.0",
+        "why": "First released in 0.2.0."
       }
-    ],
-    "code": ["src/check.ts"]
+    ]
   },
   {
     "id": "cmd.change-kinds",
     "statement": "Archeion compares an ADR with its version at a base by parsing both and matching units by anchor, or by an item's bold lead, and gives each changed unit a kind: `cosmetic`, `reworded` (the same backticked values and numbers), `changed` (a value differs), `added` or `removed`; a unit's text is its own, less the units nested in it. A Status line that ends the ADR is a `status` change, and each part outside the units (the text before the first `##`, and each `##` section) gets a kind too.",
-    "status": "decided",
-    "target": "0.2.0",
-    "related": ["cmd.change-cosmetic", "cmd.triage"],
+    "status": "active",
+    "code": [
+      "src/adr.ts"
+    ],
+    "since": "0.2.0",
+    "related": [
+      "cmd.change-cosmetic",
+      "cmd.triage"
+    ],
     "events": [
       {
         "type": "decided",
@@ -1475,16 +1637,27 @@
         "ref": "adr/0009#clarified-2026-12-02-change-kinds-as-built",
         "why": "Items have matched by bold lead since ADR 0009 was amended for other templates; the build settled what a unit's text and the outside parts are.",
         "prev": "Archeion compares an ADR with its version at a base by parsing both and matching units by anchor, or by number for list items, and gives each changed unit a kind: `cosmetic`, `reworded` (the same backticked values and numbers), `changed` (a value differs), `added` or `removed`. A Status line that ends the ADR is a `status` change."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-03",
+        "ref": "v0.2.0",
+        "why": "First released in 0.2.0."
       }
-    ],
-    "code": ["src/adr.ts"]
+    ]
   },
   {
     "id": "cmd.change-cosmetic",
     "statement": "An ADR change is cosmetic when a unit's backticked spans and numbers are identical byte for byte and only whitespace, punctuation, case or link targets changed outside them, or when only a `Rules:` line, a Date line, an amendment's acceptance line or the Status line changed, unless the Status line gains superseded, rejected or deprecated. List and heading numbers and link targets aren't values, and a `## Status` section is read as the Status line.",
-    "status": "decided",
-    "target": "0.2.0",
-    "related": ["cmd.change-kinds", "cmd.pair-cosmetic"],
+    "status": "active",
+    "code": [
+      "src/adr.ts"
+    ],
+    "since": "0.2.0",
+    "related": [
+      "cmd.change-kinds",
+      "cmd.pair-cosmetic"
+    ],
     "events": [
       {
         "type": "decided",
@@ -1511,16 +1684,28 @@
         "ref": "adr/0009#clarified-2026-12-02-change-kinds-as-built",
         "why": "Renumbered items and links with numbers in their targets read as changed values until the build left them out.",
         "prev": "An ADR change is cosmetic when a unit's backticked spans and numbers are identical byte for byte and only whitespace, punctuation, case or link targets changed outside them, or when only a `Rules:` line, a Date line, an amendment's acceptance line or the Status line changed, unless the Status line gains superseded, rejected or deprecated."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-03",
+        "ref": "v0.2.0",
+        "why": "First released in 0.2.0."
       }
-    ],
-    "code": ["src/adr.ts"]
+    ]
   },
   {
     "id": "cmd.triage",
     "statement": "`archeion triage [--base <rev>] [--json]` lists every ADR, marking whether `check` counts it, with its units and inline notes, the ids on their `Rules:` lines and the rules whose events cite them, the mismatches between the two, and the items and sub-headings under its alternatives sections; then each unit changed since the base and its kind, the changes outside units, and the ADRs with no units.",
-    "status": "decided",
-    "target": "0.2.0",
-    "related": ["cmd.skill-triage", "cmd.adr-reading"],
+    "status": "active",
+    "code": [
+      "src/triage.ts",
+      "src/links.ts"
+    ],
+    "since": "0.2.0",
+    "related": [
+      "cmd.skill-triage",
+      "cmd.adr-reading"
+    ],
     "events": [
       {
         "type": "decided",
@@ -1547,16 +1732,27 @@
         "date": "2026-12-03",
         "ref": "#75",
         "why": "archeion triage lists every ADR, its units, links, mismatches, alternatives and changes, as text or JSON."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-03",
+        "ref": "v0.2.0",
+        "why": "First released in 0.2.0."
       }
-    ],
-    "code": ["src/triage.ts", "src/links.ts"]
+    ]
   },
   {
     "id": "cmd.triage-base",
     "statement": "Without `--base`, `archeion triage` uses the base pairing uses: the commit in `state.json`, or its date when the commit is gone. `--base <rev>` uses the merge base of `<rev>` and `HEAD`, as `check --base` does. It compares the base with the working tree, so uncommitted edits show.",
-    "status": "decided",
-    "target": "0.2.0",
-    "related": ["cmd.triage", "cmd.pair-base"],
+    "status": "active",
+    "code": [
+      "src/triage.ts"
+    ],
+    "since": "0.2.0",
+    "related": [
+      "cmd.triage",
+      "cmd.pair-base"
+    ],
     "events": [
       {
         "type": "decided",
@@ -1583,16 +1779,27 @@
         "date": "2026-12-03",
         "ref": "#75",
         "why": "It reads the base pairing uses, or --base, against the working tree."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-03",
+        "ref": "v0.2.0",
+        "why": "First released in 0.2.0."
       }
-    ],
-    "code": ["src/triage.ts"]
+    ]
   },
   {
     "id": "cmd.triage-unparsed",
     "statement": "`archeion triage` lists every block the parser couldn't place, such as a setext heading or an HTML block, with its lines; `archeion check` doesn't report them.",
-    "status": "decided",
-    "target": "0.2.0",
-    "related": ["cmd.triage", "fmt.adr-parser"],
+    "status": "active",
+    "code": [
+      "src/triage.ts"
+    ],
+    "since": "0.2.0",
+    "related": [
+      "cmd.triage",
+      "fmt.adr-parser"
+    ],
     "events": [
       {
         "type": "decided",
@@ -1605,16 +1812,26 @@
         "date": "2026-12-03",
         "ref": "#75",
         "why": "Each ADR's unparsed blocks are listed with their lines."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-03",
+        "ref": "v0.2.0",
+        "why": "First released in 0.2.0."
       }
-    ],
-    "code": ["src/triage.ts"]
+    ]
   },
   {
     "id": "cmd.triage-json",
     "statement": "`archeion triage --json` carries `\"version\": 1` and is read only by the skill of the same version; it isn't part of the registry format.",
-    "status": "decided",
-    "target": "0.2.0",
-    "related": ["cmd.triage"],
+    "status": "active",
+    "code": [
+      "src/triage.ts"
+    ],
+    "since": "0.2.0",
+    "related": [
+      "cmd.triage"
+    ],
     "events": [
       {
         "type": "decided",
@@ -1627,16 +1844,28 @@
         "date": "2026-12-03",
         "ref": "#75",
         "why": "The JSON carries \"version\": 1."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-03",
+        "ref": "v0.2.0",
+        "why": "First released in 0.2.0."
       }
-    ],
-    "code": ["src/triage.ts"]
+    ]
   },
   {
     "id": "cmd.skill-triage",
     "statement": "`/archeion init` and `/archeion update` start from `archeion triage --json`, and every unit it lists gets rules or events, or appears in the PR body as an open point with the reason it has none.",
-    "status": "decided",
-    "target": "0.2.0",
-    "related": ["cmd.triage", "cmd.init", "cmd.update"],
+    "status": "active",
+    "code": [
+      "skill/SKILL.md"
+    ],
+    "since": "0.2.0",
+    "related": [
+      "cmd.triage",
+      "cmd.init",
+      "cmd.update"
+    ],
     "events": [
       {
         "type": "decided",
@@ -1649,16 +1878,27 @@
         "date": "2026-12-03",
         "ref": "#75",
         "why": "SKILL.md starts init and update from archeion triage --json, and accounts for every unit it lists."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-03",
+        "ref": "v0.2.0",
+        "why": "First released in 0.2.0."
       }
-    ],
-    "code": ["skill/SKILL.md"]
+    ]
   },
   {
     "id": "cmd.skill-adr-config",
     "statement": "When `archeion triage` finds many ADRs with no units, the skill reads a few of them and proposes names for the `adr` key in `archeion.json` for the maintainer to accept; the CLI itself uses no model.",
-    "status": "decided",
-    "target": "0.2.0",
-    "related": ["cmd.skill-triage", "cmd.config-adr"],
+    "status": "active",
+    "code": [
+      "skill/SKILL.md"
+    ],
+    "since": "0.2.0",
+    "related": [
+      "cmd.skill-triage",
+      "cmd.config-adr"
+    ],
     "events": [
       {
         "type": "decided",
@@ -1671,15 +1911,22 @@
         "date": "2026-12-03",
         "ref": "#75",
         "why": "SKILL.md proposes adr names when triage names many ADRs with no units."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-03",
+        "ref": "v0.2.0",
+        "why": "First released in 0.2.0."
       }
-    ],
-    "code": ["skill/SKILL.md"]
+    ]
   },
   {
     "id": "cmd.triage-blocks",
     "statement": "`archeion triage` labels each block of a unit (a list item or a paragraph) by kind, from English signal words a repo can change in `archeion.json`.",
     "status": "proposed",
-    "related": ["cmd.triage"],
+    "related": [
+      "cmd.triage"
+    ],
     "events": [
       {
         "type": "proposed",
@@ -1692,9 +1939,16 @@
   {
     "id": "cmd.pair-per-unit",
     "statement": "For each counted ADR, `archeion check` fails when a unit that changed since the base, other than cosmetically, has no change to a rule on its `Rules:` line and no new id on that line, or when the ADR's Status line ended it and no rule citing it changed. A change to a rule is a change to its JSON object, not to the file's formatting. A changed unit with no `Rules:` line needs any change under `rules/`.",
-    "status": "decided",
-    "target": "0.2.0",
-    "related": ["cmd.pair-rules-changed", "cmd.check-rules-link", "cmd.change-kinds"],
+    "status": "active",
+    "code": [
+      "src/pairing.ts"
+    ],
+    "since": "0.2.0",
+    "related": [
+      "cmd.pair-rules-changed",
+      "cmd.check-rules-link",
+      "cmd.change-kinds"
+    ],
     "events": [
       {
         "type": "decided",
@@ -1714,16 +1968,27 @@
         "ref": "adr/0009#clarified-2026-12-02-change-kinds-as-built",
         "why": "The build settled what counts as a change to a rule.",
         "prev": "For each counted ADR, `archeion check` fails when a unit that changed since the base, other than cosmetically, has no change to a rule on its `Rules:` line and no new id on that line, or when the ADR's Status line ended it and no rule citing it changed. A changed unit with no `Rules:` line needs any change under `rules/`."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-03",
+        "ref": "v0.2.0",
+        "why": "First released in 0.2.0."
       }
-    ],
-    "code": ["src/pairing.ts"]
+    ]
   },
   {
     "id": "cmd.pair-cosmetic",
     "statement": "An ADR whose changes since the base are all cosmetic passes pairing without `--no-rules`, and `archeion check` prints a line for each ADR it passed this way.",
-    "status": "decided",
-    "target": "0.2.0",
-    "related": ["cmd.pair-no-rules", "cmd.change-cosmetic"],
+    "status": "active",
+    "code": [
+      "src/pairing.ts"
+    ],
+    "since": "0.2.0",
+    "related": [
+      "cmd.pair-no-rules",
+      "cmd.change-cosmetic"
+    ],
     "events": [
       {
         "type": "decided",
@@ -1736,16 +2001,27 @@
         "date": "2026-12-02",
         "ref": "#74",
         "why": "An ADR changed only cosmetically, or outside its units, passes without --no-rules, with a note."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-03",
+        "ref": "v0.2.0",
+        "why": "First released in 0.2.0."
       }
-    ],
-    "code": ["src/pairing.ts"]
+    ]
   },
   {
     "id": "cmd.config-adr",
     "statement": "`archeion.json` may have an `adr` key with lists `files`, `decision`, `alternatives` and `notUnits`, each added to the built-in defaults; `archeion check` fails on any other key in it.",
-    "status": "decided",
-    "target": "0.2.0",
-    "related": ["cmd.config", "fmt.decision-section"],
+    "status": "active",
+    "code": [
+      "src/config.ts"
+    ],
+    "since": "0.2.0",
+    "related": [
+      "cmd.config",
+      "fmt.decision-section"
+    ],
     "events": [
       {
         "type": "decided",
@@ -1758,8 +2034,13 @@
         "date": "2026-12-02",
         "ref": "#72",
         "why": "archeion.json reads adr.files, decision, alternatives and notUnits; any other key fails."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-03",
+        "ref": "v0.2.0",
+        "why": "First released in 0.2.0."
       }
-    ],
-    "code": ["src/config.ts"]
+    ]
   }
 ]

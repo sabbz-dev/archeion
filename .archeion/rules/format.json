@@ -29,7 +29,9 @@
     "id": "fmt.fields",
     "statement": "A rule has an `id`, a `statement`, a `status` and `events`. It may also have `experimental`, `repo`, `values`, `knob`, `errors`, `code`, `since`, `target`, `related`, `supersededBy`, `aliases` and `keywords`.",
     "status": "active",
-    "code": ["src/check.ts"],
+    "code": [
+      "src/check.ts"
+    ],
     "since": "0.1.0",
     "events": [
       {
@@ -77,7 +79,9 @@
     "statement": "A statement is one or two sentences in the present tense that say what holds, with no why.",
     "status": "active",
     "since": "0.1.0",
-    "related": ["fmt.current-why"],
+    "related": [
+      "fmt.current-why"
+    ],
     "events": [
       {
         "type": "decided",
@@ -111,7 +115,9 @@
     "statement": "A rule's current why is the `why` of its newest `decided`, `amended` or `clarified` event. There's no separate field for it.",
     "status": "active",
     "since": "0.1.0",
-    "related": ["fmt.statement"],
+    "related": [
+      "fmt.statement"
+    ],
     "events": [
       {
         "type": "decided",
@@ -138,7 +144,9 @@
     "statement": "A rule id is `<prefix>.<slug>` in kebab-case and never changes. A renamed or moved rule gets a new id and keeps the old one in `aliases`.",
     "status": "active",
     "since": "0.1.0",
-    "related": ["fmt.never-deleted"],
+    "related": [
+      "fmt.never-deleted"
+    ],
     "events": [
       {
         "type": "decided",
@@ -190,7 +198,9 @@
     "id": "fmt.statuses",
     "statement": "A rule's status is one of six: `active`, `decided`, `proposed`, `withdrawn`, `rejected` or `superseded`. Merged but unreleased work is a `built` event, not a status, except that a repo rule is `active` from its `built` event.",
     "status": "active",
-    "values": ["6 statuses"],
+    "values": [
+      "6 statuses"
+    ],
     "since": "0.1.0",
     "events": [
       {
@@ -250,9 +260,14 @@
     "id": "fmt.events",
     "statement": "An event has a `type`, a `date`, a `ref` and a one-line `why`. The type is one of twelve: `proposed`, `decided`, `clarified`, `amended`, `built`, `shipped`, `corrected`, `reopened`, `removed`, `rejected`, `withdrawn` and `superseded`.",
     "status": "active",
-    "values": ["12 event types"],
+    "values": [
+      "12 event types"
+    ],
     "since": "0.1.0",
-    "related": ["fmt.prev", "fmt.refs"],
+    "related": [
+      "fmt.prev",
+      "fmt.refs"
+    ],
     "events": [
       {
         "type": "decided",
@@ -302,7 +317,7 @@
   },
   {
     "id": "fmt.refs",
-    "statement": "An event's `ref` is something a reader can open: `adr/NNNN#anchor` for an ADR heading, `<kind>/<name>#anchor` for a heading in a source document (the anchor is required for both), `#N`, `repo#N` or `owner/repo#N` for a PR or issue, and `vX.Y.Z` for a release tag.",
+    "statement": "An event's `ref` is something a reader can open: `adr/N#anchor` for an ADR heading, with the number as the file writes it (`adr/0020`, `adr/020` and `adr/20` find the same ADR), `<kind>/<name>#anchor` for a heading in a source document (the anchor is required for both), `#N`, `repo#N` or `owner/repo#N` for a PR or issue, and `vX.Y.Z` for a release tag.",
     "status": "active",
     "since": "0.1.0",
     "events": [
@@ -350,6 +365,13 @@
         "date": "2026-12-01",
         "ref": "v0.1.0",
         "why": "First released in 0.1.0."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-03",
+        "ref": "adr/0003#amended-2026-12-02-adr-numbers-and-file-names",
+        "why": "ADR numbers compare as numbers, so a ref keeps the number as the file writes it.",
+        "prev": "An event's `ref` is something a reader can open: `adr/NNNN#anchor` for an ADR heading, `<kind>/<name>#anchor` for a heading in a source document (the anchor is required for both), `#N`, `repo#N` or `owner/repo#N` for a PR or issue, and `vX.Y.Z` for a release tag."
       }
     ]
   },
@@ -357,9 +379,14 @@
     "id": "fmt.ref-precedence",
     "statement": "A ref is read as an ADR ref, then a PR or issue, then a release tag, then a source ref, so `owner/repo#N` is always a PR and a source heading whose anchor is only digits can't be referenced.",
     "status": "active",
-    "code": ["src/registry.ts"],
+    "code": [
+      "src/registry.ts"
+    ],
     "since": "0.1.0",
-    "related": ["fmt.refs", "fmt.sources"],
+    "related": [
+      "fmt.refs",
+      "fmt.sources"
+    ],
     "events": [
       {
         "type": "decided",
@@ -386,7 +413,10 @@
     "statement": "A `decided` rule has a `target`, the version it's planned for. A `proposed` rule may have one, and gains one in the change that decides it.",
     "status": "active",
     "since": "0.1.0",
-    "related": ["fmt.statuses", "cmd.ship-due"],
+    "related": [
+      "fmt.statuses",
+      "cmd.ship-due"
+    ],
     "events": [
       {
         "type": "decided",
@@ -413,7 +443,10 @@
     "statement": "`archeion.json` may name folders of other decision documents under `sources`, each with a kind, such as `rfc` or `plan`. A source ref names a file by its leading number when it has one, otherwise by its file name without `.md`.",
     "status": "active",
     "since": "0.1.0",
-    "related": ["fmt.refs", "cmd.config"],
+    "related": [
+      "fmt.refs",
+      "cmd.config"
+    ],
     "events": [
       {
         "type": "decided",
@@ -440,7 +473,9 @@
     "statement": "A source ref is accepted by every event type that accepts an ADR ref.",
     "status": "active",
     "since": "0.1.0",
-    "related": ["fmt.refs"],
+    "related": [
+      "fmt.refs"
+    ],
     "events": [
       {
         "type": "decided",
@@ -467,7 +502,10 @@
     "statement": "Source documents take no `Rules:` lines and are not paired with rule changes; only ADRs are.",
     "status": "active",
     "since": "0.1.0",
-    "related": ["fmt.rules-lines-sections", "fmt.sources"],
+    "related": [
+      "fmt.rules-lines-sections",
+      "fmt.sources"
+    ],
     "events": [
       {
         "type": "decided",
@@ -494,7 +532,10 @@
     "statement": "On the page and in the README, a source ref links to its heading on GitHub through `github.owner` and `github.repo`, as an ADR ref does, labelled with its kind.",
     "status": "active",
     "since": "0.1.0",
-    "related": ["fmt.refs", "fmt.sources"],
+    "related": [
+      "fmt.refs",
+      "fmt.sources"
+    ],
     "events": [
       {
         "type": "decided",
@@ -520,7 +561,9 @@
     "id": "fmt.concepts",
     "statement": "Concepts are a fixed list in `rules/concepts.json`, each with an id, a prefix, a name, a description and an order. Each rule belongs to exactly one.",
     "status": "active",
-    "values": ["17 concepts"],
+    "values": [
+      "17 concepts"
+    ],
     "since": "0.1.0",
     "events": [
       {
@@ -554,7 +597,9 @@
     "id": "fmt.json",
     "statement": "The registry is JSON, one file per concept in `rules/`, validated by `archeion check` with no library.",
     "status": "active",
-    "code": ["src/check.ts"],
+    "code": [
+      "src/check.ts"
+    ],
     "since": "0.1.0",
     "events": [
       {
@@ -588,9 +633,13 @@
     "id": "fmt.line-endings",
     "statement": "Archeion reads every file it parses with CRLF or CR line endings as LF, so a Windows checkout gives the same registry, page and check result.",
     "status": "active",
-    "code": ["src/config.ts"],
+    "code": [
+      "src/config.ts"
+    ],
     "since": "0.1.0",
-    "related": ["fmt.json"],
+    "related": [
+      "fmt.json"
+    ],
     "events": [
       {
         "type": "decided",
@@ -642,9 +691,14 @@
     "id": "fmt.repo-rules",
     "statement": "A rule with `repo: true` is about how the repo works rather than what it ships. It's `active` from its `built` event and has no `since`, `target` or `shipped` event.",
     "status": "active",
-    "code": ["src/check.ts", "src/ship.ts"],
+    "code": [
+      "src/check.ts",
+      "src/ship.ts"
+    ],
     "since": "0.1.0",
-    "related": ["fmt.statuses"],
+    "related": [
+      "fmt.statuses"
+    ],
     "events": [
       {
         "type": "decided",
@@ -675,9 +729,11 @@
   },
   {
     "id": "fmt.rules-lines-sections",
-    "statement": "Under an ADR's `## Decision`, a decision is a numbered `###` heading when there are any, otherwise a top-level numbered item, otherwise each `###` section. A heading that says \"amended\" or \"clarified\" is an amendment, and a `Rules:` line inside a code fence doesn't count.",
+    "statement": "Under an ADR's decision section, the decisions are the numbered `###` headings when there are any, otherwise the numbered items with a bold lead directly under the section, otherwise the other `###` headings (holding the items inside them), otherwise the whole section when it has text of its own; text before the first `###` is a decision of its own. A heading that says \"amended\" or \"clarified\" is an amendment, and a `Rules:` line inside a code fence doesn't count.",
     "status": "active",
-    "code": ["src/registry.ts"],
+    "code": [
+      "src/registry.ts"
+    ],
     "since": "0.1.0",
     "events": [
       {
@@ -704,6 +760,13 @@
         "date": "2026-12-01",
         "ref": "v0.1.0",
         "why": "First released in 0.1.0."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-03",
+        "ref": "adr/0009#amended-2026-12-02-adrs-in-other-templates",
+        "why": "The reader handles ADRs in other templates: bold items, other headings and a whole section are decisions too.",
+        "prev": "Under an ADR's `## Decision`, a decision is a numbered `###` heading when there are any, otherwise a top-level numbered item, otherwise each `###` section. A heading that says \"amended\" or \"clarified\" is an amendment, and a `Rules:` line inside a code fence doesn't count."
       }
     ]
   },
@@ -711,10 +774,16 @@
     "id": "fmt.keywords",
     "statement": "Keywords are a fixed vocabulary in `rules/keywords.json`, each with an id, a label, a one-line definition and aliases. A rule names its keywords in `keywords`, and `archeion check` fails on an unknown one.",
     "status": "active",
-    "values": ["42 keywords to start"],
-    "code": ["src/check.ts"],
+    "values": [
+      "42 keywords to start"
+    ],
+    "code": [
+      "src/check.ts"
+    ],
     "since": "0.1.0",
-    "related": ["fmt.fields"],
+    "related": [
+      "fmt.fields"
+    ],
     "events": [
       {
         "type": "decided",
@@ -747,9 +816,13 @@
     "id": "fmt.symbols",
     "statement": "Symbols are derived from backticked names in statements, knobs and errors, feed search and the shared-symbol links, and are never written by hand.",
     "status": "active",
-    "code": ["src/model.ts"],
+    "code": [
+      "src/model.ts"
+    ],
     "since": "0.1.0",
-    "related": ["view.links"],
+    "related": [
+      "view.links"
+    ],
     "events": [
       {
         "type": "decided",
@@ -774,9 +847,15 @@
   {
     "id": "fmt.adr-parser",
     "statement": "ADRs and source documents are read by Archeion's own block parser, in TypeScript, for a subset of Markdown: ATX headings, fenced and indented code, list items nested by indentation, paragraphs, tables and blockquotes. Heading anchors, `Rules:` lines and decision units all come from that one reading.",
-    "status": "decided",
-    "target": "0.2.0",
-    "related": ["fmt.rules-lines-sections", "cmd.triage-unparsed"],
+    "status": "active",
+    "code": [
+      "src/adr.ts"
+    ],
+    "since": "0.2.0",
+    "related": [
+      "fmt.rules-lines-sections",
+      "cmd.triage-unparsed"
+    ],
     "events": [
       {
         "type": "decided",
@@ -789,16 +868,26 @@
         "date": "2026-12-02",
         "ref": "#70",
         "why": "src/adr.ts reads ADRs with its own block scanner; no runtime dependency."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-03",
+        "ref": "v0.2.0",
+        "why": "First released in 0.2.0."
       }
-    ],
-    "code": ["src/adr.ts"]
+    ]
   },
   {
     "id": "fmt.inline-notes",
     "statement": "Inside a decision, a note that opens with `(amended` or `(clarified` and a date, in any case and with or without emphasis, is a sub-unit of that decision, and so is a paragraph that opens with `Amended` or `Clarified` and a date. A numbered `###` heading that ends in such a note stays a decision, with the note as its sub-unit. So is an \"Update from DATE:\" note or an \"UPDATE DATE\" heading inside a unit. Each shares the decision's `Rules:` line.",
-    "status": "decided",
-    "target": "0.2.0",
-    "related": ["fmt.rules-lines-sections"],
+    "status": "active",
+    "code": [
+      "src/adr.ts"
+    ],
+    "since": "0.2.0",
+    "related": [
+      "fmt.rules-lines-sections"
+    ],
     "events": [
       {
         "type": "decided",
@@ -825,16 +914,27 @@
         "date": "2026-12-02",
         "ref": "#70",
         "why": "readAdr reads (amended DATE), Amended DATE, Update from DATE and UPDATE DATE as notes of the unit around them."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-03",
+        "ref": "v0.2.0",
+        "why": "First released in 0.2.0."
       }
-    ],
-    "code": ["src/adr.ts"]
+    ]
   },
   {
     "id": "fmt.nested-rules-lines",
     "statement": "A `Rules:` line inside a unit nested in another, such as a `####` amendment inside a `###` decision, belongs to the nested unit only.",
-    "status": "decided",
-    "target": "0.2.0",
-    "related": ["fmt.rules-lines-sections", "cmd.check-rules-link"],
+    "status": "active",
+    "code": [
+      "src/adr.ts"
+    ],
+    "since": "0.2.0",
+    "related": [
+      "fmt.rules-lines-sections",
+      "cmd.check-rules-link"
+    ],
     "events": [
       {
         "type": "decided",
@@ -847,16 +947,27 @@
         "date": "2026-12-02",
         "ref": "#70",
         "why": "A Rules: line belongs to the innermost unit around it."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-03",
+        "ref": "v0.2.0",
+        "why": "First released in 0.2.0."
       }
-    ],
-    "code": ["src/adr.ts"]
+    ]
   },
   {
     "id": "fmt.bears-on",
     "statement": "A unit with no fact of its own marks its line ``Rules: (bears on) `id` ``, naming the rule it bears on most directly. A unit that decides rules of its own can name, on a second line marked the same way, rules that another ADR decided and it only touches.",
-    "status": "decided",
-    "target": "0.2.0",
-    "related": ["cmd.check-rules-link", "cmd.skill-triage"],
+    "status": "active",
+    "code": [
+      "src/adr.ts"
+    ],
+    "since": "0.2.0",
+    "related": [
+      "cmd.check-rules-link",
+      "cmd.skill-triage"
+    ],
     "events": [
       {
         "type": "decided",
@@ -876,16 +987,26 @@
         "ref": "adr/0009#clarified-2026-12-02-the-reader-as-built",
         "why": "ADR 0008's page rounds name design-system rules that ADR 0006 decided.",
         "prev": "A unit with no fact of its own marks its line ``Rules: (bears on) `id` ``, naming the rule it bears on most directly."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-03",
+        "ref": "v0.2.0",
+        "why": "First released in 0.2.0."
       }
-    ],
-    "code": ["src/adr.ts"]
+    ]
   },
   {
     "id": "fmt.section-kinds",
     "statement": "Each `##` section of an ADR has a kind from its heading: `context`, `decision`, `consequences`, `alternatives` or `other`. An alternatives heading starts with \"Alternative\", \"Options\", \"Considered Options\", \"Pros and Cons of the Options\", \"Rejected\", \"Solution Space\" or \"Not taken\", or a name under `adr.alternatives`.",
-    "status": "decided",
-    "target": "0.2.0",
-    "related": ["cmd.triage"],
+    "status": "active",
+    "code": [
+      "src/adr.ts"
+    ],
+    "since": "0.2.0",
+    "related": [
+      "cmd.triage"
+    ],
     "events": [
       {
         "type": "decided",
@@ -905,16 +1026,27 @@
         "date": "2026-12-02",
         "ref": "#70",
         "why": "readAdr gives each ## section a kind, with the alternatives names from the survey."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-03",
+        "ref": "v0.2.0",
+        "why": "First released in 0.2.0."
       }
-    ],
-    "code": ["src/adr.ts"]
+    ]
   },
   {
     "id": "fmt.decision-section",
     "statement": "An ADR's decision section is the `##` heading \"Decision\", \"Decisions\" or \"Decision Outcome\", or a name under `adr.decision`; \"Decision Drivers\" is not one.",
-    "status": "decided",
-    "target": "0.2.0",
-    "related": ["fmt.rules-lines-sections", "cmd.config-adr"],
+    "status": "active",
+    "code": [
+      "src/adr.ts"
+    ],
+    "since": "0.2.0",
+    "related": [
+      "fmt.rules-lines-sections",
+      "cmd.config-adr"
+    ],
     "events": [
       {
         "type": "decided",
@@ -927,16 +1059,27 @@
         "date": "2026-12-02",
         "ref": "#70",
         "why": "Decision, Decisions and Decision Outcome, not Decision Drivers, plus adr.decision."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-03",
+        "ref": "v0.2.0",
+        "why": "First released in 0.2.0."
       }
-    ],
-    "code": ["src/adr.ts"]
+    ]
   },
   {
     "id": "fmt.whole-section-unit",
     "statement": "A decision section's units are its numbered `###` headings, otherwise its numbered items with a bold lead that come before its first `###`, otherwise its other `###` headings that are units, and items inside a `###` belong to that heading's unit. When the units are headings and the section has text of its own before the first, that text is one more unit; when it has none of these and has text of its own, the whole section is one unit. Either takes the section's anchor as a unit anchor.",
-    "status": "decided",
-    "target": "0.2.0",
-    "related": ["fmt.rules-lines-sections", "cmd.check-rules-link"],
+    "status": "active",
+    "code": [
+      "src/adr.ts"
+    ],
+    "since": "0.2.0",
+    "related": [
+      "fmt.rules-lines-sections",
+      "cmd.check-rules-link"
+    ],
     "events": [
       {
         "type": "decided",
@@ -963,16 +1106,27 @@
         "ref": "adr/0009#amended-2026-12-02-headings-hold-their-items",
         "why": "Headings that group bold items were read as their items, which have no anchor; the lead text before them, often the main decision, belonged to no unit.",
         "prev": "A decision section's units are its numbered `###` headings, otherwise its numbered items with a bold lead, otherwise its other `###` headings that are units. When it has none of these and has text of its own before its first sub-heading, the whole section is one unit, with the section's anchor as a unit anchor, and its `Rules:` line goes at its end."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-03",
+        "ref": "v0.2.0",
+        "why": "First released in 0.2.0."
       }
-    ],
-    "code": ["src/adr.ts"]
+    ]
   },
   {
     "id": "fmt.bold-items",
     "statement": "A numbered item is a decision unit only when it opens with a bold lead (`1. **…**`), and is matched across versions by the lead's text; other numbered items stay in the unit around them.",
-    "status": "decided",
-    "target": "0.2.0",
-    "related": ["fmt.rules-lines-sections", "cmd.change-kinds"],
+    "status": "active",
+    "code": [
+      "src/adr.ts"
+    ],
+    "since": "0.2.0",
+    "related": [
+      "fmt.rules-lines-sections",
+      "cmd.change-kinds"
+    ],
     "events": [
       {
         "type": "decided",
@@ -985,16 +1139,26 @@
         "date": "2026-12-02",
         "ref": "#70",
         "why": "Only numbered items with a bold lead at column 0 are units."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-03",
+        "ref": "v0.2.0",
+        "why": "First released in 0.2.0."
       }
-    ],
-    "code": ["src/adr.ts"]
+    ]
   },
   {
     "id": "fmt.not-units",
     "statement": "Under the decision section, `###` headings for consequences, positive or negative consequences, confirmation, pros or cons, or a name under `adr.notUnits`, and headings starting with an alternatives name or a name under `adr.alternatives`, are sections of their own kind, not units, and an `UPDATE DATE` heading is an inline note of the unit around it.",
-    "status": "decided",
-    "target": "0.2.0",
-    "related": ["fmt.decision-section"],
+    "status": "active",
+    "code": [
+      "src/adr.ts"
+    ],
+    "since": "0.2.0",
+    "related": [
+      "fmt.decision-section"
+    ],
     "events": [
       {
         "type": "decided",
@@ -1021,16 +1185,27 @@
         "ref": "adr/0009#amended-2026-12-02-headings-hold-their-items",
         "why": "ADR 0002's alternatives heading inside its Decision section read as a decision.",
         "prev": "Under the decision section, `###` headings for consequences, positive or negative consequences, confirmation, pros or cons, or a name under `adr.notUnits`, are sections of their own kind, not units, and an `UPDATE DATE` heading is an inline note of the unit around it."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-03",
+        "ref": "v0.2.0",
+        "why": "First released in 0.2.0."
       }
-    ],
-    "code": ["src/adr.ts"]
+    ]
   },
   {
     "id": "fmt.status-forms",
     "statement": "An ADR's status is read from front matter, a `## Status` section, or a `Status:` bullet or line, with emoji removed; an ADR with no status has no status readings, and nothing fails for it.",
-    "status": "decided",
-    "target": "0.2.0",
-    "related": ["cmd.change-cosmetic", "fmt.front-matter"],
+    "status": "active",
+    "code": [
+      "src/adr.ts"
+    ],
+    "since": "0.2.0",
+    "related": [
+      "cmd.change-cosmetic",
+      "fmt.front-matter"
+    ],
     "events": [
       {
         "type": "decided",
@@ -1043,16 +1218,27 @@
         "date": "2026-12-02",
         "ref": "#70",
         "why": "readAdr reads the status from front matter, a ## Status section, or a bullet or line."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-03",
+        "ref": "v0.2.0",
+        "why": "First released in 0.2.0."
       }
-    ],
-    "code": ["src/adr.ts"]
+    ]
   },
   {
     "id": "fmt.front-matter",
     "statement": "Front matter between `---` lines at the top of an ADR is read as flat `key: value` pairs; only `status` and `date` are used, and nested YAML is listed as unparsed.",
-    "status": "decided",
-    "target": "0.2.0",
-    "related": ["fmt.status-forms", "fmt.adr-parser"],
+    "status": "active",
+    "code": [
+      "src/adr.ts"
+    ],
+    "since": "0.2.0",
+    "related": [
+      "fmt.status-forms",
+      "fmt.adr-parser"
+    ],
     "events": [
       {
         "type": "decided",
@@ -1065,16 +1251,28 @@
         "date": "2026-12-02",
         "ref": "#70",
         "why": "Front matter is a block of flat key: value lines; only status is read."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-03",
+        "ref": "v0.2.0",
+        "why": "First released in 0.2.0."
       }
-    ],
-    "code": ["src/adr.ts"]
+    ]
   },
   {
     "id": "fmt.change-markers",
     "statement": "\"Amends\", \"Amended by\" and \"Superseded by\" links, and dated items in a `## Changelog` section or a `Changelog:` list, are change markers of the whole ADR: `archeion triage` lists them with their dates, and pairing ignores them.",
-    "status": "decided",
-    "target": "0.2.0",
-    "related": ["cmd.triage", "fmt.inline-notes"],
+    "status": "active",
+    "code": [
+      "src/adr.ts",
+      "src/triage.ts"
+    ],
+    "since": "0.2.0",
+    "related": [
+      "cmd.triage",
+      "fmt.inline-notes"
+    ],
     "events": [
       {
         "type": "decided",
@@ -1087,16 +1285,27 @@
         "date": "2026-12-03",
         "ref": "#75",
         "why": "The reader finds Amends, Amended by and Superseded by links and changelog items as markers of the whole ADR; triage lists them with their dates, and pairing lets them through."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-03",
+        "ref": "v0.2.0",
+        "why": "First released in 0.2.0."
       }
-    ],
-    "code": ["src/adr.ts", "src/triage.ts"]
+    ]
   },
   {
     "id": "fmt.adr-scope",
     "statement": "Archeion reads Markdown ADRs in the ADR folder itself; RST, AsciiDoc and ADRs in its subfolders are not read.",
-    "status": "decided",
-    "target": "0.2.0",
-    "related": ["fmt.adr-parser", "fmt.adr-files"],
+    "status": "active",
+    "code": [
+      "src/adr.ts"
+    ],
+    "since": "0.2.0",
+    "related": [
+      "fmt.adr-parser",
+      "fmt.adr-files"
+    ],
     "events": [
       {
         "type": "decided",
@@ -1109,16 +1318,28 @@
         "date": "2026-12-02",
         "ref": "#70",
         "why": "The reader reads Markdown files in the ADR folder only."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-03",
+        "ref": "v0.2.0",
+        "why": "First released in 0.2.0."
       }
-    ],
-    "code": ["src/adr.ts"]
+    ]
   },
   {
     "id": "fmt.adr-files",
     "statement": "An ADR is a file in the ADR folder named `<number>-<name>.md`, `adr-<number>-<name>.md` in any case, or `<number>-<name>/README.md`, or matching a pattern under `adr.files`; its number is the digits in that name, and two files with the same number are an error.",
-    "status": "decided",
-    "target": "0.2.0",
-    "related": ["fmt.adr-ref-numbers", "cmd.config-adr"],
+    "status": "active",
+    "code": [
+      "src/adr.ts",
+      "src/registry.ts"
+    ],
+    "since": "0.2.0",
+    "related": [
+      "fmt.adr-ref-numbers",
+      "cmd.config-adr"
+    ],
     "events": [
       {
         "type": "decided",
@@ -1138,16 +1359,29 @@
         "ref": "adr/0009#amended-2026-12-02-headings-hold-their-items",
         "why": "A ref could not tell two such files apart.",
         "prev": "An ADR is a file in the ADR folder named `<number>-<name>.md`, `adr-<number>-<name>.md` in any case, or `<number>-<name>/README.md`, or matching a pattern under `adr.files`; its number is the digits in that name."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-03",
+        "ref": "v0.2.0",
+        "why": "First released in 0.2.0."
       }
-    ],
-    "code": ["src/adr.ts", "src/registry.ts"]
+    ]
   },
   {
     "id": "fmt.adr-ref-numbers",
     "statement": "An ADR ref keeps the number as the file writes it, and numbers compare as numbers: `adr/20`, `adr/020` and `adr/0020` find the same ADR.",
-    "status": "decided",
-    "target": "0.2.0",
-    "related": ["fmt.refs", "fmt.adr-files"],
+    "status": "active",
+    "code": [
+      "src/adr.ts",
+      "src/registry.ts",
+      "src/model.ts"
+    ],
+    "since": "0.2.0",
+    "related": [
+      "fmt.refs",
+      "fmt.adr-files"
+    ],
     "events": [
       {
         "type": "decided",
@@ -1160,8 +1394,13 @@
         "date": "2026-12-02",
         "ref": "#72",
         "why": "Refs take any digits and find their ADR numerically, in check, links, labels, pairing and the Sources tab."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-03",
+        "ref": "v0.2.0",
+        "why": "First released in 0.2.0."
       }
-    ],
-    "code": ["src/adr.ts", "src/registry.ts", "src/model.ts"]
+    ]
   }
 ]
