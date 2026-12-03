@@ -1411,8 +1411,15 @@
         "date": "2026-12-02",
         "ref": "adr/0009#1-deterministic-and-a-gate-only-where-exact",
         "why": "A gate that is sometimes wrong trains people to reach for the exemption; a model can't run in `check`."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-03",
+        "ref": "#75",
+        "why": "The reader is our own block scanner with no model or library; check fails only on its exact readings (two-way link, cosmetic and status changes), and the rest goes to the skill through triage."
       }
-    ]
+    ],
+    "code": ["src/adr.ts", "src/links.ts", "src/pairing.ts", "src/triage.ts"]
   },
   {
     "id": "cmd.check-rules-link",

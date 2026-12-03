@@ -1081,8 +1081,15 @@
         "date": "2026-12-02",
         "ref": "adr/0009#amended-2026-12-02-adrs-in-other-templates",
         "why": "No public repo surveyed writes dated amendment headings; they keep changelogs and links instead."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-03",
+        "ref": "#75",
+        "why": "The reader finds Amends, Amended by and Superseded by links and changelog items as markers of the whole ADR; triage lists them with their dates, and pairing lets them through."
       }
-    ]
+    ],
+    "code": ["src/adr.ts", "src/triage.ts"]
   },
   {
     "id": "fmt.adr-scope",
