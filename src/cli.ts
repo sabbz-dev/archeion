@@ -1,4 +1,4 @@
-// The `archeion` command (ADR 0002): serve, build, check, ship and skill. Every
+// The `archeion` command (ADR 0002): serve, build, check, triage, ship and skill. Every
 // command rejects flags it doesn't know, so a typo never runs as something else.
 import { parseArgs } from 'node:util';
 import { runBuild, workspaceTheme } from './build.ts';
@@ -11,6 +11,7 @@ import { isVersion } from './registry.ts';
 import { serve } from './serve.ts';
 import { runShip } from './ship.ts';
 import { installSkill, skillNotes } from './skill.ts';
+import { formatTriage, runTriage } from './triage.ts';
 
 const USAGE = `usage: archeion <command> [options]
 
@@ -18,6 +19,7 @@ commands:
   serve                 the site on localhost (port 2724, or the next free one), rebuilt on change
   build                 the rules README and the site (web/ in the Archeion folder)
   check                 validates the registry, and pairs ADR changes with rule changes; for CI
+  triage                what each ADR decides and what changed since the base, for the skill
   ship <version>        marks the rules planned for <version> as shipped
   skill                 installs the /archeion skill into the repo for coding agents
 
@@ -30,6 +32,8 @@ options:
           --no-rules     an ADR may change with no rules change (the edit changes no fact)
           --rules-moved  rule ids may disappear (rules moved to another registry)
           --record       after a pass, write HEAD to state.json
+  triage: --base <rev>   read changes against the merge base of <rev> and HEAD
+          --json         the skill's input, with "version": 1
   ship:   --date <YYYY-MM-DD>   --dry  list what would change, write nothing
   skill:  --dir <path>  the one skills folder to write, instead of .agents/skills
                         (and .claude/skills when the repo uses Claude Code)
@@ -47,6 +51,7 @@ const COMMANDS: Record<string, Spec> = {
     'rules-moved': { type: 'boolean' },
     record: { type: 'boolean' },
   },
+  triage: { base: { type: 'string' }, json: { type: 'boolean' } },
   ship: { date: { type: 'string' }, dry: { type: 'boolean' } },
   skill: { dir: { type: 'string' }, force: { type: 'boolean' } },
 };
@@ -140,6 +145,16 @@ export async function main(argv: string[]): Promise<number> {
       }
       console.log(`archeion check recorded ${head.slice(0, 7)} in state.json`);
     }
+    return 0;
+  }
+
+  if (command === 'triage') {
+    const t = runTriage(
+      ws,
+      gitIn(ws.repoRoot),
+      typeof v['base'] === 'string' ? { base: v['base'] } : {},
+    );
+    process.stdout.write(v['json'] === true ? `${JSON.stringify(t, null, 2)}\n` : formatTriage(t));
     return 0;
   }
 

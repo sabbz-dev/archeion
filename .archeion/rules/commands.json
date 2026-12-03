@@ -1510,7 +1510,7 @@
   },
   {
     "id": "cmd.triage",
-    "statement": "`archeion triage [--base <rev>] [--json]` lists, for each counted ADR, its units and inline notes with the ids on their `Rules:` lines and the rules whose events cite them, the mismatches between the two, and the items under an alternatives section, then each unit changed since the base and its kind, and the changes outside units.",
+    "statement": "`archeion triage [--base <rev>] [--json]` lists every ADR, marking whether `check` counts it, with its units and inline notes, the ids on their `Rules:` lines and the rules whose events cite them, the mismatches between the two, and the items and sub-headings under its alternatives sections; then each unit changed since the base and its kind, the changes outside units, and the ADRs with no units.",
     "status": "decided",
     "target": "0.2.0",
     "related": ["cmd.skill-triage", "cmd.adr-reading"],
@@ -1527,12 +1527,26 @@
         "ref": "adr/0009#clarified-2026-12-02-what-the-fixture-settled",
         "why": "`check` already names the same idea `--base`.",
         "prev": "`archeion triage [--since <rev>] [--json]` lists, for each counted ADR, its units and inline notes with the ids on their `Rules:` lines and the rules whose events cite them, the mismatches between the two, and the items under an alternatives section; with `--since`, each changed unit and its kind, and the changes outside units."
+      },
+      {
+        "type": "clarified",
+        "date": "2026-12-03",
+        "ref": "adr/0009#clarified-2026-12-03-triage-as-built",
+        "why": "`init` runs it before any ADR has a `Rules:` line, so it lists every ADR, not only counted ones.",
+        "prev": "`archeion triage [--base <rev>] [--json]` lists, for each counted ADR, its units and inline notes with the ids on their `Rules:` lines and the rules whose events cite them, the mismatches between the two, and the items under an alternatives section, then each unit changed since the base and its kind, and the changes outside units."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-03",
+        "ref": "#75",
+        "why": "archeion triage lists every ADR, its units, links, mismatches, alternatives and changes, as text or JSON."
       }
-    ]
+    ],
+    "code": ["src/triage.ts", "src/links.ts"]
   },
   {
     "id": "cmd.triage-base",
-    "statement": "Without `--base`, `archeion triage` uses the base pairing uses: the commit in `state.json`, or its date when the commit is gone. `--base <rev>` uses the merge base of `<rev>` and `HEAD`, as `check --base` does.",
+    "statement": "Without `--base`, `archeion triage` uses the base pairing uses: the commit in `state.json`, or its date when the commit is gone. `--base <rev>` uses the merge base of `<rev>` and `HEAD`, as `check --base` does. It compares the base with the working tree, so uncommitted edits show.",
     "status": "decided",
     "target": "0.2.0",
     "related": ["cmd.triage", "cmd.pair-base"],
@@ -1549,8 +1563,22 @@
         "ref": "adr/0009#clarified-2026-12-02-what-the-fixture-settled",
         "why": "`check` already names the same idea `--base`.",
         "prev": "Without `--since`, `archeion triage` uses the base pairing uses: the commit in `state.json`, or its date when the commit is gone."
+      },
+      {
+        "type": "clarified",
+        "date": "2026-12-03",
+        "ref": "adr/0009#clarified-2026-12-03-triage-as-built",
+        "why": "The skill runs it on edits it hasn't committed yet.",
+        "prev": "Without `--base`, `archeion triage` uses the base pairing uses: the commit in `state.json`, or its date when the commit is gone. `--base <rev>` uses the merge base of `<rev>` and `HEAD`, as `check --base` does."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-03",
+        "ref": "#75",
+        "why": "It reads the base pairing uses, or --base, against the working tree."
       }
-    ]
+    ],
+    "code": ["src/triage.ts"]
   },
   {
     "id": "cmd.triage-unparsed",
@@ -1564,8 +1592,15 @@
         "date": "2026-12-02",
         "ref": "adr/0009#6-archeion-triage",
         "why": "Nothing the parser skips is skipped without anyone seeing it."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-03",
+        "ref": "#75",
+        "why": "Each ADR's unparsed blocks are listed with their lines."
       }
-    ]
+    ],
+    "code": ["src/triage.ts"]
   },
   {
     "id": "cmd.triage-json",
@@ -1579,8 +1614,15 @@
         "date": "2026-12-02",
         "ref": "adr/0009#6-archeion-triage",
         "why": "The skill and the CLI ship together, so the JSON can change without a format decision."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-03",
+        "ref": "#75",
+        "why": "The JSON carries \"version\": 1."
       }
-    ]
+    ],
+    "code": ["src/triage.ts"]
   },
   {
     "id": "cmd.skill-triage",
@@ -1594,8 +1636,15 @@
         "date": "2026-12-02",
         "ref": "adr/0009#7-the-skill-starts-from-triage",
         "why": "Two runs can word rules differently, but neither can skip a unit without saying so."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-03",
+        "ref": "#75",
+        "why": "SKILL.md starts init and update from archeion triage --json, and accounts for every unit it lists."
       }
-    ]
+    ],
+    "code": ["skill/SKILL.md"]
   },
   {
     "id": "cmd.skill-adr-config",
@@ -1609,8 +1658,15 @@
         "date": "2026-12-02",
         "ref": "adr/0009#amended-2026-12-02-headings-hold-their-items",
         "why": "A blind labelling of 79 ADRs found templates whose decisions sit under names the reader has no default for."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-03",
+        "ref": "#75",
+        "why": "SKILL.md proposes adr names when triage names many ADRs with no units."
       }
-    ]
+    ],
+    "code": ["skill/SKILL.md"]
   },
   {
     "id": "cmd.triage-blocks",
