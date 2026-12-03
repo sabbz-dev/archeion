@@ -1,6 +1,6 @@
 # ADR 0009: Reading ADRs
 
-- **Status:** Accepted 2026-12-02 (#67); clarified 2026-12-02 (#68); amended 2026-12-02 (#69); clarified 2026-12-02 (#71); amended 2026-12-02 (#73); clarified 2026-12-02 (#74); clarified 2026-12-03 (proposed)
+- **Status:** Accepted 2026-12-02 (#67); clarified 2026-12-02 (#68); amended 2026-12-02 (#69); clarified 2026-12-02 (#71); amended 2026-12-02 (#73); clarified 2026-12-02 (#74); clarified 2026-12-03 (#75)
 - **Date:** 2026-12-02
 
 ## Context
@@ -171,7 +171,7 @@ Rules: `cmd.change-kinds`, `cmd.change-cosmetic`, `cmd.pair-per-unit`
 
 ### Clarified 2026-12-03: triage as built
 
-Proposed 2026-12-03, waiting for review. Built in #75; these are the details that build settled.
+Accepted 2026-12-03 (#75). Built in #75; these are the details that build settled.
 
 - **Every ADR, not only counted ones:** `init` runs `triage` before any ADR has a `Rules:` line, so it lists every ADR and marks whether `check` counts it. `withoutUnits` names the ADRs it found no units in, for the skill's proposal of the `adr` key.
 - **The working tree against the base:** the base side comes from git, the other from the files as they are, so ADR edits not yet committed show. An ADR is `added`, `changed` or `removed` since the base, or unchanged.

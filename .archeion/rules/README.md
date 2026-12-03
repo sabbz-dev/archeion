@@ -638,12 +638,14 @@ History:
 
 ### `cmd.adr-reading`
 
+- **Code:** `src/adr.ts`, `src/links.ts`, `src/pairing.ts`, `src/triage.ts`
 - **Related:** `cmd.triage`, `cmd.check-rules-link`
 - **Why:** A gate that is sometimes wrong trains people to reach for the exemption; a model can't run in `check`.
 
 History:
 
 - 2026-12-02 · decided · [ADR 0009 · 1. Deterministic, and a gate only where exact](../../docs/adr/0009-reading-adrs.md#1-deterministic-and-a-gate-only-where-exact) · A gate that is sometimes wrong trains people to reach for the exemption; a model can't run in `check`.
+- 2026-12-03 · built · [#75](https://github.com/sabbz-dev/archeion/issues/75) · The reader is our own block scanner with no model or library; check fails only on its exact readings (two-way link, cosmetic and status changes), and the rest goes to the skill through triage.
 
 ### `cmd.check-rules-link`
 
@@ -1258,12 +1260,14 @@ History:
 
 ### `fmt.change-markers`
 
+- **Code:** `src/adr.ts`, `src/triage.ts`
 - **Related:** `cmd.triage`, `fmt.inline-notes`
 - **Why:** No public repo surveyed writes dated amendment headings; they keep changelogs and links instead.
 
 History:
 
 - 2026-12-02 · decided · [ADR 0009 · Amended 2026-12-02: ADRs in other templates](../../docs/adr/0009-reading-adrs.md#amended-2026-12-02-adrs-in-other-templates) · No public repo surveyed writes dated amendment headings; they keep changelogs and links instead.
+- 2026-12-03 · built · [#75](https://github.com/sabbz-dev/archeion/issues/75) · The reader finds Amends, Amended by and Superseded by links and changelog items as markers of the whole ADR; triage lists them with their dates, and pairing lets them through.
 
 ### `fmt.adr-scope`
 
