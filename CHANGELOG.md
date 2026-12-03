@@ -1,5 +1,28 @@
 # @sabbz/archeion
 
+## 0.2.0
+
+Archeion now reads ADRs itself, without a model: its own reader finds each decision in Archeion's own template and in the common ones (Nygard, adr-tools, MADR, Tendermint-style), tells what each ADR edit did, and pairs ADR changes with rule changes decision by decision. `archeion triage` gives the skill the same reading, so `/archeion init` and `/archeion update` start from facts. `docs/how-it-works.md` explains the whole loop.
+
+### Upgrading from 0.1.0
+
+- **`check` may fail where it passed:** in a counted ADR, a heading's `Rules:` line and the rule events citing that heading must now agree, both ways. Add the missing ids to the line, or move ids for rules the heading doesn't decide to a ``Rules: (bears on) `id` `` line. `archeion triage` lists every mismatch.
+- **More of an ADR may count as a decision:** bold numbered items, `###` headings that hold items, the text before a decision's first `###`, and a decision section with no structure are units now. `triage` shows what the reader found.
+- **Pairing is per decision:** a changed decision needs a change to a rule on its own `Rules:` line, not just any rule change. Cosmetic edits no longer need `--no-rules`.
+- **Re-run `archeion skill`** to get the skill that starts from `triage`, and commit it.
+
+### Minor Changes
+
+- 176e975: ADR files can be named `NNNN-name.md`, `adr-NNN-name.md` in any case, or `NNNN-name/README.md`, plus patterns under `adr.files` in `archeion.json` (ADR 0003, amended 2026-12-02). ADR numbers compare as numbers, so `adr/7#x`, `adr/007#x` and `adr/0007#x` all find ADR 0007; two files with the same number are an error.
+- 3b7fbe0: `archeion check` pairs ADR changes with rule changes decision by decision (ADR 0007, amended 2026-12-02): each decision that changed needs a change to a rule on its `Rules:` line, or a new id there; an ADR status that becomes superseded, rejected or deprecated needs a change to a rule that cites the ADR. Cosmetic changes (spacing, punctuation, case, link targets, `Rules:` lines, acceptance lines, the status log, the date) and changes outside the decisions pass without `--no-rules`, and `check` prints a note for each such ADR.
+- ed94668: ADRs are read by Archeion's own block parser (ADR 0009), in any common template: Nygard, adr-tools, MADR and Tendermint-style ADRs as well as Archeion's own. A decision section with no sub-structure is one unit, numbered items are units only with a bold lead, and MADR's Decision Drivers, Consequences and Confirmation are no longer read as decisions. `archeion check` now fails when a heading's `Rules:` line and the events citing that heading disagree; a line marked `Rules: (bears on)` names a rule without needing an event. `archeion.json` takes an `adr` key to add section names.
+- 70c8c39: New command `archeion triage [--base <rev>] [--json]` (ADR 0009, decision 6): what each ADR decides and what changed since the base, read without a model. It lists each decision with the ids on its `Rules:` line and the rules citing it, their mismatches, the alternatives, the blocks it couldn't read, and each change with its kind, reading uncommitted edits too. The skill's `init` and `update` start from `triage --json`, account for every decision it lists, and propose names for the `adr` key when many ADRs read with no decisions.
+
+### Patch Changes
+
+- 8305706: A `###` heading that groups bold numbered items is one decision unit, and its items belong to it; bold items are units only directly under the decision section. A `###` named like an alternative under the decision section is not a unit. The reader reads files with Windows line endings (CRLF) the same as others.
+- b9dc582: The README explains how Archeion works, in six steps and a diagram: ADRs, the skill's pull request of rule changes, review, `check` in CI, `ship` at a release, and the page.
+
 ## 0.1.0
 
 The first release. Archeion turns a repo's ADRs into a registry of facts, one rule per fact with its history, checks it in CI, and builds a self-contained page with six views: Board, Agenda, Timeline, Hive, Map and Sources. The README is the documentation, and Archeion's own registry is the live example.

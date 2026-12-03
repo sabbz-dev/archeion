@@ -123,7 +123,7 @@ Accepted 2026-12-02 (#69). A survey of 21 public repos ([ADR 0009](0009-reading-
 
 When this ships, `fmt.refs` is amended to match.
 
-Rules: `fmt.adr-files`, `fmt.adr-ref-numbers`
+Rules: `fmt.adr-files`, `fmt.adr-ref-numbers`, `fmt.refs`
 
 ## Consequences
 
