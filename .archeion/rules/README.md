@@ -828,7 +828,7 @@ The registry format: rules, events, refs, concepts and keywords. Prefix `fmt`.
 | `fmt.rejected` | An alternative becomes a `rejected` rule only when it answers a real "why don't you just…?" question, and its `why` names that question. |  | active | since `0.1.0` |
 | `fmt.events` | An event has a `type`, a `date`, a `ref` and a one-line `why`. The type is one of twelve: `proposed`, `decided`, `clarified`, `amended`, `built`, `shipped`, `corrected`, `reopened`, `removed`, `rejected`, `withdrawn` and `superseded`. | `12 event types` | active | since `0.1.0` |
 | `fmt.prev` | A `clarified` or `amended` event carries `prev`, the wording or behaviour before it. |  | active | since `0.1.0` |
-| `fmt.refs` | An event's `ref` is something a reader can open: `adr/N#anchor` for an ADR heading, with the number as the file writes it (`adr/0020`, `adr/020` and `adr/20` find the same ADR), `<kind>/<name>#anchor` for a heading in a source document (the anchor is required for both), `#N`, `repo#N` or `owner/repo#N` for a PR or issue, and `vX.Y.Z` for a release tag. |  | active | since `0.1.0` |
+| `fmt.refs` | An event's `ref` is something a reader can open: `adr/N#anchor` for an ADR heading, with the number as the file writes it (`adr/0020`, `adr/020` and `adr/20` find the same ADR) or the file's name in the ADR folder (`adr/095-mesh-backend#anchor`), `<kind>/<name>#anchor` for a heading in a source document (the anchor is required for both), `#N`, `repo#N` or `owner/repo#N` for a PR or issue, and `vX.Y.Z` for a release tag. |  | active | since `0.1.0` |
 | `fmt.ref-precedence` | A ref is read as an ADR ref, then a PR or issue, then a release tag, then a source ref, so `owner/repo#N` is always a PR and a source heading whose anchor is only digits can't be referenced. |  | active | since `0.1.0` |
 | `fmt.target` | A `decided` rule has a `target`, the version it's planned for. A `proposed` rule may have one, and gains one in the change that decides it. |  | active | since `0.1.0` |
 | `fmt.sources` | `archeion.json` may name folders of other decision documents under `sources`, each with a kind, such as `rfc` or `plan`. A source ref names a file by its leading number when it has one, otherwise by its file name without `.md`. |  | active | since `0.1.0` |
@@ -856,10 +856,10 @@ The registry format: rules, events, refs, concepts and keywords. Prefix `fmt`.
 | `fmt.front-matter` | Front matter between `---` lines at the top of an ADR is read as flat `key: value` pairs; only `status` and `date` are used, and nested YAML is listed as unparsed. |  | active | since `0.2.0` |
 | `fmt.change-markers` | "Amends", "Amended by" and "Superseded by" links, and dated items in a `## Changelog` section or a `Changelog:` list, are change markers of the whole ADR: `archeion triage` lists them with their dates, and pairing ignores them. |  | active | since `0.2.0` |
 | `fmt.adr-scope` | Archeion reads Markdown ADRs in the ADR folder itself; RST, AsciiDoc and ADRs in its subfolders are not read. |  | active | since `0.2.0` |
-| `fmt.adr-files` | An ADR is a file in the ADR folder named `<number>-<name>.md`, `adr-<number>-<name>.md` in any case, or `<number>-<name>/README.md`, or matching a pattern under `adr.files`; its number is the digits in that name, and two files with the same number are an error. |  | active | since `0.2.0` |
-| `fmt.adr-ref-numbers` | An ADR ref keeps the number as the file writes it, and numbers compare as numbers: `adr/20`, `adr/020` and `adr/0020` find the same ADR. |  | active | since `0.2.0` |
-| `fmt.adr-ref-files` | An ADR ref may name the file instead of the number, as its path in the ADR folder without `.md` or the folder of a `<number>-<name>/README.md` (`adr/095-mesh-backend#anchor`), and finds that file only; a bare number that several ADR files share is ambiguous, and `check` fails on it, naming the files. |  | decided | target `0.2.1` |
-| `fmt.adr-templates` | A file in the ADR folder whose name after the number is `template`, in any case, isn’t an ADR: `0000-TEMPLATE.md`, `000-template.md` and `adr-000-template.md` are skipped. |  | decided | target `0.2.1` |
+| `fmt.adr-files` | An ADR is a file in the ADR folder named `<number>-<name>.md`, `adr-<number>-<name>.md` in any case, or `<number>-<name>/README.md`, or matching a pattern under `adr.files`; its number is the digits in that name. Two files may share a number: Archeion tells ADRs apart by file. |  | active | since `0.2.0` |
+| `fmt.adr-ref-numbers` | An ADR ref keeps the number as the file writes it, and numbers compare as numbers: `adr/20`, `adr/020` and `adr/0020` find the same ADR. A bare number that several ADR files share is ambiguous; a ref then names the file. |  | active | since `0.2.0` |
+| `fmt.adr-ref-files` | An ADR ref may name the file instead of the number, as its path in the ADR folder without `.md` or the folder of a `<number>-<name>/README.md` (`adr/095-mesh-backend#anchor`), and finds that file only; a bare number that several ADR files share is ambiguous, and `check` fails on it, naming the files. |  | active | since `0.2.1` |
+| `fmt.adr-templates` | A file in the ADR folder whose name after the number is `template`, in any case, isn’t an ADR: `0000-TEMPLATE.md`, `000-template.md` and `adr-000-template.md` are skipped. |  | active | since `0.2.1` |
 
 ### `fmt.one-fact`
 
@@ -973,7 +973,7 @@ History:
 
 ### `fmt.refs`
 
-- **Why:** ADR numbers compare as numbers, so a ref keeps the number as the file writes it.
+- **Why:** An ADR ref may name the file, for ADRs that share a number.
 
 History:
 
@@ -985,6 +985,7 @@ History:
 - 2026-11-29 · built · [#18](https://github.com/sabbz-dev/archeion/issues/18) · Source refs parse and resolve from this PR.
 - 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 - 2026-12-03 · amended · [ADR 0003 · Amended 2026-12-02: ADR numbers and file names](../../docs/adr/0003-the-registry-format.md#amended-2026-12-02-adr-numbers-and-file-names) · ADR numbers compare as numbers, so a ref keeps the number as the file writes it. Before: An event's `ref` is something a reader can open: `adr/NNNN#anchor` for an ADR heading, `<kind>/<name>#anchor` for a heading in a source document (the anchor is required for both), `#N`, `repo#N` or `owner/repo#N` for a PR or issue, and `vX.Y.Z` for a release tag.
+- 2026-12-04 · amended · [ADR 0003 · Amended 2026-12-04: ADRs that share a number, and templates](../../docs/adr/0003-the-registry-format.md#amended-2026-12-04-adrs-that-share-a-number-and-templates) · An ADR ref may name the file, for ADRs that share a number. Before: An event's `ref` is something a reader can open: `adr/N#anchor` for an ADR heading, with the number as the file writes it (`adr/0020`, `adr/020` and `adr/20` find the same ADR), `<kind>/<name>#anchor` for a heading in a source document (the anchor is required for both), `#N`, `repo#N` or `owner/repo#N` for a PR or issue, and `vX.Y.Z` for a release tag.
 
 ### `fmt.ref-precedence`
 
@@ -1317,7 +1318,7 @@ History:
 
 - **Code:** `src/adr.ts`, `src/registry.ts`
 - **Related:** `fmt.adr-ref-numbers`, `cmd.config-adr`
-- **Why:** A ref could not tell two such files apart.
+- **Why:** Repos that number by hand or name files by date repeat a number, and 0.2.0 refused their ADR folders.
 
 History:
 
@@ -1325,18 +1326,20 @@ History:
 - 2026-12-02 · built · [#72](https://github.com/sabbz-dev/archeion/issues/72) · readAdrs takes the three built-in names and adr.files patterns; two files with one number are an error.
 - 2026-12-02 · clarified · [ADR 0009 · Amended 2026-12-02: headings hold their items](../../docs/adr/0009-reading-adrs.md#amended-2026-12-02-headings-hold-their-items) · A ref could not tell two such files apart. Before: An ADR is a file in the ADR folder named `<number>-<name>.md`, `adr-<number>-<name>.md` in any case, or `<number>-<name>/README.md`, or matching a pattern under `adr.files`; its number is the digits in that name.
 - 2026-12-03 · shipped · [v0.2.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.2.0) · First released in 0.2.0.
+- 2026-12-04 · amended · [ADR 0003 · Amended 2026-12-04: ADRs that share a number, and templates](../../docs/adr/0003-the-registry-format.md#amended-2026-12-04-adrs-that-share-a-number-and-templates) · Repos that number by hand or name files by date repeat a number, and 0.2.0 refused their ADR folders. Before: An ADR is a file in the ADR folder named `<number>-<name>.md`, `adr-<number>-<name>.md` in any case, or `<number>-<name>/README.md`, or matching a pattern under `adr.files`; its number is the digits in that name, and two files with the same number are an error.
 
 ### `fmt.adr-ref-numbers`
 
 - **Code:** `src/adr.ts`, `src/registry.ts`, `src/model.ts`
 - **Related:** `fmt.refs`, `fmt.adr-files`
-- **Why:** Three-digit and unpadded numbers are common outside this repo; `adr/NNNN` refs keep working.
+- **Why:** Two files may share a number, so a bare number finds an ADR only when one file has it.
 
 History:
 
 - 2026-12-02 · decided · [ADR 0003 · Amended 2026-12-02: ADR numbers and file names](../../docs/adr/0003-the-registry-format.md#amended-2026-12-02-adr-numbers-and-file-names) · Three-digit and unpadded numbers are common outside this repo; `adr/NNNN` refs keep working.
 - 2026-12-02 · built · [#72](https://github.com/sabbz-dev/archeion/issues/72) · Refs take any digits and find their ADR numerically, in check, links, labels, pairing and the Sources tab.
 - 2026-12-03 · shipped · [v0.2.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.2.0) · First released in 0.2.0.
+- 2026-12-04 · amended · [ADR 0003 · Amended 2026-12-04: ADRs that share a number, and templates](../../docs/adr/0003-the-registry-format.md#amended-2026-12-04-adrs-that-share-a-number-and-templates) · Two files may share a number, so a bare number finds an ADR only when one file has it. Before: An ADR ref keeps the number as the file writes it, and numbers compare as numbers: `adr/20`, `adr/020` and `adr/0020` find the same ADR.
 
 ### `fmt.adr-ref-files`
 
@@ -1348,6 +1351,7 @@ History:
 
 - 2026-12-04 · decided · [ADR 0003 · Amended 2026-12-04: ADRs that share a number, and templates](../../docs/adr/0003-the-registry-format.md#amended-2026-12-04-adrs-that-share-a-number-and-templates) · Kuma, james-project and log4brains repos with two ADRs on one date repeat a number, and 0.2.0 refused their ADR folders.
 - 2026-12-04 · built · [#84](https://github.com/sabbz-dev/archeion/issues/84) · readAdrs keys ADRs by file; refs, check, the two-way link, pairing and the Sources tab find an ADR by number or file name.
+- 2026-12-04 · shipped · [v0.2.1](https://github.com/sabbz-dev/archeion/releases/tag/v0.2.1) · First released in 0.2.1.
 
 ### `fmt.adr-templates`
 
@@ -1359,6 +1363,7 @@ History:
 
 - 2026-12-04 · decided · [ADR 0003 · Amended 2026-12-04: ADRs that share a number, and templates](../../docs/adr/0003-the-registry-format.md#amended-2026-12-04-adrs-that-share-a-number-and-templates) · Repos keep their template in the ADR folder, and 0.2.0 read it as ADR 0.
 - 2026-12-04 · built · [#84](https://github.com/sabbz-dev/archeion/issues/84) · adrFileNumber skips a file whose name after the number is `template`.
+- 2026-12-04 · shipped · [v0.2.1](https://github.com/sabbz-dev/archeion/releases/tag/v0.2.1) · First released in 0.2.1.
 
 ## Views
 

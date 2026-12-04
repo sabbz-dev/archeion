@@ -1,6 +1,6 @@
 # ADR 0003: The registry format
 
-- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#15); clarified 2026-11-29 (#19); amended 2026-12-02 (#69); amended 2026-12-04 (proposed)
+- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#15); clarified 2026-11-29 (#19); amended 2026-12-02 (#69); amended 2026-12-04 (#84)
 - **Date:** 2026-11-28
 - **From:** isoloop's [ADR 0026](https://github.com/isoloop/isoloop/blob/main/docs/adr/0026-rules-registry.md) (decisions 1–9 and its amendments of 2026-11-27 and 2026-11-28), where the format was grilled and accepted. Their history continues here; isoloop keeps only how it uses Archeion.
 
@@ -127,7 +127,7 @@ Rules: `fmt.adr-files`, `fmt.adr-ref-numbers`, `fmt.refs`
 
 ### Amended 2026-12-04: ADRs that share a number, and templates
 
-Proposed 2026-12-04, waiting for review. Settled in the 0.3.0 grill (Q31 to Q35) from #81 and #82. A scout of 22 public repos for the 0.3.0 trials found 6 where two ADR files share a number. Some number by hand and repeat a number (kumahq/kuma, apache/james-project); log4brains names files by date, so two ADRs written on one day share one. 0.2.0 refused such a folder, so `check`, `build` and the skill's `init` stopped. Two repos keep a template in the ADR folder (`0000-TEMPLATE.md`, `000-template.md`), which 0.2.0 read as ADR 0.
+Accepted 2026-12-04 (#84). Settled in the 0.3.0 grill (Q31 to Q35) from #81 and #82. A scout of 22 public repos for the 0.3.0 trials found 6 where two ADR files share a number. Some number by hand and repeat a number (kumahq/kuma, apache/james-project); log4brains names files by date, so two ADRs written on one day share one. 0.2.0 refused such a folder, so `check`, `build` and the skill's `init` stopped. Two repos keep a template in the ADR folder (`0000-TEMPLATE.md`, `000-template.md`), which 0.2.0 read as ADR 0.
 
 - **Files:** two ADR files may share a number. Archeion tells ADRs apart by file, not by number.
 - **Refs:** an ADR ref may name the file instead of the number: its path in the ADR folder without `.md`, or the folder of a `<number>-<name>/README.md` (`adr/095-mesh-backend#anchor`). Such a ref finds that file only. A bare number still works when one file has it; when several do, `check` fails on the ref as ambiguous, names the files and shows the ref with the first file's name.
@@ -143,8 +143,7 @@ The build settled these details:
 
 When this ships, `fmt.adr-files` stops making two files with one number an error, and `fmt.adr-ref-numbers` and `fmt.refs` are amended to match.
 
-Rules: `fmt.adr-templates`, `fmt.adr-ref-files`
-Rules: (bears on) `fmt.adr-files`, `fmt.adr-ref-numbers`, `fmt.refs`
+Rules: `fmt.adr-templates`, `fmt.adr-ref-files`, `fmt.adr-files`, `fmt.adr-ref-numbers`, `fmt.refs`
 
 ## Consequences
 
