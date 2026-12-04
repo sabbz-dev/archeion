@@ -1347,6 +1347,7 @@ History:
 History:
 
 - 2026-12-04 · decided · [ADR 0003 · Amended 2026-12-04: ADRs that share a number, and templates](../../docs/adr/0003-the-registry-format.md#amended-2026-12-04-adrs-that-share-a-number-and-templates) · Kuma, james-project and log4brains repos with two ADRs on one date repeat a number, and 0.2.0 refused their ADR folders.
+- 2026-12-04 · built · [#84](https://github.com/sabbz-dev/archeion/issues/84) · readAdrs keys ADRs by file; refs, check, the two-way link, pairing and the Sources tab find an ADR by number or file name.
 
 ### `fmt.adr-templates`
 
@@ -1357,6 +1358,7 @@ History:
 History:
 
 - 2026-12-04 · decided · [ADR 0003 · Amended 2026-12-04: ADRs that share a number, and templates](../../docs/adr/0003-the-registry-format.md#amended-2026-12-04-adrs-that-share-a-number-and-templates) · Repos keep their template in the ADR folder, and 0.2.0 read it as ADR 0.
+- 2026-12-04 · built · [#84](https://github.com/sabbz-dev/archeion/issues/84) · adrFileNumber skips a file whose name after the number is `template`.
 
 ## Views
 

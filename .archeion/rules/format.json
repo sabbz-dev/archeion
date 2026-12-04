@@ -1280,6 +1280,12 @@
         "date": "2026-12-04",
         "ref": "adr/0003#amended-2026-12-04-adrs-that-share-a-number-and-templates",
         "why": "Kuma, james-project and log4brains repos with two ADRs on one date repeat a number, and 0.2.0 refused their ADR folders."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-04",
+        "ref": "#84",
+        "why": "readAdrs keys ADRs by file; refs, check, the two-way link, pairing and the Sources tab find an ADR by number or file name."
       }
     ],
     "code": [
@@ -1303,6 +1309,12 @@
         "date": "2026-12-04",
         "ref": "adr/0003#amended-2026-12-04-adrs-that-share-a-number-and-templates",
         "why": "Repos keep their template in the ADR folder, and 0.2.0 read it as ADR 0."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-04",
+        "ref": "#84",
+        "why": "adrFileNumber skips a file whose name after the number is `template`."
       }
     ],
     "code": ["src/adr.ts"]
