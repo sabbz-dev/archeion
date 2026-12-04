@@ -1,5 +1,15 @@
 # @sabbz/archeion
 
+## 0.2.1
+
+Archeion reads ADR folders where two files share a number, and skips a template kept in the folder, so repos like kuma, james-project and log4brains ones with two ADRs on one date pass `check` (ADR 0003, amended 2026-12-04). Nothing that worked in 0.2.0 changes.
+
+### Patch Changes
+
+- 282bc45: Two ADR files may share a number, as in repos that number by hand or name files by date (log4brains). Archeion tells them apart by file: a ref can name the file (`adr/095-mesh-backend#anchor`), and `check` fails on a bare number that several files share, naming them. A template in the ADR folder (`0000-TEMPLATE.md`, `000-template.md`) is no longer read as ADR 0.
+- d2341c9: The README has a logo banner, badges, and an Install section: `npx` to try it, a pinned dev dependency for a team's repo, or a global install for your own use, each with when to pick it.
+- a55c775: The README lists two live examples, Archeion's own registry and Isoloop's, and its Status names 0.2.0 as the current release.
+
 ## 0.2.0
 
 Archeion now reads ADRs itself, without a model: its own reader finds each decision in Archeion's own template and in the common ones (Nygard, adr-tools, MADR, Tendermint-style), tells what each ADR edit did, and pairs ADR changes with rule changes decision by decision. `archeion triage` gives the skill the same reading, so `/archeion init` and `/archeion update` start from facts. `docs/how-it-works.md` explains the whole loop.
