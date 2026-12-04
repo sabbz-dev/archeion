@@ -29,7 +29,10 @@ It comes in three parts:
 - **A small CLI**: `check` keeps the rules in step with the ADRs in CI, and `build` writes the page.
 - **An open format** for the registry that both share.
 
-**Live example:** [Archeion's own registry](https://sabbz-dev.github.io/archeion/), built from this repo's ADRs.
+**Live examples:**
+
+- **Archeion:** [its own registry](https://sabbz-dev.github.io/archeion/), built from this repo's ADRs.
+- **Isoloop:** [its registry](https://isoloop.dev/rules/), from the project Archeion was first built on.
 
 ## Contents
 
@@ -45,7 +48,7 @@ It comes in three parts:
 
 ## Status
 
-0.1.0 is the first release, on npm's `latest` tag as `@sabbz/archeion`. The code moved here from [isoloop](https://github.com/isoloop/isoloop), where it was built on that project's real registry (527 rules), with its history.
+0.2.0 is the current release, on npm's `latest` tag as `@sabbz/archeion`; 0.1.0 was the first. The code moved here from [isoloop](https://github.com/isoloop/isoloop), where it was built on that project's real registry (527 rules), with its history.
 
 ## How it works
 
