@@ -1,13 +1,16 @@
 // The two-way link between ADR units and rules (ADR 0009, decision 4): a
 // heading unit's `Rules:` line names exactly the rules whose events cite it.
 // `archeion check` fails on a mismatch; `archeion triage` lists them.
-import type { Unit } from './adr.ts';
+import { adrStem, type Unit } from './adr.ts';
 import { parseRef } from './registry.ts';
 
 export interface RuleLinks {
   /** Each id and alias, to the rule's own id. */
   idOf: Map<string, string>;
-  /** `<ADR number as a number>#<anchor>` to the ids of the rules with an event citing it. */
+  /**
+   * `<ADR number as a number>#<anchor>`, or `<file name>#<anchor>` for a ref that
+   * names the file (amended 2026-12-04), to the ids of the rules with an event citing it.
+   */
   citing: Map<string, Set<string>>;
 }
 
@@ -29,7 +32,8 @@ export function ruleLinks(rules: Iterable<object>): RuleLinks {
       const raw: unknown = typeof e === 'object' && e !== null ? Reflect.get(e, 'ref') : undefined;
       const ref = isStr(raw) ? parseRef(raw) : undefined;
       if (ref?.kind !== 'adr') continue;
-      const key = citeKey(ref.number, ref.anchor);
+      const key =
+        ref.file === undefined ? citeKey(ref.number, ref.anchor) : `${ref.file}#${ref.anchor}`;
       citing.set(key, (citing.get(key) ?? new Set()).add(id));
     }
   }
@@ -39,10 +43,21 @@ export function ruleLinks(rules: Iterable<object>): RuleLinks {
 export const citeKey = (adrNumber: string, anchor: string): string =>
   `${Number(adrNumber)}#${anchor}`;
 
-/** The rules whose events cite a unit, by their own ids. */
-export function citedBy(links: RuleLinks, adrNumber: string, u: Unit): string[] {
+/** An ADR as the links see it: its number, and its path relative to the ADR folder. */
+export interface LinkedAdr {
+  number: string;
+  file: string;
+}
+
+/** The rules whose events cite a unit, by its ADR's number or by its file's name, by their own ids. */
+export function citedBy(links: RuleLinks, adr: LinkedAdr, u: Unit): string[] {
   if (u.anchor === null) return [];
-  return [...(links.citing.get(citeKey(adrNumber, u.anchor)) ?? [])];
+  return [
+    ...new Set([
+      ...(links.citing.get(citeKey(adr.number, u.anchor)) ?? []),
+      ...(links.citing.get(`${adrStem(adr.file)}#${u.anchor}`) ?? []),
+    ]),
+  ];
 }
 
 export interface Mismatch {
@@ -53,10 +68,10 @@ export interface Mismatch {
 }
 
 /** A heading unit's mismatches between its `Rules:` line and the events citing it. */
-export function unitMismatches(links: RuleLinks, adrNumber: string, u: Unit): Mismatch[] {
+export function unitMismatches(links: RuleLinks, adr: LinkedAdr, u: Unit): Mismatch[] {
   if (u.anchor === null) return [];
   const out: Mismatch[] = [];
-  const cites = new Set(citedBy(links, adrNumber, u));
+  const cites = new Set(citedBy(links, adr, u));
   const named = new Set(u.rules.map((id) => links.idOf.get(id) ?? id));
   for (const id of u.rules) {
     const rule = links.idOf.get(id);

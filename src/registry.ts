@@ -5,11 +5,10 @@ import { existsSync, readdirSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import {
   adrFileNumber,
-  adrNumbered,
+  adrsNamed,
   readAdr,
   readAnchors,
   readRulesLines,
-  sameAdr,
   type Unit,
   unruledOf,
 } from './adr.ts';
@@ -160,7 +159,7 @@ export interface Problem {
 
 export type RefKind = 'adr' | 'source' | 'issue' | 'tag';
 export type Ref =
-  | { kind: 'adr'; number: string; anchor: string }
+  | { kind: 'adr'; number: string; file?: string; anchor: string }
   | { kind: 'source'; source: string; name: string; anchor: string }
   | { kind: 'issue'; owner?: string; repo?: string; number: number }
   | { kind: 'tag'; tag: string };
@@ -168,7 +167,8 @@ export type Ref =
 /**
  * The ref forms:
  * - `adr/0007#1-supervise-the-bus-like-an-isolate` (an ADR and a heading in it; the
- *   anchor is required, amended 2026-11-27);
+ *   anchor is required, amended 2026-11-27), or `adr/0007-bus-worker-supervision#…`,
+ *   naming the file without `.md`, for ADRs that share a number (amended 2026-12-04);
  * - `#390`, `web#285` or `isoloop/isoloop#483` (a PR or an issue, in this repo,
  *   another repo of the same owner, or any repo; GitHub serves both under one number);
  * - `v0.1.0` (a release tag);
@@ -180,6 +180,9 @@ export type Ref =
 export function parseRef(ref: string): Ref | undefined {
   let m = /^adr\/(\d+)#([a-z0-9_-]+)$/.exec(ref);
   if (m) return { kind: 'adr', number: m[1]!, anchor: m[2]! };
+  m = /^adr\/([A-Za-z0-9][\w.-]*)#([a-z0-9_-]+)$/.exec(ref);
+  const n = m ? /\d+/.exec(m[1]!) : null;
+  if (m && n) return { kind: 'adr', number: n[0], file: m[1]!, anchor: m[2]! };
   m = /^(?:(?:([A-Za-z0-9][\w.-]*)\/)?([A-Za-z0-9][\w.-]*))?#(\d+)$/.exec(ref);
   if (m) {
     const number = Number(m[3]);
@@ -210,8 +213,8 @@ export function refUrl(
     return gh ? `${gh}/${repo}/blob/main/${dir}/${doc.file}#${ref.anchor}` : undefined;
   }
   if (ref.kind === 'adr') {
-    const adr = adrNumbered(adrs, ref.number);
-    if (!adr) return undefined;
+    const [adr, ...more] = adrsNamed(adrs, ref);
+    if (!adr || more.length > 0) return undefined;
     let base: string;
     if (relativeAdr) base = `${posix.relative(rulesDir(), adrDir())}/${adr.file}`;
     else if (gh) base = `${gh}/${repo}/blob/main/${adrDir()}/${adr.file}`;
@@ -232,7 +235,8 @@ export function refLabel(ref: Ref, adrs: Map<string, Adr>, sources: Sources = ne
     return heading ? `${ref.source} ${ref.name} · ${heading}` : `${ref.source} ${ref.name}`;
   }
   if (ref.kind === 'adr') {
-    const heading = ref.anchor ? adrNumbered(adrs, ref.number)?.anchors.get(ref.anchor) : undefined;
+    const named = adrsNamed(adrs, ref);
+    const heading = named.length === 1 ? named[0]!.anchors.get(ref.anchor) : undefined;
     return heading ? `ADR ${ref.number} · ${heading}` : `ADR ${ref.number}`;
   }
   if (ref.kind === 'issue')
@@ -258,6 +262,7 @@ export function parseAdr(file: string, md: string): Adr | undefined {
   };
 }
 
+/** The ADRs in the ADR folder, keyed by file, in number order. */
 export function readAdrs(root: string): Map<string, Adr> {
   const out = new Map<string, Adr>();
   const dir = join(root, adrDir());
@@ -273,12 +278,8 @@ export function readAdrs(root: string): Map<string, Adr> {
     .filter((f) => f.endsWith('.md'))
     .flatMap((f) => parseAdr(f, readText(join(dir, f))) ?? []);
   adrs.sort((a, b) => Number(a.number) - Number(b.number) || a.file.localeCompare(b.file));
-  for (const adr of adrs) {
-    const twin = [...out.values()].find((a) => sameAdr(a.number, adr.number));
-    if (twin)
-      throw new Error(`${adrDir()}: ${twin.file} and ${adr.file} are both ADR ${adr.number}`);
-    out.set(adr.number, adr);
-  }
+  // Keyed by file: two ADRs may share a number (amended 2026-12-04).
+  for (const adr of adrs) out.set(adr.file, adr);
   return out;
 }
 

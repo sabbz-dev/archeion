@@ -66,6 +66,27 @@ describe('archeion triage', () => {
     ]);
   });
 
+  it('links a unit to the rules citing its file by name when two ADRs share a number (amended 2026-12-04)', () => {
+    const other = '# Other\n\n## Decision\n\n### 1. Restart\n\nRules: `oth.x`\n';
+    const t = triage(
+      input({
+        rules: [
+          rule('sup.restart-limit', 'adr/0007-restarts#1-restart'),
+          rule('oth.x', 'adr/0007-other#1-restart'),
+        ],
+        files: [
+          { path: 'docs/adr/0007-restarts.md', base: ADR, head: ADR },
+          { path: 'docs/adr/0007-other.md', base: other, head: other },
+          { path: 'docs/adr/0000-template.md', base: other, head: other },
+        ],
+      }),
+    );
+    expect(t.adrs.map((a) => [a.file, a.units[0]!.citedBy])).toEqual([
+      ['docs/adr/0007-other.md', ['oth.x']],
+      ['docs/adr/0007-restarts.md', ['sup.restart-limit']],
+    ]);
+  });
+
   it('lists the alternatives and the blocks the reader could not place', () => {
     const [a] = triage(input()).adrs;
     expect(a!.alternatives.map((x) => x.text)).toEqual([

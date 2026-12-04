@@ -7,7 +7,7 @@
 // have some; an ADR ref from a rule is always checked.
 import { existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { adrNumbered } from './adr.ts';
+import { adrStem, adrsNamed } from './adr.ts';
 import { ruleLinks, unitMismatches } from './links.ts';
 import { renderReadme, workspaceTheme } from './build.ts';
 import { cfg, readText, type Workspace } from './config.ts';
@@ -258,7 +258,7 @@ export function checkRules(input: CheckInput): Problem[] {
       if (!ref) {
         at(
           file,
-          `${where}: ref "${e['ref']}" must be adr/NNNN#heading-anchor, <source>/<name>#heading-anchor, #N, repo#N or vX.Y.Z`,
+          `${where}: ref "${e['ref']}" must be adr/NNNN#heading-anchor, adr/<file name>#heading-anchor, <source>/<name>#heading-anchor, #N, repo#N or vX.Y.Z`,
         );
         return;
       }
@@ -268,9 +268,22 @@ export function checkRules(input: CheckInput): Problem[] {
           `${where}: a ${type} event's ref must be ${REF_KINDS[type].join(' or ')}, not ${ref.kind}`,
         );
       if (ref.kind === 'adr') {
-        const adr = adrNumbered(adrs, ref.number);
-        if (!adr) at(file, `${where}: ref "${e['ref']}": no ADR ${ref.number} in ${adrDir()}`);
-        else if (!adr.anchors.has(ref.anchor))
+        const [adr, ...more] = adrsNamed(adrs, ref);
+        if (!adr)
+          at(
+            file,
+            ref.file === undefined
+              ? `${where}: ref "${e['ref']}": no ADR ${ref.number} in ${adrDir()}`
+              : `${where}: ref "${e['ref']}": no ADR file ${ref.file} in ${adrDir()}`,
+          );
+        else if (more.length > 0) {
+          // ADR 0003, amended 2026-12-04: a bare number two files share is ambiguous.
+          const files = [adr, ...more].map((a) => a.file);
+          at(
+            file,
+            `${where}: ref "${e['ref']}": ADR ${ref.number} is ambiguous: ${files.slice(0, -1).join(', ')} and ${files.at(-1)!} share the number; name the file, as adr/${adrStem(adr.file)}#${ref.anchor}`,
+          );
+        } else if (!adr.anchors.has(ref.anchor))
           at(file, `${where}: ref "${e['ref']}": no heading #${ref.anchor} in ${adr.file}`);
       }
       if (ref.kind === 'source') {
@@ -347,8 +360,7 @@ export function checkRules(input: CheckInput): Problem[] {
   for (const adr of adrs.values()) {
     if (Number(adr.number) < Number(rulesLinesFrom()) && adr.rulesIds.length === 0) continue;
     const file = `${adrDir()}/${adr.file}`;
-    for (const u of adr.units)
-      for (const m of unitMismatches(links, adr.number, u)) at(file, m.message);
+    for (const u of adr.units) for (const m of unitMismatches(links, adr, u)) at(file, m.message);
   }
 
   // The generated README, only once the registry itself is sound.
