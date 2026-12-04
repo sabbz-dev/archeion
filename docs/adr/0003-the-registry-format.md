@@ -1,6 +1,6 @@
 # ADR 0003: The registry format
 
-- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#15); clarified 2026-11-29 (#19); amended 2026-12-02 (#69)
+- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#15); clarified 2026-11-29 (#19); amended 2026-12-02 (#69); amended 2026-12-04 (proposed)
 - **Date:** 2026-11-28
 - **From:** isoloop's [ADR 0026](https://github.com/isoloop/isoloop/blob/main/docs/adr/0026-rules-registry.md) (decisions 1–9 and its amendments of 2026-11-27 and 2026-11-28), where the format was grilled and accepted. Their history continues here; isoloop keeps only how it uses Archeion.
 
@@ -124,6 +124,27 @@ Accepted 2026-12-02 (#69). A survey of 21 public repos ([ADR 0009](0009-reading-
 When this ships, `fmt.refs` is amended to match.
 
 Rules: `fmt.adr-files`, `fmt.adr-ref-numbers`, `fmt.refs`
+
+### Amended 2026-12-04: ADRs that share a number, and templates
+
+Proposed 2026-12-04, waiting for review. Settled in the 0.3.0 grill (Q31 to Q35) from #81 and #82. A scout of 22 public repos for the 0.3.0 trials found 6 where two ADR files share a number. Some number by hand and repeat a number (kumahq/kuma, apache/james-project); log4brains names files by date, so two ADRs written on one day share one. 0.2.0 refused such a folder, so `check`, `build` and the skill's `init` stopped. Two repos keep a template in the ADR folder (`0000-TEMPLATE.md`, `000-template.md`), which 0.2.0 read as ADR 0.
+
+- **Files:** two ADR files may share a number. Archeion tells ADRs apart by file, not by number.
+- **Refs:** an ADR ref may name the file instead of the number: its path in the ADR folder without `.md`, or the folder of a `<number>-<name>/README.md` (`adr/095-mesh-backend#anchor`). Such a ref finds that file only. A bare number still works when one file has it; when several do, `check` fails on the ref as ambiguous, names the files and shows the ref with the first file's name.
+- **Templates:** a file whose name after the number is `template`, in any case, isn't an ADR: `0000-TEMPLATE.md`, `000-template.md`, `adr-000-template.md`.
+- **Dates with dashes** (`2023-03-13_name.md`, which reads as ADR 2023) are left for later: a pattern under `adr.files` can't take a number with dashes in it.
+
+The build settled these details:
+
+- The template test reads the name after the number in any form, `adr.files` patterns included, and ignores the `-`, `_`, `.` or space before it. `0001-templates-for-services.md` and `0002-template-engine.md` are ADRs.
+- A ref that names the file takes its number from the first digits in the name. Labels show it (`ADR 095 · Heading`), and the Sources tab groups such refs under the file's name.
+- The two-way link between a unit and the rules citing it counts both kinds of ref: by the ADR's number and by its file's name.
+- A status that ends in an ADR asks for a change to a rule citing that file, by its name or by a number only it has.
+
+When this ships, `fmt.adr-files` stops making two files with one number an error, and `fmt.adr-ref-numbers` and `fmt.refs` are amended to match.
+
+Rules: `fmt.adr-templates`, `fmt.adr-ref-files`
+Rules: (bears on) `fmt.adr-files`, `fmt.adr-ref-numbers`, `fmt.refs`
 
 ## Consequences
 

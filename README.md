@@ -282,7 +282,7 @@ Each event has a `type`, a `date`, a `ref` a reader can open, and a one-line `wh
 | `withdrawn` | Proposed, then dropped. | ADR or source document |
 | `superseded` | Replaced by another rule. | ADR or source document |
 
-A ref is `adr/NNNN#anchor` for an ADR heading, `<kind>/NNNN#anchor` for another source document, `#N` for a PR or issue here (`repo#N` or `owner/repo#N` elsewhere), or `vX.Y.Z` for a release tag.
+A ref is `adr/NNNN#anchor` for an ADR heading (`adr/<file name>#anchor` when two ADR files share a number), `<kind>/NNNN#anchor` for another source document, `#N` for a PR or issue here (`repo#N` or `owner/repo#N` elsewhere), or `vX.Y.Z` for a release tag.
 
 ## Licence
 

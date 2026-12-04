@@ -141,7 +141,7 @@ What `check` holds the registry to, from ADR 0003:
   - **Repo rules** (`repo: true`: CI, release process, layout) never have `since`, `target` or a `shipped` event. A repo rule is `active` once it has a `built` event, and `decided` before.
 - **Events** are oldest first. Each has a `type`, a `date`, a `ref` and a one-line `why`; `amended` and `clarified` also need `prev`, the old wording, so the rule as it was can be read without the ADR.
 - **Refs** must be something a reader can open:
-  - `adr/NNNN#heading-anchor`, anchor required;
+  - `adr/NNNN#heading-anchor`, anchor required; when two ADR files share a number, name the file without `.md` instead (`adr/0095-mesh-backend#heading-anchor`), since a bare number they share fails `check`;
   - `<kind>/<name>#heading-anchor` for a document in a folder named in `sources` (the name is the file's leading number, or its file name without `.md`: `rfc/0001#kernel-config`, `plan/m4-devtools-release#scope`);
   - `#123`, `other-repo#123` or `owner/repo#123` for PRs and issues;
   - `vX.Y.Z` for tags.

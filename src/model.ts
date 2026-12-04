@@ -194,12 +194,18 @@ export function symbolsOf(rule: Rule, ignore: ReadonlySet<string> = new Set()): 
   return [...out];
 }
 
+/**
+ * How the model names the ADR a ref cites: its number as `NNNN`, however the ref
+ * writes it, or the file's name when the ref gives one (amended 2026-12-04).
+ */
+const adrOfRef = (ref: { number: string; file?: string }): string => ref.file ?? adrKey(ref.number);
+
 /** The ADR sections a rule's events cite, as `adr/NNNN#anchor`, however the refs write the number. */
 export function sectionsOf(rule: Rule): string[] {
   const out = new Set<string>();
   for (const e of rule.events) {
     const ref = parseRef(e.ref);
-    if (ref?.kind === 'adr' && ref.anchor) out.add(`adr/${adrKey(ref.number)}#${ref.anchor}`);
+    if (ref?.kind === 'adr' && ref.anchor) out.add(`adr/${adrOfRef(ref)}#${ref.anchor}`);
   }
   return [...out];
 }
@@ -285,19 +291,22 @@ export function keywordRules(
 export function sourceOf(rule: Rule): { adr: string; type: string } | null {
   for (const e of rule.events) {
     const ref = parseRef(e.ref);
-    if (ref?.kind === 'adr') return { adr: adrKey(ref.number), type: e.type };
+    if (ref?.kind === 'adr') return { adr: adrOfRef(ref), type: e.type };
   }
   return null;
 }
 
 /** Rules flowing from one ADR into one concept, split by the type of that first ADR event. */
 export interface Flow {
-  /** An ADR number, or '' for rules that cite no ADR. */
+  /** An ADR number as `NNNN`, its file's name when the ref gives one, or '' for rules that cite no ADR. */
   adr: string;
   concept: string;
   type: string;
   rules: string[];
 }
+
+/** A flow's ADR in number order: '' (no ADR) first, then by the first number in its name. */
+const adrOrder = (adr: string): number => (adr === '' ? -1 : Number(/\d+/.exec(adr)?.[0] ?? 0));
 
 /** One flow per (ADR, concept, first event type), biggest first within each ADR. */
 export function sourceFlows(rules: readonly RuleIn[]): Flow[] {
@@ -314,7 +323,8 @@ export function sourceFlows(rules: readonly RuleIn[]): Flow[] {
   const out = [...by.values()];
   out.sort(
     (a, b) =>
-      (a.adr === '' ? -1 : Number(a.adr)) - (b.adr === '' ? -1 : Number(b.adr)) ||
+      adrOrder(a.adr) - adrOrder(b.adr) ||
+      a.adr.localeCompare(b.adr) ||
       b.rules.length - a.rules.length ||
       a.concept.localeCompare(b.concept),
   );

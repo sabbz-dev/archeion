@@ -858,6 +858,8 @@ The registry format: rules, events, refs, concepts and keywords. Prefix `fmt`.
 | `fmt.adr-scope` | Archeion reads Markdown ADRs in the ADR folder itself; RST, AsciiDoc and ADRs in its subfolders are not read. |  | active | since `0.2.0` |
 | `fmt.adr-files` | An ADR is a file in the ADR folder named `<number>-<name>.md`, `adr-<number>-<name>.md` in any case, or `<number>-<name>/README.md`, or matching a pattern under `adr.files`; its number is the digits in that name, and two files with the same number are an error. |  | active | since `0.2.0` |
 | `fmt.adr-ref-numbers` | An ADR ref keeps the number as the file writes it, and numbers compare as numbers: `adr/20`, `adr/020` and `adr/0020` find the same ADR. |  | active | since `0.2.0` |
+| `fmt.adr-ref-files` | An ADR ref may name the file instead of the number, as its path in the ADR folder without `.md` or the folder of a `<number>-<name>/README.md` (`adr/095-mesh-backend#anchor`), and finds that file only; a bare number that several ADR files share is ambiguous, and `check` fails on it, naming the files. |  | decided | target `0.2.1` |
+| `fmt.adr-templates` | A file in the ADR folder whose name after the number is `template`, in any case, isn’t an ADR: `0000-TEMPLATE.md`, `000-template.md` and `adr-000-template.md` are skipped. |  | decided | target `0.2.1` |
 
 ### `fmt.one-fact`
 
@@ -1335,6 +1337,26 @@ History:
 - 2026-12-02 · decided · [ADR 0003 · Amended 2026-12-02: ADR numbers and file names](../../docs/adr/0003-the-registry-format.md#amended-2026-12-02-adr-numbers-and-file-names) · Three-digit and unpadded numbers are common outside this repo; `adr/NNNN` refs keep working.
 - 2026-12-02 · built · [#72](https://github.com/sabbz-dev/archeion/issues/72) · Refs take any digits and find their ADR numerically, in check, links, labels, pairing and the Sources tab.
 - 2026-12-03 · shipped · [v0.2.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.2.0) · First released in 0.2.0.
+
+### `fmt.adr-ref-files`
+
+- **Code:** `src/adr.ts`, `src/registry.ts`, `src/check.ts`, `src/links.ts`, `src/pairing.ts`, `src/model.ts`
+- **Related:** `fmt.adr-files`, `fmt.adr-ref-numbers`, `fmt.refs`
+- **Why:** Kuma, james-project and log4brains repos with two ADRs on one date repeat a number, and 0.2.0 refused their ADR folders.
+
+History:
+
+- 2026-12-04 · decided · [ADR 0003 · Amended 2026-12-04: ADRs that share a number, and templates](../../docs/adr/0003-the-registry-format.md#amended-2026-12-04-adrs-that-share-a-number-and-templates) · Kuma, james-project and log4brains repos with two ADRs on one date repeat a number, and 0.2.0 refused their ADR folders.
+
+### `fmt.adr-templates`
+
+- **Code:** `src/adr.ts`
+- **Related:** `fmt.adr-files`
+- **Why:** Repos keep their template in the ADR folder, and 0.2.0 read it as ADR 0.
+
+History:
+
+- 2026-12-04 · decided · [ADR 0003 · Amended 2026-12-04: ADRs that share a number, and templates](../../docs/adr/0003-the-registry-format.md#amended-2026-12-04-adrs-that-share-a-number-and-templates) · Repos keep their template in the ADR folder, and 0.2.0 read it as ADR 0.
 
 ## Views
 

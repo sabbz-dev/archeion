@@ -286,13 +286,24 @@ function filePattern(p: string): RegExp {
 }
 
 /**
+ * The name an ADR ref can give its file (amended 2026-12-04): the path without
+ * `.md`, or the folder of a `<n>-<name>/README.md`.
+ */
+export const adrStem = (path: string): string => path.replace(/\/README\.md$|\.md$/, '');
+
+/**
  * The number of an ADR file, from its path relative to the ADR folder, or
- * `undefined` when the path isn't an ADR. The number keeps its zeros.
+ * `undefined` when the path isn't an ADR. The number keeps its zeros. A
+ * template, a file whose name after the number is `template` in any case, isn't
+ * an ADR (amended 2026-12-04).
  */
 export function adrFileNumber(path: string, patterns: readonly string[] = []): string | undefined {
   for (const re of [...BUILT_IN_FILES, ...patterns.map(filePattern)]) {
     const m = re.exec(path);
-    if (m?.[1] !== undefined) return m[1];
+    if (m?.[1] === undefined) continue;
+    const stem = adrStem(path);
+    const rest = stem.slice(stem.indexOf(m[1]) + m[1].length);
+    return /^[-_. ]*template$/i.test(rest) ? undefined : m[1];
   }
   return undefined;
 }
@@ -303,12 +314,22 @@ export const sameAdr = (a: string, b: string): boolean => Number(a) === Number(b
 /** One spelling for an ADR number, four digits or more, where refs that write it differently must meet. */
 export const adrKey = (n: string): string => String(Number(n)).padStart(4, '0');
 
-/** The ADR a ref's number names, however many zeros either writes. */
-export function adrNumbered<T extends { number: string }>(
+/** What an ADR ref names: a number, and the file's name when the ref gives it. */
+export interface AdrTarget {
+  number: string;
+  file?: string;
+}
+
+/** Whether a ref names an ADR: by its file's name when it gives one, else by number, whatever the zeros. */
+export const namesAdr = (ref: AdrTarget, adr: { number: string; file: string }): boolean =>
+  ref.file === undefined ? sameAdr(ref.number, adr.number) : ref.file === adrStem(adr.file);
+
+/** Every ADR a ref names: one, none, or several when a bare number is shared. */
+export function adrsNamed<T extends { number: string; file: string }>(
   adrs: ReadonlyMap<string, T>,
-  n: string,
-): T | undefined {
-  return adrs.get(n) ?? [...adrs.values()].find((a) => sameAdr(a.number, n));
+  ref: AdrTarget,
+): T[] {
+  return [...adrs.values()].filter((a) => namesAdr(ref, a));
 }
 
 export type SectionKind = 'context' | 'decision' | 'consequences' | 'alternatives' | 'other';

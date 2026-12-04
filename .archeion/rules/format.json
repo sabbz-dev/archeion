@@ -1267,5 +1267,44 @@
         "why": "First released in 0.2.0."
       }
     ]
+  },
+  {
+    "id": "fmt.adr-ref-files",
+    "statement": "An ADR ref may name the file instead of the number, as its path in the ADR folder without `.md` or the folder of a `<number>-<name>/README.md` (`adr/095-mesh-backend#anchor`), and finds that file only; a bare number that several ADR files share is ambiguous, and `check` fails on it, naming the files.",
+    "status": "decided",
+    "target": "0.2.1",
+    "related": ["fmt.adr-files", "fmt.adr-ref-numbers", "fmt.refs"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-04",
+        "ref": "adr/0003#amended-2026-12-04-adrs-that-share-a-number-and-templates",
+        "why": "Kuma, james-project and log4brains repos with two ADRs on one date repeat a number, and 0.2.0 refused their ADR folders."
+      }
+    ],
+    "code": [
+      "src/adr.ts",
+      "src/registry.ts",
+      "src/check.ts",
+      "src/links.ts",
+      "src/pairing.ts",
+      "src/model.ts"
+    ]
+  },
+  {
+    "id": "fmt.adr-templates",
+    "statement": "A file in the ADR folder whose name after the number is `template`, in any case, isn’t an ADR: `0000-TEMPLATE.md`, `000-template.md` and `adr-000-template.md` are skipped.",
+    "status": "decided",
+    "target": "0.2.1",
+    "related": ["fmt.adr-files"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-04",
+        "ref": "adr/0003#amended-2026-12-04-adrs-that-share-a-number-and-templates",
+        "why": "Repos keep their template in the ADR folder, and 0.2.0 read it as ADR 0."
+      }
+    ],
+    "code": ["src/adr.ts"]
   }
 ]

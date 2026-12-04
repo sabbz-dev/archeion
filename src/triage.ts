@@ -86,8 +86,10 @@ export function triage(input: TriageInput): Triage {
   const links = ruleLinks(input.rules);
   const adrs: TriageAdr[] = [];
   for (const f of input.files) {
-    const number = adrFileNumber(f.path.slice(input.adrDir.length + 1), input.names.files);
+    const rel = f.path.slice(input.adrDir.length + 1);
+    const number = adrFileNumber(rel, input.names.files);
     if (number === undefined) continue;
+    const linked = { number, file: rel };
     const text = f.head ?? f.base ?? '';
     const reading = readAdr(text, input.names);
     const change: TriageAdr['change'] =
@@ -112,9 +114,9 @@ export function triage(input: TriageInput): Triage {
         anchor: u.anchor,
         rules: u.rules,
         bearsOn: u.bearsOn,
-        citedBy: citedBy(links, number, u),
+        citedBy: citedBy(links, linked, u),
         notes: u.notes,
-        mismatches: unitMismatches(links, number, u).map((m) => m.message),
+        mismatches: unitMismatches(links, linked, u).map((m) => m.message),
       })),
       alternatives: alternativesOf(text, reading.sections),
       markers: reading.markers,

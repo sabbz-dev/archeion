@@ -7,8 +7,15 @@ import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { homeRel, readText, type Workspace } from './config.ts';
 import { changedBetween, commitOf, filesAt, type Git, showAt } from './git.ts';
-import { adrFileNumber, type AdrNames, diffAdr, readRulesLines, sameAdr } from './adr.ts';
-import { adrDir, NOT_RULE_FILES, type Problem, rulesDir } from './registry.ts';
+import {
+  type AdrNames,
+  type AdrTarget,
+  adrFileNumber,
+  diffAdr,
+  namesAdr,
+  readRulesLines,
+} from './adr.ts';
+import { adrDir, NOT_RULE_FILES, parseRef, type Problem, rulesDir } from './registry.ts';
 
 /** The file in the Archeion folder that holds the base commit (ADR 0002, decision 4). */
 export const STATE_FILE = 'state.json';
@@ -77,11 +84,11 @@ export function pairProblems(input: PairInput): Problem[] {
   return pairing(input).problems;
 }
 
-/** Each rule's JSON at the base and at HEAD, by id and by alias, and the ADR numbers each cites at HEAD. */
+/** Each rule's JSON at the base and at HEAD, by id and by alias, and the ADRs each cites at HEAD. */
 interface RulesContext {
   base: Map<string, string>;
   head: Map<string, string>;
-  cites: Map<string, Set<number>>;
+  cites: Map<string, AdrTarget[]>;
 }
 
 function rulesIn(text: string | undefined): Record<string, unknown>[] {
@@ -111,18 +118,18 @@ function rulesContext(input: PairInput): RulesContext {
       }
     return out;
   };
-  const cites = new Map<string, Set<number>>();
+  const cites = new Map<string, AdrTarget[]>();
   for (const p of input.headRuleFiles)
     for (const r of rulesIn(input.read(p).head)) {
       if (typeof r['id'] !== 'string' || !Array.isArray(r['events'])) continue;
-      const set = new Set<number>();
+      const list: AdrTarget[] = [];
       for (const e of r['events'] as unknown[]) {
-        const ref: unknown =
+        const raw: unknown =
           typeof e === 'object' && e !== null ? Reflect.get(e, 'ref') : undefined;
-        const m = typeof ref === 'string' ? /^adr\/(\d+)/.exec(ref) : null;
-        if (m) set.add(Number(m[1]));
+        const ref = typeof raw === 'string' ? parseRef(raw) : undefined;
+        if (ref?.kind === 'adr') list.push(ref);
       }
-      cites.set(r['id'], set);
+      cites.set(r['id'], list);
     }
   return { base: at(input.baseRuleFiles, 'base'), head: at(input.headRuleFiles, 'head'), cites };
 }
@@ -170,10 +177,11 @@ function pairAdr(
         message: `${u.name} ${verb} ${since}, but no rule on its Rules: line changed (${ids.join(', ')}): update the rule it changes, add the id of a rule it now decides, or pass --no-rules if the edit changes no fact`,
       });
   }
-  const n = adrFileNumber(p.slice(input.adrDir.length + 1), input.adrNames.files);
+  const rel = p.slice(input.adrDir.length + 1);
+  const n = adrFileNumber(rel, input.adrNames.files);
   if (diff.outside.some((o) => o.kind === 'status')) {
-    const citing = [...ctx.cites].filter(([, set]) =>
-      [...set].some((x) => n !== undefined && sameAdr(String(x), n)),
+    const citing = [...ctx.cites].filter(([, list]) =>
+      list.some((x) => n !== undefined && namesAdr(x, { number: n, file: rel })),
     );
     if (!citing.some(([id]) => changed(id)))
       problems.push({

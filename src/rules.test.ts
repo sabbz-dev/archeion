@@ -183,6 +183,13 @@ function registry(r = rules()): Registry {
 const adrs = (): Map<string, Adr> =>
   new Map([['0007', parseAdr('0007-bus-worker-supervision.md', ADR_7)!]]);
 
+/** ADR 0007 and a second file with the same number (ADR 0003, amended 2026-12-04). */
+const twins = (): Map<string, Adr> =>
+  new Map([
+    ['0007-bus-worker-supervision.md', parseAdr('0007-bus-worker-supervision.md', ADR_7)!],
+    ['0007-other.md', parseAdr('0007-other.md', '# Other\n\n## Decision\n')!],
+  ]);
+
 /** The README a sound registry would have; malformed ones fail before the README is compared. */
 function safeReadme(reg: Registry, a: Map<string, Adr>): string | undefined {
   try {
@@ -527,6 +534,25 @@ describe('rules:check', () => {
     );
     expect(withRule((r) => (evs(r)[0]!['ref'] = 'adr/0007#2-nothing'))).toContainEqual(
       expect.stringContaining('no heading #2-nothing in 0007-bus-worker-supervision.md'),
+    );
+  });
+
+  it('fails on a bare number two ADR files share, and passes a ref that names the file (ADR 0003, amended 2026-12-04)', () => {
+    const bare = messages(input(registry(), { adrs: twins() }));
+    expect(bare).toContainEqual(
+      expect.stringContaining(
+        'ref "adr/0007#1-supervise-the-bus-like-an-isolate": ADR 0007 is ambiguous: 0007-bus-worker-supervision.md and 0007-other.md share the number; name the file, as adr/0007-bus-worker-supervision#1-supervise-the-bus-like-an-isolate',
+      ),
+    );
+    const named = rules();
+    for (const r of [...named.sup, ...named.dur])
+      for (const e of r.events)
+        e.ref = e.ref.replace('adr/0007#', 'adr/0007-bus-worker-supervision#');
+    expect(messages(input(registry(named), { adrs: twins() }))).toEqual([]);
+    expect(withRule((r) => (evs(r)[0]!['ref'] = 'adr/0007-nothing#decision'))).toContainEqual(
+      expect.stringContaining(
+        'ref "adr/0007-nothing#decision": no ADR file 0007-nothing in docs/adr',
+      ),
     );
   });
 
@@ -1340,6 +1366,16 @@ describe('ADR files and numbers (ADR 0003, amended 2026-12-02)', () => {
     expect(adrFileNumber('dec-12-a-b.md', ['dec-<n>-*.md'])).toBe('12');
   });
 
+  it('skips a template: a file whose name after the number is "template" (amended 2026-12-04)', () => {
+    expect(adrFileNumber('0000-TEMPLATE.md')).toBeUndefined();
+    expect(adrFileNumber('000-template.md')).toBeUndefined();
+    expect(adrFileNumber('adr-000-Template.md')).toBeUndefined();
+    expect(adrFileNumber('0000-template/README.md')).toBeUndefined();
+    expect(adrFileNumber('RFC-0-template.md', ['RFC-<n>-*.md'])).toBeUndefined();
+    expect(adrFileNumber('0001-templates-for-services.md')).toBe('0001');
+    expect(adrFileNumber('0002-template-engine.md')).toBe('0002');
+  });
+
   it('reads every form, in number order, and finds refs whatever their zeros', () => {
     const root = repoWith(
       {
@@ -1364,9 +1400,29 @@ describe('ADR files and numbers (ADR 0003, amended 2026-12-02)', () => {
     expect(refLabel(parseRef('adr/3#decision')!, found)).toBe('ADR 3 · Decision');
   });
 
-  it('refuses two files with the same number', () => {
-    const root = repoWith({ '0007-a.md': '# A\n', '7-b.md': '# B\n' });
-    expect(() => readAdrs(root)).toThrow(/0007-a\.md and 7-b\.md are both ADR 7/);
+  it('reads two files with the same number, and a ref that names the file finds one (amended 2026-12-04)', () => {
+    const root = repoWith({
+      '095-b.md': '# B\n\n## Decision\n',
+      '095-a.md': '# A\n\n## Decision\n',
+      '20230612-x.md': '# X\n\n## Decision\n',
+      '20230612-y.md': '# Y\n\n## Context\n',
+      '0000-TEMPLATE.md': '# Template\n\n## Decision\n',
+    });
+    const found = readAdrs(root);
+    expect([...found.values()].map((a) => a.file)).toEqual([
+      '095-a.md',
+      '095-b.md',
+      '20230612-x.md',
+      '20230612-y.md',
+    ]);
+    const named = parseRef('adr/095-b#decision');
+    expect(named).toEqual({ kind: 'adr', number: '095', file: '095-b', anchor: 'decision' });
+    expect(refLabel(named!, found)).toBe('ADR 095 · Decision');
+    expect(refUrl(named!, found, true)).toBe('../../docs/adr/095-b.md#decision');
+    // A bare number two files share names neither.
+    expect(refLabel(parseRef('adr/95#decision')!, found)).toBe('ADR 95');
+    expect(refUrl(parseRef('adr/95#decision')!, found, true)).toBeUndefined();
+    expect(refLabel(parseRef('adr/20230612-y#context')!, found)).toBe('ADR 20230612 · Context');
   });
 });
 
