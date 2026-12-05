@@ -191,7 +191,7 @@ The settled block labels are the data for ADR 0010.
 - **Baseline:** every block in a `decision`, `amendment` or `clarification` unit is a fact.
 - **Bar:** a heuristic for `fact` passes when it has higher precision than the baseline and recall of at least 90%, on the held-out repos.
 - **Tuning set:** Archeion, isoloop and the 2 outside repos that aren't held out.
-- **Held-out pair:** the 2 outside repos ranked first by [seed rank](#the-seed), with the repo's `owner/name` as the key. Their settled labels stay outside the repo and unopened while the heuristic is built. The test runs once, and its result is published whatever it shows.
+- **Held-out pair:** the 2 outside repos ranked first by [seed rank](#the-seed), with the repo's `owner/name` as the key. Their settled labels stay uncommitted in `.trials/` and unopened while the heuristic is built. The test runs once, and its result is published whatever it shows.
 
 If the heuristic passes, `triage` marks fact blocks as a hint for the skill. Nothing in `check` fails on it. If it doesn't pass, ADR 0010 records the decision and the numbers only.
 
