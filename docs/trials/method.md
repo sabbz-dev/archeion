@@ -37,7 +37,7 @@ Each trial step is run by a fresh agent on the default model a user would have (
 - the skill as `archeion skill` installs it;
 - the slash command for the step (`/archeion init` or `/archeion update`).
 
-**It may not read** Archeion's source, its ADRs or its repo, on disk or on GitHub. The installed package, `dist` included, is fine: a user has it too. It may split work across subagents where the skill says to, and the report counts them.
+**It may not read** Archeion's source, its ADRs or its repo, on disk or on GitHub. The installed package, `dist` included, is fine: a user has it too. It runs in a clone nested inside this repo, so its transcript is checked for reads outside the clone, and any read of Archeion's source or ADRs is recorded as a finding. It may split work across subagents where the skill says to, and the report counts them.
 
 **When the skill says to ask the user,** the agent takes the skill's recommendation, or the safest answer if there is none, and carries on. It appends each ask to `asks.md` in the working folder: the step, the question as the skill put it, the options, and the answer taken. Every ask is a finding in the report.
 
@@ -225,7 +225,7 @@ printf '%s' 'archeion-0.3.0:holdout:i-dot-ai/consult' | sha256sum
 - label files under `docs/trials/labels/<owner>-<name>/` (`a.json`, `b.json`, `settled.json`), paths and line numbers only. The held-out pair's files are committed after the ADR 0010 test, not before;
 - Archeion's and isoloop's label files, which may quote text, since the text is ours.
 
-**Outside this repo,** in a working folder that isn't committed:
+**In `.trials/`** at the repo root, a working folder that git ignores:
 
 - the clones and their trial branches;
 - the registries the trials wrote, which restate the repos' ADRs;
@@ -235,4 +235,4 @@ Fixture cases that come out of the trials are written by us and quote nothing fr
 
 ## How the work is run
 
-Each repo's work is a set of background agents: the trial agent per step, 2 labellers, and a scorer. At most 2 repos run at a time, each in its own working folder. The order is consult and UPLC-CAPE first, then celestia-app and kuma.
+Each repo's work is a set of background agents: the trial agent per step, 2 labellers, and a scorer. At most 2 repos run at a time, each in its own subfolder, `.trials/<owner>-<name>/`. The order is consult and UPLC-CAPE first, then celestia-app and kuma.
