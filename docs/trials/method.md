@@ -37,7 +37,7 @@ Each trial step is run by a fresh agent on the default model a user would have (
 - the skill as `archeion skill` installs it;
 - the slash command for the step (`/archeion init` or `/archeion update`).
 
-**It may not read** Archeion's source, its ADRs or its repo, on disk or on GitHub. The installed package, `dist` included, is fine: a user has it too. It may split work across subagents where the skill says to, and the report counts them.
+**It may not read** Archeion's source, its ADRs or its repo, on disk or on GitHub. The installed package, `dist` included, is fine: a user has it too. It runs in a clone nested inside this repo, so its transcript is checked for reads outside the clone, and any read of Archeion's source or ADRs is recorded as a finding. It may split work across subagents where the skill says to, and the report counts them.
 
 **When the skill says to ask the user,** the agent takes the skill's recommendation, or the safest answer if there is none, and carries on. It appends each ask to `asks.md` in the working folder: the step, the question as the skill put it, the options, and the answer taken. Every ask is a finding in the report.
 
@@ -47,13 +47,24 @@ Each trial step is run by a fresh agent on the default model a user would have (
 
 `update` is tried on real ADR edits, not made-up ones.
 
-1. List the repo's first-parent commits that change an existing ADR file. Leave out commits that touch more than 5 ADRs, and README, index and template files.
-2. Keep the substantive ones: more than 4 changed lines in ADR files, and not only a status change.
+1. List the repo's first-parent commits that change an existing ADR file. A commit that only adds new ADRs is not an edit of an existing one. Leave out commits that touch more than 5 ADRs. Templates, index and README files, and files in sub-folders, are not ADRs. A draft ADR in the folder is.
+2. Keep the substantive ones: more than 4 changed lines in ADR files, and not only a status change. Changed lines are git numstat lines, added plus deleted, summed over every ADR file in the commit, new and deleted ADRs included. A commit that changes a status and adds text explaining it is substantive.
 3. Take the **5 most recent** substantive edits. The **start commit** is the parent of the earliest of them.
-4. The **replayed commits** are every first-parent commit from the start commit to the latest of the 5 that changes an ADR file, in order, substantive or not.
+4. The **replayed commits** are every first-parent commit from the start commit to the **pinned head** of the clone that changes an ADR file, in order, substantive or not. That includes commits that touch more than 5 ADRs: rule 1 only keeps them out of the 5 edits. Each first-parent commit, merges included, is one step.
 5. A repo with fewer than 5 substantive edits gets synthetic edits on top of its latest commit to make up the number. Each is written by us, says what it changes, and is marked as synthetic in the report.
 
-**Running it.** In the clone, make a branch `trial` at the start commit. Step 0 runs `/archeion init` there and commits the result. For each replayed commit in order, the harness (not the trial agent) runs `git merge --no-edit <commit>` into `trial`, then a fresh trial agent runs `/archeion update` and commits. The registry folder is new, so the merges don't conflict. The **last replayed commit** is the merge of the last of them: the registry's "today".
+**Running it.** In the clone, make a branch `trial` at the start commit. Step 0 runs `/archeion init` there and commits the result. For each replayed commit in order, the harness (not the trial agent) runs `git merge --no-edit <commit>` into `trial`, then a fresh trial agent runs `/archeion update` and commits. The registry folder is new, so the merges don't conflict. The **last replayed commit** is the merge of the pinned head: the registry's "today".
+
+The clones are full clones, pinned and never fetched. The pinned heads:
+
+| Repo | Pinned head |
+| --- | --- |
+| consult | `fd4a8e1076b5` |
+| UPLC-CAPE | `d1f1c8140e9b` |
+| celestia-app | `eeb1ebef5288` |
+| kuma | `a4854073f9bd` |
+
+**A step that fails `check`.** The replay goes on. `check`'s result is recorded for each step. A trial agent that gets stuck is a finding, not a reason to stop.
 
 ## Labelling
 
@@ -61,13 +72,17 @@ Labelling builds the reference that the trials are scored against. It is done bl
 
 ### Which ADRs
 
-8 ADRs per repo, or all of them if the repo has fewer, as they stand at the last replayed commit. Picked in this order, with no ADR picked twice:
+8 ADRs per repo, or all of them if the repo has fewer, as they stand at the pinned head. Picked in this order, with no ADR picked twice:
 
 1. the longest, by line count;
 2. the shortest;
-3. the most edited, by first-parent commits up to the last replayed commit;
-4. one for each template variant the repo uses that isn't yet in the sample, where a variant is a distinct pair of status form (section, bullet, front matter, none) and decision heading;
+3. the most edited, by first-parent commits up to the pinned head, following renames within the ADR folder;
+4. one for each template variant the repo uses that isn't yet in the sample, where a variant is a distinct pair of status form and heading kind (see below);
 5. the rest by [seed rank](#the-seed), using the ADR's path as the key.
+
+Ties for longest, shortest or most edited are broken by seed rank, with the same key.
+
+An ADR's **status form** is front matter, else a `## Status` section, else a status bullet or line, else none. A bare `Status:` line counts as a bullet. Its **heading kind** is decision, else design, else none. Decision is the first `##` heading named Decision, Decisions or Decision Outcome. Design is `## Design` or `## Detailed Design`.
 
 The report lists the 8 and the reason each was picked.
 
@@ -140,7 +155,7 @@ One JSON file per labeller per repo, and one for the settled labels:
 {
   "version": 1,
   "repo": "owner/name",
-  "commit": "<last replayed commit, or main for Archeion and isoloop>",
+  "commit": "<pinned head, or main's SHA for Archeion and isoloop>",
   "labeller": "a",
   "adrs": ["docs/adr/0003-x.md"],
   "units": [{ "file": "docs/adr/0003-x.md", "start": 12, "end": 30, "kind": "decision" }],
@@ -161,7 +176,7 @@ One JSON file per labeller per repo, and one for the settled labels:
 
 ## Scoring
 
-A fresh agent on Opus 5.5 scores each trial. It never sees the trial agent's notes or asks, only the registry, the clone and the settled labels. Everything is scored at the **last replayed commit**.
+A fresh agent on Opus 5.5 scores each trial. It never sees the trial agent's notes or asks, only the registry, the clone and the settled labels. Everything is scored at the **last replayed commit**, the merge of the pinned head.
 
 ### The truth sample
 
@@ -191,7 +206,7 @@ The settled block labels are the data for ADR 0010.
 - **Baseline:** every block in a `decision`, `amendment` or `clarification` unit is a fact.
 - **Bar:** a heuristic for `fact` passes when it has higher precision than the baseline and recall of at least 90%, on the held-out repos.
 - **Tuning set:** Archeion, isoloop and the 2 outside repos that aren't held out.
-- **Held-out pair:** the 2 outside repos ranked first by [seed rank](#the-seed), with the repo's `owner/name` as the key. Their settled labels stay outside the repo and unopened while the heuristic is built. The test runs once, and its result is published whatever it shows.
+- **Held-out pair:** the 2 outside repos ranked first by [seed rank](#the-seed), with the repo's `owner/name` as the key. Their settled labels stay uncommitted in `.trials/` and unopened while the heuristic is built. The test runs once, and its result is published whatever it shows.
 
 If the heuristic passes, `triage` marks fact blocks as a hint for the skill. Nothing in `check` fails on it. If it doesn't pass, ADR 0010 records the decision and the numbers only.
 
@@ -225,7 +240,7 @@ printf '%s' 'archeion-0.3.0:holdout:i-dot-ai/consult' | sha256sum
 - label files under `docs/trials/labels/<owner>-<name>/` (`a.json`, `b.json`, `settled.json`), paths and line numbers only. The held-out pair's files are committed after the ADR 0010 test, not before;
 - Archeion's and isoloop's label files, which may quote text, since the text is ours.
 
-**Outside this repo,** in a working folder that isn't committed:
+**In `.trials/`** at the repo root, a working folder that git ignores:
 
 - the clones and their trial branches;
 - the registries the trials wrote, which restate the repos' ADRs;
@@ -235,4 +250,4 @@ Fixture cases that come out of the trials are written by us and quote nothing fr
 
 ## How the work is run
 
-Each repo's work is a set of background agents: the trial agent per step, 2 labellers, and a scorer. At most 2 repos run at a time, each in its own working folder. The order is consult and UPLC-CAPE first, then celestia-app and kuma.
+Each repo's work is a set of background agents: the trial agent per step, 2 labellers, and a scorer. At most 2 repos run at a time, each in its own subfolder, `.trials/<owner>-<name>/`. The order is consult and UPLC-CAPE first, then celestia-app and kuma.
