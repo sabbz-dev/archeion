@@ -155,7 +155,7 @@ One JSON file per labeller per repo, and one for the settled labels:
 {
   "version": 1,
   "repo": "owner/name",
-  "commit": "<last replayed commit, or main for Archeion and isoloop>",
+  "commit": "<pinned head, or main's SHA for Archeion and isoloop>",
   "labeller": "a",
   "adrs": ["docs/adr/0003-x.md"],
   "units": [{ "file": "docs/adr/0003-x.md", "start": 12, "end": 30, "kind": "decision" }],
