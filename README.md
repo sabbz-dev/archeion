@@ -194,7 +194,7 @@ Colours meet WCAG AA in both built-in themes, light and dark. Every chart has a 
 | `links` | `{ "cap": n }`: a key shared by more than `n` rules in view is too common to draw as links. | `{ "cap": 12 }` |
 | `symbolsIgnore` | Backticked names that aren't symbols worth linking or searching by. | `[]` |
 | `readmeIntro` | The rules README's first paragraph, in Markdown. | a generic one |
-| `adr` | File patterns and section names added to the ADR reader's defaults: `{ "files": ["RFC-<n>.md"], "decision": ["Proposal"], "alternatives": ["Rejected ideas"], "notUnits": ["Risks"] }`; in a pattern `<n>` is the number and `*` any name. Tendermint-style ADRs, whose Decision section points to their Detailed Design, add `"decision": ["Detailed Design"]` ([ADR 0009](docs/adr/0009-reading-adrs.md)). | none |
+| `adr` | File patterns and section names added to the ADR reader's defaults: `{ "files": ["RFC-<n>.md"], "decision": ["Proposal"], "alternatives": ["Rejected ideas"], "notUnits": ["Risks"] }`; in a pattern `<n>` is the number and `*` any name. "Design" and "Detailed Design" are decision sections by default ([ADR 0009](docs/adr/0009-reading-adrs.md)). | none |
 
 ### Theming
 

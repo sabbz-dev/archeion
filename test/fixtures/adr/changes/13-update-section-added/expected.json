@@ -1,0 +1,35 @@
+{
+  "units": [
+    {
+      "before": "revision-2025-07-01",
+      "after": "revision-2025-07-01",
+      "kind": "reworded"
+    },
+    {
+      "before": null,
+      "after": "refinement-2-2025-11-20",
+      "kind": "added"
+    },
+    {
+      "before": null,
+      "after": "eviction-runs-nightly",
+      "kind": "added"
+    },
+    {
+      "before": null,
+      "after": "why-not-evict-on-read",
+      "kind": "added"
+    },
+    {
+      "before": null,
+      "after": "follow-up-2025-12-03",
+      "kind": "added"
+    }
+  ],
+  "outside": [
+    {
+      "what": "section Refinement 2 (2025-11-20)",
+      "kind": "added"
+    }
+  ]
+}

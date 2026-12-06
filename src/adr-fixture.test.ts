@@ -120,10 +120,11 @@ describe('ADR fixture: units', () => {
         }
       });
 
-      it('puts each unit on a heading or a numbered item, with an anchor that exists', () => {
+      it('puts each unit on a heading, a numbered item or a dated note, with an anchor that exists', () => {
         for (const u of exp.units) {
           const line = lines[u.line - 1]!;
-          if (u.anchor === null) expect(line).toMatch(/^\d+\.\s/);
+          if (u.anchor === null && u.number !== null) expect(line).toMatch(/^\d+\.\s/);
+          else if (u.anchor === null) expect(line).toMatch(/^[-*>]?\s*[*_]*\w+.*\d{4}-\d{2}-\d{2}/);
           else {
             expect(line).toMatch(/^#{2,6}\s/);
             expect(anchors.has(u.anchor)).toBe(true);

@@ -1,0 +1,104 @@
+{
+  "template": "tendermint, with a Detailed Design section and dated notes",
+  "status": {
+    "form": "section",
+    "value": "Accepted"
+  },
+  "sections": [
+    {
+      "line": 5,
+      "heading": "Changelog",
+      "kind": "other"
+    },
+    {
+      "line": 10,
+      "heading": "Context",
+      "kind": "context"
+    },
+    {
+      "line": 14,
+      "heading": "Decision",
+      "kind": "decision"
+    },
+    {
+      "line": 18,
+      "heading": "Detailed Design",
+      "kind": "decision"
+    },
+    {
+      "line": 28,
+      "heading": "Design Goals",
+      "kind": "other"
+    },
+    {
+      "line": 32,
+      "heading": "Status",
+      "kind": "other"
+    },
+    {
+      "line": 36,
+      "heading": "Consequences",
+      "kind": "consequences"
+    }
+  ],
+  "units": [
+    {
+      "line": 3,
+      "kind": "amendment",
+      "number": null,
+      "heading": null,
+      "anchor": null,
+      "rules": [],
+      "notes": []
+    },
+    {
+      "line": 14,
+      "kind": "decision",
+      "number": null,
+      "heading": "Decision",
+      "anchor": "decision",
+      "rules": [],
+      "notes": []
+    },
+    {
+      "line": 20,
+      "kind": "decision",
+      "number": null,
+      "heading": "Batch size",
+      "anchor": "batch-size",
+      "rules": [],
+      "notes": []
+    },
+    {
+      "line": 24,
+      "kind": "decision",
+      "number": null,
+      "heading": "Ordering",
+      "anchor": "ordering",
+      "rules": [],
+      "notes": []
+    },
+    {
+      "line": 39,
+      "kind": "clarification",
+      "number": null,
+      "heading": null,
+      "anchor": null,
+      "rules": [],
+      "notes": []
+    }
+  ],
+  "markers": [
+    {
+      "line": 7,
+      "kind": "changelog",
+      "date": "2025-06-10"
+    },
+    {
+      "line": 8,
+      "kind": "changelog",
+      "date": "2025-10-02"
+    }
+  ],
+  "unparsed": []
+}

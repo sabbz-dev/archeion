@@ -1,0 +1,105 @@
+{
+  "template": "madr, with dated update headings",
+  "status": {
+    "form": "front matter",
+    "value": "accepted"
+  },
+  "sections": [
+    {
+      "line": 8,
+      "heading": "Update 2025-09-14 — the cache moved to object storage",
+      "kind": "other"
+    },
+    {
+      "line": 12,
+      "heading": "Context and Problem Statement",
+      "kind": "context"
+    },
+    {
+      "line": 16,
+      "heading": "Decision Outcome",
+      "kind": "decision"
+    },
+    {
+      "line": 32,
+      "heading": "Refinement 2 (2025-11-20)",
+      "kind": "other"
+    }
+  ],
+  "units": [
+    {
+      "line": 8,
+      "kind": "amendment",
+      "number": null,
+      "heading": "Update 2025-09-14 — the cache moved to object storage",
+      "anchor": "update-2025-09-14--the-cache-moved-to-object-storage",
+      "rules": [],
+      "notes": []
+    },
+    {
+      "line": 16,
+      "kind": "decision",
+      "number": null,
+      "heading": "Decision Outcome",
+      "anchor": "decision-outcome",
+      "rules": [],
+      "notes": []
+    },
+    {
+      "line": 20,
+      "kind": "decision",
+      "number": null,
+      "heading": "Keys",
+      "anchor": "keys",
+      "rules": [],
+      "notes": []
+    },
+    {
+      "line": 24,
+      "kind": "amendment",
+      "number": null,
+      "heading": "Revision (2025-07-01)",
+      "anchor": "revision-2025-07-01",
+      "rules": [],
+      "notes": []
+    },
+    {
+      "line": 32,
+      "kind": "amendment",
+      "number": null,
+      "heading": "Refinement 2 (2025-11-20)",
+      "anchor": "refinement-2-2025-11-20",
+      "rules": [],
+      "notes": []
+    },
+    {
+      "line": 36,
+      "kind": "amendment",
+      "number": null,
+      "heading": "Eviction runs nightly",
+      "anchor": "eviction-runs-nightly",
+      "rules": [],
+      "notes": []
+    },
+    {
+      "line": 40,
+      "kind": "amendment",
+      "number": null,
+      "heading": "Why not evict on read",
+      "anchor": "why-not-evict-on-read",
+      "rules": [],
+      "notes": []
+    },
+    {
+      "line": 48,
+      "kind": "amendment",
+      "number": null,
+      "heading": "Follow-up (2025-12-03)",
+      "anchor": "follow-up-2025-12-03",
+      "rules": [],
+      "notes": []
+    }
+  ],
+  "markers": [],
+  "unparsed": []
+}
