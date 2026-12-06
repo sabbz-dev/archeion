@@ -855,18 +855,20 @@ The registry format: rules, events, refs, concepts and keywords. Prefix `fmt`.
 | `fmt.line-endings` | Archeion reads every file it parses with CRLF or CR line endings as LF, so a Windows checkout gives the same registry, page and check result. |  | active | since `0.1.0` |
 | `fmt.source-of-truth` | The registry is the source of truth for what holds today. ADRs keep the story of why. |  | active | since `0.1.0` |
 | `fmt.repo-rules` | A rule with `repo: true` is about how the repo works rather than what it ships. It's `active` from its `built` event and has no `since`, `target` or `shipped` event. |  | active | since `0.1.0` |
-| `fmt.rules-lines-sections` | Under an ADR's decision section, the decisions are the numbered `###` headings when there are any, otherwise the numbered items with a bold lead directly under the section, otherwise the other `###` headings (holding the items inside them), otherwise the whole section when it has text of its own; text before the first `###` is a decision of its own. A heading that says "amended" or "clarified" is an amendment, and a `Rules:` line inside a code fence doesn't count. |  | active | since `0.1.0` |
+| `fmt.rules-lines-sections` | Under an ADR's decision section, the decisions are the numbered `###` headings when there are any, otherwise the numbered items with a bold lead directly under the section, otherwise the other `###` headings (holding the items inside them), otherwise the whole section when it has text of its own; text before the first `###` is a decision of its own. A heading that says "amended" or "clarified", or a dated update heading, is an amendment, and a `Rules:` line inside a code fence doesn't count. |  | active | since `0.1.0` |
 | `fmt.keywords` | Keywords are a fixed vocabulary in `rules/keywords.json`, each with an id, a label, a one-line definition and aliases. A rule names its keywords in `keywords`, and `archeion check` fails on an unknown one. | `42 keywords to start` | active | since `0.1.0` |
 | `fmt.symbols` | Symbols are derived from backticked names in statements, knobs and errors, feed search and the shared-symbol links, and are never written by hand. |  | active | since `0.1.0` |
 | `fmt.adr-parser` | ADRs and source documents are read by Archeion's own block parser, in TypeScript, for a subset of Markdown: ATX headings, fenced and indented code, list items nested by indentation, paragraphs, tables and blockquotes. Heading anchors, `Rules:` lines and decision units all come from that one reading. |  | active | since `0.2.0` |
-| `fmt.inline-notes` | Inside a decision, a note that opens with `(amended` or `(clarified` and a date, in any case and with or without emphasis, is a sub-unit of that decision, and so is a paragraph that opens with `Amended` or `Clarified` and a date. A numbered `###` heading that ends in such a note stays a decision, with the note as its sub-unit. So is an "Update from DATE:" note or an "UPDATE DATE" heading inside a unit. Each shares the decision's `Rules:` line. |  | active | since `0.2.0` |
+| `fmt.inline-notes` | Inside a decision, a note that opens with `(amended` or `(clarified` and a date, in any case and with or without emphasis, is a sub-unit of that decision, and so is a paragraph that opens with `Amended` or `Clarified` and a date. A numbered `###` heading that ends in such a note stays a decision, with the note as its sub-unit. So is an "Update from DATE:" note inside a unit. Each shares the decision's `Rules:` line. |  | active | since `0.2.0` |
+| `fmt.update-headings` | A heading at any level that opens with Update, Updated, Updates, Refinement, Amendment, Addendum, Revision, Follow-up, Note or Clarification and holds a date is a unit wherever it is: a clarification when it opens with Note or Clarification, otherwise an amendment. Its sub-headings one level down are units of the same kind, less consequences, alternatives and `adr.notUnits` headings, and its text before them is one more unit. |  | decided | target `0.3.0` |
+| `fmt.dated-notes` | A paragraph, list item or blockquote that no unit holds, outside the status and the changelog, and that opens with an update word, `Amended` or `Clarified` and then a date, is a unit of its own with no anchor, holding the `Rules:` lines that follow it and matched across versions by its kind and lead; a line with only the date is metadata. |  | decided | target `0.3.0` |
 | `fmt.nested-rules-lines` | A `Rules:` line inside a unit nested in another, such as a `####` amendment inside a `###` decision, belongs to the nested unit only. |  | active | since `0.2.0` |
 | `fmt.bears-on` | A unit with no fact of its own marks its line ``Rules: (bears on) `id` ``, naming the rule it bears on most directly. A unit that decides rules of its own can name, on a second line marked the same way, rules that another ADR decided and it only touches. |  | active | since `0.2.0` |
 | `fmt.section-kinds` | Each `##` section of an ADR has a kind from its heading: `context`, `decision`, `consequences`, `alternatives` or `other`. An alternatives heading starts with "Alternative", "Options", "Considered Options", "Pros and Cons of the Options", "Rejected", "Solution Space" or "Not taken", or a name under `adr.alternatives`. |  | active | since `0.2.0` |
-| `fmt.decision-section` | An ADR's decision section is the `##` heading "Decision", "Decisions" or "Decision Outcome", or a name under `adr.decision`; "Decision Drivers" is not one. |  | active | since `0.2.0` |
+| `fmt.decision-section` | An ADR's decision section is the `##` heading "Decision", "Decisions" or "Decision Outcome", the heading that is exactly "Design" or "Detailed Design", or a name under `adr.decision`; "Decision Drivers" is not one. |  | active | since `0.2.0` |
 | `fmt.whole-section-unit` | A decision section's units are its numbered `###` headings, otherwise its numbered items with a bold lead that come before its first `###`, otherwise its other `###` headings that are units, and items inside a `###` belong to that heading's unit. When the units are headings and the section has text of its own before the first, that text is one more unit; when it has none of these and has text of its own, the whole section is one unit. Either takes the section's anchor as a unit anchor. |  | active | since `0.2.0` |
 | `fmt.bold-items` | A numbered item is a decision unit only when it opens with a bold lead (`1. **…**`), and is matched across versions by the lead's text; other numbered items stay in the unit around them. |  | active | since `0.2.0` |
-| `fmt.not-units` | Under the decision section, `###` headings for consequences, positive or negative consequences, confirmation, pros or cons, or a name under `adr.notUnits`, and headings starting with an alternatives name or a name under `adr.alternatives`, are sections of their own kind, not units, and an `UPDATE DATE` heading is an inline note of the unit around it. |  | active | since `0.2.0` |
+| `fmt.not-units` | Under the decision section, `###` headings for consequences, positive or negative consequences, confirmation, pros or cons, or a name under `adr.notUnits`, and headings starting with an alternatives name or a name under `adr.alternatives`, are sections of their own kind, not units. |  | active | since `0.2.0` |
 | `fmt.status-forms` | An ADR's status is read from front matter, a `## Status` section, or a `Status:` bullet or line, with emoji removed; an ADR with no status has no status readings, and nothing fails for it. |  | active | since `0.2.0` |
 | `fmt.front-matter` | Front matter between `---` lines at the top of an ADR is read as flat `key: value` pairs; only `status` and `date` are used, and nested YAML is listed as unparsed. |  | active | since `0.2.0` |
 | `fmt.change-markers` | "Amends", "Amended by" and "Superseded by" links, and dated items in a `## Changelog` section or a `Changelog:` list, are change markers of the whole ADR: `archeion triage` lists them with their dates, and pairing ignores them. |  | active | since `0.2.0` |
@@ -1134,7 +1136,7 @@ History:
 ### `fmt.rules-lines-sections`
 
 - **Code:** `src/registry.ts`
-- **Why:** The reader handles ADRs in other templates: bold items, other headings and a whole section are decisions too.
+- **Why:** One 0.3.0 trial repo marks its later changes with dated Update, Refinement and Revision headings.
 
 History:
 
@@ -1143,6 +1145,7 @@ History:
 - 2026-11-28 · amended · [ADR 0003 · 10. Rules: lines](../../docs/adr/0003-the-registry-format.md#10-rules-lines) · A clarification gives its rules a `clarified` event, so the ADR names them like an amendment does. Before: Under an ADR's `## Decision`, a decision is a numbered `###` heading when there are any, otherwise a top-level numbered item, otherwise each `###` section. A heading that says "amended" is an amendment, and a `Rules:` line inside a code fence doesn't count.
 - 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
 - 2026-12-03 · amended · [ADR 0009 · Amended 2026-12-02: ADRs in other templates](../../docs/adr/0009-reading-adrs.md#amended-2026-12-02-adrs-in-other-templates) · The reader handles ADRs in other templates: bold items, other headings and a whole section are decisions too. Before: Under an ADR's `## Decision`, a decision is a numbered `###` heading when there are any, otherwise a top-level numbered item, otherwise each `###` section. A heading that says "amended" or "clarified" is an amendment, and a `Rules:` line inside a code fence doesn't count.
+- 2026-12-06 · amended · [ADR 0009 · Amended 2026-12-06: dated updates and design sections](../../docs/adr/0009-reading-adrs.md#amended-2026-12-06-dated-updates-and-design-sections) · One 0.3.0 trial repo marks its later changes with dated Update, Refinement and Revision headings. Before: Under an ADR's decision section, the decisions are the numbered `###` headings when there are any, otherwise the numbered items with a bold lead directly under the section, otherwise the other `###` headings (holding the items inside them), otherwise the whole section when it has text of its own; text before the first `###` is a decision of its own. A heading that says "amended" or "clarified" is an amendment, and a `Rules:` line inside a code fence doesn't count.
 
 ### `fmt.keywords`
 
@@ -1185,7 +1188,7 @@ History:
 
 - **Code:** `src/adr.ts`
 - **Related:** `fmt.rules-lines-sections`
-- **Why:** Other repos mark changes inside a decision as "Update from DATE:" or "UPDATE DATE".
+- **Why:** A dated update heading is now a unit of its own, wherever it is.
 
 History:
 
@@ -1194,6 +1197,29 @@ History:
 - 2026-12-02 · clarified · [ADR 0009 · Amended 2026-12-02: ADRs in other templates](../../docs/adr/0009-reading-adrs.md#amended-2026-12-02-adrs-in-other-templates) · Other repos mark changes inside a decision as "Update from DATE:" or "UPDATE DATE". Before: Inside a decision, a note that opens with `(amended` or `(clarified` and a date, in any case and with or without emphasis, is a sub-unit of that decision, and so is a paragraph that opens with `Amended` or `Clarified` and a date. A numbered `###` heading that ends in such a note stays a decision, with the note as its sub-unit. Each shares the decision's `Rules:` line.
 - 2026-12-02 · built · [#70](https://github.com/sabbz-dev/archeion/issues/70) · readAdr reads (amended DATE), Amended DATE, Update from DATE and UPDATE DATE as notes of the unit around them.
 - 2026-12-03 · shipped · [v0.2.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.2.0) · First released in 0.2.0.
+- 2026-12-06 · amended · [ADR 0009 · Amended 2026-12-06: dated updates and design sections](../../docs/adr/0009-reading-adrs.md#amended-2026-12-06-dated-updates-and-design-sections) · A dated update heading is now a unit of its own, wherever it is. Before: Inside a decision, a note that opens with `(amended` or `(clarified` and a date, in any case and with or without emphasis, is a sub-unit of that decision, and so is a paragraph that opens with `Amended` or `Clarified` and a date. A numbered `###` heading that ends in such a note stays a decision, with the note as its sub-unit. So is an "Update from DATE:" note or an "UPDATE DATE" heading inside a unit. Each shares the decision's `Rules:` line.
+
+### `fmt.update-headings`
+
+- **Code:** `src/adr.ts`
+- **Related:** `fmt.rules-lines-sections`, `fmt.whole-section-unit`, `fmt.not-units`
+- **Why:** 20 of the 26 amendment and clarification units labelled in the four 0.3.0 trial repos are dated update headings or the sub-headings under them, and 0.2.0 read 1.
+
+History:
+
+- 2026-12-06 · decided · [ADR 0009 · Amended 2026-12-06: dated updates and design sections](../../docs/adr/0009-reading-adrs.md#amended-2026-12-06-dated-updates-and-design-sections) · 20 of the 26 amendment and clarification units labelled in the four 0.3.0 trial repos are dated update headings or the sub-headings under them, and 0.2.0 read 1.
+- 2026-12-06 · built · [#89](https://github.com/sabbz-dev/archeion/issues/89) · readAdr reads dated update headings as amendment or clarification units, with their sub-headings one level down and their lead text as units.
+
+### `fmt.dated-notes`
+
+- **Code:** `src/adr.ts`
+- **Related:** `fmt.inline-notes`, `fmt.update-headings`, `fmt.change-markers`
+- **Why:** A trial repo records a later change as a dated note bullet under Consequences, which no unit held.
+
+History:
+
+- 2026-12-06 · decided · [ADR 0009 · Amended 2026-12-06: dated updates and design sections](../../docs/adr/0009-reading-adrs.md#amended-2026-12-06-dated-updates-and-design-sections) · A trial repo records a later change as a dated note bullet under Consequences, which no unit held.
+- 2026-12-06 · built · [#89](https://github.com/sabbz-dev/archeion/issues/89) · readAdr reads a dated note that no unit holds as a unit; diffAdr matches it by its kind and lead.
 
 ### `fmt.nested-rules-lines`
 
@@ -1237,13 +1263,14 @@ History:
 
 - **Code:** `src/adr.ts`
 - **Related:** `fmt.rules-lines-sections`, `cmd.config-adr`
-- **Why:** Measured on 960 ADR files in 21 public repos: MADR uses "Decision Outcome" and "Decision Drivers", others "Decisions".
+- **Why:** Two of the four 0.3.0 trial repos put their decisions under "Design" or "Detailed Design", which the reader read only when the repo named them.
 
 History:
 
 - 2026-12-02 · decided · [ADR 0009 · Amended 2026-12-02: ADRs in other templates](../../docs/adr/0009-reading-adrs.md#amended-2026-12-02-adrs-in-other-templates) · Measured on 960 ADR files in 21 public repos: MADR uses "Decision Outcome" and "Decision Drivers", others "Decisions".
 - 2026-12-02 · built · [#70](https://github.com/sabbz-dev/archeion/issues/70) · Decision, Decisions and Decision Outcome, not Decision Drivers, plus adr.decision.
 - 2026-12-03 · shipped · [v0.2.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.2.0) · First released in 0.2.0.
+- 2026-12-06 · amended · [ADR 0009 · Amended 2026-12-06: dated updates and design sections](../../docs/adr/0009-reading-adrs.md#amended-2026-12-06-dated-updates-and-design-sections) · Two of the four 0.3.0 trial repos put their decisions under "Design" or "Detailed Design", which the reader read only when the repo named them. Before: An ADR's decision section is the `##` heading "Decision", "Decisions" or "Decision Outcome", or a name under `adr.decision`; "Decision Drivers" is not one.
 
 ### `fmt.whole-section-unit`
 
@@ -1275,7 +1302,7 @@ History:
 
 - **Code:** `src/adr.ts`
 - **Related:** `fmt.decision-section`
-- **Why:** ADR 0002's alternatives heading inside its Decision section read as a decision.
+- **Why:** A dated update heading is now a unit of its own, wherever it is.
 
 History:
 
@@ -1284,6 +1311,7 @@ History:
 - 2026-12-02 · clarified · [ADR 0009 · Clarified 2026-12-02: the reader as built](../../docs/adr/0009-reading-adrs.md#clarified-2026-12-02-the-reader-as-built) · Some repos mark a later change with an UPDATE heading inside the decision. Before: Under the decision section, `###` headings for consequences, positive or negative consequences, confirmation, pros or cons, or a name under `adr.notUnits`, are sections of their own kind, not units.
 - 2026-12-02 · amended · [ADR 0009 · Amended 2026-12-02: headings hold their items](../../docs/adr/0009-reading-adrs.md#amended-2026-12-02-headings-hold-their-items) · ADR 0002's alternatives heading inside its Decision section read as a decision. Before: Under the decision section, `###` headings for consequences, positive or negative consequences, confirmation, pros or cons, or a name under `adr.notUnits`, are sections of their own kind, not units, and an `UPDATE DATE` heading is an inline note of the unit around it.
 - 2026-12-03 · shipped · [v0.2.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.2.0) · First released in 0.2.0.
+- 2026-12-06 · amended · [ADR 0009 · Amended 2026-12-06: dated updates and design sections](../../docs/adr/0009-reading-adrs.md#amended-2026-12-06-dated-updates-and-design-sections) · A dated update heading is now a unit of its own, wherever it is. Before: Under the decision section, `###` headings for consequences, positive or negative consequences, confirmation, pros or cons, or a name under `adr.notUnits`, and headings starting with an alternatives name or a name under `adr.alternatives`, are sections of their own kind, not units, and an `UPDATE DATE` heading is an inline note of the unit around it.
 
 ### `fmt.status-forms`
 

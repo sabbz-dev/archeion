@@ -399,7 +399,12 @@ const NOT_UNITS =
 
 function sectionKind(text: string, names: AdrNames): SectionKind {
   if (/^decision drivers\b/i.test(text)) return 'other';
-  if (/^decisions?\b/i.test(text) || startsWithAny(text, names.decision)) return 'decision';
+  if (
+    /^decisions?\b/i.test(text) ||
+    /^(?:detailed )?design$/i.test(text) ||
+    startsWithAny(text, names.decision)
+  )
+    return 'decision';
   if (/^context\b/i.test(text)) return 'context';
   if (/^consequences\b/i.test(text)) return 'consequences';
   if (startsWithAny(text, ALTERNATIVES) || startsWithAny(text, names.alternatives))
@@ -429,9 +434,28 @@ function noteDate(text: string, isHeading: boolean): string | null {
   return lead[1] ?? isoDate(lead[2] ?? '');
 }
 
-const isUpdateHeading = (text: string): boolean =>
-  /^update\b/i.test(text) && isoDate(text) !== null;
+/** The words that open a dated update heading or note (ADR 0009, amended 2026-12-06). */
+const UPDATE_WORD =
+  /^[*_]*(?:update[sd]?|refinement|amendment|addendum|revision|follow-?up|note|clarification)\b/i;
+/** A heading that opens with an update word and holds a date: `Update 2026-04-29`, `Refinement 2 (2026-06-22)`. */
+const isUpdateHeading = (text: string): boolean => UPDATE_WORD.test(text) && isoDate(text) !== null;
 const isAmendmentHeading = (text: string): boolean => /amended|clarified/i.test(text);
+/** Whether a heading opens a unit of its own wherever it is: it says amended or clarified, or it is a dated update. */
+const isChangeHeading = (text: string): boolean =>
+  isAmendmentHeading(text) || isUpdateHeading(text);
+/** An amendment, unless the heading or note says clarified, or opens with Note or Clarification. */
+const changeKind = (text: string): UnitKind =>
+  /amended/i.test(text)
+    ? 'amendment'
+    : /clarified|^[*_>\s]*(?:note|clarification)\b/i.test(text)
+      ? 'clarification'
+      : 'amendment';
+/**
+ * A dated note outside every unit: a paragraph, item or blockquote that opens with an
+ * update word, `Amended` or `Clarified`, then a date, as in `Note (2025-11-15): …`.
+ */
+const NOTE_LEAD =
+  /^[>\s]*[*_]*((?:update[sd]?|refinement|amendment|addendum|revision|follow-?up|note|clarification|amended|clarified)\b[*_]*(?:\s+(?:from|on))?[\s:]*[([]?\s*(?:\d{4}-\d{2}-\d{2}|\d{2}\.\d{2}\.\d{4})\s*[)\]]?)/i;
 const stripEmoji = (s: string): string => s.replace(/[\p{Extended_Pictographic}️‍]/gu, '').trim();
 
 /**
@@ -562,18 +586,94 @@ export function readAdr(md: string, names: AdrNames = NO_NAMES): AdrReading {
     else if (hasLead) sectionUnit(end);
   }
   // Amendments and clarifications, wherever they are.
-  for (const h of headings) {
+  const headingUnit = (h: Block, kind: UnitKind, end: number) => {
     const heading = headingText(h.text);
-    if (decisionHeadings.has(h.from) || !isAmendmentHeading(heading)) continue;
-    const kind: UnitKind = /amended/i.test(heading) ? 'amendment' : 'clarification';
     unit({
       line: h.from,
-      end: headingEnd(h),
+      end,
       kind,
       number: null,
       heading,
       anchor: slug(h.text),
       name: `${kind} "${heading}"`,
+    });
+  };
+  for (const h of headings) {
+    const heading = headingText(h.text);
+    if (decisionHeadings.has(h.from) || !isChangeHeading(heading)) continue;
+    const kind = changeKind(heading);
+    if (!isUpdateHeading(heading) || isAmendmentHeading(heading)) {
+      headingUnit(h, kind, headingEnd(h));
+      continue;
+    }
+    // A dated update heading reads like a decision section: its sub-headings one level
+    // down are units of their own, and so is its text before them (amended 2026-12-06).
+    const end = headingEnd(h);
+    const subs = headings.filter((o) => o.from > h.from && o.from <= end);
+    const children = subs.filter((o) => {
+      const t = headingText(o.text);
+      return (
+        o.level === h.level! + 1 &&
+        !isChangeHeading(t) &&
+        !NOT_UNITS.test(t) &&
+        !startsWithAny(t, names.notUnits) &&
+        !startsWithAny(t, ALTERNATIVES) &&
+        !startsWithAny(t, names.alternatives)
+      );
+    });
+    const firstSub = subs[0]?.from ?? end + 1;
+    const hasLead = blocks.some(
+      (b) => b.kind !== 'heading' && b.from > h.from && b.from < firstSub,
+    );
+    if (children.length === 0) headingUnit(h, kind, end);
+    else {
+      if (hasLead) headingUnit(h, kind, firstSub - 1);
+      for (const c of children) {
+        headingUnit(c, kind, headingEnd(c));
+      }
+    }
+  }
+  // A dated note outside every unit is a unit of its own; inside one, it is that unit's inline
+  // note. The status and the changelog are read as the status and change markers instead.
+  const markers = readMarkers(lines, blocks, sections);
+  const statusOrLog = (n: number): boolean =>
+    markers.some((m) => m.line === n) ||
+    /^(?:status|changelog)\b/i.test(sections.findLast((s) => s.line <= n)?.heading ?? '');
+  for (const b of blocks) {
+    if (b.kind !== 'paragraph' && b.kind !== 'item' && b.kind !== 'quote') continue;
+    if (units.some((u) => u.line <= b.from && b.from <= u.end) || statusOrLog(b.from)) continue;
+    const lead = NOTE_LEAD.exec(b.text)?.[1];
+    if (!lead) continue;
+    // An item holds the blocks nested in it; a paragraph or a blockquote is its own lines.
+    const next =
+      b.kind === 'item'
+        ? blocks.find((o) => o.from > b.to && (o.kind === 'heading' || o.depth <= b.depth))
+        : undefined;
+    let to = b.kind === 'item' ? (next ? next.from - 1 : last) : b.to;
+    while (to > b.to && blank(lines[to - 1]!.text)) to--;
+    // A date with nothing after it is a metadata line (`Updated: 2024-01-01`), not a note.
+    const rest = b.text.slice(b.text.indexOf(lead) + lead.length);
+    if (to === b.from && !/[\p{L}\p{N}]/u.test(rest)) continue;
+    // The note's `Rules:` lines follow it, after blank lines.
+    for (let n = to + 1; n <= last; n++) {
+      const l = lines[n - 1]!;
+      if (blank(l.text) && !l.fenced) continue;
+      if (!l.fenced && RULES_LINE.test(l.text)) to = n;
+      else break;
+    }
+    const kind = changeKind(lead);
+    const label = lead
+      .replaceAll(/[*_]/g, '')
+      .replace(/^[>\s]+/, '')
+      .trim();
+    unit({
+      line: b.from,
+      end: to,
+      kind,
+      number: null,
+      heading: null,
+      anchor: null,
+      name: `${kind} "${label}"`,
     });
   }
   units.sort((a, b) => a.line - b.line);
@@ -602,7 +702,7 @@ export function readAdr(md: string, names: AdrNames = NO_NAMES): AdrReading {
     sections,
     units,
     status: readStatus(lines, blocks, sections),
-    markers: readMarkers(lines, blocks, sections),
+    markers,
     unparsed: blocks
       .filter((b) => b.kind === 'unparsed')
       .map((b) => ({ from: b.from, to: b.to, what: b.what! })),

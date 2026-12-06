@@ -689,7 +689,7 @@
   },
   {
     "id": "fmt.rules-lines-sections",
-    "statement": "Under an ADR's decision section, the decisions are the numbered `###` headings when there are any, otherwise the numbered items with a bold lead directly under the section, otherwise the other `###` headings (holding the items inside them), otherwise the whole section when it has text of its own; text before the first `###` is a decision of its own. A heading that says \"amended\" or \"clarified\" is an amendment, and a `Rules:` line inside a code fence doesn't count.",
+    "statement": "Under an ADR's decision section, the decisions are the numbered `###` headings when there are any, otherwise the numbered items with a bold lead directly under the section, otherwise the other `###` headings (holding the items inside them), otherwise the whole section when it has text of its own; text before the first `###` is a decision of its own. A heading that says \"amended\" or \"clarified\", or a dated update heading, is an amendment, and a `Rules:` line inside a code fence doesn't count.",
     "status": "active",
     "code": ["src/registry.ts"],
     "since": "0.1.0",
@@ -725,6 +725,13 @@
         "ref": "adr/0009#amended-2026-12-02-adrs-in-other-templates",
         "why": "The reader handles ADRs in other templates: bold items, other headings and a whole section are decisions too.",
         "prev": "Under an ADR's `## Decision`, a decision is a numbered `###` heading when there are any, otherwise a top-level numbered item, otherwise each `###` section. A heading that says \"amended\" or \"clarified\" is an amendment, and a `Rules:` line inside a code fence doesn't count."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-06",
+        "ref": "adr/0009#amended-2026-12-06-dated-updates-and-design-sections",
+        "why": "One 0.3.0 trial repo marks its later changes with dated Update, Refinement and Revision headings.",
+        "prev": "Under an ADR's decision section, the decisions are the numbered `###` headings when there are any, otherwise the numbered items with a bold lead directly under the section, otherwise the other `###` headings (holding the items inside them), otherwise the whole section when it has text of its own; text before the first `###` is a decision of its own. A heading that says \"amended\" or \"clarified\" is an amendment, and a `Rules:` line inside a code fence doesn't count."
       }
     ]
   },
@@ -822,7 +829,7 @@
   },
   {
     "id": "fmt.inline-notes",
-    "statement": "Inside a decision, a note that opens with `(amended` or `(clarified` and a date, in any case and with or without emphasis, is a sub-unit of that decision, and so is a paragraph that opens with `Amended` or `Clarified` and a date. A numbered `###` heading that ends in such a note stays a decision, with the note as its sub-unit. So is an \"Update from DATE:\" note or an \"UPDATE DATE\" heading inside a unit. Each shares the decision's `Rules:` line.",
+    "statement": "Inside a decision, a note that opens with `(amended` or `(clarified` and a date, in any case and with or without emphasis, is a sub-unit of that decision, and so is a paragraph that opens with `Amended` or `Clarified` and a date. A numbered `###` heading that ends in such a note stays a decision, with the note as its sub-unit. So is an \"Update from DATE:\" note inside a unit. Each shares the decision's `Rules:` line.",
     "status": "active",
     "code": ["src/adr.ts"],
     "since": "0.2.0",
@@ -859,8 +866,59 @@
         "date": "2026-12-03",
         "ref": "v0.2.0",
         "why": "First released in 0.2.0."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-06",
+        "ref": "adr/0009#amended-2026-12-06-dated-updates-and-design-sections",
+        "why": "A dated update heading is now a unit of its own, wherever it is.",
+        "prev": "Inside a decision, a note that opens with `(amended` or `(clarified` and a date, in any case and with or without emphasis, is a sub-unit of that decision, and so is a paragraph that opens with `Amended` or `Clarified` and a date. A numbered `###` heading that ends in such a note stays a decision, with the note as its sub-unit. So is an \"Update from DATE:\" note or an \"UPDATE DATE\" heading inside a unit. Each shares the decision's `Rules:` line."
       }
     ]
+  },
+  {
+    "id": "fmt.update-headings",
+    "statement": "A heading at any level that opens with Update, Updated, Updates, Refinement, Amendment, Addendum, Revision, Follow-up, Note or Clarification and holds a date is a unit wherever it is: a clarification when it opens with Note or Clarification, otherwise an amendment. Its sub-headings one level down are units of the same kind, less consequences, alternatives and `adr.notUnits` headings, and its text before them is one more unit.",
+    "status": "decided",
+    "target": "0.3.0",
+    "related": ["fmt.rules-lines-sections", "fmt.whole-section-unit", "fmt.not-units"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-06",
+        "ref": "adr/0009#amended-2026-12-06-dated-updates-and-design-sections",
+        "why": "20 of the 26 amendment and clarification units labelled in the four 0.3.0 trial repos are dated update headings or the sub-headings under them, and 0.2.0 read 1."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-06",
+        "ref": "#89",
+        "why": "readAdr reads dated update headings as amendment or clarification units, with their sub-headings one level down and their lead text as units."
+      }
+    ],
+    "code": ["src/adr.ts"]
+  },
+  {
+    "id": "fmt.dated-notes",
+    "statement": "A paragraph, list item or blockquote that no unit holds, outside the status and the changelog, and that opens with an update word, `Amended` or `Clarified` and then a date, is a unit of its own with no anchor, holding the `Rules:` lines that follow it and matched across versions by its kind and lead; a line with only the date is metadata.",
+    "status": "decided",
+    "target": "0.3.0",
+    "related": ["fmt.inline-notes", "fmt.update-headings", "fmt.change-markers"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-06",
+        "ref": "adr/0009#amended-2026-12-06-dated-updates-and-design-sections",
+        "why": "A trial repo records a later change as a dated note bullet under Consequences, which no unit held."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-06",
+        "ref": "#89",
+        "why": "readAdr reads a dated note that no unit holds as a unit; diffAdr matches it by its kind and lead."
+      }
+    ],
+    "code": ["src/adr.ts"]
   },
   {
     "id": "fmt.nested-rules-lines",
@@ -962,7 +1020,7 @@
   },
   {
     "id": "fmt.decision-section",
-    "statement": "An ADR's decision section is the `##` heading \"Decision\", \"Decisions\" or \"Decision Outcome\", or a name under `adr.decision`; \"Decision Drivers\" is not one.",
+    "statement": "An ADR's decision section is the `##` heading \"Decision\", \"Decisions\" or \"Decision Outcome\", the heading that is exactly \"Design\" or \"Detailed Design\", or a name under `adr.decision`; \"Decision Drivers\" is not one.",
     "status": "active",
     "code": ["src/adr.ts"],
     "since": "0.2.0",
@@ -985,6 +1043,13 @@
         "date": "2026-12-03",
         "ref": "v0.2.0",
         "why": "First released in 0.2.0."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-06",
+        "ref": "adr/0009#amended-2026-12-06-dated-updates-and-design-sections",
+        "why": "Two of the four 0.3.0 trial repos put their decisions under \"Design\" or \"Detailed Design\", which the reader read only when the repo named them.",
+        "prev": "An ADR's decision section is the `##` heading \"Decision\", \"Decisions\" or \"Decision Outcome\", or a name under `adr.decision`; \"Decision Drivers\" is not one."
       }
     ]
   },
@@ -1060,7 +1125,7 @@
   },
   {
     "id": "fmt.not-units",
-    "statement": "Under the decision section, `###` headings for consequences, positive or negative consequences, confirmation, pros or cons, or a name under `adr.notUnits`, and headings starting with an alternatives name or a name under `adr.alternatives`, are sections of their own kind, not units, and an `UPDATE DATE` heading is an inline note of the unit around it.",
+    "statement": "Under the decision section, `###` headings for consequences, positive or negative consequences, confirmation, pros or cons, or a name under `adr.notUnits`, and headings starting with an alternatives name or a name under `adr.alternatives`, are sections of their own kind, not units.",
     "status": "active",
     "code": ["src/adr.ts"],
     "since": "0.2.0",
@@ -1097,6 +1162,13 @@
         "date": "2026-12-03",
         "ref": "v0.2.0",
         "why": "First released in 0.2.0."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-06",
+        "ref": "adr/0009#amended-2026-12-06-dated-updates-and-design-sections",
+        "why": "A dated update heading is now a unit of its own, wherever it is.",
+        "prev": "Under the decision section, `###` headings for consequences, positive or negative consequences, confirmation, pros or cons, or a name under `adr.notUnits`, and headings starting with an alternatives name or a name under `adr.alternatives`, are sections of their own kind, not units, and an `UPDATE DATE` heading is an inline note of the unit around it."
       }
     ]
   },
