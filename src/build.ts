@@ -2,7 +2,9 @@
 // and the site: `web/index.html`, one self-contained page, plus `web/rules.json`
 // with the raw data. The page is board/shell.html with board/shell.css and
 // shell.js, then every view's CSS and JS from board/views/ (by file name), the
-// registry and the derived model inlined.
+// registry and the derived model inlined. Building into `web/` also writes the
+// Archeion folder's own `.gitignore` (holding `web/`) when it has none, so the
+// repo's root `.gitignore` is never touched (ADR 0002, amended 2026-12-06).
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { cfg, pageName, readText, type Workspace } from './config.ts';
@@ -40,8 +42,10 @@ import {
   themeSummary,
 } from './theme.ts';
 
-/** The site's folder in the Archeion folder; gitignored. */
+/** The site's folder in the Archeion folder; gitignored by the folder's own `.gitignore`. */
 export const WEB_DIR = 'web';
+/** The Archeion folder's `.gitignore`, written by `build` when it's missing. */
+export const FOLDER_GITIGNORE = '.gitignore';
 /** The page's sources, next to this file. */
 export const BOARD_DIR: string = join(import.meta.dirname, 'board');
 /** The placeholder the data replaces; oxfmt may put a space before `null`. */
@@ -333,6 +337,11 @@ export function runBuild(ws: Workspace, opts: BuildOptions = {}): string[] {
   written.push(readme);
   const out = opts.out ? resolve(opts.out) : join(ws.home, WEB_DIR);
   mkdirSync(out, { recursive: true });
+  const ignore = join(ws.home, FOLDER_GITIGNORE);
+  if (!opts.out && !existsSync(ignore)) {
+    writeFileSync(ignore, `${WEB_DIR}/\n`);
+    written.push(ignore);
+  }
   const site = renderSite(ws, opts.base === undefined ? {} : { base: opts.base });
   writeFileSync(join(out, 'index.html'), site.html);
   writeFileSync(join(out, 'rules.json'), `${JSON.stringify(site.data, null, 2)}\n`);

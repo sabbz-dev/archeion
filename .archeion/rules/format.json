@@ -1518,5 +1518,27 @@
         "why": "First released in 0.2.1."
       }
     ]
+  },
+  {
+    "id": "fmt.tag-refs",
+    "statement": "A release tag ref is `vX.Y.Z` or `X.Y.Z`, as the repo names its tags.",
+    "status": "decided",
+    "code": ["src/registry.ts"],
+    "target": "0.3.0",
+    "related": ["fmt.refs", "cmd.ship-tag"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-06",
+        "ref": "adr/0003#amended-2026-12-06-release-tags-without-a-v",
+        "why": "Many repos tag releases without a `v`."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-06",
+        "ref": "#88",
+        "why": "`parseRef` reads a bare `X.Y.Z` as a release tag."
+      }
+    ]
   }
 ]

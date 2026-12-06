@@ -35,9 +35,17 @@ describe('the installed skill', () => {
     expect(text).not.toContain('{{version}}');
   });
 
-  it('links to the ADRs at its version tag', () => {
-    expect(text).toContain(`](${REPO}/blob/v1.2.3/docs/adr/0003-the-registry-format.md)`);
-    expect(text).not.toMatch(/\]\(\.\.\//);
+  it("doesn't point at Archeion's own ADRs, which the repo doesn't have", () => {
+    expect(text).not.toContain('docs/adr/');
+  });
+
+  it('would link a relative link to the ADRs at its version tag', () => {
+    const linked = skillFor(
+      `${SOURCE}\n[format](../docs/adr/0003-the-registry-format.md)\n`,
+      at('1.2.3'),
+    );
+    expect(linked).toContain(`](${REPO}/blob/v1.2.3/docs/adr/0003-the-registry-format.md)`);
+    expect(linked).not.toMatch(/\]\(\.\.\//);
   });
 
   it('keeps its frontmatter and adds the metadata to it', () => {

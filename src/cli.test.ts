@@ -7,6 +7,7 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  rmSync,
   writeFileSync,
 } from 'node:fs';
 import { createServer } from 'node:http';
@@ -16,6 +17,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { run } from './cli.ts';
 import { BOARD_DIR } from './build.ts';
 import { findHome, findMarkers, openWorkspace } from './config.ts';
+import { rulesIn } from './registry.ts';
 import { listenFrom, serve } from './serve.ts';
 
 const FIXTURE = join(import.meta.dirname, '../fixtures/demo');
@@ -116,6 +118,28 @@ describe('the command line', () => {
     expect(await run(['check'])).toBe(0);
   });
 
+  it("writes the Archeion folder's own .gitignore once, and never the repo's", async () => {
+    quiet();
+    const root = demo();
+    process.chdir(root);
+    const ignore = join(root, '.archeion/.gitignore');
+    rmSync(ignore, { force: true });
+    expect(await run(['build'])).toBe(0);
+    expect(readFileSync(ignore, 'utf8')).toBe('web/\n');
+    expect(existsSync(join(root, '.gitignore'))).toBe(false);
+    const ignored = execFileSync('git', ['check-ignore', '.archeion/web/index.html'], {
+      cwd: root,
+      encoding: 'utf8',
+    });
+    expect(ignored.trim()).toBe('.archeion/web/index.html');
+    writeFileSync(ignore, '# ours\n');
+    expect(await run(['build'])).toBe(0);
+    expect(readFileSync(ignore, 'utf8')).toBe('# ours\n');
+    rmSync(ignore);
+    expect(await run(['build', '--out', 'public/decisions'])).toBe(0);
+    expect(existsSync(ignore)).toBe(false);
+  });
+
   it('reads a checkout with CRLF line endings the same as one with LF', async () => {
     quiet();
     const lf = demo();
@@ -170,6 +194,47 @@ describe('the command line', () => {
     expect(warn).toHaveBeenCalledWith(
       expect.stringContaining("there's no v1.1.0 tag and no --date"),
     );
+  });
+
+  it('ship cites the tag the repo uses, with or without a v', async () => {
+    quiet();
+    const root = demo();
+    process.chdir(root);
+    const git = (...args: string[]) => execFileSync('git', args, { cwd: root });
+    git('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '--allow-empty', '-m', 'x');
+    const shippedRef = (): string | undefined => {
+      const data: unknown = JSON.parse(
+        readFileSync(join(root, '.archeion/rules/storage.json'), 'utf8'),
+      );
+      return rulesIn(data)
+        .find((r) => r.id === 'store.flush-batch')
+        ?.events.at(-1)?.ref;
+    };
+    // No tags at all: `v`, as before.
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    expect(await run(['ship', '1.1.0', '--dry', '--date', '2026-03-01'])).toBe(0);
+    expect(log).toHaveBeenCalledWith(expect.stringContaining('citing v1.1.0'));
+    // Bare tags only: the release's tag is bare too, before and after it exists.
+    git('tag', '1.0.0');
+    expect(await run(['ship', '1.1.0', '--dry', '--date', '2026-03-01'])).toBe(0);
+    expect(log).toHaveBeenCalledWith(expect.stringContaining('citing 1.1.0'));
+    git('tag', '1.1.0');
+    expect(await run(['ship', '1.1.0'])).toBe(0);
+    expect(shippedRef()).toBe('1.1.0');
+    expect(await run(['check'])).toBe(0);
+  });
+
+  it('ship prefers the v tag when both forms exist', async () => {
+    quiet();
+    const root = demo();
+    process.chdir(root);
+    const git = (...args: string[]) => execFileSync('git', args, { cwd: root });
+    git('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '--allow-empty', '-m', 'x');
+    git('tag', '1.0.0');
+    git('tag', 'v1.1.0');
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    expect(await run(['ship', '1.1.0', '--dry'])).toBe(0);
+    expect(log).toHaveBeenCalledWith(expect.stringContaining('citing v1.1.0'));
   });
 
   it('rejects a bad version or date', async () => {
