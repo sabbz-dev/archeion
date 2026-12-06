@@ -12,7 +12,8 @@ Where Archeion keeps its files in a repo, and how it finds them. Prefix `layout`
 | `layout.state` | `state.json` holds the last processed commit and its commit date, `{ "commit", "date" }`; a file with only `commit` still works while that commit exists. |  | active | since `0.1.0` |
 | `layout.marker` | `archeion.json` marks the Archeion folder. Commands look in `.archeion/` first, then search the repo skipping `node_modules`; `--root` always wins and also decides the repo, whose root is the git top level of the `--root` folder; two markers is an error that names both. |  | active | since `0.1.0` |
 | `layout.docs` | The README is Archeion's only documentation, and Archeion's own registry page is published to GitHub Pages from `main` by `.github/workflows/pages.yml` as the live example it links to. |  | active | since `0.1.0` |
-| `layout.folder-gitignore` | `archeion build` writes `.gitignore` holding `web/` in the Archeion folder when the folder has none, and leaves an existing one alone; Archeion never edits the repo's root `.gitignore`. |  | decided | target `0.3.0` |
+| `layout.folder-gitignore` | `archeion build` writes `.gitignore` holding `web/` in the Archeion folder when the folder has none, and leaves an existing one alone. |  | decided | target `0.3.0` |
+| `layout.root-gitignore` | Archeion never edits the repo's root `.gitignore`. |  | decided | target `0.3.0` |
 
 ### `layout.one-folder`
 
@@ -62,12 +63,21 @@ History:
 ### `layout.folder-gitignore`
 
 - **Code:** `src/build.ts`
-- **Related:** `layout.one-folder`, `cmd.build`
+- **Related:** `layout.one-folder`, `layout.root-gitignore`, `cmd.build`
 - **Why:** Every agent wrote its own root `.gitignore` line, and one conflicted with an upstream change.
 
 History:
 
 - 2026-12-06 · decided · [ADR 0002 · Amended 2026-12-06: the folder's own .gitignore, and a skill that stands alone](../../docs/adr/0002-commands-and-layout.md#amended-2026-12-06-the-folders-own-gitignore-and-a-skill-that-stands-alone) · Every agent wrote its own root `.gitignore` line, and one conflicted with an upstream change.
+
+### `layout.root-gitignore`
+
+- **Related:** `layout.folder-gitignore`
+- **Why:** Agents wrote their own wording of the line, and one conflicted with an upstream change.
+
+History:
+
+- 2026-12-06 · decided · [ADR 0002 · Amended 2026-12-06: the folder's own .gitignore, and a skill that stands alone](../../docs/adr/0002-commands-and-layout.md#amended-2026-12-06-the-folders-own-gitignore-and-a-skill-that-stands-alone) · Agents wrote their own wording of the line, and one conflicted with an upstream change.
 
 ## Commands
 
@@ -133,7 +143,7 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.pair-per-unit` | For each counted ADR, `archeion check` fails when a unit that changed since the base, other than cosmetically, has no change to a rule on its `Rules:` line and no new id on that line, or when the ADR's Status line ended it and no rule citing it changed. A change to a rule is a change to its JSON object, not to the file's formatting. A changed unit with no `Rules:` line needs any change under `rules/`. |  | active | since `0.2.0` |
 | `cmd.pair-cosmetic` | An ADR whose changes since the base are all cosmetic passes pairing without `--no-rules`, and `archeion check` prints a line for each ADR it passed this way. |  | active | since `0.2.0` |
 | `cmd.config-adr` | `archeion.json` may have an `adr` key with lists `files`, `decision`, `alternatives` and `notUnits`, each added to the built-in defaults; `archeion check` fails on any other key in it. |  | active | since `0.2.0` |
-| `cmd.skill-standalone` | The skill doesn't link or point to Archeion's own ADRs; it states inline everything `check` enforces. |  | decided | target `0.3.0` |
+| `cmd.skill-standalone` | The skill doesn't link or point to Archeion's own ADRs; it states inline the format and the steps an agent needs. |  | decided | target `0.3.0` |
 | `cmd.ship-tag` | `archeion ship <version>` cites `v<version>` or `<version>`, whichever tag exists, `v` first; with neither, it cites the bare form only when the repo has version tags and none starts with `v`. |  | decided | target `0.3.0` |
 
 ### `cmd.skill`

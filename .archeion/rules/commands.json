@@ -1892,7 +1892,7 @@
   },
   {
     "id": "cmd.skill-standalone",
-    "statement": "The skill doesn't link or point to Archeion's own ADRs; it states inline everything `check` enforces.",
+    "statement": "The skill doesn't link or point to Archeion's own ADRs; it states inline the format and the steps an agent needs.",
     "status": "decided",
     "target": "0.3.0",
     "related": ["cmd.skill-links"],

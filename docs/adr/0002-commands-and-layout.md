@@ -200,10 +200,10 @@ Proposed 2026-12-06, waiting for review. Found in the 0.3.0 trials, where `init`
 
 **The skill stands alone.** The skill linked to this repo's ADRs 0002, 0003 and 0007 and said to read them when a case wasn't covered. An agent working offline can't open the links, and in one trial it searched the whole disk for them.
 
-- **The skill doesn't link or point to Archeion's own ADRs.** It states inline everything `check` enforces, and says Archeion's decision records aren't in the user's repo.
+- **The skill doesn't link or point to Archeion's own ADRs.** It states inline the format and the steps an agent needs, and says Archeion's decision records aren't in the user's repo.
 - `archeion skill` still rewrites any relative ADR link as "installing the skill, as built" says; the source has none now.
 
-Rules: `layout.folder-gitignore`, `cmd.skill-standalone`
+Rules: `layout.folder-gitignore`, `layout.root-gitignore`, `cmd.skill-standalone`
 Rules: (bears on) `layout.one-folder`, `cmd.build`, `cmd.init`, `cmd.skill-links`
 
 ### Alternatives considered for distributing the skill
