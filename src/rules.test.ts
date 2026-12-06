@@ -235,6 +235,18 @@ function withRule(change: (r: Raw) => void, i = 0): string[] {
   return messages(input(registry(r)));
 }
 
+/** The `"corrects"` problems for a corrected (or other) event added to the first rule. */
+const corrected = (corrects: unknown, type = 'corrected'): string[] =>
+  withRule((r) =>
+    pushEvent(r, {
+      type,
+      date: '2026-12-01',
+      ref: 'adr/0007#1-supervise-the-bus-like-an-isolate',
+      why: 'The decided event was recorded on the wrong day.',
+      corrects,
+    }),
+  ).filter((m) => m.includes('"corrects"'));
+
 describe('registry helpers', () => {
   it('slugs headings the way GitHub does', () => {
     expect(slug('1. Supervise the bus like an isolate')).toBe(
@@ -554,6 +566,93 @@ describe('rules:check', () => {
         'ref "adr/0007-nothing#decision": no ADR file 0007-nothing in docs/adr',
       ),
     );
+  });
+
+  it('names the file that has the heading in the hint for a shared number (amended 2026-12-06)', () => {
+    const files = (other: string) =>
+      new Map([
+        ['0007-aaa.md', parseAdr('0007-aaa.md', other)!],
+        ['0007-bus-worker-supervision.md', parseAdr('0007-bus-worker-supervision.md', ADR_7)!],
+      ]);
+    const ref = 'ref "adr/0007#1-supervise-the-bus-like-an-isolate": ADR 0007 is ambiguous';
+    const second = messages(input(registry(), { adrs: files('# Other\n\n## Decision\n') }));
+    expect(second).toContainEqual(
+      expect.stringContaining(
+        `${ref}: 0007-aaa.md and 0007-bus-worker-supervision.md share the number; name the file, as adr/0007-bus-worker-supervision#1-supervise-the-bus-like-an-isolate`,
+      ),
+    );
+    const both = messages(input(registry(), { adrs: files(ADR_7) }));
+    expect(both).toContainEqual(
+      expect.stringContaining(
+        'as adr/0007-aaa#1-supervise-the-bus-like-an-isolate or adr/0007-bus-worker-supervision#1-supervise-the-bus-like-an-isolate',
+      ),
+    );
+    const neither = withRule((r) => (evs(r)[0]!['ref'] = 'adr/0007#2-nothing'));
+    expect(neither).toContainEqual(expect.stringContaining('no heading #2-nothing'));
+    const none = messages(
+      input(
+        registry(
+          (() => {
+            const r = rules();
+            r.sup[0]!.events[0]!.ref = 'adr/0007#2-nothing';
+            return r;
+          })(),
+        ),
+        { adrs: twins() },
+      ),
+    );
+    expect(none).toContainEqual(
+      expect.stringContaining(
+        'ref "adr/0007#2-nothing": ADR 0007 is ambiguous: 0007-bus-worker-supervision.md and 0007-other.md share the number, and none has a heading #2-nothing',
+      ),
+    );
+  });
+
+  it('lets a withdrawn or removed event cite a PR (amended 2026-12-06)', () => {
+    const withdraw = withRule((r) => {
+      r['status'] = 'withdrawn';
+      delete r['since'];
+      pushEvent(r, { type: 'withdrawn', date: '2026-12-01', ref: '#90', why: 'Dropped.' });
+    });
+    expect(withdraw).toEqual([]);
+    const removed = withRule((r) =>
+      pushEvent(r, { type: 'removed', date: '2026-12-01', ref: 'isoloop/isoloop#9', why: 'Gone.' }),
+    );
+    expect(removed.filter((m) => m.includes("removed event's ref"))).toEqual([]);
+    expect(
+      withRule((r) =>
+        pushEvent(r, { type: 'decided', date: '2026-12-01', ref: '#90', why: 'No.' }),
+      ),
+    ).toContainEqual(expect.stringContaining("a decided event's ref must be adr or source"));
+  });
+
+  it('takes "corrects" only on a corrected event, naming a type and a date (amended 2026-12-06)', () => {
+    expect(corrected('decided 2026-11-20')).toEqual([]);
+    expect(corrected('decided 2026-11-20', 'clarified')).toContainEqual(
+      expect.stringContaining('only a corrected event has "corrects"'),
+    );
+    expect(corrected('decide 2026-11-20')).toContainEqual(
+      expect.stringContaining('"corrects" must be the type and date of the event it replaces'),
+    );
+    expect(corrected('decided')).toHaveLength(1);
+  });
+
+  it('holds no ADR to Rules: lines by number when rulesLinesFrom is left out (ADR 0007, clarified 2026-12-06)', () => {
+    const dated = parseAdr(
+      '20250114-use-postgres.md',
+      '# Use Postgres\n\n## Decision\n\nWe use Postgres.\n',
+    )!;
+    expect(dated.number).toBe('20250114');
+    expect(dated.unruled).not.toEqual([]);
+    const a = new Map([...adrs(), [dated.file, dated]]);
+    const held = messages(input(registry(), { adrs: a }));
+    expect(held).toContainEqual(expect.stringContaining('has no Rules: line'));
+    useWorkspace({
+      repoRoot: '/repo',
+      home: '/repo/docs',
+      config: parseConfig({ project: 'Test', github: { owner: 'acme', repo: 'repo' } }),
+    });
+    expect(messages(input(registry(), { adrs: a }))).toEqual([]);
   });
 
   it('finds an ADR from a ref with fewer zeros', () => {

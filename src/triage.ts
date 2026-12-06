@@ -18,7 +18,7 @@ import {
   readRulesLines,
   type Status,
 } from './adr.ts';
-import { homeRel, readText, type Workspace } from './config.ts';
+import { fromRulesLines, homeRel, readText, type Workspace } from './config.ts';
 import { commitOf, type Git } from './git.ts';
 import { citedBy, ruleLinks, unitMismatches } from './links.ts';
 import { findBase, readState, STATE_FILE } from './pairing.ts';
@@ -103,7 +103,7 @@ export function triage(input: TriageInput): Triage {
     adrs.push({
       file: f.path,
       number,
-      counted: Number(number) >= Number(input.rulesLinesFrom) || readRulesLines(text).length > 0,
+      counted: fromRulesLines(number, input.rulesLinesFrom) || readRulesLines(text).length > 0,
       status: reading.status ?? null,
       change,
       units: reading.units.map((u) => ({

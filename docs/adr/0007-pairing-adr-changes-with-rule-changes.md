@@ -1,6 +1,6 @@
 # ADR 0007: Pairing ADR changes with rule changes
 
-- **Status:** Accepted 2026-11-29 (#14); amended 2026-11-29 (#19); amended 2026-12-02 (#67)
+- **Status:** Accepted 2026-11-29 (#14); amended 2026-11-29 (#19); amended 2026-12-02 (#67); clarified 2026-12-06 (proposed); amended 2026-12-06 (proposed)
 - **Date:** 2026-11-29
 - **From:** isoloop's Rules workflow (`scripts/rules-pairing/pr.ts`, isoloop ADR 0026 decision 11), which did this for one repo.
 
@@ -99,6 +99,30 @@ Accepted 2026-12-02 (#67). [ADR 0009](0009-reading-adrs.md) reads what each ADR 
 When this ships, `cmd.pair-rules-changed` is superseded by `cmd.pair-per-unit`.
 
 Rules: `cmd.pair-per-unit`, `cmd.pair-cosmetic`, `cmd.pair-rules-changed`
+
+### Clarified 2026-12-06: no `rulesLinesFrom`
+
+Proposed 2026-12-06, waiting for review. Decision 3 says a repo with no `rulesLinesFrom` and no `Rules:` lines has no ADR pairing. The code gave a missing `rulesLinesFrom` the value `9999`, so an ADR named by date (`20250114-name.md`, number 20250114) counted, and `check` asked for `Rules:` lines in it. The [0.3.0 trials](../trials/method.md) met this in UPLC-CAPE, whose agent set `rulesLinesFrom` to `99999999` to get past it, and in SSW.CleanArchitecture.
+
+- With no `rulesLinesFrom`, or an empty one, no ADR counts by its number: not for pairing, not for `Rules:` lines and not in `archeion triage`. An ADR with `Rules:` lines still counts.
+
+Rules: `cmd.pair-counted`
+
+### Amended 2026-12-06: past events are append-only
+
+Proposed 2026-12-06, waiting for review. Settled in the 0.3.0 grill (Q99). In the baseline of the 0.3.0 trials, agents rewrote past events in place: in kuma, 11 rules had their `decided` and `rejected` events retyped as `proposed`, and one event was deleted; in consult, about 18 rules had theirs retyped. The history was lost, and `check` passed, because decision 4 keeps only ids.
+
+- **Kept events:** every event a rule had at the base is still on it at HEAD with the same `type` and `date`. Its `ref`, `why` and `prev` may change: a ref is repointed when an ADR moves, and a why may be reworded. The rule is found by its id or an alias. Events are compared as a set, not by position, so a missed event added later with its true date may sit anywhere in the list.
+- **Corrections:** a past event that was recorded wrong is changed or removed only with a `corrected` event that names it in `corrects` ([ADR 0003](0003-the-registry-format.md), amended 2026-12-06). Each `corrects` excuses one past event. The record keeps what the event was, and review sees the correction in the diff.
+- **Every repo:** this runs whenever there's a base, as decision 4 does, so it covers a repo with no `Rules:` lines too. In decision 3, "only decision 4 applies" now reads "only decision 4 and this amendment apply". `--no-rules` and `--rules-moved` don't lift it.
+
+Alternatives considered:
+
+- **A flag, as with `--rules-moved`:** it lasts one run and leaves no trace in the registry, and a CI job that maps a label to it would let any PR rewrite history.
+- **A `corrected` event with no `corrects`, lifting the check for its rule:** the skill already asks for `corrected` events for other reasons, so one would switch the protection off without saying which event changed.
+- **Matching events by position:** a missed event added later with its true date lands mid-list, and would fail.
+
+Rules: `cmd.pair-events-kept`
 
 ## Consequences
 

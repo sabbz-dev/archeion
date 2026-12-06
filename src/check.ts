@@ -8,21 +8,26 @@
 import { existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { adrStem, adrsNamed } from './adr.ts';
+import { gitIn } from './git.ts';
+import { readAdrHistory } from './history.ts';
 import { ruleLinks, unitMismatches } from './links.ts';
 import { renderReadme, workspaceTheme } from './build.ts';
-import { cfg, readText, type Workspace } from './config.ts';
+import { cfg, fromRulesLines, readText, type Workspace } from './config.ts';
 import { THEME_FILE } from './theme.ts';
 import {
   type Adr,
+  type AdrHistory,
   adrDir,
   compareVersions,
   conceptsFile,
   EVENT_TYPES,
   isVersion,
   keywordsFile,
+  NO_HISTORY,
   packagesVersion,
   parseRef,
   type Problem,
+  type Ref,
   readmePath,
   readAdrs,
   readRegistry,
@@ -49,6 +54,8 @@ export interface CheckInput {
   readme: string | undefined;
   /** The packages' shared version, for decision 13's guard; `undefined` skips it. */
   version: string | undefined;
+  /** Deleted ADR files from git history, for refs that name no ADR at HEAD; none when left out. */
+  history?: AdrHistory;
 }
 
 const ID = /^([a-z][a-z0-9]*)\.[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -79,7 +86,66 @@ const RULE_FIELDS = new Set([
   'keywords',
   'events',
 ]);
-const EVENT_FIELDS = new Set(['type', 'date', 'ref', 'why', 'prev']);
+const EVENT_FIELDS = new Set(['type', 'date', 'ref', 'why', 'prev', 'corrects']);
+/** The events after which a ref to a deleted ADR holds (ADR 0003, amended 2026-12-06). */
+const CLOSING = ['withdrawn', 'superseded', 'removed'] as const;
+/** A `corrects` value: the type and date of the past event a `corrected` event replaces. */
+const CORRECTS = /^([a-z]+) (\d{4}-\d{2}-\d{2})$/;
+
+/** `adr/<the file's name>#anchor`, for a hint. */
+const fileRef = (a: Adr, anchor: string) => `adr/${adrStem(a.file)}#${anchor}`;
+
+/**
+ * What's wrong with an ADR ref, or `undefined`. A ref that names no ADR at HEAD
+ * resolves through git history when the file was deleted, and holds there only
+ * before a closing event (`closes`); a moved file needs the ref repointed.
+ */
+function adrRefProblem(
+  raw: string,
+  ref: Extract<Ref, { kind: 'adr' }>,
+  adrs: Map<string, Adr>,
+  history: AdrHistory,
+  closes: () => boolean,
+): string | undefined {
+  const at = `ref "${raw}"`;
+  const named = adrsNamed(adrs, ref);
+  const old = named.length === 0 ? adrsNamed(history.gone, ref) : [];
+  const found: Adr[] = named.length > 0 ? named : old;
+  const [adr, ...more] = found;
+  if (!adr) {
+    const none =
+      ref.file === undefined
+        ? `${at}: no ADR ${ref.number} in ${adrDir()}`
+        : `${at}: no ADR file ${ref.file} in ${adrDir()}`;
+    return history.state === 'shallow'
+      ? `${none}, and this clone's history is shallow, so a deleted ADR can't be looked up: fetch the full history (actions/checkout with fetch-depth: 0)`
+      : none;
+  }
+  if (more.length > 0) {
+    // ADR 0003, amended 2026-12-04: a bare number two files share is ambiguous.
+    // Amended 2026-12-06: the hint names the file that has the heading.
+    const files = found.map((a) => a.file);
+    const share = `${at}: ADR ${ref.number} is ambiguous: ${files.slice(0, -1).join(', ')} and ${files.at(-1)!} share the number`;
+    const fit = found.filter((a) => a.anchors.has(ref.anchor));
+    if (fit.length === 0) return `${share}, and none has a heading #${ref.anchor}`;
+    return `${share}; name the file, as ${fit.map((a) => fileRef(a, ref.anchor)).join(' or ')}`;
+  }
+  if (named.length > 0)
+    return adr.anchors.has(ref.anchor)
+      ? undefined
+      : `${at}: no heading #${ref.anchor} in ${adr.file}`;
+  const gone = history.gone.get(adr.file)!;
+  const when = gone.deletedIn === undefined ? 'the working tree' : gone.deletedIn.slice(0, 7);
+  if (gone.movedTo !== undefined) {
+    const to = adrs.get(gone.movedTo);
+    return `${at}: ${gone.file} was renamed to ${gone.movedTo} in ${when}: repoint the ref${to ? `, as ${fileRef(to, ref.anchor)}` : ''}`;
+  }
+  if (!gone.anchors.has(ref.anchor))
+    return `${at}: no heading #${ref.anchor} in ${gone.file} as of ${gone.pinned.slice(0, 7)}, the last commit that had it`;
+  if (!closes())
+    return `${at}: ${gone.file} was deleted in ${when}. A ref to a deleted ADR holds only up to a withdrawn, superseded or removed event on the rule: add one, citing the PR that deleted it; if the ADR was renamed or renumbered, repoint the ref instead`;
+  return undefined;
+}
 const CONCEPT_FIELDS = new Set(['id', 'prefix', 'name', 'description', 'order']);
 const KEYWORD_FIELDS = new Set(['id', 'label', 'definition', 'aliases']);
 const KEYWORD_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -87,6 +153,7 @@ const KEYWORD_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export function checkRules(input: CheckInput): Problem[] {
   const { reg, adrs, exists } = input;
   const sources: Sources = input.sources ?? new Map();
+  const history = input.history ?? NO_HISTORY;
   const problems: Problem[] = [...(input.sourceProblems ?? [])];
   const at = (file: string, message: string) => problems.push({ file, message });
 
@@ -250,6 +317,15 @@ export function checkRules(input: CheckInput): Problem[] {
       if ('prev' in e && !isStr(e['prev'])) at(file, `${where}: "prev" must be a non-empty string`);
       if ((type === 'clarified' || type === 'amended') && !isStr(e['prev']))
         at(file, `${where}: a ${type} event needs "prev", the wording or behaviour before it`);
+      if ('corrects' in e) {
+        const m = isStr(e['corrects']) ? CORRECTS.exec(e['corrects']) : null;
+        if (type !== 'corrected') at(file, `${where}: only a corrected event has "corrects"`);
+        else if (!m || !isOneOf(EVENT_TYPES, m[1]))
+          at(
+            file,
+            `${where}: "corrects" must be the type and date of the event it replaces, such as "decided 2026-11-27"`,
+          );
+      }
       if (!isStr(e['ref'])) {
         at(file, `${where}: "ref" must be a non-empty string`);
         return;
@@ -268,23 +344,10 @@ export function checkRules(input: CheckInput): Problem[] {
           `${where}: a ${type} event's ref must be ${REF_KINDS[type].join(' or ')}, not ${ref.kind}`,
         );
       if (ref.kind === 'adr') {
-        const [adr, ...more] = adrsNamed(adrs, ref);
-        if (!adr)
-          at(
-            file,
-            ref.file === undefined
-              ? `${where}: ref "${e['ref']}": no ADR ${ref.number} in ${adrDir()}`
-              : `${where}: ref "${e['ref']}": no ADR file ${ref.file} in ${adrDir()}`,
-          );
-        else if (more.length > 0) {
-          // ADR 0003, amended 2026-12-04: a bare number two files share is ambiguous.
-          const files = [adr, ...more].map((a) => a.file);
-          at(
-            file,
-            `${where}: ref "${e['ref']}": ADR ${ref.number} is ambiguous: ${files.slice(0, -1).join(', ')} and ${files.at(-1)!} share the number; name the file, as adr/${adrStem(adr.file)}#${ref.anchor}`,
-          );
-        } else if (!adr.anchors.has(ref.anchor))
-          at(file, `${where}: ref "${e['ref']}": no heading #${ref.anchor} in ${adr.file}`);
+        const msg = adrRefProblem(e['ref'], ref, adrs, history, () =>
+          events.slice(i).some((x) => isObj(x) && isOneOf(CLOSING, x['type'])),
+        );
+        if (msg) at(file, `${where}: ${msg}`);
       }
       if (ref.kind === 'source') {
         const dir = cfg().sources[ref.source];
@@ -344,7 +407,7 @@ export function checkRules(input: CheckInput): Problem[] {
 
   // ADRs from 0026 on: every decision and amendment has a `Rules:` line.
   for (const adr of adrs.values())
-    if (Number(adr.number) >= Number(rulesLinesFrom()))
+    if (fromRulesLines(adr.number, rulesLinesFrom()))
       for (const u of adr.unruled) at(`${adrDir()}/${adr.file}`, `${u} has no Rules: line`);
 
   // ADRs with `Rules:` lines.
@@ -358,14 +421,14 @@ export function checkRules(input: CheckInput): Problem[] {
   // A line marked `(bears on)` names a rule no event of which needs to cite it.
   const links = ruleLinks(rules.map(({ r }) => r));
   for (const adr of adrs.values()) {
-    if (Number(adr.number) < Number(rulesLinesFrom()) && adr.rulesIds.length === 0) continue;
+    if (!fromRulesLines(adr.number, rulesLinesFrom()) && adr.rulesIds.length === 0) continue;
     const file = `${adrDir()}/${adr.file}`;
     for (const u of adr.units) for (const m of unitMismatches(links, adr, u)) at(file, m.message);
   }
 
   // The generated README, only once the registry itself is sound.
   if (problems.length === 0) {
-    const want = renderReadme(reg, adrs, sources);
+    const want = renderReadme(reg, adrs, sources, history.gone);
     if (input.readme !== want) at(readmePath(), `out of date: run archeion build`);
   }
   return problems;
@@ -380,11 +443,14 @@ export function runCheck(ws: Workspace): Problem[] {
     file: themeFile,
     message,
   }));
+  const reg = readRegistry(root);
+  const adrs = readAdrs(root);
   return [
     ...themeProblems,
     ...checkRules({
-      reg: readRegistry(root),
-      adrs: readAdrs(root),
+      reg,
+      adrs,
+      history: readAdrHistory(gitIn(root), reg, adrs),
       sources: readSources(root),
       sourceProblems: sourceProblems(root),
       exists: (p) => existsSync(join(root, p)),

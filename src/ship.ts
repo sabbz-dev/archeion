@@ -10,6 +10,8 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderReadme } from './build.ts';
 import type { Workspace } from './config.ts';
+import { gitIn } from './git.ts';
+import { readAdrHistory } from './history.ts';
 import {
   readmePath,
   readAdrs,
@@ -109,7 +111,9 @@ export function runShip(
     written.push(f.path);
   }
   if (written.length > 0) {
-    writeFileSync(join(root, readmePath()), renderReadme(reg, readAdrs(root), readSources(root)));
+    const adrs = readAdrs(root);
+    const { gone } = readAdrHistory(gitIn(root), reg, adrs);
+    writeFileSync(join(root, readmePath()), renderReadme(reg, adrs, readSources(root), gone));
     written.push(readmePath());
   }
   return { date, dateFrom, shipped, written };

@@ -50,3 +50,59 @@ export function changedBetween(git: Git, base: string, head: string): string[] |
   const out = git.run(['diff', '--name-only', '--no-renames', base, head]);
   return out?.split('\n').filter(Boolean);
 }
+
+/** Whether the clone's history is shallow, so older commits may be missing. */
+export function isShallow(git: Git): boolean {
+  return git.run(['rev-parse', '--is-shallow-repository'])?.trim() === 'true';
+}
+
+/**
+ * The files under `dir` deleted on HEAD's history, newest deletion first, each
+ * with the commit that deleted it; first those deleted since HEAD, with none.
+ * A rename shows as a deletion here; see renamedIn.
+ */
+export function deletedUnder(git: Git, dir: string): { path: string; commit?: string }[] {
+  const out = git.run([
+    'log',
+    '--no-renames',
+    '--diff-filter=D',
+    '--name-only',
+    '--format=%x01%H',
+    'HEAD',
+    '--',
+    dir,
+  ]);
+  if (out === undefined) return [];
+  const list: { path: string; commit?: string }[] = [];
+  // Deleted in the working tree or the index, not yet committed: `build` runs before the commit.
+  const now = git.run([
+    'diff',
+    '--no-renames',
+    '--diff-filter=D',
+    '--name-only',
+    'HEAD',
+    '--',
+    dir,
+  ]);
+  for (const path of now?.split('\n').filter(Boolean) ?? []) list.push({ path });
+  for (const chunk of out.split('\x01').slice(1)) {
+    const [commit = '', ...paths] = chunk.split('\n').filter(Boolean);
+    for (const path of paths) list.push({ path, commit });
+  }
+  return list;
+}
+
+/**
+ * The files under `dir` that `commit` renamed (with none, the changes since
+ * HEAD), by old path, from git's rename detection.
+ */
+export function renamedIn(git: Git, commit: string | undefined, dir: string): Map<string, string> {
+  const revs = commit === undefined ? ['HEAD'] : [`${commit}^`, commit];
+  const out = git.run(['diff', '-M', '--name-status', ...revs, '--', dir]);
+  const moved = new Map<string, string>();
+  for (const line of out?.split('\n') ?? []) {
+    const [status, from, to] = line.split('\t');
+    if (status?.startsWith('R') && from && to) moved.set(from, to);
+  }
+  return moved;
+}

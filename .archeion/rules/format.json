@@ -1291,7 +1291,7 @@
   },
   {
     "id": "fmt.adr-ref-files",
-    "statement": "An ADR ref may name the file instead of the number, as its path in the ADR folder without `.md` or the folder of a `<number>-<name>/README.md` (`adr/095-mesh-backend#anchor`), and finds that file only; a bare number that several ADR files share is ambiguous, and `check` fails on it, naming the files.",
+    "statement": "An ADR ref may name the file instead of the number, as its path in the ADR folder without `.md` or the folder of a `<number>-<name>/README.md` (`adr/095-mesh-backend#anchor`), and finds that file only; a bare number that several ADR files share is ambiguous, and `check` fails on it, naming the files and showing the ref with the name of the file that has the heading.",
     "status": "active",
     "code": [
       "src/adr.ts",
@@ -1321,6 +1321,77 @@
         "date": "2026-12-04",
         "ref": "v0.2.1",
         "why": "First released in 0.2.1."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-06",
+        "ref": "adr/0003#amended-2026-12-06-deleted-adrs-closing-refs-and-corrections",
+        "why": "The hint named the first file, which lacked the heading for 20 of kuma's 48 ambiguous refs.",
+        "prev": "An ADR ref may name the file instead of the number, as its path in the ADR folder without `.md` or the folder of a `<number>-<name>/README.md` (`adr/095-mesh-backend#anchor`), and finds that file only; a bare number that several ADR files share is ambiguous, and `check` fails on it, naming the files."
+      }
+    ]
+  },
+  {
+    "id": "fmt.adr-ref-deleted",
+    "statement": "An ADR ref to a file gone from the ADR folder resolves through the repo's history, at the last commit that had the file, when the rule has a `withdrawn`, `superseded` or `removed` event at or after the event citing it; otherwise `check` fails. A ref to a file the history shows renamed is repointed, and on a shallow clone `check` says to fetch the full history.",
+    "status": "decided",
+    "code": ["src/history.ts", "src/git.ts", "src/check.ts"],
+    "target": "0.3.0",
+    "related": ["fmt.refs", "fmt.adr-ref-files", "fmt.adr-ref-deleted-links", "fmt.closing-refs"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-06",
+        "ref": "adr/0003#amended-2026-12-06-deleted-adrs-closing-refs-and-corrections",
+        "why": "Agents rewrote past events or copied deleted ADRs into the Archeion folder when an ADR was deleted; past events now keep their refs as written."
+      }
+    ]
+  },
+  {
+    "id": "fmt.adr-ref-deleted-links",
+    "statement": "The page links a ref to a deleted ADR to the file at the last commit that had it, labelled `ADR N (deleted)`; the rules README shows the label with no link.",
+    "status": "decided",
+    "code": ["src/registry.ts", "src/build.ts"],
+    "target": "0.3.0",
+    "related": ["fmt.adr-ref-deleted", "fmt.source-links"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-06",
+        "ref": "adr/0003#amended-2026-12-06-deleted-adrs-closing-refs-and-corrections",
+        "why": "A squash merge replaces the branch's commits, so a commit in the committed README would put it out of date on main."
+      }
+    ]
+  },
+  {
+    "id": "fmt.closing-refs",
+    "statement": "A `withdrawn` or `removed` event may cite a PR or issue, such as the PR that deleted the ADR or removed the feature, as well as an ADR or a source document.",
+    "status": "decided",
+    "code": ["src/registry.ts"],
+    "target": "0.3.0",
+    "related": ["fmt.refs", "fmt.adr-ref-deleted"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-06",
+        "ref": "adr/0003#amended-2026-12-06-deleted-adrs-closing-refs-and-corrections",
+        "why": "Once an ADR is deleted, or a feature is removed in code with no ADR, the closing event had nothing valid to cite."
+      }
+    ]
+  },
+  {
+    "id": "fmt.corrects",
+    "statement": "A `corrected` event may carry `corrects`, the type and date of a past event that was recorded wrong, such as `decided 2026-11-27`; no other event type has it.",
+    "status": "decided",
+    "code": ["src/check.ts", "src/pairing.ts", "src/build.ts"],
+    "target": "0.3.0",
+    "related": ["fmt.events", "cmd.pair-events-kept"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-06",
+        "ref": "adr/0003#amended-2026-12-06-deleted-adrs-closing-refs-and-corrections",
+        "why": "Past events are append-only, and a correction names the event it replaces, so the record keeps what it was."
       }
     ]
   },

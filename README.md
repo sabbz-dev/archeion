@@ -187,7 +187,7 @@ Colours meet WCAG AA in both built-in themes, light and dark. Every chart has a 
 | `theme` | The page's look: `"archeion"`, `"neutral"` or `"custom"` (see [Theming](#theming)). | `"archeion"` |
 | `mark` | `false` hides the Archeion mark, a link to this repo, from the page's top bar. | `true` |
 | `adrDir` | Where the ADRs live, relative to the repo root, as `NNNN-title.md`. | `"docs/adr"` |
-| `rulesLinesFrom` | From this ADR number on, every decision and amendment has a `Rules:` line. | `"9999"` (none) |
+| `rulesLinesFrom` | From this ADR number on, every decision and amendment has a `Rules:` line. | none: no ADR is held to `Rules:` lines by its number |
 | `sources` | Other folders of decision documents a ref can open, by kind: `{ "rfc": "docs/rfcs" }` makes `rfc/0001#anchor` a ref. | `{}` |
 | `github` | `{ "owner": "…", "repo": "…" }`, for links from refs; empty leaves refs unlinked. | empty |
 | `packagesDir` | Where published packages live, relative to the repo root, to read a shared version. | none |

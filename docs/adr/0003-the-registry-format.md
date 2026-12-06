@@ -1,6 +1,6 @@
 # ADR 0003: The registry format
 
-- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#15); clarified 2026-11-29 (#19); amended 2026-12-02 (#69); amended 2026-12-04 (#84)
+- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#15); clarified 2026-11-29 (#19); amended 2026-12-02 (#69); amended 2026-12-04 (#84); amended 2026-12-06 (proposed)
 - **Date:** 2026-11-28
 - **From:** isoloop's [ADR 0026](https://github.com/isoloop/isoloop/blob/main/docs/adr/0026-rules-registry.md) (decisions 1–9 and its amendments of 2026-11-27 and 2026-11-28), where the format was grilled and accepted. Their history continues here; isoloop keeps only how it uses Archeion.
 
@@ -144,6 +144,27 @@ The build settled these details:
 When this ships, `fmt.adr-files` stops making two files with one number an error, and `fmt.adr-ref-numbers` and `fmt.refs` are amended to match.
 
 Rules: `fmt.adr-templates`, `fmt.adr-ref-files`, `fmt.adr-files`, `fmt.adr-ref-numbers`, `fmt.refs`
+
+### Amended 2026-12-06: deleted ADRs, closing refs and corrections
+
+Proposed 2026-12-06, waiting for review. Settled in the 0.3.0 grill (Q92 and Q99) from the baseline of the [0.3.0 trials](../trials/method.md) on four outside repos. When a repo deleted an ADR, every past event citing it failed `check` with "no ADR N", and no ref kind was left for a new `withdrawn` event. Agents worked round it in ways that each broke the history: they retyped past events as `proposed` with a PR ref (11 rules in kuma, 18 in consult), or copied the deleted ADRs into the Archeion folder and repointed 48 refs to the copies (kuma). When two ADRs shared a number, the hint in `check` named the wrong file for 20 of kuma's 48 ambiguous refs.
+
+- **Deleted ADRs:** a ref whose ADR file is gone from HEAD resolves through git history, at the last commit that had the file, with the anchor checked there. A file deleted in the working tree and not yet committed counts too, so `build` before the commit gives the same README. Past events keep their refs as written.
+- **Only up to a close:** such a ref holds only when the rule has a `withdrawn`, `superseded` or `removed` event at or after the event that cites it. A rule still in force can't rest on a deleted ADR, so `check` fails on it as before. The closing event may cite the deleted ADR itself, for a repo with no PR to cite.
+- **Renames:** when git sees that the commit that removed the file renamed it, `check` fails and names the new file, and the ref is repointed. Git's rename detection is a heuristic: a renumbered file with large edits reads as deleted, so the message for a deleted ADR also says to repoint the ref if the ADR moved.
+- **Shallow clones:** when a ref names no ADR and the clone's history is shallow, `check` says to fetch the full history.
+- **Links:** the page links such a ref to the file at the last commit that had it, and labels it `ADR N (deleted)`. The rules README shows the label with no link: a squash merge replaces the branch's commits, so a commit in the README would put it out of date on `main`.
+- **Closing refs:** a `withdrawn` or `removed` event may also cite a PR or issue, such as the PR that deleted the ADR or removed the feature.
+- **Corrections:** a `corrected` event may carry `corrects`, the type and date of a past event that was recorded wrong, such as `"corrects": "decided 2026-11-27"`. No other event type has it. [ADR 0007](0007-pairing-adr-changes-with-rule-changes.md), amended 2026-12-06, makes past events append-only, and this is the one way to change one.
+- **The ambiguity hint:** when a bare number is ambiguous, `check` shows the ref with the name of the file that has the heading, or both names when both have it, and says so when none has it. It no longer shows the first file's name.
+
+Alternatives considered:
+
+- **A pinned ref, `adr/0006-name@<sha>#anchor`:** the same lookup made explicit, but every past event citing a deleted ADR is repointed by hand, which is the rewrite this amendment stops.
+- **Every event type that cites an ADR also taking a PR ref:** small, but a `decided` event citing a PR blurs what the event records.
+- **Resolving every ref to a deleted ADR, with no closing event:** a rule still in force would cite a decision the repo removed, and nothing would ask for its status to change.
+
+Rules: `fmt.adr-ref-deleted`, `fmt.adr-ref-deleted-links`, `fmt.closing-refs`, `fmt.corrects`, `fmt.adr-ref-files`
 
 ## Consequences
 
