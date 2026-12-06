@@ -108,7 +108,7 @@ npx @sabbz/archeion <command>
 | `build` | The rules `README.md` and the site: `web/index.html` (self-contained) and `web/rules.json`. `--out <dir>` and `--base <path>` for hosting it elsewhere; `--specimen` also writes the design system's specimen page. |
 | `triage` | What each ADR decides and what changed since the commit in `state.json`, read without a model: each decision with its `Rules:` line and the rules citing it, their mismatches, the alternatives, the blocks it couldn't read, and each change with its kind. It reads the working tree. `--base <rev>` reads changes against a PR's base; `--json` is the skill's input. |
 | `check` | Validates the registry: fields, ids, events, refs to ADRs and other decision documents, `Rules:` lines, and that each ADR heading's `Rules:` line names exactly the rules whose events cite it ([ADR 0009](docs/adr/0009-reading-adrs.md)), and that the README is current. It also pairs ADR changes with rule changes since the commit in `state.json`, decision by decision: each decision that changed needs a change to a rule on its `Rules:` line, or a new id there, and a cosmetic change needs none. It fails when a rule id disappears ([ADR 0007](docs/adr/0007-pairing-adr-changes-with-rule-changes.md)). `--base <rev>` pairs against a PR's base instead; `--no-rules` and `--rules-moved` are the two exemptions; `--record` writes `HEAD` to `state.json` after a pass. For CI, with the full history checked out. |
-| `ship <version>` | Marks the rules planned for `<version>` as shipped, dated by the `v<version>` tag. `--date <YYYY-MM-DD>` dates them when there's no tag; `--dry` lists them without writing. |
+| `ship <version>` | Marks the rules planned for `<version>` as shipped, citing and dated by the release's tag, `v<version>` or `<version>` as the repo names its tags. `--date <YYYY-MM-DD>` dates them when there's no tag; `--dry` lists them without writing. |
 | `skill` | Installs or updates the skill for coding agents (see above). `check` notes a copy whose version differs from the CLI's. |
 
 Every command except `skill` takes `--root <dir>`, and every command rejects flags it doesn't know.
@@ -121,6 +121,7 @@ Everything lives in one folder, `.archeion/` by default ([ADR 0002](docs/adr/000
   theme.json      optional: your own look, read when archeion.json sets "theme": "custom"
   rules/          the registry and its generated README.md
   state.json      the commit the registry matches the ADRs as of
+  .gitignore      written by build: ignores web/, so the repo's root .gitignore is left alone
   web/            the built site (gitignored)
 ```
 
@@ -282,7 +283,7 @@ Each event has a `type`, a `date`, a `ref` a reader can open, and a one-line `wh
 | `withdrawn` | Proposed, then dropped. | ADR, source document, PR or issue |
 | `superseded` | Replaced by another rule. | ADR or source document |
 
-A ref is `adr/NNNN#anchor` for an ADR heading (`adr/<file name>#anchor` when two ADR files share a number), `<kind>/NNNN#anchor` for another source document, `#N` for a PR or issue here (`repo#N` or `owner/repo#N` elsewhere), or `vX.Y.Z` for a release tag. A ref to an ADR that was later deleted still resolves, through git history, once the rule is withdrawn, superseded or removed. Events are append-only: `check` fails when a past event is gone or has a new type or date, unless a `corrected` event names it in `corrects`.
+A ref is `adr/NNNN#anchor` for an ADR heading (`adr/<file name>#anchor` when two ADR files share a number), `<kind>/NNNN#anchor` for another source document, `#N` for a PR or issue here (`repo#N` or `owner/repo#N` elsewhere), or `vX.Y.Z` (`X.Y.Z` where the repo's tags have no `v`) for a release tag. A ref to an ADR that was later deleted still resolves, through git history, once the rule is withdrawn, superseded or removed. Events are append-only: `check` fails when a past event is gone or has a new type or date, unless a `corrected` event names it in `corrects`.
 
 ## Licence
 

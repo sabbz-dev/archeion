@@ -1,6 +1,5 @@
 node_modules/
 dist/
-.archeion/web/
 fixtures/**/web/
 # 0.3.0 trial working folder: clones, trial branches, registries the trials wrote, agent logs
 .trials/

@@ -367,6 +367,12 @@ describe('registry helpers', () => {
     expect(refUrl(moved, new Map(), false)).toBe('https://github.com/isoloop/isoloop/issues/483');
     expect(refLabel(moved, new Map())).toBe('isoloop/isoloop#483');
     expect(parseRef('v0.1.0-next.12')).toEqual({ kind: 'tag', tag: 'v0.1.0-next.12' });
+    // A repo whose tags have no `v` (amended 2026-12-06); nothing else reads as one.
+    expect(parseRef('2.0.0')).toEqual({ kind: 'tag', tag: '2.0.0' });
+    expect(refUrl(parseRef('2.0.0')!, new Map(), false)).toMatch(/\/releases\/tag\/2\.0\.0$/);
+    expect(parseRef('2.0.0#12')).toEqual({ kind: 'issue', repo: '2.0.0', number: 12 });
+    expect(parseRef('rfc/2.0.0#scope')).toMatchObject({ kind: 'source', name: '2.0.0' });
+    expect(parseRef('2.0')).toBeUndefined();
     expect(parseRef('ADR 0007')).toBeUndefined();
     expect(parseRef('adr/0007')).toBeUndefined();
   });

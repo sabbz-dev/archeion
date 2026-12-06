@@ -1,6 +1,6 @@
 # ADR 0002: Commands and layout
 
-- **Status:** Accepted 2026-11-28 (#1); amended 2026-11-29 (#19); amended 2026-11-29 (#21); amended 2026-11-29 (#23); clarified 2026-11-29 (#37); amended 2026-12-01 (#62)
+- **Status:** Accepted 2026-11-28 (#1); amended 2026-11-29 (#19); amended 2026-11-29 (#21); amended 2026-11-29 (#23); clarified 2026-11-29 (#37); amended 2026-12-01 (#62); amended 2026-12-06 (proposed)
 - **Date:** 2026-11-28
 
 ## Context
@@ -187,6 +187,24 @@ Accepted 2026-12-01 (#62). Built in #58.
 - **Archeion's own registry is published to GitHub Pages** from `main` by `.github/workflows/pages.yml`, built with `archeion build --base /archeion/`, as the live example the README links to.
 
 Rules: `layout.docs`
+
+### Amended 2026-12-06: the folder's own `.gitignore`, and a skill that stands alone
+
+Proposed 2026-12-06, waiting for review. Found in the 0.3.0 trials, where `init` ran on outside repos with no help.
+
+**The `.gitignore`.** Decision 3 gitignores `web/`, and the consequences give a repo "one line in `.gitignore`". The skill told the agent to add that line to the repo's root `.gitignore`, and every trial repo ended up with its own wording of it. On one repo a later upstream change to the root `.gitignore` then conflicted with it.
+
+- **`archeion build` writes `.gitignore` in the Archeion folder,** holding `web/`, when the folder has none. It leaves an existing one alone, and writes none when `--out` sends the site elsewhere.
+- **Nothing Archeion does edits the repo's root `.gitignore`.** The skill says so. A repo gets one folder to commit, with its own `.gitignore` inside; this replaces the consequence's "one line in `.gitignore`".
+- This repo moves its own line from the root `.gitignore` to `.archeion/.gitignore`.
+
+**The skill stands alone.** The skill linked to this repo's ADRs 0002, 0003 and 0007 and said to read them when a case wasn't covered. An agent working offline can't open the links, and in one trial it searched the whole disk for them.
+
+- **The skill doesn't link or point to Archeion's own ADRs.** It states inline everything `check` enforces, and says Archeion's decision records aren't in the user's repo.
+- `archeion skill` still rewrites any relative ADR link as "installing the skill, as built" says; the source has none now.
+
+Rules: `layout.folder-gitignore`, `cmd.skill-standalone`
+Rules: (bears on) `layout.one-folder`, `cmd.build`, `cmd.init`, `cmd.skill-links`
 
 ### Alternatives considered for distributing the skill
 

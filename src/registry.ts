@@ -195,7 +195,7 @@ export type Ref =
  *   naming the file without `.md`, for ADRs that share a number (amended 2026-12-04);
  * - `#390`, `web#285` or `isoloop/isoloop#483` (a PR or an issue, in this repo,
  *   another repo of the same owner, or any repo; GitHub serves both under one number);
- * - `v0.1.0` (a release tag);
+ * - `v0.1.0` or `0.1.0` (a release tag, as the repo names its tags; amended 2026-12-06);
  * - `rfc/0001#kernel-config` (a heading in a source document, ADR 0003 amended
  *   2026-11-29: the kind is a key of the config's `sources`, the name the file's
  *   leading number or its name without `.md`). An anchor of digits only reads as
@@ -213,7 +213,7 @@ export function parseRef(ref: string): Ref | undefined {
     if (m[1]) return { kind: 'issue', owner: m[1], repo: m[2]!, number };
     return m[2] ? { kind: 'issue', repo: m[2], number } : { kind: 'issue', number };
   }
-  m = /^v(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/.exec(ref);
+  m = /^v?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/.exec(ref);
   if (m) return { kind: 'tag', tag: ref };
   m = /^([a-z][a-z0-9-]*)\/([A-Za-z0-9][\w.-]*)#([a-z0-9_-]+)$/.exec(ref);
   if (m && m[1] !== 'adr') return { kind: 'source', source: m[1]!, name: m[2]!, anchor: m[3]! };

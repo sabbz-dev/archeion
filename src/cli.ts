@@ -183,11 +183,13 @@ export async function main(argv: string[]): Promise<number> {
     });
     if (res.dateFrom === 'today')
       console.warn(
-        `warning: there's no v${version} tag and no --date, so the shipped events are dated today (${res.date}). Tag the release first, or pass --date.`,
+        `warning: there's no ${res.tag} tag and no --date, so the shipped events are dated today (${res.date}). Tag the release first, or pass --date.`,
       );
     const n = [...res.shipped.values()].reduce((a, ids) => a + ids.length, 0);
     const verb = v['dry'] === true ? 'would make' : 'made';
-    console.log(`archeion ship ${version}: ${verb} ${n} rule(s) active, dated ${res.date}`);
+    console.log(
+      `archeion ship ${version}: ${verb} ${n} rule(s) active, dated ${res.date}, citing ${res.tag}`,
+    );
     for (const [file, ids] of res.shipped) console.log(`  ${file}: ${ids.join(', ')}`);
     return 0;
   }

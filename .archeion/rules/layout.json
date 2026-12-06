@@ -113,5 +113,21 @@
         "why": "First released in 0.1.0."
       }
     ]
+  },
+  {
+    "id": "layout.folder-gitignore",
+    "statement": "`archeion build` writes `.gitignore` holding `web/` in the Archeion folder when the folder has none, and leaves an existing one alone; Archeion never edits the repo's root `.gitignore`.",
+    "status": "decided",
+    "code": ["src/build.ts"],
+    "target": "0.3.0",
+    "related": ["layout.one-folder", "cmd.build"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-06",
+        "ref": "adr/0002#amended-2026-12-06-the-folders-own-gitignore-and-a-skill-that-stands-alone",
+        "why": "Every agent wrote its own root `.gitignore` line, and one conflicted with an upstream change."
+      }
+    ]
   }
 ]
