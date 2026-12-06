@@ -1,6 +1,6 @@
 # ADR 0003: The registry format
 
-- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#15); clarified 2026-11-29 (#19); amended 2026-12-02 (#69); amended 2026-12-04 (#84); amended 2026-12-06 (proposed); amended 2026-12-06 (proposed)
+- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#15); clarified 2026-11-29 (#19); amended 2026-12-02 (#69); amended 2026-12-04 (#84); amended 2026-12-06 (#88); amended 2026-12-06 (#90)
 - **Date:** 2026-11-28
 - **From:** isoloop's [ADR 0026](https://github.com/isoloop/isoloop/blob/main/docs/adr/0026-rules-registry.md) (decisions 1–9 and its amendments of 2026-11-27 and 2026-11-28), where the format was grilled and accepted. Their history continues here; isoloop keeps only how it uses Archeion.
 
@@ -147,7 +147,7 @@ Rules: `fmt.adr-templates`, `fmt.adr-ref-files`, `fmt.adr-files`, `fmt.adr-ref-n
 
 ### Amended 2026-12-06: release tags without a `v`
 
-Proposed 2026-12-06, waiting for review. Settled in the 0.3.0 grill (Q94). Decision 7 takes `vX.Y.Z` for a release tag, and `archeion ship` always cited `v<version>`. In a trial repo whose tags have no `v` (`1.0.0`, `2.0.0`), `ship --date` wrote `shipped` events citing tags that don't exist, so every link was dead.
+Accepted 2026-12-06 (#88). Settled in the 0.3.0 grill (Q94). Decision 7 takes `vX.Y.Z` for a release tag, and `archeion ship` always cited `v<version>`. In a trial repo whose tags have no `v` (`1.0.0`, `2.0.0`), `ship --date` wrote `shipped` events citing tags that don't exist, so every link was dead.
 
 - **A tag ref is `vX.Y.Z` or `X.Y.Z`,** as the repo names its tags. Nothing else reads as a bare version: a PR ref needs `#`, and a source ref needs a kind and an anchor.
 - **`archeion ship <version>` cites the release's tag:** `v<version>` or `<version>`, whichever exists, `v` first, and dates the event from it. With neither, it follows the repo's version tags: bare only when it has some and none starts with `v`; otherwise `v`, as before. It prints the tag it cites.
@@ -160,7 +160,7 @@ Rules: (bears on) `fmt.refs`, `cmd.ship`
 
 ### Amended 2026-12-06: deleted ADRs, closing refs and corrections
 
-Proposed 2026-12-06, waiting for review. Settled in the 0.3.0 grill (Q92 and Q99) from the baseline of the [0.3.0 trials](../trials/method.md) on four outside repos. When a repo deleted an ADR, every past event citing it failed `check` with "no ADR N", and no ref kind was left for a new `withdrawn` event. Agents worked round it in ways that each broke the history: they retyped past events as `proposed` with a PR ref (11 rules in kuma, 18 in consult), or copied the deleted ADRs into the Archeion folder and repointed 48 refs to the copies (kuma). When two ADRs shared a number, the hint in `check` named the wrong file for 20 of kuma's 48 ambiguous refs.
+Accepted 2026-12-06 (#90). Settled in the 0.3.0 grill (Q92 and Q99) from the baseline of the [0.3.0 trials](../trials/method.md) on four outside repos. When a repo deleted an ADR, every past event citing it failed `check` with "no ADR N", and no ref kind was left for a new `withdrawn` event. Agents worked round it in ways that each broke the history: they retyped past events as `proposed` with a PR ref (11 rules in kuma, 18 in consult), or copied the deleted ADRs into the Archeion folder and repointed 48 refs to the copies (kuma). When two ADRs shared a number, the hint in `check` named the wrong file for 20 of kuma's 48 ambiguous refs.
 
 - **Deleted ADRs:** a ref whose ADR file is gone from HEAD resolves through git history, at the last commit that had the file, with the anchor checked there. A file deleted in the working tree and not yet committed counts too, so `build` before the commit gives the same README. Past events keep their refs as written.
 - **Only up to a close:** such a ref holds only when the rule has a `withdrawn`, `superseded` or `removed` event at or after the event that cites it. A rule still in force can't rest on a deleted ADR, so `check` fails on it as before. The closing event may cite the deleted ADR itself, for a repo with no PR to cite.

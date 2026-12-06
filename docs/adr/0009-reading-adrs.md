@@ -1,6 +1,6 @@
 # ADR 0009: Reading ADRs
 
-- **Status:** Accepted 2026-12-02 (#67); clarified 2026-12-02 (#68); amended 2026-12-02 (#69); clarified 2026-12-02 (#71); amended 2026-12-02 (#73); clarified 2026-12-02 (#74); clarified 2026-12-03 (#75); amended 2026-12-06 (proposed)
+- **Status:** Accepted 2026-12-02 (#67); clarified 2026-12-02 (#68); amended 2026-12-02 (#69); clarified 2026-12-02 (#71); amended 2026-12-02 (#73); clarified 2026-12-02 (#74); clarified 2026-12-03 (#75); amended 2026-12-06 (#89)
 - **Date:** 2026-12-02
 
 ## Context
@@ -183,7 +183,7 @@ Rules: `cmd.triage`, `cmd.triage-base`
 
 ### Amended 2026-12-06: dated updates and design sections
 
-Proposed 2026-12-06, waiting for review. Settled in the 0.3.0 grill (Q91, Q93 and Q96) from the baseline trials of 0.2.0 on four outside repos. The 2026-12-02 amendment found no repo that writes dated amendment headings. One trial repo does: of the 26 amendment and clarification units its labellers marked in the four repos, 20 are `##` and `###` headings that open with a word such as Update, Refinement or Revision and carry a date, or the sub-headings under them, and 0.2.0 read 1 of them. Two of the four repos put their decisions under "Design" or "Detailed Design", which 0.2.0 read only when the repo named them under `adr.decision`.
+Accepted 2026-12-06 (#89). Settled in the 0.3.0 grill (Q91, Q93 and Q96) from the baseline trials of 0.2.0 on four outside repos. The 2026-12-02 amendment found no repo that writes dated amendment headings. One trial repo does: of the 26 amendment and clarification units its labellers marked in the four repos, 20 are `##` and `###` headings that open with a word such as Update, Refinement or Revision and carry a date, or the sub-headings under them, and 0.2.0 read 1 of them. Two of the four repos put their decisions under "Design" or "Detailed Design", which 0.2.0 read only when the repo named them under `adr.decision`.
 
 - **Dated update headings are units:** a heading at any level that opens with Update, Updated, Updates, Refinement, Amendment, Addendum, Revision, Follow-up, Note or Clarification, and holds a date, is a unit wherever it is, like a heading that says amended or clarified. It is a clarification when it opens with Note or Clarification, and an amendment otherwise. Without a date it is an ordinary heading. This replaces the 2026-12-02 clarification's reading of an `UPDATE DATE` heading under the decision section as an inline note.
 - **An update heading reads like a decision section:** its sub-headings one level down are units of the same kind, with the same exclusions as under the decision section (consequences, alternatives and `adr.notUnits` headings aren't units). Its text before them is one more unit, with its anchor. With no such sub-headings, the heading and everything under it is one unit. Headings that say amended or clarified keep holding everything under them, as before.
