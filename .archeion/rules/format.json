@@ -1344,6 +1344,12 @@
         "date": "2026-12-06",
         "ref": "adr/0003#amended-2026-12-06-deleted-adrs-closing-refs-and-corrections",
         "why": "Agents rewrote past events or copied deleted ADRs into the Archeion folder when an ADR was deleted; past events now keep their refs as written."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-06",
+        "ref": "#90",
+        "why": "check reads deleted ADR files from the history when a ref names no ADR at HEAD, and needs a closing event at or after the ref."
       }
     ]
   },
@@ -1360,6 +1366,12 @@
         "date": "2026-12-06",
         "ref": "adr/0003#amended-2026-12-06-deleted-adrs-closing-refs-and-corrections",
         "why": "A squash merge replaces the branch's commits, so a commit in the committed README would put it out of date on main."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-06",
+        "ref": "#90",
+        "why": "The page links a deleted ADR at the last commit that had it; the README shows the label only."
       }
     ]
   },
@@ -1376,6 +1388,12 @@
         "date": "2026-12-06",
         "ref": "adr/0003#amended-2026-12-06-deleted-adrs-closing-refs-and-corrections",
         "why": "Once an ADR is deleted, or a feature is removed in code with no ADR, the closing event had nothing valid to cite."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-06",
+        "ref": "#90",
+        "why": "REF_KINDS lets withdrawn and removed cite a PR or issue."
       }
     ]
   },
@@ -1392,6 +1410,12 @@
         "date": "2026-12-06",
         "ref": "adr/0003#amended-2026-12-06-deleted-adrs-closing-refs-and-corrections",
         "why": "Past events are append-only, and a correction names the event it replaces, so the record keeps what it was."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-06",
+        "ref": "#90",
+        "why": "check validates corrects on corrected events, and the README and the page show it."
       }
     ]
   },

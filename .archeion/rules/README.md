@@ -570,6 +570,7 @@ History:
 History:
 
 - 2026-12-06 · decided · [ADR 0007 · Amended 2026-12-06: past events are append-only](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#amended-2026-12-06-past-events-are-append-only) · Agents retyped past events as proposed in place, and the history was lost while check passed.
+- 2026-12-06 · built · [#90](https://github.com/sabbz-dev/archeion/issues/90) · Pairing compares each rule's events at the base and at HEAD by type and date, next to the id check.
 
 ### `cmd.pair-no-rules`
 
@@ -1381,6 +1382,7 @@ History:
 History:
 
 - 2026-12-06 · decided · [ADR 0003 · Amended 2026-12-06: deleted ADRs, closing refs and corrections](../../docs/adr/0003-the-registry-format.md#amended-2026-12-06-deleted-adrs-closing-refs-and-corrections) · Agents rewrote past events or copied deleted ADRs into the Archeion folder when an ADR was deleted; past events now keep their refs as written.
+- 2026-12-06 · built · [#90](https://github.com/sabbz-dev/archeion/issues/90) · check reads deleted ADR files from the history when a ref names no ADR at HEAD, and needs a closing event at or after the ref.
 
 ### `fmt.adr-ref-deleted-links`
 
@@ -1391,6 +1393,7 @@ History:
 History:
 
 - 2026-12-06 · decided · [ADR 0003 · Amended 2026-12-06: deleted ADRs, closing refs and corrections](../../docs/adr/0003-the-registry-format.md#amended-2026-12-06-deleted-adrs-closing-refs-and-corrections) · A squash merge replaces the branch's commits, so a commit in the committed README would put it out of date on main.
+- 2026-12-06 · built · [#90](https://github.com/sabbz-dev/archeion/issues/90) · The page links a deleted ADR at the last commit that had it; the README shows the label only.
 
 ### `fmt.closing-refs`
 
@@ -1401,6 +1404,7 @@ History:
 History:
 
 - 2026-12-06 · decided · [ADR 0003 · Amended 2026-12-06: deleted ADRs, closing refs and corrections](../../docs/adr/0003-the-registry-format.md#amended-2026-12-06-deleted-adrs-closing-refs-and-corrections) · Once an ADR is deleted, or a feature is removed in code with no ADR, the closing event had nothing valid to cite.
+- 2026-12-06 · built · [#90](https://github.com/sabbz-dev/archeion/issues/90) · REF_KINDS lets withdrawn and removed cite a PR or issue.
 
 ### `fmt.corrects`
 
@@ -1411,6 +1415,7 @@ History:
 History:
 
 - 2026-12-06 · decided · [ADR 0003 · Amended 2026-12-06: deleted ADRs, closing refs and corrections](../../docs/adr/0003-the-registry-format.md#amended-2026-12-06-deleted-adrs-closing-refs-and-corrections) · Past events are append-only, and a correction names the event it replaces, so the record keeps what it was.
+- 2026-12-06 · built · [#90](https://github.com/sabbz-dev/archeion/issues/90) · check validates corrects on corrected events, and the README and the page show it.
 
 ### `fmt.adr-templates`
 

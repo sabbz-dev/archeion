@@ -1229,6 +1229,12 @@
         "date": "2026-12-06",
         "ref": "adr/0007#amended-2026-12-06-past-events-are-append-only",
         "why": "Agents retyped past events as proposed in place, and the history was lost while check passed."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-06",
+        "ref": "#90",
+        "why": "Pairing compares each rule's events at the base and at HEAD by type and date, next to the id check."
       }
     ]
   },
