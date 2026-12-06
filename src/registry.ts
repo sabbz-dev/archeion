@@ -67,9 +67,10 @@ export const REF_KINDS: Record<EventType, readonly RefKind[]> = {
   shipped: ['tag'],
   corrected: ['adr', 'source'],
   reopened: ['issue'],
-  removed: ['adr', 'source'],
+  // ADR 0003, amended 2026-12-06: the PR that deleted an ADR or removed a feature.
+  removed: ['adr', 'source', 'issue'],
   rejected: ['adr', 'source'],
-  withdrawn: ['adr', 'source'],
+  withdrawn: ['adr', 'source', 'issue'],
   superseded: ['adr', 'source'],
 };
 
@@ -79,6 +80,8 @@ export interface RuleEvent {
   ref: string;
   why: string;
   prev?: string;
+  /** On a `corrected` event: the past event it replaces, as `<type> <YYYY-MM-DD>` (amended 2026-12-06). */
+  corrects?: string;
 }
 
 export interface Rule {
@@ -147,6 +150,27 @@ export interface Adr {
   units: Unit[];
 }
 
+/**
+ * An ADR file deleted from the ADR folder, as it was at the last commit that had
+ * it (ADR 0003, amended 2026-12-06).
+ */
+export interface GoneAdr extends Adr {
+  /** The last commit that had the file. */
+  pinned: string;
+  /** The commit that deleted it; none while the deletion isn't committed. */
+  deletedIn?: string;
+  /** Its new path in the ADR folder, when git saw that commit rename it. */
+  movedTo?: string;
+}
+
+/** Deleted ADR files, by file, and how far back the clone's history goes. */
+export interface AdrHistory {
+  /** `full`: history searched; `shallow`: searched, but the clone's history is cut; `none`: not searched. */
+  state: 'full' | 'shallow' | 'none';
+  gone: Map<string, GoneAdr>;
+}
+export const NO_HISTORY: AdrHistory = { state: 'none', gone: new Map() };
+
 /** From this ADR on, every decision and amendment has a `Rules:` line from the start (decision 11). */
 export const rulesLinesFrom = (): string => cfg().rulesLinesFrom;
 
@@ -202,6 +226,7 @@ export function refUrl(
   adrs: Map<string, Adr>,
   relativeAdr: boolean,
   sources: Sources = new Map(),
+  gone: Map<string, GoneAdr> = new Map(),
 ): string | undefined {
   const { owner, repo } = cfg().github;
   const gh = owner && repo ? `https://github.com/${owner}` : undefined;
@@ -214,7 +239,15 @@ export function refUrl(
   }
   if (ref.kind === 'adr') {
     const [adr, ...more] = adrsNamed(adrs, ref);
-    if (!adr || more.length > 0) return undefined;
+    if (!adr) {
+      // A deleted ADR links to the last commit that had it, on the page only:
+      // the committed README would name a commit a squash merge replaces.
+      const [old, ...others] = adrsNamed(gone, ref);
+      if (!old || others.length > 0 || old.movedTo !== undefined || relativeAdr || !gh)
+        return undefined;
+      return `${gh}/${repo}/blob/${old.pinned}/${adrDir()}/${old.file}#${ref.anchor}`;
+    }
+    if (more.length > 0) return undefined;
     let base: string;
     if (relativeAdr) base = `${posix.relative(rulesDir(), adrDir())}/${adr.file}`;
     else if (gh) base = `${gh}/${repo}/blob/main/${adrDir()}/${adr.file}`;
@@ -228,16 +261,27 @@ export function refUrl(
   return `${gh}/${repo}/releases/tag/${ref.tag}`;
 }
 
-/** A short label: `ADR 0007 · 1. Supervise the bus like an isolate`, `rfc 0001 · Kernel config`, `#390`, `v0.1.0`. */
-export function refLabel(ref: Ref, adrs: Map<string, Adr>, sources: Sources = new Map()): string {
+/**
+ * A short label: `ADR 0007 · 1. Supervise the bus like an isolate`, `rfc 0001 · Kernel config`,
+ * `#390`, `v0.1.0`; a deleted ADR's says so: `ADR 0006 (deleted) · Heading`.
+ */
+export function refLabel(
+  ref: Ref,
+  adrs: Map<string, Adr>,
+  sources: Sources = new Map(),
+  gone: Map<string, GoneAdr> = new Map(),
+): string {
   if (ref.kind === 'source') {
     const heading = sources.get(ref.source)?.get(ref.name)?.anchors.get(ref.anchor);
     return heading ? `${ref.source} ${ref.name} · ${heading}` : `${ref.source} ${ref.name}`;
   }
   if (ref.kind === 'adr') {
     const named = adrsNamed(adrs, ref);
-    const heading = named.length === 1 ? named[0]!.anchors.get(ref.anchor) : undefined;
-    return heading ? `ADR ${ref.number} · ${heading}` : `ADR ${ref.number}`;
+    const old = named.length === 0 ? adrsNamed(gone, ref) : [];
+    const one = named.length === 1 ? named[0] : old.length === 1 ? old[0] : undefined;
+    const heading = one?.anchors.get(ref.anchor);
+    const name = `ADR ${ref.number}${old.length === 1 ? ' (deleted)' : ''}`;
+    return heading ? `${name} · ${heading}` : name;
   }
   if (ref.kind === 'issue')
     return `${ref.owner ? `${ref.owner}/` : ''}${ref.repo ?? ''}#${ref.number}`;

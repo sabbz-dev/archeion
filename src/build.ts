@@ -6,9 +6,12 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { cfg, pageName, readText, type Workspace } from './config.ts';
+import { gitIn } from './git.ts';
+import { readAdrHistory } from './history.ts';
 import { buildModel, buildSources } from './model.ts';
 import {
   type Adr,
+  type GoneAdr,
   conceptsOf,
   currentWhy,
   inForce,
@@ -49,11 +52,16 @@ const SCRIPTS_MARK = '/*SCRIPTS*/';
 
 const cell = (s: string): string => s.replace(/\|/g, '\\|').replace(/\n/g, ' ');
 
-function refMd(raw: string, adrs: Map<string, Adr>, sources: Sources): string {
+function refMd(
+  raw: string,
+  adrs: Map<string, Adr>,
+  sources: Sources,
+  gone: Map<string, GoneAdr> = new Map(),
+): string {
   const ref = parseRef(raw);
   if (!ref) return cell(raw);
-  const url = refUrl(ref, adrs, true, sources);
-  const label = refLabel(ref, adrs, sources);
+  const url = refUrl(ref, adrs, true, sources, gone);
+  const label = refLabel(ref, adrs, sources, gone);
   return url ? `[${cell(label)}](${url})` : cell(label);
 }
 
@@ -70,6 +78,7 @@ export function renderReadme(
   reg: Registry,
   adrs: Map<string, Adr>,
   sources: Sources = new Map(),
+  gone: Map<string, GoneAdr> = new Map(),
 ): string {
   const all = rulesOf(reg);
   const out: string[] = [`# ${pageName(cfg())}`, '', cfg().readmeIntro, ''];
@@ -112,7 +121,10 @@ export function renderReadme(
       out.push('History:', '');
       for (const e of r.events) {
         const prev = e.prev ? ` Before: ${e.prev}` : '';
-        out.push(`- ${e.date} · ${e.type} · ${refMd(e.ref, adrs, sources)} · ${e.why}${prev}`);
+        const corrects = e.corrects ? ` Corrects: ${e.corrects}.` : '';
+        out.push(
+          `- ${e.date} · ${e.type} · ${refMd(e.ref, adrs, sources, gone)} · ${e.why}${prev}${corrects}`,
+        );
       }
       out.push('');
     }
@@ -125,6 +137,7 @@ export function boardData(
   reg: Registry,
   adrs: Map<string, Adr>,
   sources: Sources = new Map(),
+  gone: Map<string, GoneAdr> = new Map(),
 ): unknown {
   const refs: Record<string, { label: string; url?: string }> = {};
   const all = rulesOf(reg);
@@ -132,8 +145,8 @@ export function boardData(
     for (const e of rule.events) {
       const ref = parseRef(e.ref);
       if (!ref) continue;
-      const url = refUrl(ref, adrs, false, sources);
-      const label = refLabel(ref, adrs, sources);
+      const url = refUrl(ref, adrs, false, sources, gone);
+      const label = refLabel(ref, adrs, sources, gone);
       refs[e.ref] = url ? { label, url } : { label };
     }
   const keywords = keywordsOf(reg);
@@ -297,7 +310,8 @@ export function renderSite(
 } {
   const reg = readRegistry(ws.repoRoot);
   const adrs = readAdrs(ws.repoRoot);
-  const data = boardData(reg, adrs, readSources(ws.repoRoot));
+  const { gone } = readAdrHistory(gitIn(ws.repoRoot), reg, adrs);
+  const data = boardData(reg, adrs, readSources(ws.repoRoot), gone);
   if (opts.base && typeof data === 'object' && data !== null) Reflect.set(data, 'base', opts.base);
   const dir = opts.board ?? BOARD_DIR;
   // A theme.json with problems fails `check`; the page falls back to what parsed.
@@ -313,8 +327,9 @@ export function runBuild(ws: Workspace, opts: BuildOptions = {}): string[] {
   const written: string[] = [];
   const reg = readRegistry(ws.repoRoot);
   const adrs = readAdrs(ws.repoRoot);
+  const { gone } = readAdrHistory(gitIn(ws.repoRoot), reg, adrs);
   const readme = join(ws.repoRoot, readmePath());
-  writeFileSync(readme, renderReadme(reg, adrs, readSources(ws.repoRoot)));
+  writeFileSync(readme, renderReadme(reg, adrs, readSources(ws.repoRoot), gone));
   written.push(readme);
   const out = opts.out ? resolve(opts.out) : join(ws.home, WEB_DIR);
   mkdirSync(out, { recursive: true });

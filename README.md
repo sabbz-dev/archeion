@@ -187,7 +187,7 @@ Colours meet WCAG AA in both built-in themes, light and dark. Every chart has a 
 | `theme` | The page's look: `"archeion"`, `"neutral"` or `"custom"` (see [Theming](#theming)). | `"archeion"` |
 | `mark` | `false` hides the Archeion mark, a link to this repo, from the page's top bar. | `true` |
 | `adrDir` | Where the ADRs live, relative to the repo root, as `NNNN-title.md`. | `"docs/adr"` |
-| `rulesLinesFrom` | From this ADR number on, every decision and amendment has a `Rules:` line. | `"9999"` (none) |
+| `rulesLinesFrom` | From this ADR number on, every decision and amendment has a `Rules:` line. | none: no ADR is held to `Rules:` lines by its number |
 | `sources` | Other folders of decision documents a ref can open, by kind: `{ "rfc": "docs/rfcs" }` makes `rfc/0001#anchor` a ref. | `{}` |
 | `github` | `{ "owner": "…", "repo": "…" }`, for links from refs; empty leaves refs unlinked. | empty |
 | `packagesDir` | Where published packages live, relative to the repo root, to read a shared version. | none |
@@ -275,14 +275,14 @@ Each event has a `type`, a `date`, a `ref` a reader can open, and a one-line `wh
 | `amended` | Changed; carries `prev`, what held before. | ADR or source document |
 | `built` | Merged, not yet released. | PR or issue |
 | `shipped` | Released. | Release tag |
-| `corrected` | The record put right, where it said something the decision didn't. | ADR or source document |
+| `corrected` | The record put right, where it said something the decision didn't; may carry `corrects`, the past event it replaces. | ADR or source document |
 | `reopened` | Open again after it was settled. | PR or issue |
-| `removed` | Taken out: it no longer holds. | ADR or source document |
+| `removed` | Taken out: it no longer holds. | ADR, source document, PR or issue |
 | `rejected` | Considered and turned down. | ADR or source document |
-| `withdrawn` | Proposed, then dropped. | ADR or source document |
+| `withdrawn` | Proposed, then dropped. | ADR, source document, PR or issue |
 | `superseded` | Replaced by another rule. | ADR or source document |
 
-A ref is `adr/NNNN#anchor` for an ADR heading (`adr/<file name>#anchor` when two ADR files share a number), `<kind>/NNNN#anchor` for another source document, `#N` for a PR or issue here (`repo#N` or `owner/repo#N` elsewhere), or `vX.Y.Z` for a release tag.
+A ref is `adr/NNNN#anchor` for an ADR heading (`adr/<file name>#anchor` when two ADR files share a number), `<kind>/NNNN#anchor` for another source document, `#N` for a PR or issue here (`repo#N` or `owner/repo#N` elsewhere), or `vX.Y.Z` for a release tag. A ref to an ADR that was later deleted still resolves, through git history, once the rule is withdrawn, superseded or removed. Events are append-only: `check` fails when a past event is gone or has a new type or date, unless a `corrected` event names it in `corrects`.
 
 ## Licence
 

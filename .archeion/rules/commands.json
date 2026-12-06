@@ -1123,7 +1123,7 @@
   },
   {
     "id": "cmd.pair-counted",
-    "statement": "An ADR counts for pairing when its number is at or above `rulesLinesFrom`, or when it has `Rules:` lines before or after the change.",
+    "statement": "An ADR counts for pairing when its number is at or above `rulesLinesFrom`, or when it has `Rules:` lines before or after the change; with no `rulesLinesFrom`, no ADR counts by its number.",
     "status": "active",
     "since": "0.1.0",
     "related": ["cmd.check", "cmd.pair"],
@@ -1145,6 +1145,13 @@
         "date": "2026-12-01",
         "ref": "v0.1.0",
         "why": "First released in 0.1.0."
+      },
+      {
+        "type": "clarified",
+        "date": "2026-12-06",
+        "ref": "adr/0007#clarified-2026-12-06-no-ruleslinesfrom",
+        "why": "A missing `rulesLinesFrom` read as 9999, so ADRs named by date counted, against decision 3.",
+        "prev": "An ADR counts for pairing when its number is at or above `rulesLinesFrom`, or when it has `Rules:` lines before or after the change."
       }
     ]
   },
@@ -1206,6 +1213,28 @@
         "date": "2026-12-01",
         "ref": "v0.1.0",
         "why": "First released in 0.1.0."
+      }
+    ]
+  },
+  {
+    "id": "cmd.pair-events-kept",
+    "statement": "`archeion check` fails when an event a rule had at the base is no longer on it at `HEAD` with the same type and date, the rule found by id or alias; its ref, why and prev may change, and each `corrects` on a `corrected` event excuses one past event. It runs in every repo with a base.",
+    "status": "decided",
+    "code": ["src/pairing.ts"],
+    "target": "0.3.0",
+    "related": ["cmd.pair-ids-kept", "fmt.corrects"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-06",
+        "ref": "adr/0007#amended-2026-12-06-past-events-are-append-only",
+        "why": "Agents retyped past events as proposed in place, and the history was lost while check passed."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-06",
+        "ref": "#90",
+        "why": "Pairing compares each rule's events at the base and at HEAD by type and date, next to the id check."
       }
     ]
   },

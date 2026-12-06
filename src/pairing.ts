@@ -5,7 +5,7 @@
 // `--record` moves `state.commit` to HEAD once every check passes.
 import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { homeRel, readText, type Workspace } from './config.ts';
+import { fromRulesLines, homeRel, readText, type Workspace } from './config.ts';
 import { changedBetween, commitOf, filesAt, type Git, showAt } from './git.ts';
 import {
   type AdrNames,
@@ -210,7 +210,7 @@ export function pairing(input: PairInput): { problems: Problem[]; notes: string[
     if (!p.startsWith(prefix)) return false;
     const n = adrFileNumber(p.slice(prefix.length), input.adrNames.files);
     if (n === undefined) return false;
-    if (Number(n) >= Number(input.rulesLinesFrom)) return true;
+    if (fromRulesLines(n, input.rulesLinesFrom)) return true;
     const { base, head } = read(p);
     return readRulesLines(base ?? '').length > 0 || readRulesLines(head ?? '').length > 0;
   });
@@ -234,7 +234,66 @@ export function pairing(input: PairInput): { problems: Problem[]; notes: string[
       file: input.rulesDir,
       message: `rule ids removed since ${input.baseName}: ${gone.join(', ')}. A rule that stops holding changes status, and a renamed one keeps its old id in "aliases"; pass --rules-moved only when rules moved to another registry`,
     });
+
+  // Amended 2026-12-06: past events are append-only.
+  problems.push(...rewrittenEvents(input));
   return { problems, notes };
+}
+
+/** An event's type and date, `decided 2026-11-27`, or `undefined` when it lacks either. */
+function eventKey(e: unknown): string | undefined {
+  if (typeof e !== 'object' || e === null) return undefined;
+  const type: unknown = Reflect.get(e, 'type');
+  const date: unknown = Reflect.get(e, 'date');
+  return typeof type === 'string' && typeof date === 'string' ? `${type} ${date}` : undefined;
+}
+
+/**
+ * ADR 0007, amended 2026-12-06: every event a rule had at the base is still
+ * on it at HEAD, with the same type and date; its ref, why and prev may change.
+ * Each `corrected` event's `corrects` excuses one past event of that type and
+ * date. Rules are matched by id or alias; a rule gone from HEAD is decision 4's.
+ */
+function rewrittenEvents(input: PairInput): Problem[] {
+  const head = new Map<string, { file: string; events: unknown[] }>();
+  for (const p of input.headRuleFiles)
+    for (const r of rulesIn(input.read(p).head)) {
+      const events: unknown[] = Array.isArray(r['events']) ? (r['events'] as unknown[]) : [];
+      const aliases: unknown[] = Array.isArray(r['aliases']) ? (r['aliases'] as unknown[]) : [];
+      for (const n of [r['id'], ...aliases])
+        if (typeof n === 'string') head.set(n, { file: p, events });
+    }
+  const out: Problem[] = [];
+  for (const p of input.baseRuleFiles)
+    for (const r of rulesIn(input.read(p).base)) {
+      const id = r['id'];
+      const now = typeof id === 'string' ? head.get(id) : undefined;
+      if (!now || !Array.isArray(r['events'])) continue;
+      const left = now.events.flatMap((e) => eventKey(e) ?? []);
+      const excused = now.events.flatMap((e) => {
+        if (typeof e !== 'object' || e === null || Reflect.get(e, 'type') !== 'corrected')
+          return [];
+        const c: unknown = Reflect.get(e, 'corrects');
+        return typeof c === 'string' ? [c] : [];
+      });
+      const missing: string[] = [];
+      for (const e of r['events'] as unknown[]) {
+        const key = eventKey(e);
+        if (key === undefined) continue;
+        const i = left.indexOf(key);
+        const j = i < 0 ? excused.indexOf(key) : -1;
+        if (i >= 0) left.splice(i, 1);
+        else if (j >= 0) excused.splice(j, 1);
+        else missing.push(key);
+      }
+      if (missing.length === 0) continue;
+      const list = missing.map((k) => `"${k}"`).join(', ');
+      out.push({
+        file: now.file,
+        message: `${String(id)}: events are append-only, but ${list} from ${input.baseName} is no longer on the rule with that type and date. Put it back and add a new event for what changed; if it was recorded wrong, add a corrected event with "corrects": "${missing[0]!}". A deleted ADR or a changed decision isn't a correction: add a withdrawn, superseded or amended event`,
+      });
+    }
+  return out;
 }
 
 // --- The base -------------------------------------------------------------------

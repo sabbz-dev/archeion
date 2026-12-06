@@ -1329,6 +1329,11 @@ const Rules = (() => {
             </div>
             <p>${md(e.why)}</p>
             ${e.prev ? html`<p class="ar-shell-prev"><b>Before:</b> ${md(e.prev)}</p>` : ''}
+            ${
+              e.corrects
+                ? html`<p class="ar-shell-prev"><b>Corrects:</b> ${md(e.corrects)}</p>`
+                : ''
+            }
           </li>`,
       )}
     </ol>`;

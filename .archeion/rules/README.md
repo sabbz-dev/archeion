@@ -97,9 +97,10 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.pair-date-fallback` | When `state.commit` no longer exists, the pairing uses the last commit on `HEAD`'s first-parent history from `state.date` or earlier, and says so; with no date or no such commit, the check fails. |  | active | since `0.1.0` |
 | `cmd.pair-base-flag` | `archeion check --base <rev>` pairs against the merge base of `<rev>` and `HEAD` instead of `state.commit`. |  | active | since `0.1.0` |
 | `cmd.pair-full-history` | The pairing needs the base commit and the history back to it in the clone; on a shallow clone where it's missing, `archeion check` fails and says to fetch the full history (`fetch-depth: 0`) or pass `--base`. |  | active | since `0.1.0` |
-| `cmd.pair-counted` | An ADR counts for pairing when its number is at or above `rulesLinesFrom`, or when it has `Rules:` lines before or after the change. |  | active | since `0.1.0` |
+| `cmd.pair-counted` | An ADR counts for pairing when its number is at or above `rulesLinesFrom`, or when it has `Rules:` lines before or after the change; with no `rulesLinesFrom`, no ADR counts by its number. |  | active | since `0.1.0` |
 | `cmd.pair-rules-changed` | When a counted ADR changed since the base, `archeion check` fails unless something under `rules/` changed too. |  | superseded | since `0.1.0` |
 | `cmd.pair-ids-kept` | `archeion check` fails when an id or alias in the registry at the base is no longer an id or alias at `HEAD`. |  | active | since `0.1.0` |
+| `cmd.pair-events-kept` | `archeion check` fails when an event a rule had at the base is no longer on it at `HEAD` with the same type and date, the rule found by id or alias; its ref, why and prev may change, and each `corrects` on a `corrected` event excuses one past event. It runs in every repo with a base. |  | decided | target `0.3.0` |
 | `cmd.pair-no-rules` | `archeion check --no-rules` lets a counted ADR change without a registry change. |  | active | since `0.1.0` |
 | `cmd.pair-rules-moved` | `archeion check --rules-moved` lets rule ids disappear. |  | active | since `0.1.0` |
 | `cmd.pair-read-only` | `archeion check` writes nothing unless it's given `--record`. |  | active | since `0.1.0` |
@@ -527,13 +528,14 @@ History:
 ### `cmd.pair-counted`
 
 - **Related:** `cmd.check`, `cmd.pair`
-- **Why:** Older ADRs without `Rules:` lines predate the registry; the cutoff comes from config, not code.
+- **Why:** A missing `rulesLinesFrom` read as 9999, so ADRs named by date counted, against decision 3.
 
 History:
 
 - 2026-11-29 · decided · [ADR 0007 · 3. Which ADR changes count](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#3-which-adr-changes-count) · Older ADRs without `Rules:` lines predate the registry; the cutoff comes from config, not code.
 - 2026-11-29 · built · [#17](https://github.com/sabbz-dev/archeion/issues/17) · Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts.
 - 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
+- 2026-12-06 · clarified · [ADR 0007 · Clarified 2026-12-06: no rulesLinesFrom](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#clarified-2026-12-06-no-ruleslinesfrom) · A missing `rulesLinesFrom` read as 9999, so ADRs named by date counted, against decision 3. Before: An ADR counts for pairing when its number is at or above `rulesLinesFrom`, or when it has `Rules:` lines before or after the change.
 
 ### `cmd.pair-rules-changed`
 
@@ -558,6 +560,17 @@ History:
 - 2026-11-29 · decided · [ADR 0007 · 4. No rule id disappears](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#4-no-rule-id-disappears) · A rule that stops holding changes status; a lost id breaks every link to it.
 - 2026-11-29 · built · [#17](https://github.com/sabbz-dev/archeion/issues/17) · Built in archeion check, ported from isoloop's Rules workflow without its isoloop-only parts.
 - 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
+
+### `cmd.pair-events-kept`
+
+- **Code:** `src/pairing.ts`
+- **Related:** `cmd.pair-ids-kept`, `fmt.corrects`
+- **Why:** Agents retyped past events as proposed in place, and the history was lost while check passed.
+
+History:
+
+- 2026-12-06 · decided · [ADR 0007 · Amended 2026-12-06: past events are append-only](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#amended-2026-12-06-past-events-are-append-only) · Agents retyped past events as proposed in place, and the history was lost while check passed.
+- 2026-12-06 · built · [#90](https://github.com/sabbz-dev/archeion/issues/90) · Pairing compares each rule's events at the base and at HEAD by type and date, next to the id check.
 
 ### `cmd.pair-no-rules`
 
@@ -860,7 +873,11 @@ The registry format: rules, events, refs, concepts and keywords. Prefix `fmt`.
 | `fmt.adr-scope` | Archeion reads Markdown ADRs in the ADR folder itself; RST, AsciiDoc and ADRs in its subfolders are not read. |  | active | since `0.2.0` |
 | `fmt.adr-files` | An ADR is a file in the ADR folder named `<number>-<name>.md`, `adr-<number>-<name>.md` in any case, or `<number>-<name>/README.md`, or matching a pattern under `adr.files`; its number is the digits in that name. Two files may share a number: Archeion tells ADRs apart by file. |  | active | since `0.2.0` |
 | `fmt.adr-ref-numbers` | An ADR ref keeps the number as the file writes it, and numbers compare as numbers: `adr/20`, `adr/020` and `adr/0020` find the same ADR. A bare number that several ADR files share is ambiguous; a ref then names the file. |  | active | since `0.2.0` |
-| `fmt.adr-ref-files` | An ADR ref may name the file instead of the number, as its path in the ADR folder without `.md` or the folder of a `<number>-<name>/README.md` (`adr/095-mesh-backend#anchor`), and finds that file only; a bare number that several ADR files share is ambiguous, and `check` fails on it, naming the files. |  | active | since `0.2.1` |
+| `fmt.adr-ref-files` | An ADR ref may name the file instead of the number, as its path in the ADR folder without `.md` or the folder of a `<number>-<name>/README.md` (`adr/095-mesh-backend#anchor`), and finds that file only; a bare number that several ADR files share is ambiguous, and `check` fails on it, naming the files and showing the ref with the name of the file that has the heading. |  | active | since `0.2.1` |
+| `fmt.adr-ref-deleted` | An ADR ref to a file gone from the ADR folder resolves through the repo's history, at the last commit that had the file, when the rule has a `withdrawn`, `superseded` or `removed` event at or after the event citing it; otherwise `check` fails. A ref to a file the history shows renamed is repointed, and on a shallow clone `check` says to fetch the full history. |  | decided | target `0.3.0` |
+| `fmt.adr-ref-deleted-links` | The page links a ref to a deleted ADR to the file at the last commit that had it, labelled `ADR N (deleted)`; the rules README shows the label with no link. |  | decided | target `0.3.0` |
+| `fmt.closing-refs` | A `withdrawn` or `removed` event may cite a PR or issue, such as the PR that deleted the ADR or removed the feature, as well as an ADR or a source document. |  | decided | target `0.3.0` |
+| `fmt.corrects` | A `corrected` event may carry `corrects`, the type and date of a past event that was recorded wrong, such as `decided 2026-11-27`; no other event type has it. |  | decided | target `0.3.0` |
 | `fmt.adr-templates` | A file in the ADR folder whose name after the number is `template`, in any case, isn’t an ADR: `0000-TEMPLATE.md`, `000-template.md` and `adr-000-template.md` are skipped. |  | active | since `0.2.1` |
 
 ### `fmt.one-fact`
@@ -1347,13 +1364,58 @@ History:
 
 - **Code:** `src/adr.ts`, `src/registry.ts`, `src/check.ts`, `src/links.ts`, `src/pairing.ts`, `src/model.ts`
 - **Related:** `fmt.adr-files`, `fmt.adr-ref-numbers`, `fmt.refs`
-- **Why:** Kuma, james-project and log4brains repos with two ADRs on one date repeat a number, and 0.2.0 refused their ADR folders.
+- **Why:** The hint named the first file, which lacked the heading for 20 of kuma's 48 ambiguous refs.
 
 History:
 
 - 2026-12-04 · decided · [ADR 0003 · Amended 2026-12-04: ADRs that share a number, and templates](../../docs/adr/0003-the-registry-format.md#amended-2026-12-04-adrs-that-share-a-number-and-templates) · Kuma, james-project and log4brains repos with two ADRs on one date repeat a number, and 0.2.0 refused their ADR folders.
 - 2026-12-04 · built · [#84](https://github.com/sabbz-dev/archeion/issues/84) · readAdrs keys ADRs by file; refs, check, the two-way link, pairing and the Sources tab find an ADR by number or file name.
 - 2026-12-04 · shipped · [v0.2.1](https://github.com/sabbz-dev/archeion/releases/tag/v0.2.1) · First released in 0.2.1.
+- 2026-12-06 · amended · [ADR 0003 · Amended 2026-12-06: deleted ADRs, closing refs and corrections](../../docs/adr/0003-the-registry-format.md#amended-2026-12-06-deleted-adrs-closing-refs-and-corrections) · The hint named the first file, which lacked the heading for 20 of kuma's 48 ambiguous refs. Before: An ADR ref may name the file instead of the number, as its path in the ADR folder without `.md` or the folder of a `<number>-<name>/README.md` (`adr/095-mesh-backend#anchor`), and finds that file only; a bare number that several ADR files share is ambiguous, and `check` fails on it, naming the files.
+
+### `fmt.adr-ref-deleted`
+
+- **Code:** `src/history.ts`, `src/git.ts`, `src/check.ts`
+- **Related:** `fmt.refs`, `fmt.adr-ref-files`, `fmt.adr-ref-deleted-links`, `fmt.closing-refs`
+- **Why:** Agents rewrote past events or copied deleted ADRs into the Archeion folder when an ADR was deleted; past events now keep their refs as written.
+
+History:
+
+- 2026-12-06 · decided · [ADR 0003 · Amended 2026-12-06: deleted ADRs, closing refs and corrections](../../docs/adr/0003-the-registry-format.md#amended-2026-12-06-deleted-adrs-closing-refs-and-corrections) · Agents rewrote past events or copied deleted ADRs into the Archeion folder when an ADR was deleted; past events now keep their refs as written.
+- 2026-12-06 · built · [#90](https://github.com/sabbz-dev/archeion/issues/90) · check reads deleted ADR files from the history when a ref names no ADR at HEAD, and needs a closing event at or after the ref.
+
+### `fmt.adr-ref-deleted-links`
+
+- **Code:** `src/registry.ts`, `src/build.ts`
+- **Related:** `fmt.adr-ref-deleted`, `fmt.source-links`
+- **Why:** A squash merge replaces the branch's commits, so a commit in the committed README would put it out of date on main.
+
+History:
+
+- 2026-12-06 · decided · [ADR 0003 · Amended 2026-12-06: deleted ADRs, closing refs and corrections](../../docs/adr/0003-the-registry-format.md#amended-2026-12-06-deleted-adrs-closing-refs-and-corrections) · A squash merge replaces the branch's commits, so a commit in the committed README would put it out of date on main.
+- 2026-12-06 · built · [#90](https://github.com/sabbz-dev/archeion/issues/90) · The page links a deleted ADR at the last commit that had it; the README shows the label only.
+
+### `fmt.closing-refs`
+
+- **Code:** `src/registry.ts`
+- **Related:** `fmt.refs`, `fmt.adr-ref-deleted`
+- **Why:** Once an ADR is deleted, or a feature is removed in code with no ADR, the closing event had nothing valid to cite.
+
+History:
+
+- 2026-12-06 · decided · [ADR 0003 · Amended 2026-12-06: deleted ADRs, closing refs and corrections](../../docs/adr/0003-the-registry-format.md#amended-2026-12-06-deleted-adrs-closing-refs-and-corrections) · Once an ADR is deleted, or a feature is removed in code with no ADR, the closing event had nothing valid to cite.
+- 2026-12-06 · built · [#90](https://github.com/sabbz-dev/archeion/issues/90) · REF_KINDS lets withdrawn and removed cite a PR or issue.
+
+### `fmt.corrects`
+
+- **Code:** `src/check.ts`, `src/pairing.ts`, `src/build.ts`
+- **Related:** `fmt.events`, `cmd.pair-events-kept`
+- **Why:** Past events are append-only, and a correction names the event it replaces, so the record keeps what it was.
+
+History:
+
+- 2026-12-06 · decided · [ADR 0003 · Amended 2026-12-06: deleted ADRs, closing refs and corrections](../../docs/adr/0003-the-registry-format.md#amended-2026-12-06-deleted-adrs-closing-refs-and-corrections) · Past events are append-only, and a correction names the event it replaces, so the record keeps what it was.
+- 2026-12-06 · built · [#90](https://github.com/sabbz-dev/archeion/issues/90) · check validates corrects on corrected events, and the README and the page show it.
 
 ### `fmt.adr-templates`
 

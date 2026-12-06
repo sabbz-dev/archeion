@@ -58,6 +58,10 @@ function decide(opts: {
   });
 }
 
+/** A rules file with one rule and these events. */
+const rule = (events: object[], extra: object = {}) =>
+  JSON.stringify([{ id: 'sup.restart-limit', ...extra, events }]);
+
 /** A rules file whose one rule, in this status, cites ADR 7. */
 const cites = (status: string) =>
   JSON.stringify([
@@ -207,9 +211,9 @@ describe('pairing ADR changes with rule changes', () => {
 
   it('pairs nothing in a repo with no Rules: lines and no rulesLinesFrom', () => {
     const p = decide({
-      rulesLinesFrom: '9999',
-      changed: ['docs/adr/0040-new.md'],
-      files: { 'docs/adr/0040-new.md': { head: '# ADR\n' } },
+      rulesLinesFrom: '',
+      changed: ['docs/adr/20250114-new.md'],
+      files: { 'docs/adr/20250114-new.md': { head: '# ADR\n' } },
     });
     expect(p).toEqual([]);
   });
@@ -254,6 +258,82 @@ describe('pairing ADR changes with rule changes', () => {
     const changed = [`${RULES}/supervision.json`];
     expect(decide({ changed, files })).toHaveLength(1);
     expect(decide({ changed, files, rulesMoved: true })).toEqual([]);
+  });
+
+  describe('past events are append-only (amended 2026-12-06)', () => {
+    const file = `${RULES}/supervision.json`;
+    const decided = { type: 'decided', date: '2026-11-27', ref: 'adr/7#1-restart', why: 'A.' };
+    const built = { type: 'built', date: '2026-11-28', ref: '#4', why: 'B.' };
+    /** The problems for the rule going from `base` to `head` events, with no ADR change. */
+    const from = (base: object[], head: object[], extra: object = {}) =>
+      decide({
+        rulesLinesFrom: '',
+        changed: [file],
+        files: { [file]: { base: rule(base), head: rule(head, extra) } },
+      }).map((p) => p.message);
+
+    it('passes an appended event, one with an earlier date, and a new ref or why', () => {
+      const withdrawn = { type: 'withdrawn', date: '2026-12-01', ref: '#9', why: 'C.' };
+      expect(from([decided], [decided, built, withdrawn])).toEqual([]);
+      expect(from([built], [decided, built])).toEqual([]);
+      expect(from([decided], [{ ...decided, ref: 'adr/0007-x#1-restart', why: 'Again.' }])).toEqual(
+        [],
+      );
+    });
+
+    it('fails a past event retyped, redated or deleted, even in a repo with no Rules: lines', () => {
+      const retyped = from([decided, built], [{ ...decided, type: 'proposed', ref: '#3' }, built]);
+      expect(retyped).toEqual([
+        expect.stringContaining(
+          'sup.restart-limit: events are append-only, but "decided 2026-11-27" from abc1234 is no longer on the rule with that type and date. Put it back and add a new event for what changed; if it was recorded wrong, add a corrected event with "corrects": "decided 2026-11-27". A deleted ADR or a changed decision isn\'t a correction: add a withdrawn, superseded or amended event',
+        ),
+      ]);
+      expect(from([decided, built], [{ ...decided, date: '2026-11-26' }, built])).toHaveLength(1);
+      expect(from([decided, built], [built])).toHaveLength(1);
+      expect(from([decided, decided], [decided])).toHaveLength(1);
+    });
+
+    it('follows a renamed rule through its aliases, and leaves a removed one to decision 4', () => {
+      const renamed = decide({
+        rulesLinesFrom: '',
+        changed: [file],
+        files: {
+          [file]: {
+            base: rule([decided, built]),
+            head: JSON.stringify([
+              { id: 'sup.restart-cap', aliases: ['sup.restart-limit'], events: [built] },
+            ]),
+          },
+        },
+      });
+      expect(renamed.map((p) => p.message)).toEqual([
+        expect.stringContaining('sup.restart-limit: events are append-only'),
+      ]);
+      const gone = decide({
+        rulesLinesFrom: '',
+        changed: [file],
+        files: { [file]: { base: rule([decided]), head: '[]' } },
+      });
+      expect(gone.map((p) => p.message)).toEqual([
+        expect.stringContaining('rule ids removed since abc1234: sup.restart-limit'),
+      ]);
+    });
+
+    it('lets each "corrects" excuse one past event of its type and date', () => {
+      const fix = {
+        type: 'corrected',
+        date: '2026-12-06',
+        ref: 'adr/7#1-restart',
+        why: 'It was proposed, not decided.',
+        corrects: 'decided 2026-11-27',
+      };
+      const proposed = { ...decided, type: 'proposed' };
+      expect(from([decided, built], [proposed, built, fix])).toEqual([]);
+      expect(from([decided, decided, built], [proposed, built, fix])).toHaveLength(1);
+      expect(from([decided, built], [proposed, built, { ...fix, type: 'clarified' }])).toHaveLength(
+        1,
+      );
+    });
   });
 
   it('reads ids and aliases, and nothing from broken JSON', () => {
