@@ -117,7 +117,7 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.triage-json` | `archeion triage --json` carries `"version": 1` and is read only by the skill of the same version; it isn't part of the registry format. |  | active | since `0.2.0` |
 | `cmd.skill-triage` | `/archeion init` and `/archeion update` start from `archeion triage --json`, and every unit it lists gets rules or events, or appears in the PR body as an open point with the reason it has none. |  | active | since `0.2.0` |
 | `cmd.skill-adr-config` | When `archeion triage` finds many ADRs with no units, the skill reads a few of them and proposes names for the `adr` key in `archeion.json` for the maintainer to accept; the CLI itself uses no model. |  | active | since `0.2.0` |
-| `cmd.triage-blocks` | `archeion triage` labels each block of a unit (a list item or a paragraph) by kind, from English signal words a repo can change in `archeion.json`. |  | proposed |  |
+| `cmd.triage-blocks` | `archeion triage` marks each block of a decision, amendment or clarification unit as a likely fact or not, naming the rule that set it aside, as a hint for the skill; nothing in `archeion check` fails on it. |  | decided | target `0.3.0` |
 | `cmd.pair-per-unit` | For each counted ADR, `archeion check` fails when a unit that changed since the base, other than cosmetically, has no change to a rule on its `Rules:` line and no new id on that line, or when the ADR's Status line ended it and no rule citing it changed. A change to a rule is a change to its JSON object, not to the file's formatting. A changed unit with no `Rules:` line needs any change under `rules/`. |  | active | since `0.2.0` |
 | `cmd.pair-cosmetic` | An ADR whose changes since the base are all cosmetic passes pairing without `--no-rules`, and `archeion check` prints a line for each ADR it passed this way. |  | active | since `0.2.0` |
 | `cmd.config-adr` | `archeion.json` may have an `adr` key with lists `files`, `decision`, `alternatives` and `notUnits`, each added to the built-in defaults; `archeion check` fails on any other key in it. |  | active | since `0.2.0` |
@@ -770,10 +770,12 @@ History:
 ### `cmd.triage-blocks`
 
 - **Related:** `cmd.triage`
+- **Why:** Eight deterministic rules beat the every-block baseline on all six labelled repos and passed the gate on the held-out pair, removing 49 of 78 and 11 of 37 non-fact blocks.
 
 History:
 
 - 2026-12-02 · proposed · [ADR 0009 · 8. Left for ADR 0010](../../docs/adr/0009-reading-adrs.md#8-left-for-adr-0010) · Most rules combine sentences of one block; whether heuristics are good enough waits for an eval and ADR 0010.
+- 2026-12-06 · decided · [ADR 0010 · 1. triage marks likely fact blocks, as a hint](../../docs/adr/0010-fact-block-hints.md#1-triage-marks-likely-fact-blocks-as-a-hint) · Eight deterministic rules beat the every-block baseline on all six labelled repos and passed the gate on the held-out pair, removing 49 of 78 and 11 of 37 non-fact blocks.
 
 ### `cmd.pair-per-unit`
 

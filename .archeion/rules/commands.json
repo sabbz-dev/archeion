@@ -1751,8 +1751,9 @@
   },
   {
     "id": "cmd.triage-blocks",
-    "statement": "`archeion triage` labels each block of a unit (a list item or a paragraph) by kind, from English signal words a repo can change in `archeion.json`.",
-    "status": "proposed",
+    "statement": "`archeion triage` marks each block of a decision, amendment or clarification unit as a likely fact or not, naming the rule that set it aside, as a hint for the skill; nothing in `archeion check` fails on it.",
+    "status": "decided",
+    "target": "0.3.0",
     "related": ["cmd.triage"],
     "events": [
       {
@@ -1760,6 +1761,12 @@
         "date": "2026-12-02",
         "ref": "adr/0009#8-left-for-adr-0010",
         "why": "Most rules combine sentences of one block; whether heuristics are good enough waits for an eval and ADR 0010."
+      },
+      {
+        "type": "decided",
+        "date": "2026-12-06",
+        "ref": "adr/0010#1-triage-marks-likely-fact-blocks-as-a-hint",
+        "why": "Eight deterministic rules beat the every-block baseline on all six labelled repos and passed the gate on the held-out pair, removing 49 of 78 and 11 of 37 non-fact blocks."
       }
     ]
   },
