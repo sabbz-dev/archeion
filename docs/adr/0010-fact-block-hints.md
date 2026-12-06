@@ -1,6 +1,6 @@
 # ADR 0010: Fact-block hints
 
-- **Status:** Proposed 2026-12-06, waiting for review
+- **Status:** Accepted 2026-12-06 (#87)
 - **Date:** 2026-12-06
 
 ## Context

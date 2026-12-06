@@ -1,6 +1,6 @@
 # ADR 0002: Commands and layout
 
-- **Status:** Accepted 2026-11-28 (#1); amended 2026-11-29 (#19); amended 2026-11-29 (#21); amended 2026-11-29 (#23); clarified 2026-11-29 (#37); amended 2026-12-01 (#62); amended 2026-12-06 (proposed)
+- **Status:** Accepted 2026-11-28 (#1); amended 2026-11-29 (#19); amended 2026-11-29 (#21); amended 2026-11-29 (#23); clarified 2026-11-29 (#37); amended 2026-12-01 (#62); amended 2026-12-06 (#88)
 - **Date:** 2026-11-28
 
 ## Context
@@ -190,7 +190,7 @@ Rules: `layout.docs`
 
 ### Amended 2026-12-06: the folder's own `.gitignore`, and a skill that stands alone
 
-Proposed 2026-12-06, waiting for review. Found in the 0.3.0 trials, where `init` ran on outside repos with no help.
+Accepted 2026-12-06 (#88). Found in the 0.3.0 trials, where `init` ran on outside repos with no help.
 
 **The `.gitignore`.** Decision 3 gitignores `web/`, and the consequences give a repo "one line in `.gitignore`". The skill told the agent to add that line to the repo's root `.gitignore`, and every trial repo ended up with its own wording of it. On one repo a later upstream change to the root `.gitignore` then conflicted with it.
 
