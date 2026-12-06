@@ -115,7 +115,11 @@ jobs:
    - the change is in force (merged code, or for a repo rule the merged PR that put it in force) and the rule has no `built` event for it: add the `built` event, with that PR as its ref, from `git log` and the PR history;
    - otherwise nothing.
 
-   Never delete a rule or change an id. Every changed unit `triage` listed either gets rules or events, or is an open point in the PR body with the reason it has none.
+   Never delete a rule or change an id. **Events are append-only:** never retype, redate or delete a past event; add a new one for what changed, or `check` fails. Only an event recorded wrong (the wrong type or date for what happened then) is put right, with a `corrected` event whose `"corrects"` names it, such as `"corrects": "decided 2026-11-27"`. A deleted ADR or a changed decision is never a correction.
+
+   **When an ADR file is deleted,** leave the past events citing it as they are: `check` reads the deleted file from git history. Append `withdrawn` (or `superseded`) to each rule it decided, citing the PR that deleted it. If the ADR was renamed or renumbered instead, repoint its refs to the new file. Never copy ADRs into the Archeion folder.
+
+   Every changed unit `triage` listed either gets rules or events, or is an open point in the PR body with the reason it has none.
 3. **Run `archeion build`, commit the rule changes on the PR branch, then run `archeion check --record`.** It pairs the committed changes and moves `state.json` to that commit once everything passes; commit `state.json` and open one PR. When the audit found nothing to change, the PR holds only `state.json`, and its body says the registry was already in step.
 
 ## Writing rules
@@ -139,7 +143,7 @@ What `check` holds the registry to, from ADR 0003:
   - `proposed`: may have a `target`, or leave it out until it's decided.
   - `withdrawn`, `rejected`, `superseded`: each needs its event; `superseded` also needs `supersededBy`. None has a `target`.
   - **Repo rules** (`repo: true`: CI, release process, layout) never have `since`, `target` or a `shipped` event. A repo rule is `active` once it has a `built` event, and `decided` before.
-- **Events** are oldest first. Each has a `type`, a `date`, a `ref` and a one-line `why`; `amended` and `clarified` also need `prev`, the old wording, so the rule as it was can be read without the ADR.
+- **Events** are oldest first. Each has a `type`, a `date`, a `ref` and a one-line `why`; `amended` and `clarified` also need `prev`, the old wording, so the rule as it was can be read without the ADR. A `corrected` event may carry `corrects`, the type and date of the past event it replaces.
 - **Refs** must be something a reader can open:
   - `adr/NNNN#heading-anchor`, anchor required; when two ADR files share a number, name the file without `.md` instead (`adr/0095-mesh-backend#heading-anchor`), since a bare number they share fails `check`;
   - `<kind>/<name>#heading-anchor` for a document in a folder named in `sources` (the name is the file's leading number, or its file name without `.md`: `rfc/0001#kernel-config`, `plan/m4-devtools-release#scope`);

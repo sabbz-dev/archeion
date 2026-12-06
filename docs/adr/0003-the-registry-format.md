@@ -155,7 +155,7 @@ Proposed 2026-12-06, waiting for review. Settled in the 0.3.0 grill (Q92 and Q99
 - **Shallow clones:** when a ref names no ADR and the clone's history is shallow, `check` says to fetch the full history.
 - **Links:** the page links such a ref to the file at the last commit that had it, and labels it `ADR N (deleted)`. The rules README shows the label with no link: a squash merge replaces the branch's commits, so a commit in the README would put it out of date on `main`.
 - **Closing refs:** a `withdrawn` or `removed` event may also cite a PR or issue, such as the PR that deleted the ADR or removed the feature.
-- **Corrections:** a `corrected` event may carry `corrects`, the type and date of a past event that was recorded wrong, such as `"corrects": "decided 2026-11-27"`. No other event type has it. [ADR 0007](0007-pairing-adr-changes-with-rule-changes.md), amended 2026-12-06, makes past events append-only, and this is the one way to change one.
+- **Corrections:** a `corrected` event may carry `corrects`, the type and date of a past event that was recorded wrong, such as `"corrects": "decided 2026-11-27"`. No other event type has it, and the `corrected` event cites the ADR or source document the replaced event was about. A deleted ADR or a changed decision isn't a correction: those get a new closing or amending event. [ADR 0007](0007-pairing-adr-changes-with-rule-changes.md), amended 2026-12-06, makes past events append-only, and this is the one way to change one.
 - **The ambiguity hint:** when a bare number is ambiguous, `check` shows the ref with the name of the file that has the heading, or both names when both have it, and says so when none has it. It no longer shows the first file's name.
 
 Alternatives considered:

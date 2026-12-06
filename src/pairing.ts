@@ -290,7 +290,7 @@ function rewrittenEvents(input: PairInput): Problem[] {
       const list = missing.map((k) => `"${k}"`).join(', ');
       out.push({
         file: now.file,
-        message: `${String(id)}: events are append-only, but ${list} from ${input.baseName} is no longer on the rule with that type and date. Put it back and add a new event for what changed; if it was recorded wrong, add a corrected event with "corrects": "${missing[0]!}"`,
+        message: `${String(id)}: events are append-only, but ${list} from ${input.baseName} is no longer on the rule with that type and date. Put it back and add a new event for what changed; if it was recorded wrong, add a corrected event with "corrects": "${missing[0]!}". A deleted ADR or a changed decision isn't a correction: add a withdrawn, superseded or amended event`,
       });
     }
   return out;

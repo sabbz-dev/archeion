@@ -285,7 +285,7 @@ describe('pairing ADR changes with rule changes', () => {
       const retyped = from([decided, built], [{ ...decided, type: 'proposed', ref: '#3' }, built]);
       expect(retyped).toEqual([
         expect.stringContaining(
-          'sup.restart-limit: events are append-only, but "decided 2026-11-27" from abc1234 is no longer on the rule with that type and date. Put it back and add a new event for what changed; if it was recorded wrong, add a corrected event with "corrects": "decided 2026-11-27"',
+          'sup.restart-limit: events are append-only, but "decided 2026-11-27" from abc1234 is no longer on the rule with that type and date. Put it back and add a new event for what changed; if it was recorded wrong, add a corrected event with "corrects": "decided 2026-11-27". A deleted ADR or a changed decision isn\'t a correction: add a withdrawn, superseded or amended event',
         ),
       ]);
       expect(from([decided, built], [{ ...decided, date: '2026-11-26' }, built])).toHaveLength(1);
