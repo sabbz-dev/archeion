@@ -651,6 +651,16 @@ export function readAdr(md: string, names: AdrNames = NO_NAMES): AdrReading {
         : undefined;
     let to = b.kind === 'item' ? (next ? next.from - 1 : last) : b.to;
     while (to > b.to && blank(lines[to - 1]!.text)) to--;
+    // A date with nothing after it is a metadata line (`Updated: 2024-01-01`), not a note.
+    const rest = b.text.slice(b.text.indexOf(lead) + lead.length);
+    if (to === b.from && !/[\p{L}\p{N}]/u.test(rest)) continue;
+    // The note's `Rules:` lines follow it, after blank lines.
+    for (let n = to + 1; n <= last; n++) {
+      const l = lines[n - 1]!;
+      if (blank(l.text) && !l.fenced) continue;
+      if (!l.fenced && RULES_LINE.test(l.text)) to = n;
+      else break;
+    }
     const kind = changeKind(lead);
     const label = lead
       .replaceAll(/[*_]/g, '')

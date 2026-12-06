@@ -1,6 +1,6 @@
 /** Reader cases from ADR 0009, amended 2026-12-06, that the fixture's files don't show alone. */
 import { describe, expect, it } from 'vitest';
-import { diffAdr, readAdr } from './adr.ts';
+import { diffAdr, readAdr, unruledOf } from './adr.ts';
 
 const units = (md: string) => readAdr(md).units.map((u) => `${u.line} ${u.kind} ${u.name}`);
 
@@ -55,6 +55,45 @@ describe('dated notes outside the units', () => {
   it('reads the note and its continuation as one clarification unit', () => {
     const u = readAdr(before).units.find((x) => x.kind === 'clarification')!;
     expect([u.line, u.end, u.name]).toEqual([8, 9, 'clarification "Note (2026-04-02)"']);
+  });
+
+  it('takes the Rules: lines that follow a note, so each form can be ruled', () => {
+    const md = [
+      '## Consequences',
+      '',
+      'Update 2026-04-03: the queue is durable.',
+      '',
+      'Rules: `q.durable`',
+      '',
+      '> **Note (2026-04-04):** reads may lag.',
+      '',
+      'Rules: `q.lag`',
+      '',
+      '- Amended 2026-04-05: at most `3` retries.',
+      '',
+      '  Rules: `q.retries`',
+    ].join('\n');
+    expect(readAdr(md).units.map((u) => [u.kind, u.rules])).toEqual([
+      ['amendment', ['q.durable']],
+      ['clarification', ['q.lag']],
+      ['amendment', ['q.retries']],
+    ]);
+    expect(unruledOf(readAdr(md).units)).toEqual([]);
+  });
+
+  it('reads an added note as an added unit with its Rules: line, for pairing', () => {
+    const base = ['## Decision', '', 'Use a queue.'].join('\n');
+    const head = `${base}\n\n## Consequences\n\nNote 2026-04-06: reads may lag.\n\nRules: \`q.lag\`\n`;
+    expect(diffAdr(base, head).units.filter((u) => u.kind !== 'cosmetic')).toEqual([
+      expect.objectContaining({ before: null, kind: 'added', rulesAfter: ['q.lag'] }),
+    ]);
+  });
+
+  it('leaves a metadata line with only a date alone', () => {
+    const md = ['# ADR 3: Queues', '', 'Updated: 2026-04-07', '', '- **Updated:** 2026-04-07'].join(
+      '\n',
+    );
+    expect(readAdr(md).units).toEqual([]);
   });
 
   it('matches the note across versions by its lead', () => {
