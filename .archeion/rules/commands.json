@@ -1902,6 +1902,12 @@
         "date": "2026-12-06",
         "ref": "adr/0002#amended-2026-12-06-the-folders-own-gitignore-and-a-skill-that-stands-alone",
         "why": "A user's repo doesn't have Archeion's ADRs, and an offline agent searched the disk for them."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-06",
+        "ref": "#88",
+        "why": "The skill drops its links to Archeion's ADRs and defines the rarer event types inline."
       }
     ]
   },
@@ -1918,6 +1924,12 @@
         "date": "2026-12-06",
         "ref": "adr/0003#amended-2026-12-06-release-tags-without-a-v",
         "why": "In a repo whose tags have no `v`, `ship` wrote refs to tags that don't exist."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-06",
+        "ref": "#88",
+        "why": "`releaseTag` picks the tag `ship` cites and dates from."
       }
     ]
   }

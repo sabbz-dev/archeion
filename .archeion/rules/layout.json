@@ -127,6 +127,12 @@
         "date": "2026-12-06",
         "ref": "adr/0002#amended-2026-12-06-the-folders-own-gitignore-and-a-skill-that-stands-alone",
         "why": "Every agent wrote its own root `.gitignore` line, and one conflicted with an upstream change."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-06",
+        "ref": "#88",
+        "why": "`runBuild` writes the folder's `.gitignore` when it is missing and the site goes to `web/`."
       }
     ]
   },
@@ -142,6 +148,12 @@
         "date": "2026-12-06",
         "ref": "adr/0002#amended-2026-12-06-the-folders-own-gitignore-and-a-skill-that-stands-alone",
         "why": "Agents wrote their own wording of the line, and one conflicted with an upstream change."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-06",
+        "ref": "#88",
+        "why": "The skill no longer adds a line to the root `.gitignore`; `build` writes inside the folder only."
       }
     ]
   }

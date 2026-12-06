@@ -69,6 +69,7 @@ History:
 History:
 
 - 2026-12-06 · decided · [ADR 0002 · Amended 2026-12-06: the folder's own .gitignore, and a skill that stands alone](../../docs/adr/0002-commands-and-layout.md#amended-2026-12-06-the-folders-own-gitignore-and-a-skill-that-stands-alone) · Every agent wrote its own root `.gitignore` line, and one conflicted with an upstream change.
+- 2026-12-06 · built · [#88](https://github.com/sabbz-dev/archeion/issues/88) · `runBuild` writes the folder's `.gitignore` when it is missing and the site goes to `web/`.
 
 ### `layout.root-gitignore`
 
@@ -78,6 +79,7 @@ History:
 History:
 
 - 2026-12-06 · decided · [ADR 0002 · Amended 2026-12-06: the folder's own .gitignore, and a skill that stands alone](../../docs/adr/0002-commands-and-layout.md#amended-2026-12-06-the-folders-own-gitignore-and-a-skill-that-stands-alone) · Agents wrote their own wording of the line, and one conflicted with an upstream change.
+- 2026-12-06 · built · [#88](https://github.com/sabbz-dev/archeion/issues/88) · The skill no longer adds a line to the root `.gitignore`; `build` writes inside the folder only.
 
 ## Commands
 
@@ -858,6 +860,7 @@ History:
 History:
 
 - 2026-12-06 · decided · [ADR 0002 · Amended 2026-12-06: the folder's own .gitignore, and a skill that stands alone](../../docs/adr/0002-commands-and-layout.md#amended-2026-12-06-the-folders-own-gitignore-and-a-skill-that-stands-alone) · A user's repo doesn't have Archeion's ADRs, and an offline agent searched the disk for them.
+- 2026-12-06 · built · [#88](https://github.com/sabbz-dev/archeion/issues/88) · The skill drops its links to Archeion's ADRs and defines the rarer event types inline.
 
 ### `cmd.ship-tag`
 
@@ -868,6 +871,7 @@ History:
 History:
 
 - 2026-12-06 · decided · [ADR 0003 · Amended 2026-12-06: release tags without a v](../../docs/adr/0003-the-registry-format.md#amended-2026-12-06-release-tags-without-a-v) · In a repo whose tags have no `v`, `ship` wrote refs to tags that don't exist.
+- 2026-12-06 · built · [#88](https://github.com/sabbz-dev/archeion/issues/88) · `releaseTag` picks the tag `ship` cites and dates from.
 
 ## Format
 
@@ -1509,6 +1513,7 @@ History:
 History:
 
 - 2026-12-06 · decided · [ADR 0003 · Amended 2026-12-06: release tags without a v](../../docs/adr/0003-the-registry-format.md#amended-2026-12-06-release-tags-without-a-v) · Many repos tag releases without a `v`.
+- 2026-12-06 · built · [#88](https://github.com/sabbz-dev/archeion/issues/88) · `parseRef` reads a bare `X.Y.Z` as a release tag.
 
 ## Views
 
