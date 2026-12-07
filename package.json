@@ -1,6 +1,6 @@
 {
   "name": "@sabbz/archeion",
-  "version": "0.3.0-next.2",
+  "version": "0.3.0",
   "description": "Decision records turned into a registry of facts with history, and interactive views of it.",
   "license": "MIT",
   "type": "module",

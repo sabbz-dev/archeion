@@ -117,9 +117,9 @@
   {
     "id": "layout.folder-gitignore",
     "statement": "`archeion build` writes `.gitignore` holding `web/` in the Archeion folder when the folder has none, and leaves an existing one alone.",
-    "status": "decided",
+    "status": "active",
     "code": ["src/build.ts"],
-    "target": "0.3.0",
+    "since": "0.3.0",
     "related": ["layout.one-folder", "layout.root-gitignore", "cmd.build"],
     "events": [
       {
@@ -133,14 +133,20 @@
         "date": "2026-12-06",
         "ref": "#88",
         "why": "`runBuild` writes the folder's `.gitignore` when it is missing and the site goes to `web/`."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-07",
+        "ref": "v0.3.0",
+        "why": "First released in 0.3.0."
       }
     ]
   },
   {
     "id": "layout.root-gitignore",
     "statement": "Archeion never edits the repo's root `.gitignore`.",
-    "status": "decided",
-    "target": "0.3.0",
+    "status": "active",
+    "since": "0.3.0",
     "related": ["layout.folder-gitignore"],
     "events": [
       {
@@ -154,6 +160,12 @@
         "date": "2026-12-06",
         "ref": "#88",
         "why": "The skill no longer adds a line to the root `.gitignore`; `build` writes inside the folder only."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-07",
+        "ref": "v0.3.0",
+        "why": "First released in 0.3.0."
       }
     ]
   },

@@ -1,5 +1,40 @@
 # @sabbz/archeion
 
+## 0.3.0
+
+Archeion now works on repos other than its own. It was tried on five outside repos, with `init` and `update` scored against labels made before anyone saw the output; the reports are in [`docs/trials/`](docs/trials/). This release holds the fixes those trials asked for:
+
+- The ADR reader finds dated update headings and dated notes, and reads "Design" and "Detailed Design" as decision sections.
+- Past events are append-only. A mistake is put right with a `corrected` event whose `corrects` names it, and a correction may cite a PR or issue.
+- A rule whose last event closes it must have a closed status, and the same closing event twice in a row fails `check`.
+- `archeion triage --json` marks which blocks are likely facts, with signal words you can add to in `adr.hints`.
+- `archeion --version` prints the version, and `check` says which base it compared against.
+- The skill asks you to run `archeion skill` when its copy is older than the CLI.
+- A registry from a later format version is refused with a clear message, not "unknown field".
+
+This release changes the format without a `migrate` command, as 0.2.0 did. 0.4.0 brings format versions and `archeion migrate`, so later upgrades won't ask for this by hand ([ADR 0011](docs/adr/0011-format-versions-spec-migrate.md)).
+
+### Upgrading from 0.2.x
+
+- **`check` fails on rewritten past events:** an event a rule had at the base that is now gone, or has a new type or date, fails until it's put back or covered by a `corrected` event with `corrects`.
+- **`check` fails on closed rules left open:** set their status to `withdrawn`, `superseded` or `rejected`. The same closing event twice in a row also fails: drop the repeat and add a `corrected` event for it.
+- **`rulesLinesFrom` now defaults to empty:** no ADR is held to `Rules:` lines by its number unless you set it.
+- **`build` writes the Archeion folder's own `.gitignore`,** so the `web/` line in the root `.gitignore` can go.
+- **Run `archeion skill` after upgrading,** and commit the new copies.
+- **Then run `/archeion update` once:** it repairs these failures. On kuma's registry it fixed 54 in one run.
+
+### Minor Changes
+
+- 461c1f6: A ref to an ADR file that was deleted now resolves through git history, at the last commit that had the file, when the rule has a `withdrawn`, `superseded` or `removed` event at or after it. Past events keep their refs as written, and the page links them to that commit. A renamed or renumbered ADR still needs its refs repointed, and a shallow clone gets a "fetch the full history" error. `withdrawn` and `removed` events may cite a PR. When two ADR files share a number, `check`'s hint names the file that has the heading. With no `rulesLinesFrom`, no ADR is held to `Rules:` lines by its number, so repos with date-numbered ADRs pass. Past events are append-only: `check` fails when an event a rule had at the base is gone or has a new type or date, unless a `corrected` event names it in `"corrects"`. A registry whose history rewrote events since its recorded commit fails on upgrade until each is put back or corrected.
+- 373cf1e: A rule whose last status-setting event closes it (`removed`, `withdrawn`, `superseded` or `rejected`, after any `reopened`, `proposed` or `decided`) must have a closed status: `withdrawn`, `superseded` or `rejected`, with `removed` leading to `withdrawn`. A withdrawn rule may close on a `removed` event, and the same closing event twice in a row fails `check`. `check` now says which base it paired against and how many ADR files changed since, or "no base: nothing compared". `archeion --version` (or `-v`) prints the version. A registry with closed rules left open fails `check` on upgrade until their status is set.
+- 6ada44d: The ADR reader finds later changes written as dated update headings (`## Update 2025-09-14`, `## Refinement 2 (2025-11-20)`, `### Revision (2025-07-01)` and the like): each is an amendment unit, a clarification when it opens with Note or Clarification, and its sub-headings one level down are units too. A dated note (`- Note (2025-11-15): …`) that no unit holds is a unit of its own. An `UPDATE DATE` heading under the decision section is now such a unit, not an inline note. "Design" and "Detailed Design" are decision sections by default ([ADR 0009](docs/adr/0009-reading-adrs.md), amended 2026-12-06).
+- b387fe2: `archeion build` writes the Archeion folder's own `.gitignore` (holding `web/`) when it has none, and the skill no longer edits the repo's root `.gitignore`. `archeion ship` cites the release's tag as the repo names it, `v1.2.0` or `1.2.0`, and a tag ref may be either form. The skill stands alone: it no longer points at Archeion's own ADRs, and it now covers an update with no recorded commit, one fact per rule with a test, a closing pass over every unit, which heading a ref cites, checking a changed fact against the code, versions for apps that don't release, `adr` names for decisions outside decision sections, and never committing a PR body.
+- 1377a97: `archeion triage --json` gives each unit its `blocks`: for each paragraph, item, table, code block or quote, whether it's likely a fact and, when it isn't, the `rule` that set it aside (`empty`, `process`, `lead-in`, `bold-heading`, `image`, `example`, `not-committed` or `labelled`). It's a hint for the skill, which still decides; `check` doesn't read it. The signal words are English by default, and `adr.hints` in `archeion.json` adds to them: `{ "adr": { "hints": { "examples": ["Beispiel"] } } }`, with lists `empty`, `process`, `examples`, `notCommitted` and `labels` ([ADR 0010](docs/adr/0010-fact-block-hints.md)).
+
+### Patch Changes
+
+- 5d27b19: The skill asks for its own update: the first step of `init` and `update` compares `archeion --version` with the skill's version, and when they differ it asks the user to run `archeion skill` and waits. The agent never writes the skill folders itself. The skill no longer has its version filled into its text; it reads it from its `metadata`. A `corrected` event may cite a PR or issue, so a repeated closing event on a rule whose ADR was deleted can be put right, and the repeat's message says how. An `archeion.json` with `formatVersion` 1 or more stops every command and asks for Archeion 0.4.0 or later.
+
 ## 0.3.0-next.2
 
 ### Patch Changes
