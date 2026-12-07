@@ -1,5 +1,12 @@
 # @sabbz/archeion
 
+## 0.3.0-next.1
+
+### Minor Changes
+
+- 373cf1e: A rule whose last status-setting event closes it (`removed`, `withdrawn`, `superseded` or `rejected`, after any `reopened`, `proposed` or `decided`) must have a closed status: `withdrawn`, `superseded` or `rejected`, with `removed` leading to `withdrawn`. A withdrawn rule may close on a `removed` event, and the same closing event twice in a row fails `check`. `check` now says which base it paired against and how many ADR files changed since, or "no base: nothing compared". `archeion --version` (or `-v`) prints the version. A registry with closed rules left open fails `check` on upgrade until their status is set.
+- 1377a97: `archeion triage --json` gives each unit its `blocks`: for each paragraph, item, table, code block or quote, whether it's likely a fact and, when it isn't, the `rule` that set it aside (`empty`, `process`, `lead-in`, `bold-heading`, `image`, `example`, `not-committed` or `labelled`). It's a hint for the skill, which still decides; `check` doesn't read it. The signal words are English by default, and `adr.hints` in `archeion.json` adds to them: `{ "adr": { "hints": { "examples": ["Beispiel"] } } }`, with lists `empty`, `process`, `examples`, `notCommitted` and `labels` ([ADR 0010](docs/adr/0010-fact-block-hints.md)).
+
 ## 0.3.0-next.0
 
 ### Minor Changes
