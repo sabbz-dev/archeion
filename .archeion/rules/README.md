@@ -12,8 +12,8 @@ Where Archeion keeps its files in a repo, and how it finds them. Prefix `layout`
 | `layout.state` | `state.json` holds the last processed commit and its commit date, `{ "commit", "date" }`; a file with only `commit` still works while that commit exists. |  | active | since `0.1.0` |
 | `layout.marker` | `archeion.json` marks the Archeion folder. Commands look in `.archeion/` first, then search the repo skipping `node_modules`; `--root` always wins and also decides the repo, whose root is the git top level of the `--root` folder; two markers is an error that names both. |  | active | since `0.1.0` |
 | `layout.docs` | The README is Archeion's only documentation, and Archeion's own registry page is published to GitHub Pages from `main` by `.github/workflows/pages.yml` as the live example it links to. |  | active | since `0.1.0` |
-| `layout.folder-gitignore` | `archeion build` writes `.gitignore` holding `web/` in the Archeion folder when the folder has none, and leaves an existing one alone. |  | decided | target `0.3.0` |
-| `layout.root-gitignore` | Archeion never edits the repo's root `.gitignore`. |  | decided | target `0.3.0` |
+| `layout.folder-gitignore` | `archeion build` writes `.gitignore` holding `web/` in the Archeion folder when the folder has none, and leaves an existing one alone. |  | active | since `0.3.0` |
+| `layout.root-gitignore` | Archeion never edits the repo's root `.gitignore`. |  | active | since `0.3.0` |
 | `layout.spec` | `docs/spec.md` is the reference for format v1; the README's and the skill's format sections are a summary that links to it, and ADRs stay the history of why. |  | decided | target `0.4.0` |
 
 ### `layout.one-folder`
@@ -71,6 +71,7 @@ History:
 
 - 2026-12-06 · decided · [ADR 0002 · Amended 2026-12-06: the folder's own .gitignore, and a skill that stands alone](../../docs/adr/0002-commands-and-layout.md#amended-2026-12-06-the-folders-own-gitignore-and-a-skill-that-stands-alone) · Every agent wrote its own root `.gitignore` line, and one conflicted with an upstream change.
 - 2026-12-06 · built · [#88](https://github.com/sabbz-dev/archeion/issues/88) · `runBuild` writes the folder's `.gitignore` when it is missing and the site goes to `web/`.
+- 2026-12-07 · shipped · [v0.3.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.3.0) · First released in 0.3.0.
 
 ### `layout.root-gitignore`
 
@@ -81,6 +82,7 @@ History:
 
 - 2026-12-06 · decided · [ADR 0002 · Amended 2026-12-06: the folder's own .gitignore, and a skill that stands alone](../../docs/adr/0002-commands-and-layout.md#amended-2026-12-06-the-folders-own-gitignore-and-a-skill-that-stands-alone) · Agents wrote their own wording of the line, and one conflicted with an upstream change.
 - 2026-12-06 · built · [#88](https://github.com/sabbz-dev/archeion/issues/88) · The skill no longer adds a line to the root `.gitignore`; `build` writes inside the folder only.
+- 2026-12-07 · shipped · [v0.3.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.3.0) · First released in 0.3.0.
 
 ### `layout.spec`
 
@@ -110,7 +112,7 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.skill-refusal` | When `archeion skill` refuses any copy, it writes none, so the folders never end up on different versions. |  | active | since `0.1.0` |
 | `cmd.skill-one-file` | `archeion skill` installs only `SKILL.md`; another file in `skill/` would need its own decision. |  | active | since `0.1.0` |
 | `cmd.cli` | The `archeion` command, from `@sabbz/archeion`, does the exact work: `serve`, `build`, `check`, `ship` and `skill`. `/archeion run` and `/archeion build` call it. |  | active | since `0.1.0` |
-| `cmd.version` | `archeion --version`, or `-v`, prints the package version and exits 0. |  | decided | target `0.3.0` |
+| `cmd.version` | `archeion --version`, or `-v`, prints the package version and exits 0. |  | active | since `0.3.0` |
 | `cmd.init` | `/archeion init` runs once: it finds the ADRs, proposes concepts, extracts the rules and records the current commit and its date in `state.json` with `archeion check --record`. With `archeion.json` already there it stops and points to `update`; `--force` starts over. In a repo with a `package.json`, it asks once whether to install `@sabbz/archeion` as a devDependency pinned to its exact version or to keep using `npx`. |  | active | since `0.1.0` |
 | `cmd.init-prs` | `/archeion init` shows the rule counts, then asks whether to open one PR for everything or one PR per concept. |  | active | since `0.1.0` |
 | `cmd.init-asks` | `/archeion init` asks before adding `Rules:` lines to the user's ADRs, and offers a CI workflow that runs `archeion check`. |  | active | since `0.1.0` |
@@ -134,8 +136,8 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.pair-counted` | An ADR counts for pairing when its number is at or above `rulesLinesFrom`, or when it has `Rules:` lines before or after the change; with no `rulesLinesFrom`, no ADR counts by its number. |  | active | since `0.1.0` |
 | `cmd.pair-rules-changed` | When a counted ADR changed since the base, `archeion check` fails unless something under `rules/` changed too. |  | superseded | since `0.1.0` |
 | `cmd.pair-ids-kept` | `archeion check` fails when an id or alias in the registry at the base is no longer an id or alias at `HEAD`. |  | active | since `0.1.0` |
-| `cmd.pair-events-kept` | `archeion check` fails when an event a rule had at the base is no longer on it at `HEAD` with the same type and date, the rule found by id or alias; its ref, why and prev may change, and each `corrects` on a `corrected` event excuses one past event. It runs in every repo with a base. |  | decided | target `0.3.0` |
-| `cmd.pair-base-note` | `archeion check` prints the base it paired against and how many files under the ADR folder changed since, or "no base: nothing compared" when it has none. |  | decided | target `0.3.0` |
+| `cmd.pair-events-kept` | `archeion check` fails when an event a rule had at the base is no longer on it at `HEAD` with the same type and date, the rule found by id or alias; its ref, why and prev may change, and each `corrects` on a `corrected` event excuses one past event. It runs in every repo with a base. |  | active | since `0.3.0` |
+| `cmd.pair-base-note` | `archeion check` prints the base it paired against and how many files under the ADR folder changed since, or "no base: nothing compared" when it has none. |  | active | since `0.3.0` |
 | `cmd.pair-no-rules` | `archeion check --no-rules` lets a counted ADR change without a registry change. |  | active | since `0.1.0` |
 | `cmd.pair-rules-moved` | `archeion check --rules-moved` lets rule ids disappear. |  | active | since `0.1.0` |
 | `cmd.pair-read-only` | `archeion check` writes nothing unless it's given `--record`. |  | active | since `0.1.0` |
@@ -153,14 +155,14 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.triage-json` | `archeion triage --json` carries `"version": 1` and is read only by the skill of the same version; it isn't part of the registry format. |  | active | since `0.2.0` |
 | `cmd.skill-triage` | `/archeion init` and `/archeion update` start from `archeion triage --json`, and every unit it lists gets rules or events, or appears in the PR body as an open point with the reason it has none. |  | active | since `0.2.0` |
 | `cmd.skill-adr-config` | When `archeion triage` finds many ADRs with no units, the skill reads a few of them and proposes names for the `adr` key in `archeion.json` for the maintainer to accept; the CLI itself uses no model. |  | active | since `0.2.0` |
-| `cmd.triage-blocks` | `archeion triage` marks each block of a decision, amendment or clarification unit as a likely fact or not, naming the rule that set it aside, as a hint for the skill; nothing in `archeion check` fails on it. |  | decided | target `0.3.0` |
+| `cmd.triage-blocks` | `archeion triage` marks each block of a decision, amendment or clarification unit as a likely fact or not, naming the rule that set it aside, as a hint for the skill; nothing in `archeion check` fails on it. |  | active | since `0.3.0` |
 | `cmd.pair-per-unit` | For each counted ADR, `archeion check` fails when a unit that changed since the base, other than cosmetically, has no change to a rule on its `Rules:` line and no new id on that line, or when the ADR's Status line ended it and no rule citing it changed. A change to a rule is a change to its JSON object, not to the file's formatting. A changed unit with no `Rules:` line needs any change under `rules/`. |  | active | since `0.2.0` |
 | `cmd.pair-cosmetic` | An ADR whose changes since the base are all cosmetic passes pairing without `--no-rules`, and `archeion check` prints a line for each ADR it passed this way. |  | active | since `0.2.0` |
 | `cmd.config-adr` | `archeion.json` may have an `adr` key with lists `files`, `decision`, `alternatives` and `notUnits`, each added to the built-in defaults, and an object `hints` of signal words for the fact-block hints; `archeion check` fails on any other key in it. |  | active | since `0.2.0` |
-| `cmd.config-hint-words` | `adr.hints` in `archeion.json` may hold lists `empty`, `process`, `examples`, `notCommitted` and `labels`, signal words for `triage`'s fact-block hints, each added to the English defaults and matched as whole words in any case; `archeion check` fails on any other list. |  | decided | target `0.3.0` |
-| `cmd.skill-standalone` | The skill doesn't link or point to Archeion's own ADRs; it states inline the format and the steps an agent needs. |  | decided | target `0.3.0` |
-| `cmd.skill-refresh-first` | The first step of `/archeion init` and `/archeion update` compares `archeion --version` with the skill's `archeion-version`; when they differ, the skill tells the user to run `archeion skill` and waits, and never writes `.agents/skills/` or `.claude/skills/` itself. |  | decided | target `0.3.0` |
-| `cmd.ship-tag` | `archeion ship <version>` cites `v<version>` or `<version>`, whichever tag exists, `v` first; with neither, it cites the bare form only when the repo has version tags and none starts with `v`. |  | decided | target `0.3.0` |
+| `cmd.config-hint-words` | `adr.hints` in `archeion.json` may hold lists `empty`, `process`, `examples`, `notCommitted` and `labels`, signal words for `triage`'s fact-block hints, each added to the English defaults and matched as whole words in any case; `archeion check` fails on any other list. |  | active | since `0.3.0` |
+| `cmd.skill-standalone` | The skill doesn't link or point to Archeion's own ADRs; it states inline the format and the steps an agent needs. |  | active | since `0.3.0` |
+| `cmd.skill-refresh-first` | The first step of `/archeion init` and `/archeion update` compares `archeion --version` with the skill's `archeion-version`; when they differ, the skill tells the user to run `archeion skill` and waits, and never writes `.agents/skills/` or `.claude/skills/` itself. |  | active | since `0.3.0` |
+| `cmd.ship-tag` | `archeion ship <version>` cites `v<version>` or `<version>`, whichever tag exists, `v` first; with neither, it cites the bare form only when the repo has version tags and none starts with `v`. |  | active | since `0.3.0` |
 | `cmd.format-version-previous` | For one minor after a format change, every command also reads the format before it, with a notice that names `archeion migrate`. |  | decided | target `0.4.0` |
 | `cmd.format-version-mismatch` | Every command fails on a format older than the ones it reads, saying to run `archeion migrate`, and on a newer one, saying to upgrade Archeion. |  | decided | target `0.4.0` |
 | `cmd.migrate` | `archeion migrate` takes a registry from the format it finds to the CLI's own, one version at a time, and running it again changes nothing. |  | decided | target `0.4.0` |
@@ -332,6 +334,7 @@ History:
 
 - 2026-12-07 · decided · [ADR 0002 · Clarified 2026-12-07: archeion --version](../../docs/adr/0002-commands-and-layout.md#clarified-2026-12-07-archeion---version) · The only way to see which CLI ran was to read its package.json.
 - 2026-12-07 · built · [#94](https://github.com/sabbz-dev/archeion/issues/94) · archeion --version and -v print the package version.
+- 2026-12-07 · shipped · [v0.3.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.3.0) · First released in 0.3.0.
 
 ### `cmd.init`
 
@@ -628,6 +631,7 @@ History:
 
 - 2026-12-06 · decided · [ADR 0007 · Amended 2026-12-06: past events are append-only](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#amended-2026-12-06-past-events-are-append-only) · Agents retyped past events as proposed in place, and the history was lost while check passed.
 - 2026-12-06 · built · [#90](https://github.com/sabbz-dev/archeion/issues/90) · Pairing compares each rule's events at the base and at HEAD by type and date, next to the id check.
+- 2026-12-07 · shipped · [v0.3.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.3.0) · First released in 0.3.0.
 
 ### `cmd.pair-base-note`
 
@@ -639,6 +643,7 @@ History:
 
 - 2026-12-07 · decided · [ADR 0007 · Clarified 2026-12-07: saying what was compared](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#clarified-2026-12-07-saying-what-was-compared) · A pass with nothing to compare looked the same as a real pass.
 - 2026-12-07 · built · [#94](https://github.com/sabbz-dev/archeion/issues/94) · check prints the base it paired against and the ADR files changed since, or that it compared nothing.
+- 2026-12-07 · shipped · [v0.3.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.3.0) · First released in 0.3.0.
 
 ### `cmd.pair-no-rules`
 
@@ -859,6 +864,7 @@ History:
 - 2026-12-02 · proposed · [ADR 0009 · 8. Left for ADR 0010](../../docs/adr/0009-reading-adrs.md#8-left-for-adr-0010) · Most rules combine sentences of one block; whether heuristics are good enough waits for an eval and ADR 0010.
 - 2026-12-06 · decided · [ADR 0010 · 1. triage marks likely fact blocks, as a hint](../../docs/adr/0010-fact-block-hints.md#1-triage-marks-likely-fact-blocks-as-a-hint) · Eight deterministic rules beat the every-block baseline on all six labelled repos and passed the gate on the held-out pair, removing 49 of 78 and 11 of 37 non-fact blocks.
 - 2026-12-07 · built · [#96](https://github.com/sabbz-dev/archeion/issues/96) · triage --json gives each unit's blocks a likely-fact hint and the rule that set a block aside, matching the frozen heuristic on all 2,123 labelled blocks.
+- 2026-12-07 · shipped · [v0.3.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.3.0) · First released in 0.3.0.
 
 ### `cmd.pair-per-unit`
 
@@ -908,6 +914,7 @@ History:
 
 - 2026-12-07 · decided · [ADR 0010 · Amended 2026-12-07: the hint as built](../../docs/adr/0010-fact-block-hints.md#amended-2026-12-07-the-hint-as-built) · ADR 0009 promised a repo could change the English signal words; adding to the defaults matches the other adr lists.
 - 2026-12-07 · built · [#96](https://github.com/sabbz-dev/archeion/issues/96) · archeion.json reads adr.hints with five lists added to the defaults; any other list fails.
+- 2026-12-07 · shipped · [v0.3.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.3.0) · First released in 0.3.0.
 
 ### `cmd.skill-standalone`
 
@@ -918,6 +925,7 @@ History:
 
 - 2026-12-06 · decided · [ADR 0002 · Amended 2026-12-06: the folder's own .gitignore, and a skill that stands alone](../../docs/adr/0002-commands-and-layout.md#amended-2026-12-06-the-folders-own-gitignore-and-a-skill-that-stands-alone) · A user's repo doesn't have Archeion's ADRs, and an offline agent searched the disk for them.
 - 2026-12-06 · built · [#88](https://github.com/sabbz-dev/archeion/issues/88) · The skill drops its links to Archeion's ADRs and defines the rarer event types inline.
+- 2026-12-07 · shipped · [v0.3.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.3.0) · First released in 0.3.0.
 
 ### `cmd.skill-refresh-first`
 
@@ -928,6 +936,7 @@ History:
 
 - 2026-12-07 · decided · [ADR 0002 · Amended 2026-12-07: the skill asks for its own update](../../docs/adr/0002-commands-and-layout.md#amended-2026-12-07-the-skill-asks-for-its-own-update) · In a kuma update step the skill copies stayed on next.0 under a next.1 install, and their pinned npx call failed offline.
 - 2026-12-07 · built · [#99](https://github.com/sabbz-dev/archeion/issues/99) · The skill's first step compares versions and asks for archeion skill; archeion skill no longer fills the version into the text.
+- 2026-12-07 · shipped · [v0.3.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.3.0) · First released in 0.3.0.
 
 ### `cmd.ship-tag`
 
@@ -939,6 +948,7 @@ History:
 
 - 2026-12-06 · decided · [ADR 0003 · Amended 2026-12-06: release tags without a v](../../docs/adr/0003-the-registry-format.md#amended-2026-12-06-release-tags-without-a-v) · In a repo whose tags have no `v`, `ship` wrote refs to tags that don't exist.
 - 2026-12-06 · built · [#88](https://github.com/sabbz-dev/archeion/issues/88) · `releaseTag` picks the tag `ship` cites and dates from.
+- 2026-12-07 · shipped · [v0.3.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.3.0) · First released in 0.3.0.
 
 ### `cmd.format-version-previous`
 
@@ -1036,8 +1046,8 @@ The registry format: rules, events, refs, concepts and keywords. Prefix `fmt`.
 | `fmt.symbols` | Symbols are derived from backticked names in statements, knobs and errors, feed search and the shared-symbol links, and are never written by hand. |  | active | since `0.1.0` |
 | `fmt.adr-parser` | ADRs and source documents are read by Archeion's own block parser, in TypeScript, for a subset of Markdown: ATX headings, fenced and indented code, list items nested by indentation, paragraphs, tables and blockquotes. Heading anchors, `Rules:` lines and decision units all come from that one reading. |  | active | since `0.2.0` |
 | `fmt.inline-notes` | Inside a decision, a note that opens with `(amended` or `(clarified` and a date, in any case and with or without emphasis, is a sub-unit of that decision, and so is a paragraph that opens with `Amended` or `Clarified` and a date. A numbered `###` heading that ends in such a note stays a decision, with the note as its sub-unit. So is an "Update from DATE:" note inside a unit. Each shares the decision's `Rules:` line. |  | active | since `0.2.0` |
-| `fmt.update-headings` | A heading at any level that opens with Update, Updated, Updates, Refinement, Amendment, Addendum, Revision, Follow-up, Note or Clarification and holds a date is a unit wherever it is: a clarification when it opens with Note or Clarification, otherwise an amendment. Its sub-headings one level down are units of the same kind, less consequences, alternatives and `adr.notUnits` headings, and its text before them is one more unit. |  | decided | target `0.3.0` |
-| `fmt.dated-notes` | A paragraph, list item or blockquote that no unit holds, outside the status and the changelog, and that opens with an update word, `Amended` or `Clarified` and then a date, is a unit of its own with no anchor, holding the `Rules:` lines that follow it and matched across versions by its kind and lead; a line with only the date is metadata. |  | decided | target `0.3.0` |
+| `fmt.update-headings` | A heading at any level that opens with Update, Updated, Updates, Refinement, Amendment, Addendum, Revision, Follow-up, Note or Clarification and holds a date is a unit wherever it is: a clarification when it opens with Note or Clarification, otherwise an amendment. Its sub-headings one level down are units of the same kind, less consequences, alternatives and `adr.notUnits` headings, and its text before them is one more unit. |  | active | since `0.3.0` |
+| `fmt.dated-notes` | A paragraph, list item or blockquote that no unit holds, outside the status and the changelog, and that opens with an update word, `Amended` or `Clarified` and then a date, is a unit of its own with no anchor, holding the `Rules:` lines that follow it and matched across versions by its kind and lead; a line with only the date is metadata. |  | active | since `0.3.0` |
 | `fmt.nested-rules-lines` | A `Rules:` line inside a unit nested in another, such as a `####` amendment inside a `###` decision, belongs to the nested unit only. |  | active | since `0.2.0` |
 | `fmt.bears-on` | A unit with no fact of its own marks its line ``Rules: (bears on) `id` ``, naming the rule it bears on most directly. A unit that decides rules of its own can name, on a second line marked the same way, rules that another ADR decided and it only touches. |  | active | since `0.2.0` |
 | `fmt.section-kinds` | Each `##` section of an ADR has a kind from its heading: `context`, `decision`, `consequences`, `alternatives` or `other`. An alternatives heading starts with "Alternative", "Options", "Considered Options", "Pros and Cons of the Options", "Rejected", "Solution Space" or "Not taken", or a name under `adr.alternatives`. |  | active | since `0.2.0` |
@@ -1052,16 +1062,16 @@ The registry format: rules, events, refs, concepts and keywords. Prefix `fmt`.
 | `fmt.adr-files` | An ADR is a file in the ADR folder named `<number>-<name>.md`, `adr-<number>-<name>.md` in any case, or `<number>-<name>/README.md`, or matching a pattern under `adr.files`; its number is the digits in that name. Two files may share a number: Archeion tells ADRs apart by file. |  | active | since `0.2.0` |
 | `fmt.adr-ref-numbers` | An ADR ref keeps the number as the file writes it, and numbers compare as numbers: `adr/20`, `adr/020` and `adr/0020` find the same ADR. A bare number that several ADR files share is ambiguous; a ref then names the file. |  | active | since `0.2.0` |
 | `fmt.adr-ref-files` | An ADR ref may name the file instead of the number, as its path in the ADR folder without `.md` or the folder of a `<number>-<name>/README.md` (`adr/095-mesh-backend#anchor`), and finds that file only; a bare number that several ADR files share is ambiguous, and `check` fails on it, naming the files and showing the ref with the name of the file that has the heading. |  | active | since `0.2.1` |
-| `fmt.adr-ref-deleted` | An ADR ref to a file gone from the ADR folder resolves through the repo's history, at the last commit that had the file, when the rule has a `withdrawn`, `superseded` or `removed` event at or after the event citing it; otherwise `check` fails. A ref to a file the history shows renamed is repointed, and on a shallow clone `check` says to fetch the full history. |  | decided | target `0.3.0` |
-| `fmt.adr-ref-deleted-links` | The page links a ref to a deleted ADR to the file at the last commit that had it, labelled `ADR N (deleted)`; the rules README shows the label with no link. |  | decided | target `0.3.0` |
-| `fmt.closing-refs` | A `withdrawn` or `removed` event may cite a PR or issue, such as the PR that deleted the ADR or removed the feature, as well as an ADR or a source document. |  | decided | target `0.3.0` |
-| `fmt.closed-status` | When a rule's last status-setting event (`removed`, `withdrawn`, `superseded` or `rejected`, against `reopened`, `proposed` or `decided`) closes it, its status is closed: `withdrawn`, `superseded` or `rejected`, with `removed` leading to `withdrawn`. |  | decided | target `0.3.0` |
-| `fmt.no-repeat-close` | The same closing event twice in a row on a rule, with no `reopened`, `proposed` or `decided` event between, fails `check`; two different closing events stay valid. |  | decided | target `0.3.0` |
-| `fmt.corrects` | A `corrected` event may carry `corrects`, the type and date of a past event that was recorded wrong, such as `decided 2026-11-27`; no other event type has it. |  | decided | target `0.3.0` |
-| `fmt.correction-refs` | A `corrected` event may cite a PR or issue, such as the PR that puts the record right, as well as an ADR or a source document. |  | decided | target `0.3.0` |
-| `fmt.format-version-guard` | Every command stops on an `archeion.json` whose `formatVersion` is 1 or more, saying the registry needs Archeion 0.4.0 or later; a missing or `0` `formatVersion` reads as before, and any other value is a type error. |  | decided | target `0.3.0` |
+| `fmt.adr-ref-deleted` | An ADR ref to a file gone from the ADR folder resolves through the repo's history, at the last commit that had the file, when the rule has a `withdrawn`, `superseded` or `removed` event at or after the event citing it; otherwise `check` fails. A ref to a file the history shows renamed is repointed, and on a shallow clone `check` says to fetch the full history. |  | active | since `0.3.0` |
+| `fmt.adr-ref-deleted-links` | The page links a ref to a deleted ADR to the file at the last commit that had it, labelled `ADR N (deleted)`; the rules README shows the label with no link. |  | active | since `0.3.0` |
+| `fmt.closing-refs` | A `withdrawn` or `removed` event may cite a PR or issue, such as the PR that deleted the ADR or removed the feature, as well as an ADR or a source document. |  | active | since `0.3.0` |
+| `fmt.closed-status` | When a rule's last status-setting event (`removed`, `withdrawn`, `superseded` or `rejected`, against `reopened`, `proposed` or `decided`) closes it, its status is closed: `withdrawn`, `superseded` or `rejected`, with `removed` leading to `withdrawn`. |  | active | since `0.3.0` |
+| `fmt.no-repeat-close` | The same closing event twice in a row on a rule, with no `reopened`, `proposed` or `decided` event between, fails `check`; two different closing events stay valid. |  | active | since `0.3.0` |
+| `fmt.corrects` | A `corrected` event may carry `corrects`, the type and date of a past event that was recorded wrong, such as `decided 2026-11-27`; no other event type has it. |  | active | since `0.3.0` |
+| `fmt.correction-refs` | A `corrected` event may cite a PR or issue, such as the PR that puts the record right, as well as an ADR or a source document. |  | active | since `0.3.0` |
+| `fmt.format-version-guard` | Every command stops on an `archeion.json` whose `formatVersion` is 1 or more, saying the registry needs Archeion 0.4.0 or later; a missing or `0` `formatVersion` reads as before, and any other value is a type error. |  | active | since `0.3.0` |
 | `fmt.adr-templates` | A file in the ADR folder whose name after the number is `template`, in any case, isn’t an ADR: `0000-TEMPLATE.md`, `000-template.md` and `adr-000-template.md` are skipped. |  | active | since `0.2.1` |
-| `fmt.tag-refs` | A release tag ref is `vX.Y.Z` or `X.Y.Z`, as the repo names its tags. |  | decided | target `0.3.0` |
+| `fmt.tag-refs` | A release tag ref is `vX.Y.Z` or `X.Y.Z`, as the repo names its tags. |  | active | since `0.3.0` |
 | `fmt.format-scope` | The registry format is `archeion.json`, the JSON in `rules/`, `state.json`, and the `Rules:` lines and `adr` key that tie the registry to the host's ADRs; generated files, `rules/README.md` and `web/`, are not part of it. |  | decided | target `0.4.0` |
 | `fmt.format-change` | A format change is any release that rejects a registry the release before it accepted, new checks and reader changes included. |  | decided | target `0.4.0` |
 | `fmt.format-version` | `archeion.json` carries `formatVersion`, an integer; format 1 is what 0.4.0 writes, and a registry without the key is format 0. |  | decided | target `0.4.0` |
@@ -1396,6 +1406,7 @@ History:
 
 - 2026-12-06 · decided · [ADR 0009 · Amended 2026-12-06: dated updates and design sections](../../docs/adr/0009-reading-adrs.md#amended-2026-12-06-dated-updates-and-design-sections) · 20 of the 26 amendment and clarification units labelled in the four 0.3.0 trial repos are dated update headings or the sub-headings under them, and 0.2.0 read 1.
 - 2026-12-06 · built · [#89](https://github.com/sabbz-dev/archeion/issues/89) · readAdr reads dated update headings as amendment or clarification units, with their sub-headings one level down and their lead text as units.
+- 2026-12-07 · shipped · [v0.3.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.3.0) · First released in 0.3.0.
 
 ### `fmt.dated-notes`
 
@@ -1407,6 +1418,7 @@ History:
 
 - 2026-12-06 · decided · [ADR 0009 · Amended 2026-12-06: dated updates and design sections](../../docs/adr/0009-reading-adrs.md#amended-2026-12-06-dated-updates-and-design-sections) · A trial repo records a later change as a dated note bullet under Consequences, which no unit held.
 - 2026-12-06 · built · [#89](https://github.com/sabbz-dev/archeion/issues/89) · readAdr reads a dated note that no unit holds as a unit; diffAdr matches it by its kind and lead.
+- 2026-12-07 · shipped · [v0.3.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.3.0) · First released in 0.3.0.
 
 ### `fmt.nested-rules-lines`
 
@@ -1598,6 +1610,7 @@ History:
 
 - 2026-12-06 · decided · [ADR 0003 · Amended 2026-12-06: deleted ADRs, closing refs and corrections](../../docs/adr/0003-the-registry-format.md#amended-2026-12-06-deleted-adrs-closing-refs-and-corrections) · Agents rewrote past events or copied deleted ADRs into the Archeion folder when an ADR was deleted; past events now keep their refs as written.
 - 2026-12-06 · built · [#90](https://github.com/sabbz-dev/archeion/issues/90) · check reads deleted ADR files from the history when a ref names no ADR at HEAD, and needs a closing event at or after the ref.
+- 2026-12-07 · shipped · [v0.3.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.3.0) · First released in 0.3.0.
 
 ### `fmt.adr-ref-deleted-links`
 
@@ -1609,6 +1622,7 @@ History:
 
 - 2026-12-06 · decided · [ADR 0003 · Amended 2026-12-06: deleted ADRs, closing refs and corrections](../../docs/adr/0003-the-registry-format.md#amended-2026-12-06-deleted-adrs-closing-refs-and-corrections) · A squash merge replaces the branch's commits, so a commit in the committed README would put it out of date on main.
 - 2026-12-06 · built · [#90](https://github.com/sabbz-dev/archeion/issues/90) · The page links a deleted ADR at the last commit that had it; the README shows the label only.
+- 2026-12-07 · shipped · [v0.3.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.3.0) · First released in 0.3.0.
 
 ### `fmt.closing-refs`
 
@@ -1620,6 +1634,7 @@ History:
 
 - 2026-12-06 · decided · [ADR 0003 · Amended 2026-12-06: deleted ADRs, closing refs and corrections](../../docs/adr/0003-the-registry-format.md#amended-2026-12-06-deleted-adrs-closing-refs-and-corrections) · Once an ADR is deleted, or a feature is removed in code with no ADR, the closing event had nothing valid to cite.
 - 2026-12-06 · built · [#90](https://github.com/sabbz-dev/archeion/issues/90) · REF_KINDS lets withdrawn and removed cite a PR or issue.
+- 2026-12-07 · shipped · [v0.3.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.3.0) · First released in 0.3.0.
 
 ### `fmt.closed-status`
 
@@ -1631,6 +1646,7 @@ History:
 
 - 2026-12-07 · decided · [ADR 0003 · Amended 2026-12-07: a closed rule has a closed status](../../docs/adr/0003-the-registry-format.md#amended-2026-12-07-a-closed-rule-has-a-closed-status) · In the 0.3.0 re-run, 101 kuma rules ended on a removed or withdrawn event and kept an open status.
 - 2026-12-07 · built · [#94](https://github.com/sabbz-dev/archeion/issues/94) · check fails when the last status-setting event closes a rule and its status is open; a removed event serves for a withdrawn rule.
+- 2026-12-07 · shipped · [v0.3.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.3.0) · First released in 0.3.0.
 
 ### `fmt.no-repeat-close`
 
@@ -1642,6 +1658,7 @@ History:
 
 - 2026-12-07 · decided · [ADR 0003 · Amended 2026-12-07: a closed rule has a closed status](../../docs/adr/0003-the-registry-format.md#amended-2026-12-07-a-closed-rule-has-a-closed-status) · A rule closed twice the same way records nothing new; superseded then removed records two facts.
 - 2026-12-07 · built · [#94](https://github.com/sabbz-dev/archeion/issues/94) · check fails when the same closing event comes twice in a row with no opening event between.
+- 2026-12-07 · shipped · [v0.3.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.3.0) · First released in 0.3.0.
 
 ### `fmt.corrects`
 
@@ -1653,6 +1670,7 @@ History:
 
 - 2026-12-06 · decided · [ADR 0003 · Amended 2026-12-06: deleted ADRs, closing refs and corrections](../../docs/adr/0003-the-registry-format.md#amended-2026-12-06-deleted-adrs-closing-refs-and-corrections) · Past events are append-only, and a correction names the event it replaces, so the record keeps what it was.
 - 2026-12-06 · built · [#90](https://github.com/sabbz-dev/archeion/issues/90) · check validates corrects on corrected events, and the README and the page show it.
+- 2026-12-07 · shipped · [v0.3.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.3.0) · First released in 0.3.0.
 
 ### `fmt.correction-refs`
 
@@ -1664,6 +1682,7 @@ History:
 
 - 2026-12-07 · decided · [ADR 0003 · Amended 2026-12-07: a correction may cite a PR](../../docs/adr/0003-the-registry-format.md#amended-2026-12-07-a-correction-may-cite-a-pr) · A repeated removed event on a rule whose only ADR was deleted could be neither kept nor dropped, since the corrected event had nothing to cite.
 - 2026-12-07 · built · [#99](https://github.com/sabbz-dev/archeion/issues/99) · REF_KINDS lets corrected cite a PR or issue, and the repeated-close message names it.
+- 2026-12-07 · shipped · [v0.3.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.3.0) · First released in 0.3.0.
 
 ### `fmt.format-version-guard`
 
@@ -1675,6 +1694,7 @@ History:
 
 - 2026-12-07 · decided · [ADR 0003 · Clarified 2026-12-07: a registry from a later format](../../docs/adr/0003-the-registry-format.md#clarified-2026-12-07-a-registry-from-a-later-format) · 0.3.0 would reject 0.4.0's new key as an unknown field, which doesn't say an upgrade is needed.
 - 2026-12-07 · built · [#99](https://github.com/sabbz-dev/archeion/issues/99) · The config stops every command on formatVersion 1 or more, before any other field.
+- 2026-12-07 · shipped · [v0.3.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.3.0) · First released in 0.3.0.
 
 ### `fmt.adr-templates`
 
@@ -1698,6 +1718,7 @@ History:
 
 - 2026-12-06 · decided · [ADR 0003 · Amended 2026-12-06: release tags without a v](../../docs/adr/0003-the-registry-format.md#amended-2026-12-06-release-tags-without-a-v) · Many repos tag releases without a `v`.
 - 2026-12-06 · built · [#88](https://github.com/sabbz-dev/archeion/issues/88) · `parseRef` reads a bare `X.Y.Z` as a release tag.
+- 2026-12-07 · shipped · [v0.3.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.3.0) · First released in 0.3.0.
 
 ### `fmt.format-scope`
 
