@@ -108,6 +108,23 @@ describe('the command line', () => {
     expect(await run(['nope'])).toBe(2);
   });
 
+  it('stops every command on a registry of a later format version', async () => {
+    const err: string[] = [];
+    quiet();
+    vi.mocked(console.error).mockImplementation((...a: unknown[]) => void err.push(a.join(' ')));
+    const root = demo();
+    const cfg = join(root, '.archeion/archeion.json');
+    writeFileSync(cfg, readFileSync(cfg, 'utf8').replace(/^\{/, '{ "formatVersion": 2,'));
+    process.chdir(root);
+    const codes = await Promise.all(
+      [['build'], ['check'], ['triage'], ['ship', '9.9.9', '--dry']].map((a) => run(a)),
+    );
+    expect(codes.every((c) => c !== 0)).toBe(true);
+    expect(
+      err.filter((e) => e.includes('uses format version 2 and needs Archeion 0.4.0 or later')),
+    ).toHaveLength(4);
+  });
+
   it("prints the package's version with --version or -v", async () => {
     const out: string[] = [];
     vi.spyOn(process.stdout, 'write').mockImplementation((s) => {

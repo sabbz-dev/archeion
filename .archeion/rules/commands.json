@@ -1992,6 +1992,27 @@
     ]
   },
   {
+    "id": "cmd.skill-refresh-first",
+    "statement": "The first step of `/archeion init` and `/archeion update` compares `archeion --version` with the skill's `archeion-version`; when they differ, the skill tells the user to run `archeion skill` and waits, and never writes `.agents/skills/` or `.claude/skills/` itself.",
+    "status": "decided",
+    "target": "0.3.0",
+    "related": ["cmd.skill-runs-cli", "cmd.skill-version-notice", "cmd.skill-stamp"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-07",
+        "ref": "adr/0002#amended-2026-12-07-the-skill-asks-for-its-own-update",
+        "why": "In a kuma update step the skill copies stayed on next.0 under a next.1 install, and their pinned npx call failed offline."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-07",
+        "ref": "#99",
+        "why": "The skill's first step compares versions and asks for archeion skill; archeion skill no longer fills the version into the text."
+      }
+    ]
+  },
+  {
     "id": "cmd.ship-tag",
     "statement": "`archeion ship <version>` cites `v<version>` or `<version>`, whichever tag exists, `v` first; with neither, it cites the bare form only when the repo has version tags and none starts with `v`.",
     "status": "decided",

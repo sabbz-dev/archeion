@@ -420,7 +420,7 @@ export function checkRules(input: CheckInput): Problem[] {
       if (prev && isOneOf(CLOSES, e['type']) && prev['type'] === e['type'])
         at(
           file,
-          `${name}: the ${label(e)} event closes a rule the ${label(prev)} event already closed: drop it, or add a reopened event between them`,
+          `${name}: the ${label(e)} event closes a rule the ${label(prev)} event already closed: drop it, with a corrected event whose "corrects" is "${label(e)}" when it was already merged, or add a reopened event between them`,
         );
     });
     const last = setting.at(-1);

@@ -1,9 +1,10 @@
 // `archeion skill` (ADR 0002, amended 2026-11-29: distributing the skill). The
 // skill ships in the package as `skill/SKILL.md`, written to read well in this
-// repo: relative ADR links and a `{{version}}` placeholder. Installing it fills
-// in the version, points the links at the ADRs on GitHub at that version's tag,
-// and stamps the copy with its version and a fingerprint of its own content,
-// so a later install can tell an untouched copy from an edited one.
+// repo, with relative ADR links. Installing it points the links at the ADRs on
+// GitHub at that version's tag, and stamps the copy with its version and a
+// fingerprint of its own content, so a later install can tell an untouched copy
+// from an edited one. The version is written only there: the skill reads it from
+// its metadata (ADR 0002, amended 2026-12-07).
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
@@ -60,17 +61,15 @@ const fingerprintOf = (text: string): string => sha256(text.replace(FINGERPRINT_
 export const RELATIVE_LINK = /\]\(\.\.\/([^)\s]+)\)/g;
 
 /**
- * The skill as installed for `info.version`: the version filled in, relative
- * links pointing at GitHub at the `v<version>` tag, and a `metadata` block in
- * the frontmatter naming the version and the copy's fingerprint.
+ * The skill as installed for `info.version`: relative links pointing at GitHub
+ * at the `v<version>` tag, and a `metadata` block in the frontmatter naming the
+ * version and the copy's fingerprint.
  */
 export function skillFor(source: string, info: PackageInfo): string {
-  const body = source
-    .replaceAll('{{version}}', info.version)
-    .replace(
-      RELATIVE_LINK,
-      (_m, path: string) => `](${info.repoUrl}/blob/v${info.version}/${path})`,
-    );
+  const body = source.replace(
+    RELATIVE_LINK,
+    (_m, path: string) => `](${info.repoUrl}/blob/v${info.version}/${path})`,
+  );
   const fm = /^---\n([\s\S]*?)\n---\n/.exec(body);
   if (!fm) throw new Error(`${SKILL_FILE}: no frontmatter`);
   if (/^metadata:/m.test(fm[1]!))

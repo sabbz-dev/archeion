@@ -65,7 +65,8 @@ export const REF_KINDS: Record<EventType, readonly RefKind[]> = {
   amended: ['adr', 'source'],
   built: ['issue'],
   shipped: ['tag'],
-  corrected: ['adr', 'source'],
+  // ADR 0003, amended 2026-12-07: a correction may cite the PR that makes it.
+  corrected: ['adr', 'source', 'issue'],
   reopened: ['issue'],
   // ADR 0003, amended 2026-12-06: the PR that deleted an ADR or removed a feature.
   removed: ['adr', 'source', 'issue'],
