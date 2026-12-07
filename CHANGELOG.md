@@ -1,5 +1,13 @@
 # @sabbz/archeion
 
+## 0.3.0-next.0
+
+### Minor Changes
+
+- 461c1f6: A ref to an ADR file that was deleted now resolves through git history, at the last commit that had the file, when the rule has a `withdrawn`, `superseded` or `removed` event at or after it. Past events keep their refs as written, and the page links them to that commit. A renamed or renumbered ADR still needs its refs repointed, and a shallow clone gets a "fetch the full history" error. `withdrawn` and `removed` events may cite a PR. When two ADR files share a number, `check`'s hint names the file that has the heading. With no `rulesLinesFrom`, no ADR is held to `Rules:` lines by its number, so repos with date-numbered ADRs pass. Past events are append-only: `check` fails when an event a rule had at the base is gone or has a new type or date, unless a `corrected` event names it in `"corrects"`. A registry whose history rewrote events since its recorded commit fails on upgrade until each is put back or corrected.
+- 6ada44d: The ADR reader finds later changes written as dated update headings (`## Update 2025-09-14`, `## Refinement 2 (2025-11-20)`, `### Revision (2025-07-01)` and the like): each is an amendment unit, a clarification when it opens with Note or Clarification, and its sub-headings one level down are units too. A dated note (`- Note (2025-11-15): …`) that no unit holds is a unit of its own. An `UPDATE DATE` heading under the decision section is now such a unit, not an inline note. "Design" and "Detailed Design" are decision sections by default ([ADR 0009](docs/adr/0009-reading-adrs.md), amended 2026-12-06).
+- b387fe2: `archeion build` writes the Archeion folder's own `.gitignore` (holding `web/`) when it has none, and the skill no longer edits the repo's root `.gitignore`. `archeion ship` cites the release's tag as the repo names it, `v1.2.0` or `1.2.0`, and a tag ref may be either form. The skill stands alone: it no longer points at Archeion's own ADRs, and it now covers an update with no recorded commit, one fact per rule with a test, a closing pass over every unit, which heading a ref cites, checking a changed fact against the code, versions for apps that don't release, `adr` names for decisions outside decision sections, and never committing a PR body.
+
 ## 0.2.1
 
 Archeion reads ADR folders where two files share a number, and skips a template kept in the folder, so repos like kuma, james-project and log4brains ones with two ADRs on one date pass `check` (ADR 0003, amended 2026-12-04). Nothing that worked in 0.2.0 changes.
