@@ -390,9 +390,14 @@ export function runPairing(ws: Workspace, git: Git, opts: PairOptions = {}): Pai
   const head = commitOf(git, 'HEAD');
   if (!head) return { problems: [], notes: ['pairing skipped: no commit yet'] };
   const base = findBase(git, readState(ws.home), stateFile, opts.base);
-  if (base.kind === 'skip') return { problems: [], notes: [base.note] };
+  if (base.kind === 'skip')
+    return { problems: [], notes: [`${base.note} (no base: nothing compared)`] };
   if (base.kind === 'problem') return { problems: [base.problem], notes: [] };
   const changed = changedBetween(git, base.commit, head) ?? [];
+  // Amended 2026-12-07: say what was compared, so a pass with nothing to compare shows.
+  const short = base.commit.slice(0, 7);
+  const adrChanges = changed.filter((p) => p.startsWith(`${adrDir()}/`)).length;
+  const compared = `paired against ${base.name.startsWith(short) ? base.name : `${base.name} (${short})`}: ${adrChanges} ADR file(s) changed since`;
   const dir = rulesDir();
   const ruleFiles = (rev: string) => filesAt(git, rev, dir).filter((p) => isRuleFile(p, dir));
   const { problems, notes } = pairing({
@@ -408,7 +413,7 @@ export function runPairing(ws: Workspace, git: Git, opts: PairOptions = {}): Pai
     rulesMoved: opts.rulesMoved === true,
     baseName: base.name,
   });
-  return { problems, notes: [...(base.note ? [base.note] : []), ...notes] };
+  return { problems, notes: [...(base.note ? [base.note] : []), compared, ...notes] };
 }
 
 /** Decision 6: writes HEAD and its date to state.json; returns the commit, or `undefined` with no commit. */

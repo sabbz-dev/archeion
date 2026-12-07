@@ -1,6 +1,6 @@
 # ADR 0002: Commands and layout
 
-- **Status:** Accepted 2026-11-28 (#1); amended 2026-11-29 (#19); amended 2026-11-29 (#21); amended 2026-11-29 (#23); clarified 2026-11-29 (#37); amended 2026-12-01 (#62); amended 2026-12-06 (#88)
+- **Status:** Accepted 2026-11-28 (#1); amended 2026-11-29 (#19); amended 2026-11-29 (#21); amended 2026-11-29 (#23); clarified 2026-11-29 (#37); amended 2026-12-01 (#62); amended 2026-12-06 (#88); clarified 2026-12-07 (proposed)
 - **Date:** 2026-11-28
 
 ## Context
@@ -205,6 +205,14 @@ Accepted 2026-12-06 (#88). Found in the 0.3.0 trials, where `init` ran on outsid
 
 Rules: `layout.folder-gitignore`, `layout.root-gitignore`, `cmd.skill-standalone`
 Rules: (bears on) `layout.one-folder`, `cmd.build`, `cmd.init`, `cmd.skill-links`
+
+### Clarified 2026-12-07: `archeion --version`
+
+Proposed 2026-12-07, waiting for review. Settled in the 0.3.0 grill (Q105). Checking the published `0.3.0-next.0`, `archeion --version` printed the usage text, so the only way to see which CLI ran was to read its `package.json`.
+
+- `archeion --version`, or `-v`, prints the package's version and exits 0.
+
+Rules: `cmd.version`
 
 ### Alternatives considered for distributing the skill
 

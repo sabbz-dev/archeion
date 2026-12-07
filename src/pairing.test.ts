@@ -409,6 +409,16 @@ describe('archeion check: pairing', () => {
     await repo();
     expect(await run(['check'])).toBe(0);
     expect(out.join('\n')).toMatch(/pairing skipped: .*state\.json has no commit.*--record/);
+    expect(out.join('\n')).toContain('(no base: nothing compared)');
+  });
+
+  it('says which base it paired against and how many ADR files changed since', async () => {
+    capture();
+    await repo();
+    expect(await run(['check', '--record'])).toBe(0);
+    out = [];
+    expect(await run(['check'])).toBe(0);
+    expect(out.join('\n')).toMatch(/paired against [0-9a-f]{7}: 0 ADR file\(s\) changed since/);
   });
 
   it('writes nothing without --record, and HEAD with its date after a pass with it', async () => {

@@ -89,6 +89,21 @@ const RULE_FIELDS = new Set([
 const EVENT_FIELDS = new Set(['type', 'date', 'ref', 'why', 'prev', 'corrects']);
 /** The events after which a ref to a deleted ADR holds (ADR 0003, amended 2026-12-06). */
 const CLOSING = ['withdrawn', 'superseded', 'removed'] as const;
+/**
+ * The events that set a rule's status (ADR 0003, amended 2026-12-07): the last of
+ * them decides whether the rule still holds. `clarified`, `corrected` and the rest
+ * don't count, so one appended after a close leaves the rule closed.
+ */
+const CLOSES = ['removed', 'withdrawn', 'superseded', 'rejected'] as const;
+const OPENS = ['reopened', 'proposed', 'decided'] as const;
+/** The statuses of a rule that no longer holds, and the one each closing event asks for. */
+const CLOSED_STATUSES = ['withdrawn', 'rejected', 'superseded'] as const;
+const STATUS_FOR: Record<(typeof CLOSES)[number], (typeof CLOSED_STATUSES)[number]> = {
+  removed: 'withdrawn',
+  withdrawn: 'withdrawn',
+  superseded: 'superseded',
+  rejected: 'rejected',
+};
 /** A `corrects` value: the type and date of the past event a `corrected` event replaces. */
 const CORRECTS = /^([a-z]+) (\d{4}-\d{2}-\d{2})$/;
 
@@ -385,8 +400,37 @@ export function checkRules(input: CheckInput): Problem[] {
       if (status !== 'decided' && status !== 'proposed' && 'target' in r)
         at(file, `${name}: only a decided or proposed rule has "target"`);
     }
-    for (const s of ['withdrawn', 'rejected', 'superseded'] as const)
+    // A rule withdrawn after it shipped closes on a removed event (amended 2026-12-07).
+    if (status === 'withdrawn' && !has('withdrawn') && !has('removed'))
+      at(file, `${name}: a withdrawn rule needs a withdrawn or removed event`);
+    for (const s of ['rejected', 'superseded'] as const)
       if (status === s && !has(s)) at(file, `${name}: a ${s} rule needs a ${s} event`);
+    // The last status-setting event decides: closed, then the status is closed too;
+    // and a closed rule isn't closed the same way again without reopening it in between.
+    const setting = events.filter(
+      (e): e is Record<string, unknown> =>
+        isObj(e) && (isOneOf(CLOSES, e['type']) || isOneOf(OPENS, e['type'])),
+    );
+    const label = (e: Record<string, unknown>) =>
+      `${String(e['type'])}${isStr(e['date']) ? ` ${e['date']}` : ''}`;
+    // Two different closes in a row record two facts (the decision withdrawn, then the
+    // code removed; superseded, then removed), so only a repeat of the same one fails.
+    setting.forEach((e, i) => {
+      const prev = setting[i - 1];
+      if (prev && isOneOf(CLOSES, e['type']) && prev['type'] === e['type'])
+        at(
+          file,
+          `${name}: the ${label(e)} event closes a rule the ${label(prev)} event already closed: drop it, or add a reopened event between them`,
+        );
+    });
+    const last = setting.at(-1);
+    if (last && isOneOf(CLOSES, last['type']) && !isOneOf(CLOSED_STATUSES, status)) {
+      const want = STATUS_FOR[last['type']];
+      at(
+        file,
+        `${name}: its last status-setting event, ${label(last)}, says the rule no longer holds, but its status is "${String(status)}": set "status" to "${want}"${want === 'superseded' ? ' with "supersededBy"' : ''}, or add a reopened event if it holds again`,
+      );
+    }
     if (status === 'superseded' && !isStr(r['supersededBy']))
       at(file, `${name}: a superseded rule needs "supersededBy"`);
     if (status !== 'superseded' && 'supersededBy' in r)

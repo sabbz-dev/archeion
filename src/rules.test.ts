@@ -698,7 +698,7 @@ describe('rules:check', () => {
       expect.stringContaining('only a decided or proposed rule has "target"'),
     );
     expect(withRule((r) => (r['status'] = 'withdrawn'))).toContainEqual(
-      expect.stringContaining('a withdrawn rule needs a withdrawn event'),
+      expect.stringContaining('a withdrawn rule needs a withdrawn or removed event'),
     );
     const rejected = rules();
     raw(rejected.dur[0]!.events[0])['type'] = 'removed';
@@ -832,6 +832,84 @@ describe('rules:check', () => {
       'docs/rules/README.md: out of date: run archeion build',
     ]);
     expect(messages(input(registry(), { readme: undefined }))).toHaveLength(1);
+  });
+});
+
+describe('closed statuses (ADR 0003, amended 2026-12-07)', () => {
+  const removed = { type: 'removed', date: '2026-12-01', ref: '#40', why: 'Taken out.' };
+  const reopened = { type: 'reopened', date: '2026-12-02', ref: '#41', why: 'Back in.' };
+  const close = (r: Raw, status?: string): void => {
+    pushEvent(r, removed);
+    if (status) r['status'] = status;
+  };
+
+  it('accepts a removed event for a withdrawn rule', () => {
+    expect(withRule((r) => close(r, 'withdrawn'))).toEqual([]);
+  });
+
+  it('fails a rule whose last status-setting event closes it while its status is open', () => {
+    expect(withRule((r) => close(r))).toContainEqual(
+      expect.stringContaining(
+        'sup.restart-limit: its last status-setting event, removed 2026-12-01, says the rule no longer holds, but its status is "active": set "status" to "withdrawn"',
+      ),
+    );
+  });
+
+  it("doesn't let a clarified event after a close reopen the rule", () => {
+    expect(
+      withRule((r) => {
+        close(r);
+        pushEvent(r, {
+          type: 'clarified',
+          date: '2026-12-02',
+          ref: 'adr/0007#1-supervise-the-bus-like-an-isolate',
+          why: 'Wording.',
+          prev: 'Old wording.',
+        });
+      }),
+    ).toContainEqual(expect.stringContaining('says the rule no longer holds'));
+  });
+
+  it('lets a reopened event after a close make an open status valid', () => {
+    expect(
+      withRule((r) => {
+        close(r);
+        pushEvent(r, reopened);
+      }),
+    ).toEqual([]);
+  });
+
+  it('asks for superseded and supersededBy after a superseded event', () => {
+    expect(
+      withRule((r) =>
+        pushEvent(r, {
+          type: 'superseded',
+          date: '2026-12-01',
+          ref: 'adr/0007#1-supervise-the-bus-like-an-isolate',
+          why: 'Replaced.',
+        }),
+      ),
+    ).toContainEqual(expect.stringContaining('set "status" to "superseded" with "supersededBy"'));
+  });
+
+  it('fails a second closing event with no reopened event between', () => {
+    expect(
+      withRule((r) => {
+        close(r, 'withdrawn');
+        pushEvent(r, { ...removed, date: '2026-12-03' });
+      }),
+    ).toContainEqual(
+      expect.stringContaining(
+        'the removed 2026-12-03 event closes a rule the removed 2026-12-01 event already closed',
+      ),
+    );
+    expect(
+      withRule((r) => {
+        close(r, 'withdrawn');
+        pushEvent(r, reopened);
+        pushEvent(r, { ...removed, date: '2026-12-03' });
+      }),
+    ).toEqual([]);
   });
 });
 
