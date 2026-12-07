@@ -1840,8 +1840,15 @@
         "date": "2026-12-06",
         "ref": "adr/0010#1-triage-marks-likely-fact-blocks-as-a-hint",
         "why": "Eight deterministic rules beat the every-block baseline on all six labelled repos and passed the gate on the held-out pair, removing 49 of 78 and 11 of 37 non-fact blocks."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-07",
+        "ref": "#96",
+        "why": "triage --json gives each unit's blocks a likely-fact hint and the rule that set a block aside, matching the frozen heuristic on all 2,123 labelled blocks."
       }
-    ]
+    ],
+    "code": ["src/hints.ts", "src/triage.ts"]
   },
   {
     "id": "cmd.pair-per-unit",
@@ -1954,6 +1961,12 @@
         "date": "2026-12-07",
         "ref": "adr/0010#amended-2026-12-07-the-hint-as-built",
         "why": "ADR 0009 promised a repo could change the English signal words; adding to the defaults matches the other adr lists."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-07",
+        "ref": "#96",
+        "why": "archeion.json reads adr.hints with five lists added to the defaults; any other list fails."
       }
     ]
   },

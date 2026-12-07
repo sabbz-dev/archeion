@@ -832,6 +832,7 @@ History:
 
 ### `cmd.triage-blocks`
 
+- **Code:** `src/hints.ts`, `src/triage.ts`
 - **Related:** `cmd.triage`
 - **Why:** Eight deterministic rules beat the every-block baseline on all six labelled repos and passed the gate on the held-out pair, removing 49 of 78 and 11 of 37 non-fact blocks.
 
@@ -839,6 +840,7 @@ History:
 
 - 2026-12-02 · proposed · [ADR 0009 · 8. Left for ADR 0010](../../docs/adr/0009-reading-adrs.md#8-left-for-adr-0010) · Most rules combine sentences of one block; whether heuristics are good enough waits for an eval and ADR 0010.
 - 2026-12-06 · decided · [ADR 0010 · 1. triage marks likely fact blocks, as a hint](../../docs/adr/0010-fact-block-hints.md#1-triage-marks-likely-fact-blocks-as-a-hint) · Eight deterministic rules beat the every-block baseline on all six labelled repos and passed the gate on the held-out pair, removing 49 of 78 and 11 of 37 non-fact blocks.
+- 2026-12-07 · built · [#96](https://github.com/sabbz-dev/archeion/issues/96) · triage --json gives each unit's blocks a likely-fact hint and the rule that set a block aside, matching the frozen heuristic on all 2,123 labelled blocks.
 
 ### `cmd.pair-per-unit`
 
@@ -887,6 +889,7 @@ History:
 History:
 
 - 2026-12-07 · decided · [ADR 0010 · Amended 2026-12-07: the hint as built](../../docs/adr/0010-fact-block-hints.md#amended-2026-12-07-the-hint-as-built) · ADR 0009 promised a repo could change the English signal words; adding to the defaults matches the other adr lists.
+- 2026-12-07 · built · [#96](https://github.com/sabbz-dev/archeion/issues/96) · archeion.json reads adr.hints with five lists added to the defaults; any other list fails.
 
 ### `cmd.skill-standalone`
 
