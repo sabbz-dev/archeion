@@ -1,0 +1,4594 @@
+{
+  "version": 1,
+  "repo": "kumahq/kuma",
+  "commit": "a4854073f9bd31f8bb0574412659207766d40ea6",
+  "labeller": "b",
+  "adrs": [
+    "docs/madr/decisions/074-spiffe-compliance.md",
+    "docs/madr/decisions/069-inbound-policies.md",
+    "docs/madr/decisions/007-mesh-traffic-permission.md",
+    "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+    "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+    "docs/madr/decisions/090-zone-egress-identity.md",
+    "docs/madr/decisions/051-meshservice-multizone.md",
+    "docs/madr/decisions/032-add-inbound-in-runtime.md"
+  ],
+  "units": [
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "start": 11,
+      "end": 15,
+      "kind": "context"
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "start": 17,
+      "end": 19,
+      "kind": "context"
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "start": 21,
+      "end": 23,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "start": 25,
+      "end": 32,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "start": 34,
+      "end": 73,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "start": 75,
+      "end": 83,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "start": 87,
+      "end": 97,
+      "kind": "alternative"
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "start": 99,
+      "end": 109,
+      "kind": "alternative"
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "start": 112,
+      "end": 148,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "start": 150,
+      "end": 565,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "start": 567,
+      "end": 570,
+      "kind": "context"
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "start": 572,
+      "end": 585,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "start": 587,
+      "end": 592,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "start": 594,
+      "end": 622,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "start": 624,
+      "end": 627,
+      "kind": "context"
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "start": 629,
+      "end": 631,
+      "kind": "context"
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "start": 635,
+      "end": 854,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/032-add-inbound-in-runtime.md",
+      "start": 5,
+      "end": 5,
+      "kind": "amendment"
+    },
+    {
+      "file": "docs/madr/decisions/032-add-inbound-in-runtime.md",
+      "start": 9,
+      "end": 53,
+      "kind": "context"
+    },
+    {
+      "file": "docs/madr/decisions/032-add-inbound-in-runtime.md",
+      "start": 55,
+      "end": 57,
+      "kind": "context"
+    },
+    {
+      "file": "docs/madr/decisions/032-add-inbound-in-runtime.md",
+      "start": 59,
+      "end": 63,
+      "kind": "context"
+    },
+    {
+      "file": "docs/madr/decisions/032-add-inbound-in-runtime.md",
+      "start": 65,
+      "end": 67,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/032-add-inbound-in-runtime.md",
+      "start": 69,
+      "end": 102,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/032-add-inbound-in-runtime.md",
+      "start": 104,
+      "end": 118,
+      "kind": "alternative"
+    },
+    {
+      "file": "docs/madr/decisions/032-add-inbound-in-runtime.md",
+      "start": 120,
+      "end": 127,
+      "kind": "alternative"
+    },
+    {
+      "file": "docs/madr/decisions/032-add-inbound-in-runtime.md",
+      "start": 129,
+      "end": 147,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "start": 7,
+      "end": 24,
+      "kind": "context"
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "start": 26,
+      "end": 36,
+      "kind": "context"
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "start": 38,
+      "end": 45,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "start": 51,
+      "end": 136,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "start": 138,
+      "end": 148,
+      "kind": "context"
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "start": 150,
+      "end": 158,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "start": 160,
+      "end": 164,
+      "kind": "alternative"
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "start": 166,
+      "end": 169,
+      "kind": "context"
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "start": 171,
+      "end": 224,
+      "kind": "alternative"
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "start": 226,
+      "end": 286,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "start": 288,
+      "end": 317,
+      "kind": "alternative"
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "start": 319,
+      "end": 324,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "start": 326,
+      "end": 331,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "start": 333,
+      "end": 387,
+      "kind": "context"
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "start": 7,
+      "end": 40,
+      "kind": "context"
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "start": 42,
+      "end": 79,
+      "kind": "context"
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "start": 81,
+      "end": 113,
+      "kind": "context"
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "start": 115,
+      "end": 123,
+      "kind": "context"
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "start": 125,
+      "end": 133,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "start": 135,
+      "end": 141,
+      "kind": "context"
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "start": 143,
+      "end": 164,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "start": 170,
+      "end": 199,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "start": 201,
+      "end": 297,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "start": 299,
+      "end": 304,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "start": 306,
+      "end": 346,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "start": 348,
+      "end": 364,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "start": 366,
+      "end": 397,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "start": 399,
+      "end": 430,
+      "kind": "alternative"
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "start": 432,
+      "end": 456,
+      "kind": "alternative"
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "start": 458,
+      "end": 561,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "start": 563,
+      "end": 647,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "start": 649,
+      "end": 668,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "start": 670,
+      "end": 740,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "start": 742,
+      "end": 745,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "start": 747,
+      "end": 749,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "start": 751,
+      "end": 765,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "start": 767,
+      "end": 769,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "start": 771,
+      "end": 778,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "start": 780,
+      "end": 908,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "start": 910,
+      "end": 937,
+      "kind": "context"
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "start": 939,
+      "end": 1006,
+      "kind": "context"
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "start": 1008,
+      "end": 1010,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "start": 1012,
+      "end": 1015,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "start": 1019,
+      "end": 1050,
+      "kind": "context"
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "start": 1053,
+      "end": 1082,
+      "kind": "context"
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "start": 1084,
+      "end": 1093,
+      "kind": "context"
+    },
+    {
+      "file": "docs/madr/decisions/090-zone-egress-identity.md",
+      "start": 17,
+      "end": 23,
+      "kind": "context"
+    },
+    {
+      "file": "docs/madr/decisions/090-zone-egress-identity.md",
+      "start": 25,
+      "end": 46,
+      "kind": "context"
+    },
+    {
+      "file": "docs/madr/decisions/090-zone-egress-identity.md",
+      "start": 48,
+      "end": 52,
+      "kind": "context"
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "start": 14,
+      "end": 14,
+      "kind": "amendment"
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "start": 18,
+      "end": 43,
+      "kind": "context"
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "start": 47,
+      "end": 62,
+      "kind": "alternative"
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "start": 64,
+      "end": 80,
+      "kind": "alternative"
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "start": 82,
+      "end": 93,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "start": 95,
+      "end": 101,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "start": 103,
+      "end": 115,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "start": 117,
+      "end": 161,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "start": 163,
+      "end": 199,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "start": 201,
+      "end": 244,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "start": 246,
+      "end": 326,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "start": 328,
+      "end": 358,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "start": 360,
+      "end": 366,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "start": 368,
+      "end": 387,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "start": 389,
+      "end": 491,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "start": 493,
+      "end": 513,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "start": 515,
+      "end": 517,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "start": 519,
+      "end": 523,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "start": 525,
+      "end": 535,
+      "kind": "context"
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "start": 537,
+      "end": 539,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "start": 541,
+      "end": 551,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "start": 553,
+      "end": 556,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "start": 16,
+      "end": 25,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "start": 27,
+      "end": 49,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "start": 51,
+      "end": 75,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "start": 77,
+      "end": 105,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "start": 107,
+      "end": 125,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "start": 127,
+      "end": 132,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "start": 134,
+      "end": 153,
+      "kind": "context"
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "start": 155,
+      "end": 172,
+      "kind": "context"
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "start": 176,
+      "end": 190,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "start": 192,
+      "end": 207,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "start": 209,
+      "end": 234,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "start": 237,
+      "end": 240,
+      "kind": "context"
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "start": 242,
+      "end": 287,
+      "kind": "alternative"
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "start": 289,
+      "end": 326,
+      "kind": "alternative"
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "start": 328,
+      "end": 359,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "start": 363,
+      "end": 384,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "start": 386,
+      "end": 407,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "start": 409,
+      "end": 428,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "start": 430,
+      "end": 485,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "start": 487,
+      "end": 493,
+      "kind": "context"
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "start": 495,
+      "end": 527,
+      "kind": "alternative"
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "start": 529,
+      "end": 552,
+      "kind": "alternative"
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "start": 554,
+      "end": 569,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "start": 571,
+      "end": 576,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "start": 578,
+      "end": 603,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "start": 605,
+      "end": 625,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "start": 629,
+      "end": 639,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "start": 641,
+      "end": 644,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "start": 646,
+      "end": 650,
+      "kind": "context"
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "start": 652,
+      "end": 662,
+      "kind": "decision"
+    }
+  ],
+  "blocks": [
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 23,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 27,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 29,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 30,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 31,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 36,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 38,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 44,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 46,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 53,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 57,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 72,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 77,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 81,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 82,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 83,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 114,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 117,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 120,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 122,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 123,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 124,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 126,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 128,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 148,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": false
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 152,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 154,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 155,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 200,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 201,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 226,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 228,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 231,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 232,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 249,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 252,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 320,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 322,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 324,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 376,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 380,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 461,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 463,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 465,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 501,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 505,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 561,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 563,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 574,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 576,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 584,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 589,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 596,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 599,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 637,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 638,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 639,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 640,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 641,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 643,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 645,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 653,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 654,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 662,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 664,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 707,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": false
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 709,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 716,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 719,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 721,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 723,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 749,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 750,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 759,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 761,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 804,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 806,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/007-mesh-traffic-permission.md",
+      "line": 808,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/032-add-inbound-in-runtime.md",
+      "line": 5,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/032-add-inbound-in-runtime.md",
+      "line": 67,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/032-add-inbound-in-runtime.md",
+      "line": 71,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/032-add-inbound-in-runtime.md",
+      "line": 74,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/032-add-inbound-in-runtime.md",
+      "line": 89,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/032-add-inbound-in-runtime.md",
+      "line": 90,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/032-add-inbound-in-runtime.md",
+      "line": 91,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/032-add-inbound-in-runtime.md",
+      "line": 93,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/032-add-inbound-in-runtime.md",
+      "line": 96,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/032-add-inbound-in-runtime.md",
+      "line": 100,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/032-add-inbound-in-runtime.md",
+      "line": 131,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/032-add-inbound-in-runtime.md",
+      "line": 134,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/032-add-inbound-in-runtime.md",
+      "line": 137,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/032-add-inbound-in-runtime.md",
+      "line": 138,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/032-add-inbound-in-runtime.md",
+      "line": 140,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/032-add-inbound-in-runtime.md",
+      "line": 143,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/032-add-inbound-in-runtime.md",
+      "line": 144,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": false
+    },
+    {
+      "file": "docs/madr/decisions/032-add-inbound-in-runtime.md",
+      "line": 146,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/032-add-inbound-in-runtime.md",
+      "line": 147,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "line": 40,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "line": 41,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "line": 42,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "line": 43,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "line": 44,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "line": 45,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "line": 53,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "line": 56,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "line": 58,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "line": 77,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "line": 78,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "line": 99,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "line": 101,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "line": 105,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "line": 107,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "line": 108,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "line": 109,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "line": 111,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "line": 113,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "line": 114,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "line": 130,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "line": 132,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "line": 134,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "line": 152,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "line": 157,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "line": 228,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "line": 231,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "line": 261,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "line": 262,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "line": 263,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "line": 265,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "line": 266,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "line": 267,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "line": 268,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "line": 269,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "line": 270,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "line": 272,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "line": 273,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "line": 274,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": false
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "line": 277,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "line": 279,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "line": 321,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "line": 322,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "line": 323,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": false
+    },
+    {
+      "file": "docs/madr/decisions/051-meshservice-multizone.md",
+      "line": 328,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 127,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 129,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 130,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 131,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 133,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 145,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 146,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 147,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 148,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 149,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 150,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 151,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 152,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 153,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 155,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 156,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 157,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 158,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 159,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 160,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 162,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 163,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 164,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 172,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 174,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 178,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 180,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 184,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 186,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 190,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 192,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 194,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 195,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 197,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 198,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 203,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 205,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 206,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 208,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 209,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 238,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 287,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 289,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 293,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 296,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 301,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 303,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 304,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 308,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 311,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 312,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 313,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 314,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 316,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 318,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 341,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 344,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 346,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 350,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 353,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 354,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 356,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 358,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 364,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 366,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 368,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 378,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 380,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 382,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 383,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 391,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 392,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 460,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 462,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 490,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 493,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 494,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 498,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 499,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 510,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 511,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 521,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 522,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 531,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 533,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 541,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 543,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 551,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 553,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 565,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 566,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 579,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 580,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 581,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 597,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 598,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 600,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 615,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 616,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 644,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 645,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 647,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 651,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 653,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 655,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 659,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 661,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 662,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 665,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 672,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 674,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 675,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 676,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 677,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 679,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 681,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 709,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 712,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 733,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 736,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 737,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 738,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 740,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 744,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 749,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 753,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 756,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 758,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 762,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 769,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 773,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 775,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 776,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 778,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 782,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 783,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 795,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 796,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 836,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 837,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 838,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 853,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 854,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 867,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 868,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 906,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 907,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 908,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 1008,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 1010,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/074-spiffe-compliance.md",
+      "line": 1014,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 14,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 84,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 86,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 87,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 88,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 89,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 91,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 93,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 97,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 99,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 101,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 105,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 115,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 119,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 121,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 165,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 167,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 169,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 171,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 172,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 174,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 176,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 177,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 179,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 181,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 183,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 197,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 199,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 203,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 205,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 207,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 208,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 209,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 210,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 211,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 212,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 214,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 216,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 218,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 244,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 248,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 250,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 252,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 261,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 263,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 265,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 267,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 268,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 269,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 271,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 273,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 274,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 276,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 278,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 280,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 282,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 283,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 284,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 285,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 287,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 289,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 290,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 291,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 292,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 294,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 296,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 306,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 308,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 310,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 312,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 314,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 320,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 322,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 323,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 324,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 326,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 330,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 332,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 333,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 334,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 335,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 336,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 337,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 339,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 341,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 342,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 343,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 345,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 347,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 349,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 358,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 362,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 364,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 365,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 366,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 370,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 372,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 374,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 375,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 376,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 378,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 380,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 382,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 383,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 384,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 385,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 387,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 391,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 393,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 395,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 397,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 398,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 399,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 400,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 402,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 404,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 406,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 408,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 409,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 411,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 413,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 415,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 417,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 418,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 419,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 420,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 421,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 422,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 423,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 425,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 427,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 444,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 446,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 448,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 461,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 463,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 465,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 476,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 478,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 480,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 491,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 495,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 497,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 499,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 500,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 501,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 502,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 504,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 506,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 508,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 509,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 510,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 511,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 513,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 517,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 521,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 523,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 539,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 543,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 545,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 546,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 547,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 548,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 549,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 550,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 551,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 555,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/100-otel-env-bootstrap-runtime.md",
+      "line": 556,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 18,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 24,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 29,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 34,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 53,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 58,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 73,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 79,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 86,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 109,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 112,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 129,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 130,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 131,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": false
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 132,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 178,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 179,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 180,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 181,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 182,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 183,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 184,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 186,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 187,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 188,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 189,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 190,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 194,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 198,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 200,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 206,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 211,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 215,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 219,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 221,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 224,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 227,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 233,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 330,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 332,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 349,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 350,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 352,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 353,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 355,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 358,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": false
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 365,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 384,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 388,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 390,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 411,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 414,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 432,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 435,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 437,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 452,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 454,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 457,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 460,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 462,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 464,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 478,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 480,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 556,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 558,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 563,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 568,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 573,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 580,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 586,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 589,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 595,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 601,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 607,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 612,
+      "fact": false
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 631,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 635,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 639,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 643,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 656,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 660,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 661,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/madr/decisions/103-policy-matching-mesh-scoped-zone-proxy.md",
+      "line": 662,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    }
+  ]
+}

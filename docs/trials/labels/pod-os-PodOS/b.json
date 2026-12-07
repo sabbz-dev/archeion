@@ -1,0 +1,621 @@
+{
+  "version": 1,
+  "repo": "pod-os/PodOS",
+  "commit": "404384e38d13951a231e3a95399b536fd68abfe5",
+  "labeller": "b",
+  "adrs": [
+    "docs/decisions/0011-read-only-offline-access.md",
+    "docs/decisions/0006-end-to-end-testing-via-playwright.md",
+    "docs/decisions/0008-full-text-search.md",
+    "docs/decisions/0014-error-handling-using-neverthrow.md",
+    "docs/decisions/0007-introduce-pollen-css.md",
+    "docs/decisions/0001-use-stenciljs-and-ionic-for-components.md",
+    "docs/decisions/0002-separate-pod-os-elements-and-core.md",
+    "docs/decisions/0017-migrate-to-vitest-for-testing.md"
+  ],
+  "units": [
+    {
+      "file": "docs/decisions/0001-use-stenciljs-and-ionic-for-components.md",
+      "start": 3,
+      "end": 14,
+      "kind": "context"
+    },
+    {
+      "file": "docs/decisions/0001-use-stenciljs-and-ionic-for-components.md",
+      "start": 16,
+      "end": 31,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/decisions/0002-separate-pod-os-elements-and-core.md",
+      "start": 3,
+      "end": 11,
+      "kind": "context"
+    },
+    {
+      "file": "docs/decisions/0002-separate-pod-os-elements-and-core.md",
+      "start": 13,
+      "end": 33,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/decisions/0006-end-to-end-testing-via-playwright.md",
+      "start": 3,
+      "end": 6,
+      "kind": "context"
+    },
+    {
+      "file": "docs/decisions/0006-end-to-end-testing-via-playwright.md",
+      "start": 8,
+      "end": 11,
+      "kind": "alternative"
+    },
+    {
+      "file": "docs/decisions/0006-end-to-end-testing-via-playwright.md",
+      "start": 13,
+      "end": 19,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/decisions/0007-introduce-pollen-css.md",
+      "start": 3,
+      "end": 5,
+      "kind": "context"
+    },
+    {
+      "file": "docs/decisions/0007-introduce-pollen-css.md",
+      "start": 7,
+      "end": 11,
+      "kind": "alternative"
+    },
+    {
+      "file": "docs/decisions/0007-introduce-pollen-css.md",
+      "start": 13,
+      "end": 28,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/decisions/0008-full-text-search.md",
+      "start": 3,
+      "end": 8,
+      "kind": "context"
+    },
+    {
+      "file": "docs/decisions/0008-full-text-search.md",
+      "start": 10,
+      "end": 23,
+      "kind": "alternative"
+    },
+    {
+      "file": "docs/decisions/0008-full-text-search.md",
+      "start": 25,
+      "end": 31,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/decisions/0008-full-text-search.md",
+      "start": 35,
+      "end": 39,
+      "kind": "alternative"
+    },
+    {
+      "file": "docs/decisions/0008-full-text-search.md",
+      "start": 41,
+      "end": 44,
+      "kind": "alternative"
+    },
+    {
+      "file": "docs/decisions/0008-full-text-search.md",
+      "start": 46,
+      "end": 51,
+      "kind": "alternative"
+    },
+    {
+      "file": "docs/decisions/0008-full-text-search.md",
+      "start": 53,
+      "end": 59,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/decisions/0008-full-text-search.md",
+      "start": 61,
+      "end": 64,
+      "kind": "alternative"
+    },
+    {
+      "file": "docs/decisions/0008-full-text-search.md",
+      "start": 66,
+      "end": 70,
+      "kind": "alternative"
+    },
+    {
+      "file": "docs/decisions/0008-full-text-search.md",
+      "start": 72,
+      "end": 75,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/decisions/0008-full-text-search.md",
+      "start": 77,
+      "end": 85,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/decisions/0011-read-only-offline-access.md",
+      "start": 7,
+      "end": 19,
+      "kind": "context"
+    },
+    {
+      "file": "docs/decisions/0011-read-only-offline-access.md",
+      "start": 23,
+      "end": 40,
+      "kind": "alternative"
+    },
+    {
+      "file": "docs/decisions/0011-read-only-offline-access.md",
+      "start": 42,
+      "end": 66,
+      "kind": "alternative"
+    },
+    {
+      "file": "docs/decisions/0011-read-only-offline-access.md",
+      "start": 68,
+      "end": 89,
+      "kind": "alternative"
+    },
+    {
+      "file": "docs/decisions/0011-read-only-offline-access.md",
+      "start": 91,
+      "end": 101,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/decisions/0011-read-only-offline-access.md",
+      "start": 103,
+      "end": 134,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/decisions/0014-error-handling-using-neverthrow.md",
+      "start": 6,
+      "end": 11,
+      "kind": "context"
+    },
+    {
+      "file": "docs/decisions/0014-error-handling-using-neverthrow.md",
+      "start": 13,
+      "end": 16,
+      "kind": "alternative"
+    },
+    {
+      "file": "docs/decisions/0014-error-handling-using-neverthrow.md",
+      "start": 18,
+      "end": 33,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/decisions/0017-migrate-to-vitest-for-testing.md",
+      "start": 3,
+      "end": 7,
+      "kind": "context"
+    },
+    {
+      "file": "docs/decisions/0017-migrate-to-vitest-for-testing.md",
+      "start": 9,
+      "end": 26,
+      "kind": "decision"
+    }
+  ],
+  "blocks": [
+    {
+      "file": "docs/decisions/0001-use-stenciljs-and-ionic-for-components.md",
+      "line": 18,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/decisions/0001-use-stenciljs-and-ionic-for-components.md",
+      "line": 24,
+      "fact": false
+    },
+    {
+      "file": "docs/decisions/0001-use-stenciljs-and-ionic-for-components.md",
+      "line": 25,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": false
+    },
+    {
+      "file": "docs/decisions/0001-use-stenciljs-and-ionic-for-components.md",
+      "line": 29,
+      "fact": false
+    },
+    {
+      "file": "docs/decisions/0001-use-stenciljs-and-ionic-for-components.md",
+      "line": 30,
+      "fact": false
+    },
+    {
+      "file": "docs/decisions/0002-separate-pod-os-elements-and-core.md",
+      "line": 15,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/decisions/0002-separate-pod-os-elements-and-core.md",
+      "line": 18,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/decisions/0002-separate-pod-os-elements-and-core.md",
+      "line": 20,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/decisions/0002-separate-pod-os-elements-and-core.md",
+      "line": 26,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/decisions/0002-separate-pod-os-elements-and-core.md",
+      "line": 27,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/decisions/0002-separate-pod-os-elements-and-core.md",
+      "line": 31,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": false
+    },
+    {
+      "file": "docs/decisions/0002-separate-pod-os-elements-and-core.md",
+      "line": 32,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/decisions/0006-end-to-end-testing-via-playwright.md",
+      "line": 15,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/decisions/0006-end-to-end-testing-via-playwright.md",
+      "line": 17,
+      "fact": false
+    },
+    {
+      "file": "docs/decisions/0006-end-to-end-testing-via-playwright.md",
+      "line": 18,
+      "fact": false
+    },
+    {
+      "file": "docs/decisions/0006-end-to-end-testing-via-playwright.md",
+      "line": 19,
+      "fact": false
+    },
+    {
+      "file": "docs/decisions/0007-introduce-pollen-css.md",
+      "line": 15,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/decisions/0007-introduce-pollen-css.md",
+      "line": 19,
+      "fact": false
+    },
+    {
+      "file": "docs/decisions/0007-introduce-pollen-css.md",
+      "line": 20,
+      "fact": false
+    },
+    {
+      "file": "docs/decisions/0007-introduce-pollen-css.md",
+      "line": 21,
+      "fact": false
+    },
+    {
+      "file": "docs/decisions/0007-introduce-pollen-css.md",
+      "line": 22,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/decisions/0007-introduce-pollen-css.md",
+      "line": 26,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": false
+    },
+    {
+      "file": "docs/decisions/0007-introduce-pollen-css.md",
+      "line": 27,
+      "fact": false
+    },
+    {
+      "file": "docs/decisions/0007-introduce-pollen-css.md",
+      "line": 28,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/decisions/0008-full-text-search.md",
+      "line": 27,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/decisions/0008-full-text-search.md",
+      "line": 29,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/decisions/0008-full-text-search.md",
+      "line": 55,
+      "fact": false
+    },
+    {
+      "file": "docs/decisions/0008-full-text-search.md",
+      "line": 73,
+      "fact": false
+    },
+    {
+      "file": "docs/decisions/0008-full-text-search.md",
+      "line": 79,
+      "fact": false
+    },
+    {
+      "file": "docs/decisions/0008-full-text-search.md",
+      "line": 80,
+      "fact": false
+    },
+    {
+      "file": "docs/decisions/0008-full-text-search.md",
+      "line": 84,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/decisions/0008-full-text-search.md",
+      "line": 85,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/decisions/0011-read-only-offline-access.md",
+      "line": 93,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/decisions/0011-read-only-offline-access.md",
+      "line": 95,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/decisions/0011-read-only-offline-access.md",
+      "line": 96,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/decisions/0011-read-only-offline-access.md",
+      "line": 97,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/decisions/0011-read-only-offline-access.md",
+      "line": 98,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/decisions/0011-read-only-offline-access.md",
+      "line": 99,
+      "fact": false
+    },
+    {
+      "file": "docs/decisions/0011-read-only-offline-access.md",
+      "line": 101,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/decisions/0011-read-only-offline-access.md",
+      "line": 107,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/decisions/0011-read-only-offline-access.md",
+      "line": 110,
+      "fact": false
+    },
+    {
+      "file": "docs/decisions/0011-read-only-offline-access.md",
+      "line": 113,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/decisions/0011-read-only-offline-access.md",
+      "line": 116,
+      "fact": false
+    },
+    {
+      "file": "docs/decisions/0011-read-only-offline-access.md",
+      "line": 119,
+      "fact": false
+    },
+    {
+      "file": "docs/decisions/0011-read-only-offline-access.md",
+      "line": 124,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/decisions/0011-read-only-offline-access.md",
+      "line": 127,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/decisions/0011-read-only-offline-access.md",
+      "line": 130,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/decisions/0011-read-only-offline-access.md",
+      "line": 133,
+      "fact": false
+    },
+    {
+      "file": "docs/decisions/0014-error-handling-using-neverthrow.md",
+      "line": 20,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/decisions/0014-error-handling-using-neverthrow.md",
+      "line": 25,
+      "fact": false
+    },
+    {
+      "file": "docs/decisions/0014-error-handling-using-neverthrow.md",
+      "line": 26,
+      "fact": false
+    },
+    {
+      "file": "docs/decisions/0014-error-handling-using-neverthrow.md",
+      "line": 30,
+      "fact": false
+    },
+    {
+      "file": "docs/decisions/0014-error-handling-using-neverthrow.md",
+      "line": 31,
+      "fact": false
+    },
+    {
+      "file": "docs/decisions/0014-error-handling-using-neverthrow.md",
+      "line": 32,
+      "fact": false
+    },
+    {
+      "file": "docs/decisions/0014-error-handling-using-neverthrow.md",
+      "line": 33,
+      "fact": false
+    },
+    {
+      "file": "docs/decisions/0017-migrate-to-vitest-for-testing.md",
+      "line": 11,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/decisions/0017-migrate-to-vitest-for-testing.md",
+      "line": 14,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/decisions/0017-migrate-to-vitest-for-testing.md",
+      "line": 19,
+      "fact": false
+    },
+    {
+      "file": "docs/decisions/0017-migrate-to-vitest-for-testing.md",
+      "line": 20,
+      "fact": false
+    },
+    {
+      "file": "docs/decisions/0017-migrate-to-vitest-for-testing.md",
+      "line": 21,
+      "fact": false
+    },
+    {
+      "file": "docs/decisions/0017-migrate-to-vitest-for-testing.md",
+      "line": 22,
+      "fact": false
+    },
+    {
+      "file": "docs/decisions/0017-migrate-to-vitest-for-testing.md",
+      "line": 26,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    }
+  ]
+}

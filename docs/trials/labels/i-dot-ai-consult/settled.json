@@ -1,0 +1,734 @@
+{
+  "version": 1,
+  "repo": "i-dot-ai/consult",
+  "commit": "fd4a8e1076b558751a9fe5fa372407b279b131a1",
+  "labeller": "settled",
+  "adrs": [
+    "docs/architecture/decisions/0006-database-redesign-for-self-serve-data-setup.md",
+    "docs/architecture/decisions/0001-record-architecture-decisions.md",
+    "docs/architecture/decisions/0012-modular-evaluation-framework-for-themefinder.md",
+    "docs/architecture/decisions/0003-define-structure-for-consultation-data-to-be-imported.md",
+    "docs/architecture/decisions/0010-evaluation-tooling.md",
+    "docs/architecture/decisions/0011-minimum-self-serve-decision.md",
+    "docs/architecture/decisions/0015-sentry-vs-logging-for-exceptions.md",
+    "docs/architecture/decisions/0017-two-stage-pipeline-re-architecture.md"
+  ],
+  "settled_by": {
+    "model": "Gemini 4 Neon",
+    "date": "2026-12-06"
+  },
+  "units": [
+    {
+      "file": "docs/architecture/decisions/0001-record-architecture-decisions.md",
+      "start": 9,
+      "end": 11,
+      "kind": "context"
+    },
+    {
+      "file": "docs/architecture/decisions/0001-record-architecture-decisions.md",
+      "start": 13,
+      "end": 15,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/decisions/0001-record-architecture-decisions.md",
+      "start": 17,
+      "end": 19,
+      "kind": "context"
+    },
+    {
+      "file": "docs/architecture/decisions/0003-define-structure-for-consultation-data-to-be-imported.md",
+      "start": 9,
+      "end": 10,
+      "kind": "amendment"
+    },
+    {
+      "file": "docs/architecture/decisions/0003-define-structure-for-consultation-data-to-be-imported.md",
+      "start": 13,
+      "end": 25,
+      "kind": "context"
+    },
+    {
+      "file": "docs/architecture/decisions/0003-define-structure-for-consultation-data-to-be-imported.md",
+      "start": 28,
+      "end": 65,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/decisions/0003-define-structure-for-consultation-data-to-be-imported.md",
+      "start": 68,
+      "end": 72,
+      "kind": "context"
+    },
+    {
+      "file": "docs/architecture/decisions/0006-database-redesign-for-self-serve-data-setup.md",
+      "start": 9,
+      "end": 23,
+      "kind": "context"
+    },
+    {
+      "file": "docs/architecture/decisions/0006-database-redesign-for-self-serve-data-setup.md",
+      "start": 25,
+      "end": 41,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/decisions/0006-database-redesign-for-self-serve-data-setup.md",
+      "start": 43,
+      "end": 53,
+      "kind": "context"
+    },
+    {
+      "file": "docs/architecture/decisions/0006-database-redesign-for-self-serve-data-setup.md",
+      "start": 55,
+      "end": 143,
+      "kind": "context"
+    },
+    {
+      "file": "docs/architecture/decisions/0010-evaluation-tooling.md",
+      "start": 9,
+      "end": 20,
+      "kind": "context"
+    },
+    {
+      "file": "docs/architecture/decisions/0010-evaluation-tooling.md",
+      "start": 22,
+      "end": 34,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/decisions/0010-evaluation-tooling.md",
+      "start": 36,
+      "end": 45,
+      "kind": "context"
+    },
+    {
+      "file": "docs/architecture/decisions/0011-minimum-self-serve-decision.md",
+      "start": 9,
+      "end": 19,
+      "kind": "context"
+    },
+    {
+      "file": "docs/architecture/decisions/0011-minimum-self-serve-decision.md",
+      "start": 21,
+      "end": 33,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/decisions/0011-minimum-self-serve-decision.md",
+      "start": 35,
+      "end": 52,
+      "kind": "context"
+    },
+    {
+      "file": "docs/architecture/decisions/0012-modular-evaluation-framework-for-themefinder.md",
+      "start": 11,
+      "end": 21,
+      "kind": "context"
+    },
+    {
+      "file": "docs/architecture/decisions/0012-modular-evaluation-framework-for-themefinder.md",
+      "start": 23,
+      "end": 89,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/decisions/0012-modular-evaluation-framework-for-themefinder.md",
+      "start": 91,
+      "end": 107,
+      "kind": "context"
+    },
+    {
+      "file": "docs/architecture/decisions/0012-modular-evaluation-framework-for-themefinder.md",
+      "start": 108,
+      "end": 113,
+      "kind": "amendment"
+    },
+    {
+      "file": "docs/architecture/decisions/0012-modular-evaluation-framework-for-themefinder.md",
+      "start": 114,
+      "end": 119,
+      "kind": "clarification"
+    },
+    {
+      "file": "docs/architecture/decisions/0015-sentry-vs-logging-for-exceptions.md",
+      "start": 9,
+      "end": 12,
+      "kind": "context"
+    },
+    {
+      "file": "docs/architecture/decisions/0015-sentry-vs-logging-for-exceptions.md",
+      "start": 14,
+      "end": 20,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/decisions/0015-sentry-vs-logging-for-exceptions.md",
+      "start": 22,
+      "end": 26,
+      "kind": "context"
+    },
+    {
+      "file": "docs/architecture/decisions/0017-two-stage-pipeline-re-architecture.md",
+      "start": 12,
+      "end": 30,
+      "kind": "context"
+    },
+    {
+      "file": "docs/architecture/decisions/0017-two-stage-pipeline-re-architecture.md",
+      "start": 32,
+      "end": 35,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/decisions/0017-two-stage-pipeline-re-architecture.md",
+      "start": 39,
+      "end": 41,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/decisions/0017-two-stage-pipeline-re-architecture.md",
+      "start": 42,
+      "end": 44,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/decisions/0017-two-stage-pipeline-re-architecture.md",
+      "start": 45,
+      "end": 46,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/decisions/0017-two-stage-pipeline-re-architecture.md",
+      "start": 47,
+      "end": 48,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/decisions/0017-two-stage-pipeline-re-architecture.md",
+      "start": 49,
+      "end": 51,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/decisions/0017-two-stage-pipeline-re-architecture.md",
+      "start": 53,
+      "end": 54,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/decisions/0017-two-stage-pipeline-re-architecture.md",
+      "start": 58,
+      "end": 58,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/decisions/0017-two-stage-pipeline-re-architecture.md",
+      "start": 59,
+      "end": 60,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/decisions/0017-two-stage-pipeline-re-architecture.md",
+      "start": 61,
+      "end": 63,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/decisions/0017-two-stage-pipeline-re-architecture.md",
+      "start": 64,
+      "end": 65,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/decisions/0017-two-stage-pipeline-re-architecture.md",
+      "start": 66,
+      "end": 67,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/decisions/0017-two-stage-pipeline-re-architecture.md",
+      "start": 69,
+      "end": 72,
+      "kind": "alternative"
+    },
+    {
+      "file": "docs/architecture/decisions/0017-two-stage-pipeline-re-architecture.md",
+      "start": 74,
+      "end": 76,
+      "kind": "context"
+    },
+    {
+      "file": "docs/architecture/decisions/0017-two-stage-pipeline-re-architecture.md",
+      "start": 78,
+      "end": 102,
+      "kind": "context"
+    }
+  ],
+  "blocks": [
+    {
+      "file": "docs/architecture/decisions/0001-record-architecture-decisions.md",
+      "line": 15,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/decisions/0003-define-structure-for-consultation-data-to-be-imported.md",
+      "line": 9,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/decisions/0003-define-structure-for-consultation-data-to-be-imported.md",
+      "line": 30,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/decisions/0003-define-structure-for-consultation-data-to-be-imported.md",
+      "line": 32,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/decisions/0003-define-structure-for-consultation-data-to-be-imported.md",
+      "line": 35,
+      "fact": false
+    },
+    {
+      "file": "docs/architecture/decisions/0003-define-structure-for-consultation-data-to-be-imported.md",
+      "line": 37,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/decisions/0003-define-structure-for-consultation-data-to-be-imported.md",
+      "line": 63,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/decisions/0003-define-structure-for-consultation-data-to-be-imported.md",
+      "line": 65,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/decisions/0006-database-redesign-for-self-serve-data-setup.md",
+      "line": 27,
+      "fact": false
+    },
+    {
+      "file": "docs/architecture/decisions/0006-database-redesign-for-self-serve-data-setup.md",
+      "line": 29,
+      "fact": false
+    },
+    {
+      "file": "docs/architecture/decisions/0006-database-redesign-for-self-serve-data-setup.md",
+      "line": 31,
+      "fact": false
+    },
+    {
+      "file": "docs/architecture/decisions/0006-database-redesign-for-self-serve-data-setup.md",
+      "line": 33,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/decisions/0006-database-redesign-for-self-serve-data-setup.md",
+      "line": 35,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/decisions/0006-database-redesign-for-self-serve-data-setup.md",
+      "line": 37,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/decisions/0006-database-redesign-for-self-serve-data-setup.md",
+      "line": 39,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/decisions/0006-database-redesign-for-self-serve-data-setup.md",
+      "line": 41,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/decisions/0010-evaluation-tooling.md",
+      "line": 24,
+      "fact": false
+    },
+    {
+      "file": "docs/architecture/decisions/0010-evaluation-tooling.md",
+      "line": 27,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/decisions/0010-evaluation-tooling.md",
+      "line": 29,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/decisions/0010-evaluation-tooling.md",
+      "line": 30,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/decisions/0010-evaluation-tooling.md",
+      "line": 31,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/decisions/0010-evaluation-tooling.md",
+      "line": 32,
+      "fact": false
+    },
+    {
+      "file": "docs/architecture/decisions/0010-evaluation-tooling.md",
+      "line": 34,
+      "fact": false
+    },
+    {
+      "file": "docs/architecture/decisions/0011-minimum-self-serve-decision.md",
+      "line": 23,
+      "fact": false
+    },
+    {
+      "file": "docs/architecture/decisions/0011-minimum-self-serve-decision.md",
+      "line": 26,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/decisions/0011-minimum-self-serve-decision.md",
+      "line": 27,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/decisions/0011-minimum-self-serve-decision.md",
+      "line": 28,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/decisions/0011-minimum-self-serve-decision.md",
+      "line": 29,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/decisions/0011-minimum-self-serve-decision.md",
+      "line": 30,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/decisions/0011-minimum-self-serve-decision.md",
+      "line": 31,
+      "fact": true,
+      "why": false,
+      "multi": null,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/decisions/0011-minimum-self-serve-decision.md",
+      "line": 32,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/decisions/0011-minimum-self-serve-decision.md",
+      "line": 33,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/decisions/0012-modular-evaluation-framework-for-themefinder.md",
+      "line": 25,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/decisions/0012-modular-evaluation-framework-for-themefinder.md",
+      "line": 28,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/decisions/0012-modular-evaluation-framework-for-themefinder.md",
+      "line": 31,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/decisions/0012-modular-evaluation-framework-for-themefinder.md",
+      "line": 34,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/decisions/0012-modular-evaluation-framework-for-themefinder.md",
+      "line": 36,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/decisions/0012-modular-evaluation-framework-for-themefinder.md",
+      "line": 44,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/decisions/0012-modular-evaluation-framework-for-themefinder.md",
+      "line": 49,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/decisions/0012-modular-evaluation-framework-for-themefinder.md",
+      "line": 55,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/decisions/0012-modular-evaluation-framework-for-themefinder.md",
+      "line": 59,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/decisions/0012-modular-evaluation-framework-for-themefinder.md",
+      "line": 61,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/decisions/0012-modular-evaluation-framework-for-themefinder.md",
+      "line": 67,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/decisions/0012-modular-evaluation-framework-for-themefinder.md",
+      "line": 71,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/decisions/0012-modular-evaluation-framework-for-themefinder.md",
+      "line": 78,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/decisions/0012-modular-evaluation-framework-for-themefinder.md",
+      "line": 108,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/decisions/0012-modular-evaluation-framework-for-themefinder.md",
+      "line": 114,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/decisions/0015-sentry-vs-logging-for-exceptions.md",
+      "line": 16,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": null
+    },
+    {
+      "file": "docs/architecture/decisions/0015-sentry-vs-logging-for-exceptions.md",
+      "line": 19,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/decisions/0017-two-stage-pipeline-re-architecture.md",
+      "line": 34,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": false
+    },
+    {
+      "file": "docs/architecture/decisions/0017-two-stage-pipeline-re-architecture.md",
+      "line": 39,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/decisions/0017-two-stage-pipeline-re-architecture.md",
+      "line": 42,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/decisions/0017-two-stage-pipeline-re-architecture.md",
+      "line": 45,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/decisions/0017-two-stage-pipeline-re-architecture.md",
+      "line": 47,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/decisions/0017-two-stage-pipeline-re-architecture.md",
+      "line": 49,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/decisions/0017-two-stage-pipeline-re-architecture.md",
+      "line": 53,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/decisions/0017-two-stage-pipeline-re-architecture.md",
+      "line": 58,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/decisions/0017-two-stage-pipeline-re-architecture.md",
+      "line": 59,
+      "fact": true,
+      "why": false,
+      "multi": null,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/decisions/0017-two-stage-pipeline-re-architecture.md",
+      "line": 61,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/decisions/0017-two-stage-pipeline-re-architecture.md",
+      "line": 64,
+      "fact": true,
+      "why": false,
+      "multi": null,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/decisions/0017-two-stage-pipeline-re-architecture.md",
+      "line": 66,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    }
+  ]
+}

@@ -1,0 +1,3148 @@
+{
+  "version": 1,
+  "repo": "IntersectMBO/UPLC-CAPE",
+  "commit": "d1f1c8140e9b246660508af86b4dc599f0690483",
+  "labeller": "b",
+  "adrs": [
+    "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+    "doc/adr/0001-record-architecture-decisions.md",
+    "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+    "doc/adr/20251017-uplc-pretty-printing-integration.md",
+    "doc/adr/0006-standard-builtindata-formats-with-json-type-dispatch.md",
+    "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+    "doc/adr/20251106-scenario-categorization-via-yaml-frontmatter-metadata.md",
+    "doc/adr/20260520-move-plinth-source-to-separate-repository.md"
+  ],
+  "units": [
+    {
+      "file": "doc/adr/0001-record-architecture-decisions.md",
+      "start": 9,
+      "end": 11,
+      "kind": "context"
+    },
+    {
+      "file": "doc/adr/0001-record-architecture-decisions.md",
+      "start": 13,
+      "end": 15,
+      "kind": "decision"
+    },
+    {
+      "file": "doc/adr/0001-record-architecture-decisions.md",
+      "start": 17,
+      "end": 19,
+      "kind": "context"
+    },
+    {
+      "file": "doc/adr/0006-standard-builtindata-formats-with-json-type-dispatch.md",
+      "start": 12,
+      "end": 23,
+      "kind": "context"
+    },
+    {
+      "file": "doc/adr/0006-standard-builtindata-formats-with-json-type-dispatch.md",
+      "start": 25,
+      "end": 34,
+      "kind": "context"
+    },
+    {
+      "file": "doc/adr/0006-standard-builtindata-formats-with-json-type-dispatch.md",
+      "start": 36,
+      "end": 45,
+      "kind": "alternative"
+    },
+    {
+      "file": "doc/adr/0006-standard-builtindata-formats-with-json-type-dispatch.md",
+      "start": 47,
+      "end": 62,
+      "kind": "decision"
+    },
+    {
+      "file": "doc/adr/0006-standard-builtindata-formats-with-json-type-dispatch.md",
+      "start": 64,
+      "end": 77,
+      "kind": "decision"
+    },
+    {
+      "file": "doc/adr/0006-standard-builtindata-formats-with-json-type-dispatch.md",
+      "start": 79,
+      "end": 94,
+      "kind": "decision"
+    },
+    {
+      "file": "doc/adr/0006-standard-builtindata-formats-with-json-type-dispatch.md",
+      "start": 96,
+      "end": 103,
+      "kind": "context"
+    },
+    {
+      "file": "doc/adr/0006-standard-builtindata-formats-with-json-type-dispatch.md",
+      "start": 105,
+      "end": 110,
+      "kind": "context"
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "start": 10,
+      "end": 28,
+      "kind": "context"
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "start": 30,
+      "end": 37,
+      "kind": "context"
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "start": 39,
+      "end": 44,
+      "kind": "alternative"
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "start": 46,
+      "end": 55,
+      "kind": "decision"
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "start": 57,
+      "end": 139,
+      "kind": "decision"
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "start": 141,
+      "end": 150,
+      "kind": "context"
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "start": 152,
+      "end": 157,
+      "kind": "context"
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "start": 161,
+      "end": 168,
+      "kind": "alternative"
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "start": 170,
+      "end": 179,
+      "kind": "alternative"
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "start": 181,
+      "end": 187,
+      "kind": "alternative"
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "start": 189,
+      "end": 194,
+      "kind": "alternative"
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "start": 198,
+      "end": 209,
+      "kind": "decision"
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "start": 211,
+      "end": 222,
+      "kind": "decision"
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "start": 224,
+      "end": 270,
+      "kind": "decision"
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "start": 272,
+      "end": 287,
+      "kind": "decision"
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "start": 289,
+      "end": 307,
+      "kind": "decision"
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "start": 309,
+      "end": 318,
+      "kind": "context"
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "start": 7,
+      "end": 19,
+      "kind": "amendment"
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "start": 21,
+      "end": 29,
+      "kind": "context"
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "start": 31,
+      "end": 37,
+      "kind": "context"
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "start": 39,
+      "end": 44,
+      "kind": "alternative"
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "start": 46,
+      "end": 54,
+      "kind": "decision"
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "start": 56,
+      "end": 110,
+      "kind": "decision"
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "start": 112,
+      "end": 120,
+      "kind": "context"
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "start": 122,
+      "end": 127,
+      "kind": "context"
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "start": 129,
+      "end": 143,
+      "kind": "decision"
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "start": 145,
+      "end": 158,
+      "kind": "decision"
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "start": 7,
+      "end": 19,
+      "kind": "context"
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "start": 21,
+      "end": 28,
+      "kind": "context"
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "start": 32,
+      "end": 49,
+      "kind": "alternative"
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "start": 51,
+      "end": 68,
+      "kind": "alternative"
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "start": 70,
+      "end": 86,
+      "kind": "alternative"
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "start": 88,
+      "end": 96,
+      "kind": "decision"
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "start": 98,
+      "end": 100,
+      "kind": "decision"
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "start": 102,
+      "end": 151,
+      "kind": "decision"
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "start": 153,
+      "end": 165,
+      "kind": "decision"
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "start": 167,
+      "end": 176,
+      "kind": "decision"
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "start": 178,
+      "end": 187,
+      "kind": "decision"
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "start": 189,
+      "end": 193,
+      "kind": "decision"
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "start": 195,
+      "end": 205,
+      "kind": "context"
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "start": 207,
+      "end": 216,
+      "kind": "context"
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "start": 218,
+      "end": 220,
+      "kind": "decision"
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "start": 222,
+      "end": 237,
+      "kind": "decision"
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "start": 239,
+      "end": 251,
+      "kind": "decision"
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "start": 253,
+      "end": 267,
+      "kind": "decision"
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "start": 269,
+      "end": 283,
+      "kind": "alternative"
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "start": 285,
+      "end": 303,
+      "kind": "decision"
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "start": 305,
+      "end": 319,
+      "kind": "context"
+    },
+    {
+      "file": "doc/adr/20251106-scenario-categorization-via-yaml-frontmatter-metadata.md",
+      "start": 9,
+      "end": 15,
+      "kind": "context"
+    },
+    {
+      "file": "doc/adr/20251106-scenario-categorization-via-yaml-frontmatter-metadata.md",
+      "start": 17,
+      "end": 24,
+      "kind": "context"
+    },
+    {
+      "file": "doc/adr/20251106-scenario-categorization-via-yaml-frontmatter-metadata.md",
+      "start": 26,
+      "end": 31,
+      "kind": "alternative"
+    },
+    {
+      "file": "doc/adr/20251106-scenario-categorization-via-yaml-frontmatter-metadata.md",
+      "start": 33,
+      "end": 35,
+      "kind": "decision"
+    },
+    {
+      "file": "doc/adr/20251106-scenario-categorization-via-yaml-frontmatter-metadata.md",
+      "start": 37,
+      "end": 70,
+      "kind": "decision"
+    },
+    {
+      "file": "doc/adr/20251106-scenario-categorization-via-yaml-frontmatter-metadata.md",
+      "start": 72,
+      "end": 77,
+      "kind": "amendment"
+    },
+    {
+      "file": "doc/adr/20251106-scenario-categorization-via-yaml-frontmatter-metadata.md",
+      "start": 79,
+      "end": 88,
+      "kind": "context"
+    },
+    {
+      "file": "doc/adr/20251106-scenario-categorization-via-yaml-frontmatter-metadata.md",
+      "start": 90,
+      "end": 94,
+      "kind": "context"
+    },
+    {
+      "file": "doc/adr/20251106-scenario-categorization-via-yaml-frontmatter-metadata.md",
+      "start": 98,
+      "end": 106,
+      "kind": "alternative"
+    },
+    {
+      "file": "doc/adr/20251106-scenario-categorization-via-yaml-frontmatter-metadata.md",
+      "start": 108,
+      "end": 114,
+      "kind": "alternative"
+    },
+    {
+      "file": "doc/adr/20251106-scenario-categorization-via-yaml-frontmatter-metadata.md",
+      "start": 116,
+      "end": 122,
+      "kind": "alternative"
+    },
+    {
+      "file": "doc/adr/20251106-scenario-categorization-via-yaml-frontmatter-metadata.md",
+      "start": 124,
+      "end": 131,
+      "kind": "alternative"
+    },
+    {
+      "file": "doc/adr/20251106-scenario-categorization-via-yaml-frontmatter-metadata.md",
+      "start": 133,
+      "end": 146,
+      "kind": "decision"
+    },
+    {
+      "file": "doc/adr/20260520-move-plinth-source-to-separate-repository.md",
+      "start": 10,
+      "end": 29,
+      "kind": "context"
+    },
+    {
+      "file": "doc/adr/20260520-move-plinth-source-to-separate-repository.md",
+      "start": 31,
+      "end": 39,
+      "kind": "context"
+    },
+    {
+      "file": "doc/adr/20260520-move-plinth-source-to-separate-repository.md",
+      "start": 41,
+      "end": 48,
+      "kind": "alternative"
+    },
+    {
+      "file": "doc/adr/20260520-move-plinth-source-to-separate-repository.md",
+      "start": 50,
+      "end": 77,
+      "kind": "decision"
+    },
+    {
+      "file": "doc/adr/20260520-move-plinth-source-to-separate-repository.md",
+      "start": 79,
+      "end": 89,
+      "kind": "context"
+    },
+    {
+      "file": "doc/adr/20260520-move-plinth-source-to-separate-repository.md",
+      "start": 91,
+      "end": 98,
+      "kind": "context"
+    },
+    {
+      "file": "doc/adr/20260520-move-plinth-source-to-separate-repository.md",
+      "start": 102,
+      "end": 109,
+      "kind": "alternative"
+    },
+    {
+      "file": "doc/adr/20260520-move-plinth-source-to-separate-repository.md",
+      "start": 111,
+      "end": 120,
+      "kind": "alternative"
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "start": 9,
+      "end": 18,
+      "kind": "context"
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "start": 20,
+      "end": 26,
+      "kind": "context"
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "start": 30,
+      "end": 36,
+      "kind": "alternative"
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "start": 38,
+      "end": 45,
+      "kind": "alternative"
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "start": 47,
+      "end": 53,
+      "kind": "alternative"
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "start": 55,
+      "end": 57,
+      "kind": "decision"
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "start": 59,
+      "end": 64,
+      "kind": "decision"
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "start": 66,
+      "end": 71,
+      "kind": "decision"
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "start": 73,
+      "end": 77,
+      "kind": "context"
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "start": 79,
+      "end": 83,
+      "kind": "context"
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "start": 85,
+      "end": 89,
+      "kind": "amendment"
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "start": 91,
+      "end": 93,
+      "kind": "amendment"
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "start": 95,
+      "end": 97,
+      "kind": "amendment"
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "start": 99,
+      "end": 101,
+      "kind": "context"
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "start": 103,
+      "end": 110,
+      "kind": "amendment"
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "start": 112,
+      "end": 115,
+      "kind": "context"
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "start": 117,
+      "end": 122,
+      "kind": "amendment"
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "start": 124,
+      "end": 136,
+      "kind": "amendment"
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "start": 138,
+      "end": 142,
+      "kind": "amendment"
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "start": 144,
+      "end": 146,
+      "kind": "clarification"
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "start": 148,
+      "end": 153,
+      "kind": "context"
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "start": 155,
+      "end": 159,
+      "kind": "amendment"
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "start": 161,
+      "end": 167,
+      "kind": "amendment"
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "start": 169,
+      "end": 173,
+      "kind": "amendment"
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "start": 175,
+      "end": 178,
+      "kind": "context"
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "start": 180,
+      "end": 182,
+      "kind": "amendment"
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "start": 184,
+      "end": 191,
+      "kind": "amendment"
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "start": 193,
+      "end": 199,
+      "kind": "amendment"
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "start": 201,
+      "end": 205,
+      "kind": "context"
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "start": 207,
+      "end": 213,
+      "kind": "amendment"
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "start": 215,
+      "end": 217,
+      "kind": "amendment"
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "start": 219,
+      "end": 227,
+      "kind": "amendment"
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "start": 229,
+      "end": 245,
+      "kind": "context"
+    }
+  ],
+  "blocks": [
+    {
+      "file": "doc/adr/0001-record-architecture-decisions.md",
+      "line": 15,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/0006-standard-builtindata-formats-with-json-type-dispatch.md",
+      "line": 49,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/0006-standard-builtindata-formats-with-json-type-dispatch.md",
+      "line": 52,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/0006-standard-builtindata-formats-with-json-type-dispatch.md",
+      "line": 57,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/0006-standard-builtindata-formats-with-json-type-dispatch.md",
+      "line": 60,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/0006-standard-builtindata-formats-with-json-type-dispatch.md",
+      "line": 66,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/0006-standard-builtindata-formats-with-json-type-dispatch.md",
+      "line": 71,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/0006-standard-builtindata-formats-with-json-type-dispatch.md",
+      "line": 76,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/0006-standard-builtindata-formats-with-json-type-dispatch.md",
+      "line": 81,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/0006-standard-builtindata-formats-with-json-type-dispatch.md",
+      "line": 83,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/0006-standard-builtindata-formats-with-json-type-dispatch.md",
+      "line": 86,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/0006-standard-builtindata-formats-with-json-type-dispatch.md",
+      "line": 88,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/0006-standard-builtindata-formats-with-json-type-dispatch.md",
+      "line": 92,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 48,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 50,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 51,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 52,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 53,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 54,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 55,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 59,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 61,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 70,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 72,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 84,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 86,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 88,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 89,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 90,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 91,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 92,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 94,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 96,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 97,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 98,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 99,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 100,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 102,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 104,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 117,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 119,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 134,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 136,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 137,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 138,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 139,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 200,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 202,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 203,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 205,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 207,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 208,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 209,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 213,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 215,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 216,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 217,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 218,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 219,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 220,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 222,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 226,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 228,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 229,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 230,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 232,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 233,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 234,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 236,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 237,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 238,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 239,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 241,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 242,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 243,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 245,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 247,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 249,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 250,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 251,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 252,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 254,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 256,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 258,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 259,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 261,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 263,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 265,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 267,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 268,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 269,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 270,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 274,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 276,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 278,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": false
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 279,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 280,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": false
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 281,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": false
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 283,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 285,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 286,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 287,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 291,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 293,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": false
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 294,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": false
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 295,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": false
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 297,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 299,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": false
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 300,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": false
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 301,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": false
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 303,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 305,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": false
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 306,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": false
+    },
+    {
+      "file": "doc/adr/20251009-scenario-based-approach-replacing-mode-system.md",
+      "line": 307,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 9,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 11,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 13,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 14,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 15,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 16,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 17,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 19,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 48,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 50,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 51,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 52,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 53,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 54,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 58,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 60,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 61,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 62,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 63,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 64,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 66,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 67,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 68,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 69,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 71,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 72,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 73,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 74,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 75,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 77,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 79,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 90,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 92,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 94,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 105,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 107,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 108,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 109,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 110,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 131,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 133,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 134,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 135,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 136,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 138,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 139,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 140,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 141,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 143,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 147,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 149,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": false
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 150,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": false
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 151,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 152,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": false
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 154,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 156,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 157,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251017-uplc-pretty-printing-integration.md",
+      "line": 158,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": false
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 90,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 92,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 93,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 94,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 95,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 96,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 100,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 104,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 106,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 107,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 109,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 111,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 112,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 113,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 115,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 117,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 118,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 119,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 122,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 123,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 124,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 125,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 126,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 127,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 128,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 129,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 131,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 133,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 142,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 144,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 155,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 157,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 159,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 161,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 162,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 163,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 165,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 169,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 175,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 176,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 180,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 184,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 186,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 187,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 191,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 192,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 193,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 220,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 224,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 231,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 233,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 235,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": false
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 236,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": false
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 237,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": false
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 241,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 245,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 247,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 249,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": false
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 250,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": false
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 251,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": false
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 255,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 257,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 259,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 261,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 262,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 264,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 266,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 267,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 289,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 291,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 292,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 293,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 294,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 295,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 299,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 301,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 302,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251022-pr-preview-deployment-to-github-pages.md",
+      "line": 303,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251106-scenario-categorization-via-yaml-frontmatter-metadata.md",
+      "line": 35,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251106-scenario-categorization-via-yaml-frontmatter-metadata.md",
+      "line": 39,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251106-scenario-categorization-via-yaml-frontmatter-metadata.md",
+      "line": 41,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251106-scenario-categorization-via-yaml-frontmatter-metadata.md",
+      "line": 48,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251106-scenario-categorization-via-yaml-frontmatter-metadata.md",
+      "line": 50,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251106-scenario-categorization-via-yaml-frontmatter-metadata.md",
+      "line": 51,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251106-scenario-categorization-via-yaml-frontmatter-metadata.md",
+      "line": 53,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251106-scenario-categorization-via-yaml-frontmatter-metadata.md",
+      "line": 55,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251106-scenario-categorization-via-yaml-frontmatter-metadata.md",
+      "line": 56,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251106-scenario-categorization-via-yaml-frontmatter-metadata.md",
+      "line": 58,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251106-scenario-categorization-via-yaml-frontmatter-metadata.md",
+      "line": 60,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251106-scenario-categorization-via-yaml-frontmatter-metadata.md",
+      "line": 62,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251106-scenario-categorization-via-yaml-frontmatter-metadata.md",
+      "line": 67,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20251106-scenario-categorization-via-yaml-frontmatter-metadata.md",
+      "line": 69,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251106-scenario-categorization-via-yaml-frontmatter-metadata.md",
+      "line": 70,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251106-scenario-categorization-via-yaml-frontmatter-metadata.md",
+      "line": 74,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251106-scenario-categorization-via-yaml-frontmatter-metadata.md",
+      "line": 76,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251106-scenario-categorization-via-yaml-frontmatter-metadata.md",
+      "line": 77,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251106-scenario-categorization-via-yaml-frontmatter-metadata.md",
+      "line": 135,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20251106-scenario-categorization-via-yaml-frontmatter-metadata.md",
+      "line": 137,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20260520-move-plinth-source-to-separate-repository.md",
+      "line": 52,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20260520-move-plinth-source-to-separate-repository.md",
+      "line": 58,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": false
+    },
+    {
+      "file": "doc/adr/20260520-move-plinth-source-to-separate-repository.md",
+      "line": 60,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": false
+    },
+    {
+      "file": "doc/adr/20260520-move-plinth-source-to-separate-repository.md",
+      "line": 64,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": false
+    },
+    {
+      "file": "doc/adr/20260520-move-plinth-source-to-separate-repository.md",
+      "line": 66,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": false
+    },
+    {
+      "file": "doc/adr/20260520-move-plinth-source-to-separate-repository.md",
+      "line": 68,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20260520-move-plinth-source-to-separate-repository.md",
+      "line": 72,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 57,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 61,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 62,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 63,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 64,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 68,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 69,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 70,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 71,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 87,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 89,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 93,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 97,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 105,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 106,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 107,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 108,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 109,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 110,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 119,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 121,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 122,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 126,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 128,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 129,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 131,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 133,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 134,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 136,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 140,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 141,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 142,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 146,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 157,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 159,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 163,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 165,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 166,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 167,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 171,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 173,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 182,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 186,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 188,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 189,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 191,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 195,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 197,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 199,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 209,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 211,
+      "fact": false
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 213,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 217,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 221,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 223,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 225,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "doc/adr/20260526-evolution-report-per-compiler-version-view.md",
+      "line": 227,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    }
+  ]
+}

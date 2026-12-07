@@ -1,0 +1,2175 @@
+{
+  "version": 1,
+  "repo": "celestiaorg/celestia-app",
+  "commit": "eeb1ebef5288a28bffb07957ba0fb5ebf2b0ef42",
+  "labeller": "a",
+  "adrs": [
+    "docs/architecture/adr-006-non-interactive-defaults.md",
+    "docs/architecture/adr-031-fibre-request-memory-admission.md",
+    "docs/architecture/adr-001-abci++-adoption.md",
+    "docs/architecture/adr-009-non-interactive-default-rules-for-reduced-padding.md",
+    "docs/architecture/adr-005-qgb-reduce-state-usage.md",
+    "docs/architecture/adr-007-universal-share-prefix.md",
+    "docs/architecture/adr-028-secondary-fee-token.md",
+    "docs/architecture/adr-013-non-interactive-default-rules-for-zero-padding.md"
+  ],
+  "units": [
+    {
+      "file": "docs/architecture/adr-001-abci++-adoption.md",
+      "start": 11,
+      "end": 30,
+      "kind": "context"
+    },
+    {
+      "file": "docs/architecture/adr-001-abci++-adoption.md",
+      "start": 32,
+      "end": 37,
+      "kind": "alternative"
+    },
+    {
+      "file": "docs/architecture/adr-001-abci++-adoption.md",
+      "start": 41,
+      "end": 149,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/adr-001-abci++-adoption.md",
+      "start": 151,
+      "end": 331,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/adr-001-abci++-adoption.md",
+      "start": 333,
+      "end": 371,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/adr-001-abci++-adoption.md",
+      "start": 373,
+      "end": 383,
+      "kind": "context"
+    },
+    {
+      "file": "docs/architecture/adr-005-qgb-reduce-state-usage.md",
+      "start": 7,
+      "end": 24,
+      "kind": "context"
+    },
+    {
+      "file": "docs/architecture/adr-005-qgb-reduce-state-usage.md",
+      "start": 28,
+      "end": 35,
+      "kind": "alternative"
+    },
+    {
+      "file": "docs/architecture/adr-005-qgb-reduce-state-usage.md",
+      "start": 37,
+      "end": 41,
+      "kind": "alternative"
+    },
+    {
+      "file": "docs/architecture/adr-005-qgb-reduce-state-usage.md",
+      "start": 43,
+      "end": 50,
+      "kind": "alternative"
+    },
+    {
+      "file": "docs/architecture/adr-005-qgb-reduce-state-usage.md",
+      "start": 52,
+      "end": 57,
+      "kind": "alternative"
+    },
+    {
+      "file": "docs/architecture/adr-005-qgb-reduce-state-usage.md",
+      "start": 59,
+      "end": 65,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/adr-005-qgb-reduce-state-usage.md",
+      "start": 67,
+      "end": 100,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/adr-005-qgb-reduce-state-usage.md",
+      "start": 102,
+      "end": 116,
+      "kind": "context"
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "start": 12,
+      "end": 52,
+      "kind": "context"
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "start": 54,
+      "end": 58,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "start": 60,
+      "end": 64,
+      "kind": "alternative"
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "start": 66,
+      "end": 91,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "start": 93,
+      "end": 105,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "start": 107,
+      "end": 159,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "start": 161,
+      "end": 217,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "start": 219,
+      "end": 285,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "start": 287,
+      "end": 316,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "start": 318,
+      "end": 372,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "start": 374,
+      "end": 390,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "start": 392,
+      "end": 440,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "start": 442,
+      "end": 462,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "start": 464,
+      "end": 473,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "start": 475,
+      "end": 679,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "start": 681,
+      "end": 683,
+      "kind": "context"
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "start": 685,
+      "end": 697,
+      "kind": "context"
+    },
+    {
+      "file": "docs/architecture/adr-007-universal-share-prefix.md",
+      "start": 7,
+      "end": 11,
+      "kind": "context"
+    },
+    {
+      "file": "docs/architecture/adr-007-universal-share-prefix.md",
+      "start": 13,
+      "end": 37,
+      "kind": "context"
+    },
+    {
+      "file": "docs/architecture/adr-007-universal-share-prefix.md",
+      "start": 39,
+      "end": 59,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/adr-007-universal-share-prefix.md",
+      "start": 61,
+      "end": 72,
+      "kind": "context"
+    },
+    {
+      "file": "docs/architecture/adr-007-universal-share-prefix.md",
+      "start": 74,
+      "end": 92,
+      "kind": "context"
+    },
+    {
+      "file": "docs/architecture/adr-007-universal-share-prefix.md",
+      "start": 94,
+      "end": 96,
+      "kind": "alternative"
+    },
+    {
+      "file": "docs/architecture/adr-007-universal-share-prefix.md",
+      "start": 98,
+      "end": 100,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/adr-007-universal-share-prefix.md",
+      "start": 102,
+      "end": 125,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/adr-007-universal-share-prefix.md",
+      "start": 127,
+      "end": 141,
+      "kind": "context"
+    },
+    {
+      "file": "docs/architecture/adr-009-non-interactive-default-rules-for-reduced-padding.md",
+      "start": 11,
+      "end": 17,
+      "kind": "context"
+    },
+    {
+      "file": "docs/architecture/adr-009-non-interactive-default-rules-for-reduced-padding.md",
+      "start": 19,
+      "end": 21,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/adr-009-non-interactive-default-rules-for-reduced-padding.md",
+      "start": 23,
+      "end": 49,
+      "kind": "context"
+    },
+    {
+      "file": "docs/architecture/adr-009-non-interactive-default-rules-for-reduced-padding.md",
+      "start": 51,
+      "end": 61,
+      "kind": "context"
+    },
+    {
+      "file": "docs/architecture/adr-009-non-interactive-default-rules-for-reduced-padding.md",
+      "start": 63,
+      "end": 104,
+      "kind": "context"
+    },
+    {
+      "file": "docs/architecture/adr-009-non-interactive-default-rules-for-reduced-padding.md",
+      "start": 106,
+      "end": 113,
+      "kind": "context"
+    },
+    {
+      "file": "docs/architecture/adr-009-non-interactive-default-rules-for-reduced-padding.md",
+      "start": 115,
+      "end": 153,
+      "kind": "context"
+    },
+    {
+      "file": "docs/architecture/adr-009-non-interactive-default-rules-for-reduced-padding.md",
+      "start": 155,
+      "end": 164,
+      "kind": "context"
+    },
+    {
+      "file": "docs/architecture/adr-009-non-interactive-default-rules-for-reduced-padding.md",
+      "start": 166,
+      "end": 193,
+      "kind": "context"
+    },
+    {
+      "file": "docs/architecture/adr-009-non-interactive-default-rules-for-reduced-padding.md",
+      "start": 195,
+      "end": 197,
+      "kind": "context"
+    },
+    {
+      "file": "docs/architecture/adr-009-non-interactive-default-rules-for-reduced-padding.md",
+      "start": 199,
+      "end": 207,
+      "kind": "context"
+    },
+    {
+      "file": "docs/architecture/adr-013-non-interactive-default-rules-for-zero-padding.md",
+      "start": 3,
+      "end": 5,
+      "kind": "amendment"
+    },
+    {
+      "file": "docs/architecture/adr-013-non-interactive-default-rules-for-zero-padding.md",
+      "start": 13,
+      "end": 27,
+      "kind": "context"
+    },
+    {
+      "file": "docs/architecture/adr-013-non-interactive-default-rules-for-zero-padding.md",
+      "start": 29,
+      "end": 38,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/adr-013-non-interactive-default-rules-for-zero-padding.md",
+      "start": 40,
+      "end": 44,
+      "kind": "context"
+    },
+    {
+      "file": "docs/architecture/adr-013-non-interactive-default-rules-for-zero-padding.md",
+      "start": 46,
+      "end": 59,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/adr-013-non-interactive-default-rules-for-zero-padding.md",
+      "start": 61,
+      "end": 87,
+      "kind": "context"
+    },
+    {
+      "file": "docs/architecture/adr-013-non-interactive-default-rules-for-zero-padding.md",
+      "start": 89,
+      "end": 101,
+      "kind": "context"
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "start": 7,
+      "end": 11,
+      "kind": "context"
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "start": 13,
+      "end": 19,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "start": 21,
+      "end": 26,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "start": 28,
+      "end": 46,
+      "kind": "context"
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "start": 48,
+      "end": 60,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "start": 62,
+      "end": 64,
+      "kind": "context"
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "start": 66,
+      "end": 71,
+      "kind": "context"
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "start": 73,
+      "end": 78,
+      "kind": "context"
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "start": 80,
+      "end": 82,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "start": 84,
+      "end": 104,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "start": 106,
+      "end": 112,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "start": 114,
+      "end": 148,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "start": 150,
+      "end": 172,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "start": 174,
+      "end": 183,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "start": 185,
+      "end": 187,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "start": 191,
+      "end": 193,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "start": 195,
+      "end": 197,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "start": 199,
+      "end": 201,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "start": 203,
+      "end": 208,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "start": 212,
+      "end": 219,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "start": 221,
+      "end": 226,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "start": 228,
+      "end": 234,
+      "kind": "context"
+    },
+    {
+      "file": "docs/architecture/adr-031-fibre-request-memory-admission.md",
+      "start": 11,
+      "end": 13,
+      "kind": "context"
+    },
+    {
+      "file": "docs/architecture/adr-031-fibre-request-memory-admission.md",
+      "start": 15,
+      "end": 17,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/adr-031-fibre-request-memory-admission.md",
+      "start": 19,
+      "end": 19,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/adr-031-fibre-request-memory-admission.md",
+      "start": 20,
+      "end": 20,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/adr-031-fibre-request-memory-admission.md",
+      "start": 21,
+      "end": 21,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/adr-031-fibre-request-memory-admission.md",
+      "start": 22,
+      "end": 22,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/adr-031-fibre-request-memory-admission.md",
+      "start": 23,
+      "end": 23,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/adr-031-fibre-request-memory-admission.md",
+      "start": 24,
+      "end": 24,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/adr-031-fibre-request-memory-admission.md",
+      "start": 25,
+      "end": 25,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/adr-031-fibre-request-memory-admission.md",
+      "start": 26,
+      "end": 26,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/adr-031-fibre-request-memory-admission.md",
+      "start": 28,
+      "end": 30,
+      "kind": "decision"
+    },
+    {
+      "file": "docs/architecture/adr-031-fibre-request-memory-admission.md",
+      "start": 32,
+      "end": 37,
+      "kind": "context"
+    },
+    {
+      "file": "docs/architecture/adr-031-fibre-request-memory-admission.md",
+      "start": 41,
+      "end": 41,
+      "kind": "alternative"
+    },
+    {
+      "file": "docs/architecture/adr-031-fibre-request-memory-admission.md",
+      "start": 42,
+      "end": 42,
+      "kind": "alternative"
+    },
+    {
+      "file": "docs/architecture/adr-031-fibre-request-memory-admission.md",
+      "start": 43,
+      "end": 43,
+      "kind": "alternative"
+    }
+  ],
+  "blocks": [
+    {
+      "file": "docs/architecture/adr-001-abci++-adoption.md",
+      "line": 43,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-001-abci++-adoption.md",
+      "line": 45,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-001-abci++-adoption.md",
+      "line": 56,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-001-abci++-adoption.md",
+      "line": 58,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-001-abci++-adoption.md",
+      "line": 90,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": false
+    },
+    {
+      "file": "docs/architecture/adr-001-abci++-adoption.md",
+      "line": 92,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": false
+    },
+    {
+      "file": "docs/architecture/adr-001-abci++-adoption.md",
+      "line": 120,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": false
+    },
+    {
+      "file": "docs/architecture/adr-001-abci++-adoption.md",
+      "line": 122,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": false
+    },
+    {
+      "file": "docs/architecture/adr-001-abci++-adoption.md",
+      "line": 146,
+      "fact": false
+    },
+    {
+      "file": "docs/architecture/adr-001-abci++-adoption.md",
+      "line": 148,
+      "fact": false
+    },
+    {
+      "file": "docs/architecture/adr-001-abci++-adoption.md",
+      "line": 149,
+      "fact": false
+    },
+    {
+      "file": "docs/architecture/adr-001-abci++-adoption.md",
+      "line": 153,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-001-abci++-adoption.md",
+      "line": 155,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-001-abci++-adoption.md",
+      "line": 183,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-001-abci++-adoption.md",
+      "line": 185,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-001-abci++-adoption.md",
+      "line": 187,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-001-abci++-adoption.md",
+      "line": 207,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-001-abci++-adoption.md",
+      "line": 209,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-001-abci++-adoption.md",
+      "line": 220,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-001-abci++-adoption.md",
+      "line": 331,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-001-abci++-adoption.md",
+      "line": 335,
+      "fact": false
+    },
+    {
+      "file": "docs/architecture/adr-001-abci++-adoption.md",
+      "line": 337,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-001-abci++-adoption.md",
+      "line": 338,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-001-abci++-adoption.md",
+      "line": 340,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-005-qgb-reduce-state-usage.md",
+      "line": 61,
+      "fact": false
+    },
+    {
+      "file": "docs/architecture/adr-005-qgb-reduce-state-usage.md",
+      "line": 63,
+      "fact": false
+    },
+    {
+      "file": "docs/architecture/adr-005-qgb-reduce-state-usage.md",
+      "line": 64,
+      "fact": false
+    },
+    {
+      "file": "docs/architecture/adr-005-qgb-reduce-state-usage.md",
+      "line": 65,
+      "fact": false
+    },
+    {
+      "file": "docs/architecture/adr-005-qgb-reduce-state-usage.md",
+      "line": 69,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-005-qgb-reduce-state-usage.md",
+      "line": 72,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-005-qgb-reduce-state-usage.md",
+      "line": 90,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": false
+    },
+    {
+      "file": "docs/architecture/adr-005-qgb-reduce-state-usage.md",
+      "line": 92,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": false
+    },
+    {
+      "file": "docs/architecture/adr-005-qgb-reduce-state-usage.md",
+      "line": 94,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": false
+    },
+    {
+      "file": "docs/architecture/adr-005-qgb-reduce-state-usage.md",
+      "line": 96,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": false
+    },
+    {
+      "file": "docs/architecture/adr-005-qgb-reduce-state-usage.md",
+      "line": 98,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-005-qgb-reduce-state-usage.md",
+      "line": 100,
+      "fact": false
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 56,
+      "fact": false
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 58,
+      "fact": false
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 68,
+      "fact": false
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 70,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 71,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 72,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 73,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 74,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 75,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": false
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 77,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": false
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 79,
+      "fact": false
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 81,
+      "fact": false
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 84,
+      "fact": false
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 86,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 87,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 88,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 89,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 90,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 91,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 95,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 97,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 99,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 109,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 111,
+      "fact": false
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 113,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 115,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 140,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 142,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 159,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 163,
+      "fact": false
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 165,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 167,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 169,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 217,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 221,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 223,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 225,
+      "fact": false
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 227,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 289,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 291,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 308,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 320,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 322,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 376,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 378,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 381,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 394,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 396,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 425,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 427,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 444,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 446,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 466,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 468,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 469,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 470,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 471,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 473,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 477,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 479,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 508,
+      "fact": false
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 510,
+      "fact": false
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 512,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 514,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 582,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 584,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 596,
+      "fact": false
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 598,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 600,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 649,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 651,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 652,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-006-non-interactive-defaults.md",
+      "line": 654,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-007-universal-share-prefix.md",
+      "line": 41,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-007-universal-share-prefix.md",
+      "line": 43,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-007-universal-share-prefix.md",
+      "line": 44,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-007-universal-share-prefix.md",
+      "line": 46,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-007-universal-share-prefix.md",
+      "line": 48,
+      "fact": false
+    },
+    {
+      "file": "docs/architecture/adr-007-universal-share-prefix.md",
+      "line": 50,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-007-universal-share-prefix.md",
+      "line": 51,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-007-universal-share-prefix.md",
+      "line": 53,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-007-universal-share-prefix.md",
+      "line": 55,
+      "fact": false
+    },
+    {
+      "file": "docs/architecture/adr-007-universal-share-prefix.md",
+      "line": 57,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-007-universal-share-prefix.md",
+      "line": 58,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-007-universal-share-prefix.md",
+      "line": 59,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-007-universal-share-prefix.md",
+      "line": 100,
+      "fact": false
+    },
+    {
+      "file": "docs/architecture/adr-007-universal-share-prefix.md",
+      "line": 104,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-007-universal-share-prefix.md",
+      "line": 106,
+      "fact": false
+    },
+    {
+      "file": "docs/architecture/adr-007-universal-share-prefix.md",
+      "line": 108,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-007-universal-share-prefix.md",
+      "line": 109,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-007-universal-share-prefix.md",
+      "line": 110,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-007-universal-share-prefix.md",
+      "line": 112,
+      "fact": false
+    },
+    {
+      "file": "docs/architecture/adr-007-universal-share-prefix.md",
+      "line": 114,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-007-universal-share-prefix.md",
+      "line": 115,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-007-universal-share-prefix.md",
+      "line": 116,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-007-universal-share-prefix.md",
+      "line": 118,
+      "fact": false
+    },
+    {
+      "file": "docs/architecture/adr-007-universal-share-prefix.md",
+      "line": 120,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-007-universal-share-prefix.md",
+      "line": 121,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-007-universal-share-prefix.md",
+      "line": 122,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-007-universal-share-prefix.md",
+      "line": 123,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-007-universal-share-prefix.md",
+      "line": 124,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-007-universal-share-prefix.md",
+      "line": 125,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-009-non-interactive-default-rules-for-reduced-padding.md",
+      "line": 19,
+      "fact": false
+    },
+    {
+      "file": "docs/architecture/adr-009-non-interactive-default-rules-for-reduced-padding.md",
+      "line": 21,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-013-non-interactive-default-rules-for-zero-padding.md",
+      "line": 5,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-013-non-interactive-default-rules-for-zero-padding.md",
+      "line": 31,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-013-non-interactive-default-rules-for-zero-padding.md",
+      "line": 33,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-013-non-interactive-default-rules-for-zero-padding.md",
+      "line": 34,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-013-non-interactive-default-rules-for-zero-padding.md",
+      "line": 36,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-013-non-interactive-default-rules-for-zero-padding.md",
+      "line": 38,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-013-non-interactive-default-rules-for-zero-padding.md",
+      "line": 48,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-013-non-interactive-default-rules-for-zero-padding.md",
+      "line": 50,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-013-non-interactive-default-rules-for-zero-padding.md",
+      "line": 52,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-013-non-interactive-default-rules-for-zero-padding.md",
+      "line": 59,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "line": 15,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "line": 17,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "line": 19,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "line": 23,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "line": 24,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "line": 25,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "line": 26,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "line": 50,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "line": 60,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "line": 82,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "line": 86,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "line": 88,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "line": 104,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "line": 108,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "line": 109,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "line": 110,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "line": 112,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "line": 116,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "line": 118,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "line": 142,
+      "fact": false
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "line": 144,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "line": 145,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "line": 146,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "line": 147,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "line": 148,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "line": 152,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "line": 154,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "line": 172,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "line": 176,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "line": 178,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "line": 183,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "line": 187,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "line": 193,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "line": 197,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "line": 201,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "line": 205,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": false
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "line": 206,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": false
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "line": 207,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "line": 208,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": false
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "line": 214,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "line": 215,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "line": 216,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "line": 217,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "line": 218,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "line": 219,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "line": 223,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "line": 224,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "line": 225,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-028-secondary-fee-token.md",
+      "line": 226,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-031-fibre-request-memory-admission.md",
+      "line": 17,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-031-fibre-request-memory-admission.md",
+      "line": 19,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-031-fibre-request-memory-admission.md",
+      "line": 20,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-031-fibre-request-memory-admission.md",
+      "line": 21,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-031-fibre-request-memory-admission.md",
+      "line": 22,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-031-fibre-request-memory-admission.md",
+      "line": 23,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-031-fibre-request-memory-admission.md",
+      "line": 24,
+      "fact": true,
+      "why": true,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-031-fibre-request-memory-admission.md",
+      "line": 25,
+      "fact": true,
+      "why": false,
+      "multi": true,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-031-fibre-request-memory-admission.md",
+      "line": 26,
+      "fact": true,
+      "why": false,
+      "multi": false,
+      "checkable": true
+    },
+    {
+      "file": "docs/architecture/adr-031-fibre-request-memory-admission.md",
+      "line": 30,
+      "fact": true,
+      "why": true,
+      "multi": true,
+      "checkable": true
+    }
+  ]
+}
