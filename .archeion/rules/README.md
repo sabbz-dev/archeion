@@ -14,6 +14,7 @@ Where Archeion keeps its files in a repo, and how it finds them. Prefix `layout`
 | `layout.docs` | The README is Archeion's only documentation, and Archeion's own registry page is published to GitHub Pages from `main` by `.github/workflows/pages.yml` as the live example it links to. |  | active | since `0.1.0` |
 | `layout.folder-gitignore` | `archeion build` writes `.gitignore` holding `web/` in the Archeion folder when the folder has none, and leaves an existing one alone. |  | decided | target `0.3.0` |
 | `layout.root-gitignore` | Archeion never edits the repo's root `.gitignore`. |  | decided | target `0.3.0` |
+| `layout.spec` | `docs/spec.md` is the reference for format v1; the README's and the skill's format sections are a summary that links to it, and ADRs stay the history of why. |  | decided | target `0.4.0` |
 
 ### `layout.one-folder`
 
@@ -80,6 +81,15 @@ History:
 
 - 2026-12-06 · decided · [ADR 0002 · Amended 2026-12-06: the folder's own .gitignore, and a skill that stands alone](../../docs/adr/0002-commands-and-layout.md#amended-2026-12-06-the-folders-own-gitignore-and-a-skill-that-stands-alone) · Agents wrote their own wording of the line, and one conflicted with an upstream change.
 - 2026-12-06 · built · [#88](https://github.com/sabbz-dev/archeion/issues/88) · The skill no longer adds a line to the root `.gitignore`; `build` writes inside the folder only.
+
+### `layout.spec`
+
+- **Related:** `layout.docs`, `fmt.schemas`
+- **Why:** The format was written down in five places, and one of them had drifted.
+
+History:
+
+- 2026-12-07 · decided · [ADR 0011 · 5. The spec](../../docs/adr/0011-format-versions-spec-migrate.md#5-the-spec) · The format was written down in five places, and one of them had drifted.
 
 ## Commands
 
@@ -151,6 +161,13 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.skill-standalone` | The skill doesn't link or point to Archeion's own ADRs; it states inline the format and the steps an agent needs. |  | decided | target `0.3.0` |
 | `cmd.skill-refresh-first` | The first step of `/archeion init` and `/archeion update` compares `archeion --version` with the skill's `archeion-version`; when they differ, the skill tells the user to run `archeion skill` and waits, and never writes `.agents/skills/` or `.claude/skills/` itself. |  | decided | target `0.3.0` |
 | `cmd.ship-tag` | `archeion ship <version>` cites `v<version>` or `<version>`, whichever tag exists, `v` first; with neither, it cites the bare form only when the repo has version tags and none starts with `v`. |  | decided | target `0.3.0` |
+| `cmd.format-version-previous` | For one minor after a format change, every command also reads the format before it, with a notice that names `archeion migrate`. |  | decided | target `0.4.0` |
+| `cmd.format-version-mismatch` | Every command fails on a format older than the ones it reads, saying to run `archeion migrate`, and on a newer one, saying to upgrade Archeion. |  | decided | target `0.4.0` |
+| `cmd.migrate` | `archeion migrate` takes a registry from the format it finds to the CLI's own, one version at a time, and running it again changes nothing. |  | decided | target `0.4.0` |
+| `cmd.migrate-todo` | What `archeion migrate` can't do in code it prints as a to-do list, also with `--json`, and each item is also an `archeion check` failure; it writes `formatVersion` even while items are pending. |  | decided | target `0.4.0` |
+| `cmd.migrate-dry-run` | `archeion migrate --dry-run` writes nothing and works on a dirty tree and in CI; without it, `migrate` needs a clean git tree. |  | decided | target `0.4.0` |
+| `cmd.migrate-scope` | `archeion migrate` changes only files in the Archeion folder: it never edits ADRs and never rewrites past events. |  | decided | target `0.4.0` |
+| `cmd.deprecation` | From 0.4.0, a command, flag or output that is going away or changing keeps working for one minor and prints a warning first. |  | decided | target `0.4.0` |
 
 ### `cmd.skill`
 
@@ -923,6 +940,69 @@ History:
 - 2026-12-06 · decided · [ADR 0003 · Amended 2026-12-06: release tags without a v](../../docs/adr/0003-the-registry-format.md#amended-2026-12-06-release-tags-without-a-v) · In a repo whose tags have no `v`, `ship` wrote refs to tags that don't exist.
 - 2026-12-06 · built · [#88](https://github.com/sabbz-dev/archeion/issues/88) · `releaseTag` picks the tag `ship` cites and dates from.
 
+### `cmd.format-version-previous`
+
+- **Related:** `fmt.format-version`, `cmd.migrate`
+- **Why:** A tester gets one minor to migrate instead of an upgrade that stops their CI.
+
+History:
+
+- 2026-12-07 · decided · [ADR 0011 · 2. A format version](../../docs/adr/0011-format-versions-spec-migrate.md#2-a-format-version) · A tester gets one minor to migrate instead of an upgrade that stops their CI.
+
+### `cmd.format-version-mismatch`
+
+- **Related:** `fmt.format-version`, `cmd.migrate`
+- **Why:** An unknown key used to stop every command with no hint of what to do.
+
+History:
+
+- 2026-12-07 · decided · [ADR 0011 · 2. A format version](../../docs/adr/0011-format-versions-spec-migrate.md#2-a-format-version) · An unknown key used to stop every command with no hint of what to do.
+
+### `cmd.migrate`
+
+- **Related:** `fmt.format-version`, `cmd.migrate-todo`, `cmd.migrate-dry-run`, `cmd.migrate-scope`
+- **Why:** 0.2.0 and 0.3.0 shipped format changes with upgrade notes and no migration, against the roadmap's own rule.
+
+History:
+
+- 2026-12-07 · decided · [ADR 0011 · 3. archeion migrate](../../docs/adr/0011-format-versions-spec-migrate.md#3-archeion-migrate) · 0.2.0 and 0.3.0 shipped format changes with upgrade notes and no migration, against the roadmap's own rule.
+
+### `cmd.migrate-todo`
+
+- **Related:** `cmd.migrate`
+- **Why:** Some fixes need the host's ADR text, git history or a judgement; check failures keep the list without a file to commit or forget.
+
+History:
+
+- 2026-12-07 · decided · [ADR 0011 · 3. archeion migrate](../../docs/adr/0011-format-versions-spec-migrate.md#3-archeion-migrate) · Some fixes need the host's ADR text, git history or a judgement; check failures keep the list without a file to commit or forget.
+
+### `cmd.migrate-dry-run`
+
+- **Related:** `cmd.migrate`
+- **Why:** A clean tree makes the migration one reviewable diff, and a dry run lets CI say a migration is due.
+
+History:
+
+- 2026-12-07 · decided · [ADR 0011 · 3. archeion migrate](../../docs/adr/0011-format-versions-spec-migrate.md#3-archeion-migrate) · A clean tree makes the migration one reviewable diff, and a dry run lets CI say a migration is due.
+
+### `cmd.migrate-scope`
+
+- **Related:** `cmd.migrate`
+- **Why:** ADRs are the maintainer's, and past events are append-only, so the migration commit has to pass pairing.
+
+History:
+
+- 2026-12-07 · decided · [ADR 0011 · 3. archeion migrate](../../docs/adr/0011-format-versions-spec-migrate.md#3-archeion-migrate) · ADRs are the maintainer's, and past events are append-only, so the migration commit has to pass pairing.
+
+### `cmd.deprecation`
+
+- **Related:** `cmd.migrate`
+- **Why:** Testers' CI and scripts depend on the CLI, and a warning gives them a minor to adapt.
+
+History:
+
+- 2026-12-07 · decided · [ADR 0011 · 9. CLI deprecations](../../docs/adr/0011-format-versions-spec-migrate.md#9-cli-deprecations) · Testers' CI and scripts depend on the CLI, and a warning gives them a minor to adapt.
+
 ## Format
 
 The registry format: rules, events, refs, concepts and keywords. Prefix `fmt`.
@@ -982,6 +1062,12 @@ The registry format: rules, events, refs, concepts and keywords. Prefix `fmt`.
 | `fmt.format-version-guard` | Every command stops on an `archeion.json` whose `formatVersion` is 1 or more, saying the registry needs Archeion 0.4.0 or later; a missing or `0` `formatVersion` reads as before, and any other value is a type error. |  | decided | target `0.3.0` |
 | `fmt.adr-templates` | A file in the ADR folder whose name after the number is `template`, in any case, isn’t an ADR: `0000-TEMPLATE.md`, `000-template.md` and `adr-000-template.md` are skipped. |  | active | since `0.2.1` |
 | `fmt.tag-refs` | A release tag ref is `vX.Y.Z` or `X.Y.Z`, as the repo names its tags. |  | decided | target `0.3.0` |
+| `fmt.format-scope` | The registry format is `archeion.json`, the JSON in `rules/`, `state.json`, and the `Rules:` lines and `adr` key that tie the registry to the host's ADRs; generated files, `rules/README.md` and `web/`, are not part of it. |  | decided | target `0.4.0` |
+| `fmt.format-change` | A format change is any release that rejects a registry the release before it accepted, new checks and reader changes included. |  | decided | target `0.4.0` |
+| `fmt.format-version` | `archeion.json` carries `formatVersion`, an integer; format 1 is what 0.4.0 writes, and a registry without the key is format 0. |  | decided | target `0.4.0` |
+| `fmt.schemas` | The npm package ships a JSON Schema for each format file under `schema/v1/`, generated from the code's constants, with `$id` `https://sabbz.dev/archeion/schema/v1/<file>.json`; `archeion check` stays the validator. |  | decided | target `0.4.0` |
+| `fmt.removed-label` | A `withdrawn` rule whose last closing event came after it shipped carries a derived label, removed, on the page, in `web/rules.json` and in the rules README; the label isn't stored and the status stays `withdrawn`. |  | decided | target `0.4.0` |
+| `fmt.git-history` | The format needs the repo's git history: refs to deleted ADRs, `state.json`'s commit and the append-only check read it, so a registry valid in a full clone can fail in a shallow one. |  | decided | target `0.4.0` |
 
 ### `fmt.one-fact`
 
@@ -1612,6 +1698,60 @@ History:
 
 - 2026-12-06 · decided · [ADR 0003 · Amended 2026-12-06: release tags without a v](../../docs/adr/0003-the-registry-format.md#amended-2026-12-06-release-tags-without-a-v) · Many repos tag releases without a `v`.
 - 2026-12-06 · built · [#88](https://github.com/sabbz-dev/archeion/issues/88) · `parseRef` reads a bare `X.Y.Z` as a release tag.
+
+### `fmt.format-scope`
+
+- **Related:** `fmt.format-change`, `fmt.format-version`
+- **Why:** A tester's registry must survive every upgrade, so what counts as the registry has to be named.
+
+History:
+
+- 2026-12-07 · decided · [ADR 0011 · 1. What the format is](../../docs/adr/0011-format-versions-spec-migrate.md#1-what-the-format-is) · A tester's registry must survive every upgrade, so what counts as the registry has to be named.
+
+### `fmt.format-change`
+
+- **Related:** `fmt.format-scope`, `fmt.format-version`
+- **Why:** Of 21 format changes since 0.1.0, none renamed a field; every break came from new checks or the reader reading more.
+
+History:
+
+- 2026-12-07 · decided · [ADR 0011 · 1. What the format is](../../docs/adr/0011-format-versions-spec-migrate.md#1-what-the-format-is) · Of 21 format changes since 0.1.0, none renamed a field; every break came from new checks or the reader reading more.
+
+### `fmt.format-version`
+
+- **Related:** `fmt.format-change`, `cmd.format-version-previous`, `cmd.format-version-mismatch`, `cmd.migrate`
+- **Why:** Nothing in a registry said which format it was in, so no release could tell an old registry from a broken one.
+
+History:
+
+- 2026-12-07 · decided · [ADR 0011 · 2. A format version](../../docs/adr/0011-format-versions-spec-migrate.md#2-a-format-version) · Nothing in a registry said which format it was in, so no release could tell an old registry from a broken one.
+
+### `fmt.schemas`
+
+- **Related:** `fmt.json`, `fmt.format-version`
+- **Why:** isoloop's hand-written schema drifted and rejects valid refs; a schema generated from the code and tested against check can't.
+
+History:
+
+- 2026-12-07 · decided · [ADR 0011 · 4. JSON Schemas](../../docs/adr/0011-format-versions-spec-migrate.md#4-json-schemas) · isoloop's hand-written schema drifted and rejects valid refs; a schema generated from the code and tested against check can't.
+
+### `fmt.removed-label`
+
+- **Related:** `fmt.statuses`, `fmt.closed-status`
+- **Why:** Settles ADR 0003's open point before v1 freezes the status set, without a seventh status.
+
+History:
+
+- 2026-12-07 · decided · [ADR 0011 · 6. No seventh status](../../docs/adr/0011-format-versions-spec-migrate.md#6-no-seventh-status) · Settles ADR 0003's open point before v1 freezes the status set, without a seventh status.
+
+### `fmt.git-history`
+
+- **Related:** `fmt.adr-ref-deleted`, `cmd.pair-full-history`
+- **Why:** Several checks read history, not only files, and a tester has to know that before relying on the registry.
+
+History:
+
+- 2026-12-07 · decided · [ADR 0011 · 8. What the format leaves out](../../docs/adr/0011-format-versions-spec-migrate.md#8-what-the-format-leaves-out) · Several checks read history, not only files, and a tester has to know that before relying on the registry.
 
 ## Views
 

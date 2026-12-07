@@ -2033,5 +2033,115 @@
         "why": "`releaseTag` picks the tag `ship` cites and dates from."
       }
     ]
+  },
+  {
+    "id": "cmd.format-version-previous",
+    "statement": "For one minor after a format change, every command also reads the format before it, with a notice that names `archeion migrate`.",
+    "status": "decided",
+    "target": "0.4.0",
+    "related": ["fmt.format-version", "cmd.migrate"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-07",
+        "ref": "adr/0011#2-a-format-version",
+        "why": "A tester gets one minor to migrate instead of an upgrade that stops their CI."
+      }
+    ]
+  },
+  {
+    "id": "cmd.format-version-mismatch",
+    "statement": "Every command fails on a format older than the ones it reads, saying to run `archeion migrate`, and on a newer one, saying to upgrade Archeion.",
+    "status": "decided",
+    "target": "0.4.0",
+    "related": ["fmt.format-version", "cmd.migrate"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-07",
+        "ref": "adr/0011#2-a-format-version",
+        "why": "An unknown key used to stop every command with no hint of what to do."
+      }
+    ]
+  },
+  {
+    "id": "cmd.migrate",
+    "statement": "`archeion migrate` takes a registry from the format it finds to the CLI's own, one version at a time, and running it again changes nothing.",
+    "status": "decided",
+    "target": "0.4.0",
+    "related": [
+      "fmt.format-version",
+      "cmd.migrate-todo",
+      "cmd.migrate-dry-run",
+      "cmd.migrate-scope"
+    ],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-07",
+        "ref": "adr/0011#3-archeion-migrate",
+        "why": "0.2.0 and 0.3.0 shipped format changes with upgrade notes and no migration, against the roadmap's own rule."
+      }
+    ]
+  },
+  {
+    "id": "cmd.migrate-todo",
+    "statement": "What `archeion migrate` can't do in code it prints as a to-do list, also with `--json`, and each item is also an `archeion check` failure; it writes `formatVersion` even while items are pending.",
+    "status": "decided",
+    "target": "0.4.0",
+    "related": ["cmd.migrate"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-07",
+        "ref": "adr/0011#3-archeion-migrate",
+        "why": "Some fixes need the host's ADR text, git history or a judgement; check failures keep the list without a file to commit or forget."
+      }
+    ]
+  },
+  {
+    "id": "cmd.migrate-dry-run",
+    "statement": "`archeion migrate --dry-run` writes nothing and works on a dirty tree and in CI; without it, `migrate` needs a clean git tree.",
+    "status": "decided",
+    "target": "0.4.0",
+    "related": ["cmd.migrate"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-07",
+        "ref": "adr/0011#3-archeion-migrate",
+        "why": "A clean tree makes the migration one reviewable diff, and a dry run lets CI say a migration is due."
+      }
+    ]
+  },
+  {
+    "id": "cmd.migrate-scope",
+    "statement": "`archeion migrate` changes only files in the Archeion folder: it never edits ADRs and never rewrites past events.",
+    "status": "decided",
+    "target": "0.4.0",
+    "related": ["cmd.migrate"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-07",
+        "ref": "adr/0011#3-archeion-migrate",
+        "why": "ADRs are the maintainer's, and past events are append-only, so the migration commit has to pass pairing."
+      }
+    ]
+  },
+  {
+    "id": "cmd.deprecation",
+    "statement": "From 0.4.0, a command, flag or output that is going away or changing keeps working for one minor and prints a warning first.",
+    "status": "decided",
+    "target": "0.4.0",
+    "related": ["cmd.migrate"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-07",
+        "ref": "adr/0011#9-cli-deprecations",
+        "why": "Testers' CI and scripts depend on the CLI, and a warning gives them a minor to adapt."
+      }
+    ]
   }
 ]

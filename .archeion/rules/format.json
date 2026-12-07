@@ -1628,5 +1628,100 @@
         "why": "`parseRef` reads a bare `X.Y.Z` as a release tag."
       }
     ]
+  },
+  {
+    "id": "fmt.format-scope",
+    "statement": "The registry format is `archeion.json`, the JSON in `rules/`, `state.json`, and the `Rules:` lines and `adr` key that tie the registry to the host's ADRs; generated files, `rules/README.md` and `web/`, are not part of it.",
+    "status": "decided",
+    "target": "0.4.0",
+    "related": ["fmt.format-change", "fmt.format-version"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-07",
+        "ref": "adr/0011#1-what-the-format-is",
+        "why": "A tester's registry must survive every upgrade, so what counts as the registry has to be named."
+      }
+    ]
+  },
+  {
+    "id": "fmt.format-change",
+    "statement": "A format change is any release that rejects a registry the release before it accepted, new checks and reader changes included.",
+    "status": "decided",
+    "target": "0.4.0",
+    "related": ["fmt.format-scope", "fmt.format-version"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-07",
+        "ref": "adr/0011#1-what-the-format-is",
+        "why": "Of 21 format changes since 0.1.0, none renamed a field; every break came from new checks or the reader reading more."
+      }
+    ]
+  },
+  {
+    "id": "fmt.format-version",
+    "statement": "`archeion.json` carries `formatVersion`, an integer; format 1 is what 0.4.0 writes, and a registry without the key is format 0.",
+    "status": "decided",
+    "target": "0.4.0",
+    "related": [
+      "fmt.format-change",
+      "cmd.format-version-previous",
+      "cmd.format-version-mismatch",
+      "cmd.migrate"
+    ],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-07",
+        "ref": "adr/0011#2-a-format-version",
+        "why": "Nothing in a registry said which format it was in, so no release could tell an old registry from a broken one."
+      }
+    ]
+  },
+  {
+    "id": "fmt.schemas",
+    "statement": "The npm package ships a JSON Schema for each format file under `schema/v1/`, generated from the code's constants, with `$id` `https://sabbz.dev/archeion/schema/v1/<file>.json`; `archeion check` stays the validator.",
+    "status": "decided",
+    "target": "0.4.0",
+    "related": ["fmt.json", "fmt.format-version"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-07",
+        "ref": "adr/0011#4-json-schemas",
+        "why": "isoloop's hand-written schema drifted and rejects valid refs; a schema generated from the code and tested against check can't."
+      }
+    ]
+  },
+  {
+    "id": "fmt.removed-label",
+    "statement": "A `withdrawn` rule whose last closing event came after it shipped carries a derived label, removed, on the page, in `web/rules.json` and in the rules README; the label isn't stored and the status stays `withdrawn`.",
+    "status": "decided",
+    "target": "0.4.0",
+    "related": ["fmt.statuses", "fmt.closed-status"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-07",
+        "ref": "adr/0011#6-no-seventh-status",
+        "why": "Settles ADR 0003's open point before v1 freezes the status set, without a seventh status."
+      }
+    ]
+  },
+  {
+    "id": "fmt.git-history",
+    "statement": "The format needs the repo's git history: refs to deleted ADRs, `state.json`'s commit and the append-only check read it, so a registry valid in a full clone can fail in a shallow one.",
+    "status": "decided",
+    "target": "0.4.0",
+    "related": ["fmt.adr-ref-deleted", "cmd.pair-full-history"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-07",
+        "ref": "adr/0011#8-what-the-format-leaves-out",
+        "why": "Several checks read history, not only files, and a tester has to know that before relying on the registry."
+      }
+    ]
   }
 ]

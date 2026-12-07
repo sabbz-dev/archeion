@@ -156,5 +156,20 @@
         "why": "The skill no longer adds a line to the root `.gitignore`; `build` writes inside the folder only."
       }
     ]
+  },
+  {
+    "id": "layout.spec",
+    "statement": "`docs/spec.md` is the reference for format v1; the README's and the skill's format sections are a summary that links to it, and ADRs stay the history of why.",
+    "status": "decided",
+    "target": "0.4.0",
+    "related": ["layout.docs", "fmt.schemas"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-07",
+        "ref": "adr/0011#5-the-spec",
+        "why": "The format was written down in five places, and one of them had drifted."
+      }
+    ]
   }
 ]
