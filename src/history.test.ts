@@ -207,3 +207,95 @@ describe('refs to deleted ADRs', () => {
     expect(text()).not.toContain('shallow');
   });
 });
+
+const removed = (date: string, ref: string): Raw => ({
+  type: 'removed',
+  date,
+  ref,
+  why: 'The HTTP API was taken out.',
+});
+
+/** Drops the repeat from each API rule, adding `extra` events after it. */
+const dropRepeat = (root: string, extra: Raw[]) =>
+  editApi(root, (rules) => {
+    for (const r of rules) {
+      const events: unknown = r['events'];
+      if (!Array.isArray(events)) continue;
+      events.pop();
+      events.push(...extra);
+    }
+  });
+
+/** ADR 2 deleted and both API rules closed by `removed` twice in a row, merged. */
+async function merged(): Promise<{ root: string; base: string }> {
+  const root = await repo();
+  rmSync(join(root, ADR_2));
+  editApi(root, (rules) => {
+    for (const r of rules) {
+      r['status'] = 'withdrawn';
+      const events: unknown = r['events'];
+      if (Array.isArray(events))
+        events.push(removed('2026-03-01', '#5'), removed('2026-03-02', '#6'));
+    }
+  });
+  expect(await run(['build'])).toBe(0);
+  return { root, base: commit(root, 'delete ADR 2 and remove its rules twice') };
+}
+
+// ADR 0003, amended 2026-12-07: a repeat close that's already merged is put right
+// with a corrected event citing the PR, since the deleted ADR leaves no other ref.
+describe('a repeated close on a rule whose ADR is deleted', () => {
+  const cwd = process.cwd();
+  let out: string[] = [];
+  afterEach(() => {
+    process.chdir(cwd);
+    vi.restoreAllMocks();
+    vi.unstubAllEnvs();
+  });
+  function capture(): void {
+    out = [];
+    vi.stubEnv('GITHUB_ACTIONS', '');
+    vi.spyOn(console, 'log').mockImplementation((...a: unknown[]) => void out.push(a.join(' ')));
+    vi.spyOn(console, 'error').mockImplementation((...a: unknown[]) => void out.push(a.join(' ')));
+    vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
+    vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
+  }
+  const text = () => out.join('\n');
+  it('fails the repeat and points to a corrected event as well as a reopened one', async () => {
+    capture();
+    await merged();
+    expect(await run(['check'])).toBe(1);
+    expect(text()).toContain(
+      'the removed 2026-03-02 event closes a rule the removed 2026-03-01 event already closed: drop it, with a corrected event whose "corrects" is "removed 2026-03-02" when it was already merged, or add a reopened event between them',
+    );
+  });
+
+  it('passes check --base once the repeat is dropped and a corrected event citing the PR replaces it', async () => {
+    capture();
+    const { root, base } = await merged();
+    git(root, 'switch', '-q', '-c', 'fix');
+    dropRepeat(root, [
+      {
+        type: 'corrected',
+        date: '2026-03-10',
+        ref: '#7',
+        why: 'The second removed event repeated the first.',
+        corrects: 'removed 2026-03-02',
+      },
+    ]);
+    expect(await run(['build'])).toBe(0);
+    commit(root, 'drop the repeated removed event');
+    expect(await run(['check', '--base', base])).toBe(0);
+  });
+
+  it('still fails a dropped repeat with no corrected event, since events are append-only', async () => {
+    capture();
+    const { root, base } = await merged();
+    git(root, 'switch', '-q', '-c', 'fix');
+    dropRepeat(root, []);
+    expect(await run(['build'])).toBe(0);
+    commit(root, 'drop the repeated removed event');
+    expect(await run(['check', '--base', base])).toBe(1);
+    expect(text()).toContain('events are append-only, but "removed 2026-03-02"');
+  });
+});

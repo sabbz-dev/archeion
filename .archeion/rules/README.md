@@ -149,6 +149,7 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.config-adr` | `archeion.json` may have an `adr` key with lists `files`, `decision`, `alternatives` and `notUnits`, each added to the built-in defaults, and an object `hints` of signal words for the fact-block hints; `archeion check` fails on any other key in it. |  | active | since `0.2.0` |
 | `cmd.config-hint-words` | `adr.hints` in `archeion.json` may hold lists `empty`, `process`, `examples`, `notCommitted` and `labels`, signal words for `triage`'s fact-block hints, each added to the English defaults and matched as whole words in any case; `archeion check` fails on any other list. |  | decided | target `0.3.0` |
 | `cmd.skill-standalone` | The skill doesn't link or point to Archeion's own ADRs; it states inline the format and the steps an agent needs. |  | decided | target `0.3.0` |
+| `cmd.skill-refresh-first` | The first step of `/archeion init` and `/archeion update` compares `archeion --version` with the skill's `archeion-version`; when they differ, the skill tells the user to run `archeion skill` and waits, and never writes `.agents/skills/` or `.claude/skills/` itself. |  | decided | target `0.3.0` |
 | `cmd.ship-tag` | `archeion ship <version>` cites `v<version>` or `<version>`, whichever tag exists, `v` first; with neither, it cites the bare form only when the repo has version tags and none starts with `v`. |  | decided | target `0.3.0` |
 
 ### `cmd.skill`
@@ -901,6 +902,15 @@ History:
 - 2026-12-06 · decided · [ADR 0002 · Amended 2026-12-06: the folder's own .gitignore, and a skill that stands alone](../../docs/adr/0002-commands-and-layout.md#amended-2026-12-06-the-folders-own-gitignore-and-a-skill-that-stands-alone) · A user's repo doesn't have Archeion's ADRs, and an offline agent searched the disk for them.
 - 2026-12-06 · built · [#88](https://github.com/sabbz-dev/archeion/issues/88) · The skill drops its links to Archeion's ADRs and defines the rarer event types inline.
 
+### `cmd.skill-refresh-first`
+
+- **Related:** `cmd.skill-runs-cli`, `cmd.skill-version-notice`, `cmd.skill-stamp`
+- **Why:** In a kuma update step the skill copies stayed on next.0 under a next.1 install, and their pinned npx call failed offline.
+
+History:
+
+- 2026-12-07 · decided · [ADR 0002 · Amended 2026-12-07: the skill asks for its own update](../../docs/adr/0002-commands-and-layout.md#amended-2026-12-07-the-skill-asks-for-its-own-update) · In a kuma update step the skill copies stayed on next.0 under a next.1 install, and their pinned npx call failed offline.
+
 ### `cmd.ship-tag`
 
 - **Code:** `src/ship.ts`
@@ -967,6 +977,8 @@ The registry format: rules, events, refs, concepts and keywords. Prefix `fmt`.
 | `fmt.closed-status` | When a rule's last status-setting event (`removed`, `withdrawn`, `superseded` or `rejected`, against `reopened`, `proposed` or `decided`) closes it, its status is closed: `withdrawn`, `superseded` or `rejected`, with `removed` leading to `withdrawn`. |  | decided | target `0.3.0` |
 | `fmt.no-repeat-close` | The same closing event twice in a row on a rule, with no `reopened`, `proposed` or `decided` event between, fails `check`; two different closing events stay valid. |  | decided | target `0.3.0` |
 | `fmt.corrects` | A `corrected` event may carry `corrects`, the type and date of a past event that was recorded wrong, such as `decided 2026-11-27`; no other event type has it. |  | decided | target `0.3.0` |
+| `fmt.correction-refs` | A `corrected` event may cite a PR or issue, such as the PR that puts the record right, as well as an ADR or a source document. |  | decided | target `0.3.0` |
+| `fmt.format-version-guard` | Every command stops on an `archeion.json` whose `formatVersion` is 1 or more, saying the registry needs Archeion 0.4.0 or later; a missing or `0` `formatVersion` reads as before, and any other value is a type error. |  | decided | target `0.3.0` |
 | `fmt.adr-templates` | A file in the ADR folder whose name after the number is `template`, in any case, isn’t an ADR: `0000-TEMPLATE.md`, `000-template.md` and `adr-000-template.md` are skipped. |  | active | since `0.2.1` |
 | `fmt.tag-refs` | A release tag ref is `vX.Y.Z` or `X.Y.Z`, as the repo names its tags. |  | decided | target `0.3.0` |
 
@@ -1554,6 +1566,26 @@ History:
 
 - 2026-12-06 · decided · [ADR 0003 · Amended 2026-12-06: deleted ADRs, closing refs and corrections](../../docs/adr/0003-the-registry-format.md#amended-2026-12-06-deleted-adrs-closing-refs-and-corrections) · Past events are append-only, and a correction names the event it replaces, so the record keeps what it was.
 - 2026-12-06 · built · [#90](https://github.com/sabbz-dev/archeion/issues/90) · check validates corrects on corrected events, and the README and the page show it.
+
+### `fmt.correction-refs`
+
+- **Code:** `src/registry.ts`
+- **Related:** `fmt.corrects`, `fmt.closing-refs`, `fmt.no-repeat-close`
+- **Why:** A repeated removed event on a rule whose only ADR was deleted could be neither kept nor dropped, since the corrected event had nothing to cite.
+
+History:
+
+- 2026-12-07 · decided · [ADR 0003 · Amended 2026-12-07: a correction may cite a PR](../../docs/adr/0003-the-registry-format.md#amended-2026-12-07-a-correction-may-cite-a-pr) · A repeated removed event on a rule whose only ADR was deleted could be neither kept nor dropped, since the corrected event had nothing to cite.
+
+### `fmt.format-version-guard`
+
+- **Code:** `src/config.ts`
+- **Related:** `fmt.json`
+- **Why:** 0.3.0 would reject 0.4.0's new key as an unknown field, which doesn't say an upgrade is needed.
+
+History:
+
+- 2026-12-07 · decided · [ADR 0003 · Clarified 2026-12-07: a registry from a later format](../../docs/adr/0003-the-registry-format.md#clarified-2026-12-07-a-registry-from-a-later-format) · 0.3.0 would reject 0.4.0's new key as an unknown field, which doesn't say an upgrade is needed.
 
 ### `fmt.adr-templates`
 

@@ -1477,6 +1477,17 @@ describe('the config', () => {
     expect(c.adrDir).toBe('docs/adr');
   });
 
+  it('reads formatVersion: missing or 0 as today, 1 or more needs 0.4.0, anything else a type error', () => {
+    expect(parseConfig({ formatVersion: 0, project: 'X' }).project).toBe('X');
+    expect(() => parseConfig({ formatVersion: 1, schemaOnlyIn04: true })).toThrow(
+      'archeion.json: this registry uses format version 1 and needs Archeion 0.4.0 or later; upgrade @sabbz/archeion',
+    );
+    for (const bad of ['1', 1.5, -1, null])
+      expect(() => parseConfig({ formatVersion: bad })).toThrow(
+        'archeion.json: "formatVersion" must be a whole number',
+      );
+  });
+
   it('refuses unknown fields and wrong types', () => {
     expect(() => parseConfig({ nope: 1 })).toThrow(/unknown field "nope"/);
     expect(() => parseConfig({ project: 3 })).toThrow(/"project" must be a string/);

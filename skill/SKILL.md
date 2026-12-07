@@ -9,10 +9,12 @@ Archeion keeps a **registry of rules**: one fact per rule, each with a history o
 
 ## Running the CLI
 
-This skill is from Archeion {{version}}, and runs the CLI of the same version:
+This skill's version is `archeion-version` in its frontmatter's `metadata`; below, `<version>` means that value.
 
-- When the repo has it installed, read the `version` in `node_modules/@sabbz/archeion/package.json`. If it is {{version}}, run `node_modules/.bin/archeion <command>` (or the package manager's `exec`). If it is another version, tell the user (the install and the skill disagree; a stale `node_modules` is the usual cause, fixed by the package manager's install) and use `npx` meanwhile.
-- Otherwise run `npx @sabbz/archeion@{{version}} <command>`, always with that exact version, never the latest. It adds nothing to the repo.
+- When the repo has `node_modules/@sabbz/archeion`, run its install: `npx archeion <command>`, or the package manager's `exec`. Without it, bare `npx archeion` fetches a different package.
+- Otherwise run `npx @sabbz/archeion@<version> <command>`, never another version. It adds nothing to the repo.
+
+**First step of `init` and `update`:** run `archeion --version`. When it isn't `<version>`, or `check` says this skill is from another version, stop. Tell the user to run `archeion skill` with the installed CLI and start the command again, and wait. Never write `.agents/skills/` or `.claude/skills/` yourself. An install older than the skill usually means a stale `node_modules`: the package manager's install fixes it.
 
 The CLI needs Node 22.12 or later. Check with `node --version` first. Without it, stop and tell the user: never do the CLI's work by hand, since the result would differ from CI's.
 
@@ -54,7 +56,7 @@ Every command except `skill` takes `--root <dir>`, and every command rejects fla
 7. **Show the counts** (total and per concept), the mismatches and not-verifiable facts you found, and anything you couldn't settle.
 8. **Ask before adding `Rules:` lines** to the user's ADRs (it edits their files). If yes: add the lines (see **`Rules:` lines**), set `"rulesLinesFrom"` in `archeion.json` to the first ADR number that has them, and run `archeion build` and `archeion check` again until they pass. `triage` lists the units still without a line and every mismatch between a line and the events citing its heading.
    - **Offer the CI workflow** (template below).
-   - **When the repo has a `package.json`, ask once:** install `@sabbz/archeion` as a devDependency pinned to {{version}} (faster, offline, locked in the lockfile), or keep using `npx`. Both are fine; don't push either. A repo without a `package.json` isn't asked.
+   - **When the repo has a `package.json`, ask once:** install `@sabbz/archeion` as a devDependency pinned to `<version>` (faster, offline, locked in the lockfile), or keep using `npx`. Both are fine; don't push either. A repo without a `package.json` isn't asked.
    - **Commit the skill folders** `archeion skill` wrote (`.agents/skills/archeion/`, and `.claude/skills/archeion/` if it wrote one), so the team shares one version. To upgrade later: bump the version, run `archeion skill`, commit.
 9. **Ask: one PR for everything, or one PR per concept?** When `Rules:` lines name rules from more than one concept, recommend one PR: a per-concept PR fails `check` until the others are in.
 10. **Commit the work on the PR branch, then run `archeion check --record`** to write that commit and its date to `state.json`; commit `state.json` too. Open the PRs. Each PR body lists every rule (id, status, statement) and the open points: every unit `triage` listed either has rules or events, or is an open point with the reason it has none. With no remote, the PR body goes in your reply and the commit message. Never commit a PR body or scratch notes: a run adds only what these steps name.
@@ -91,10 +93,10 @@ jobs:
           case ",$LABELS," in *,no-rules,*) flags="$flags --no-rules" ;; esac
           case ",$LABELS," in *,rules-moved,*) flags="$flags --rules-moved" ;; esac
           if [ -n "$BASE" ]; then flags="$flags --base origin/$BASE"; fi
-          npx --yes @sabbz/archeion@{{version}} check $flags
+          npx --yes @sabbz/archeion@<version> check $flags
 ```
 
-`no-rules` is for an ADR edit that changes no fact but isn't cosmetic, such as rewording a decision without changing it (spacing, punctuation, case, link targets, `Rules:` lines and acceptance lines already pass on their own); `rules-moved` for rules moving to another registry. The label names are the repo's choice. A repo with the devDependency can run its install instead of `npx`.
+`no-rules` is for an ADR edit that changes no fact but isn't cosmetic, such as rewording a decision without changing it (spacing, punctuation, case, link targets, `Rules:` lines and acceptance lines already pass on their own); `rules-moved` for rules moving to another registry. The label names are the repo's choice. Write the version out in place of `<version>`; a repo with the devDependency runs its install and `npx archeion check` instead.
 
 ## update
 
@@ -156,8 +158,8 @@ What `check` holds the registry to, from ADR 0003:
   | Event | Ref |
   | --- | --- |
   | `proposed` | an ADR, a source document, or a PR or issue |
-  | `decided`, `clarified`, `amended`, `corrected`, `rejected`, `superseded` | an ADR or a source document |
-  | `withdrawn`, `removed` | an ADR, a source document, or a PR or issue (the PR that deleted the ADR or removed the feature) |
+  | `decided`, `clarified`, `amended`, `rejected`, `superseded` | an ADR or a source document |
+  | `withdrawn`, `removed`, `corrected` | an ADR, a source document, or a PR or issue (the PR that deleted the ADR, removed the feature or puts the record right) |
   | `built`, `reopened` | a PR or issue |
   | `shipped` | a tag (generated by `ship`) |
 

@@ -1536,6 +1536,38 @@
     ]
   },
   {
+    "id": "fmt.correction-refs",
+    "statement": "A `corrected` event may cite a PR or issue, such as the PR that puts the record right, as well as an ADR or a source document.",
+    "status": "decided",
+    "code": ["src/registry.ts"],
+    "target": "0.3.0",
+    "related": ["fmt.corrects", "fmt.closing-refs", "fmt.no-repeat-close"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-07",
+        "ref": "adr/0003#amended-2026-12-07-a-correction-may-cite-a-pr",
+        "why": "A repeated removed event on a rule whose only ADR was deleted could be neither kept nor dropped, since the corrected event had nothing to cite."
+      }
+    ]
+  },
+  {
+    "id": "fmt.format-version-guard",
+    "statement": "Every command stops on an `archeion.json` whose `formatVersion` is 1 or more, saying the registry needs Archeion 0.4.0 or later; a missing or `0` `formatVersion` reads as before, and any other value is a type error.",
+    "status": "decided",
+    "code": ["src/config.ts"],
+    "target": "0.3.0",
+    "related": ["fmt.json"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-07",
+        "ref": "adr/0003#clarified-2026-12-07-a-registry-from-a-later-format",
+        "why": "0.3.0 would reject 0.4.0's new key as an unknown field, which doesn't say an upgrade is needed."
+      }
+    ]
+  },
+  {
     "id": "fmt.adr-templates",
     "statement": "A file in the ADR folder whose name after the number is `template`, in any case, isn’t an ADR: `0000-TEMPLATE.md`, `000-template.md` and `adr-000-template.md` are skipped.",
     "status": "active",

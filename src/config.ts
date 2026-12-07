@@ -96,13 +96,24 @@ export function loadConfig(home: string): Config {
 /** Validates and merges one parsed config over the defaults. */
 export function parseConfig(raw: unknown): Config {
   if (!isRec(raw)) throw new Error(`${CONFIG_FILE}: must be an object`);
+  // ADR 0003, clarified 2026-12-07: a later format stops every command before any other
+  // field is read, since that format may add fields this version doesn't know.
+  const format = raw['formatVersion'];
+  if (format !== undefined) {
+    if (typeof format !== 'number' || !Number.isInteger(format) || format < 0)
+      throw new Error(`${CONFIG_FILE}: "formatVersion" must be a whole number`);
+    if (format > 0)
+      throw new Error(
+        `${CONFIG_FILE}: this registry uses format version ${format} and needs Archeion 0.4.0 or later; upgrade @sabbz/archeion`,
+      );
+  }
   const out: Config = {
     ...DEFAULTS,
     github: { ...DEFAULTS.github },
     links: { ...DEFAULTS.links },
   };
   for (const [k, v] of Object.entries(raw)) {
-    if (k === '$schema') continue;
+    if (k === '$schema' || k === 'formatVersion') continue;
     if (k === 'theme') {
       if (!isThemeName(v))
         throw new Error(

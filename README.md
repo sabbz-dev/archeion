@@ -94,7 +94,7 @@ npx @sabbz/archeion skill
 
 It writes `.agents/skills/archeion/`, which Codex, Gemini CLI, GitHub Copilot and Cursor read, and also `.claude/skills/archeion/` when the repo has a `.claude/` folder or a `CLAUDE.md`. `--dir <path>` writes one skills folder of your choice instead. Commit what it writes, so everyone on the team runs the same version. Then ask your agent for `/archeion init`: it creates the Archeion folder, reads your ADRs and proposes the first rules as a pull request.
 
-The skill runs the CLI of its own version: the repo's install when there is one, otherwise `npx @sabbz/archeion@<that version>`, which adds nothing to the repo. In a Node repo, `/archeion init` offers the dev dependency ([Install](#install)). To upgrade, bump the version and run `archeion skill` again: it replaces copies nobody edited and refuses edited ones unless `--force`.
+The skill runs the CLI of its own version: the repo's install when there is one, otherwise `npx @sabbz/archeion@<that version>`, which adds nothing to the repo. When the CLI and the skill name different versions, the skill asks you to run `archeion skill` first. In a Node repo, `/archeion init` offers the dev dependency ([Install](#install)). To upgrade, bump the version and run `archeion skill` again: it replaces copies nobody edited and refuses edited ones unless `--force`.
 
 ## Commands
 

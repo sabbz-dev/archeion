@@ -29,10 +29,11 @@ const CLAUDE = '.claude/skills/archeion/SKILL.md';
 describe('the installed skill', () => {
   const text = skillFor(SOURCE, at('1.2.3'));
 
-  it('names its version and pins npx to it', () => {
+  it('names its version only in its metadata, where the skill reads it', () => {
     expect(versionOf(text)).toBe('1.2.3');
-    expect(text).toContain('npx @sabbz/archeion@1.2.3 <command>');
-    expect(text).not.toContain('{{version}}');
+    expect(text.match(/1\.2\.3/g)).toHaveLength(1);
+    expect(text).not.toMatch(/@sabbz\/archeion@\d/);
+    expect(text).toContain('npx @sabbz/archeion@<version> <command>');
   });
 
   it("doesn't point at Archeion's own ADRs, which the repo doesn't have", () => {
