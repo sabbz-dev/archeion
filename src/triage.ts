@@ -16,8 +16,10 @@ import {
   readAdr,
   readBlocks,
   readRulesLines,
+  RULES_LINE,
   type Status,
 } from './adr.ts';
+import { type BlockHint, factHints, hintLines } from './hints.ts';
 import { fromRulesLines, homeRel, readText, type Workspace } from './config.ts';
 import { commitOf, type Git } from './git.ts';
 import { citedBy, ruleLinks, unitMismatches } from './links.ts';
@@ -39,6 +41,11 @@ export interface TriageUnit {
   citedBy: string[];
   notes: { line: number; date: string }[];
   mismatches: string[];
+  /**
+   * Each block of the unit, headings and `Rules:` lines aside, with whether it's
+   * likely a fact and, when it isn't, the rule that set it aside (ADR 0010). A guide.
+   */
+  blocks: BlockHint[];
 }
 
 export interface TriageAdr {
@@ -92,6 +99,12 @@ export function triage(input: TriageInput): Triage {
     const linked = { number, file: rel };
     const text = f.head ?? f.base ?? '';
     const reading = readAdr(text, input.names);
+    const hints = factHints(
+      hintLines(text),
+      reading.units.map((u) => ({ start: u.line, end: u.end, kind: u.kind })),
+      blockStarts(text),
+      input.names.hints,
+    );
     const change: TriageAdr['change'] =
       input.base === null || f.base === f.head
         ? null
@@ -117,6 +130,9 @@ export function triage(input: TriageInput): Triage {
         citedBy: citedBy(links, linked, u),
         notes: u.notes,
         mismatches: unitMismatches(links, linked, u).map((m) => m.message),
+        blocks: [...hints.values()]
+          .filter((h) => h.line >= u.line && h.line <= u.end)
+          .toSorted((a, b) => a.line - b.line),
       })),
       alternatives: alternativesOf(text, reading.sections),
       markers: reading.markers,
@@ -134,6 +150,15 @@ export function triage(input: TriageInput): Triage {
       .filter((a) => a.change !== 'removed' && a.units.length === 0)
       .map((a) => a.file),
   };
+}
+
+const HINTED_KINDS = new Set(['paragraph', 'item', 'table', 'code', 'quote']);
+
+/** The first line of each block the hints read: no headings, front matter, breaks or `Rules:` lines. */
+function blockStarts(md: string): number[] {
+  return readBlocks(md)
+    .filter((b) => HINTED_KINDS.has(b.kind) && !RULES_LINE.test(b.text))
+    .map((b) => b.from);
 }
 
 /** The top-level items and the sub-headings under each alternatives section. */
