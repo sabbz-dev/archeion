@@ -94,7 +94,7 @@ Change is baseline to re-run 1. Spread is |run 1 − run 2|.
 - `sub.htlc-plinth-1-65-default-monadic`;
 - `sub.htlc-plinth-older-default-asdata`.
 
-Re-run 1 has none. It is the same cause as kuma's 104 (see the [kuma report](2026-12-kuma.md)). The fix is Q104, being built for 0.3.0. `sub.htlc-plinth-1-65-default-monadic` is also one of re-run 2's 3 false facts.
+Re-run 1 has none. It is the same cause as kuma's 104 (see the [kuma report](2026-12-kuma.md)). The fix is Q104, in #94. #94's `check`, run on the final registries, finds 1 problem on re-run 1 and 3 on re-run 2: it also counts a rule closed twice, which the count above leaves out. `sub.htlc-plinth-1-65-default-monadic` is also one of re-run 2's 3 false facts.
 
 ## Fix or explain
 
@@ -107,8 +107,8 @@ Re-run 1 has none. It is the same cause as kuma's 104 (see the [kuma report](202
 | Decision units under headings the reader doesn't treat as decision sections | 18 | 18 / 14 | Explain: topical `##` headings, such as `20251009-…:198`. The trial config can name them. |
 | Coverage: no rule states the fact | 95 | 66 / 58 | Explain: extraction depth. Inside and outside units the rates are close. |
 | Ref misses | 6 of 40 | 3 / 17 of 40 | No change shown. Wrong ADR (`sub.directory-naming` at baseline; `sub.mode-default-all`, `sub.mode-cli-flag`, `sub.variant-suffix-documentation-only`, `sub.open-mode-slug`, `sub.base-open-modes` on re-run 2) and no ADR source found (`rpt.invalid-category-error`, `td.other-json-types-rejected` on re-run 2) are open. |
-| False facts | none | none / 3 | Inside the spread on run 1. Re-run 2: `sub.source-readme-pins-commit`, `sub.htlc-plinth-1-65-default-monadic` (the status finding, Q104), `ci.preview-data-change-gate`. |
-| Status contradicts events | none | none / 3 rules | Q104, being built for 0.3.0. |
+| False facts | none | none / 3 | Inside the spread on run 1. Re-run 2: `sub.source-readme-pins-commit`, `sub.htlc-plinth-1-65-default-monadic` (the status finding, Q104, #94), `ci.preview-data-change-gate`. |
+| Status contradicts events | none | none / 3 rules | Q104, in #94. Its `check` finds 1 and 3 problems. |
 | Extra update events | 8 | 8 / 12 | Explain: new rules for details the checker didn't count as a change to the ADR, such as rejected alternatives at step 3 and network profiles at step 8. |
 | Missing update events | 1 | 12 / 11 | Explain: the expected list comes from each version's own `triage` (above). |
 | Wrong event type | 1 (`data.pubkey-hash-reference`, step 6) | 3 / 1 | Explain: inside the spread. |
