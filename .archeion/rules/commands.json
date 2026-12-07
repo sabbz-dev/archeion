@@ -2003,6 +2003,12 @@
         "date": "2026-12-07",
         "ref": "adr/0002#amended-2026-12-07-the-skill-asks-for-its-own-update",
         "why": "In a kuma update step the skill copies stayed on next.0 under a next.1 install, and their pinned npx call failed offline."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-07",
+        "ref": "#99",
+        "why": "The skill's first step compares versions and asks for archeion skill; archeion skill no longer fills the version into the text."
       }
     ]
   },

@@ -1548,6 +1548,12 @@
         "date": "2026-12-07",
         "ref": "adr/0003#amended-2026-12-07-a-correction-may-cite-a-pr",
         "why": "A repeated removed event on a rule whose only ADR was deleted could be neither kept nor dropped, since the corrected event had nothing to cite."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-07",
+        "ref": "#99",
+        "why": "REF_KINDS lets corrected cite a PR or issue, and the repeated-close message names it."
       }
     ]
   },
@@ -1564,6 +1570,12 @@
         "date": "2026-12-07",
         "ref": "adr/0003#clarified-2026-12-07-a-registry-from-a-later-format",
         "why": "0.3.0 would reject 0.4.0's new key as an unknown field, which doesn't say an upgrade is needed."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-07",
+        "ref": "#99",
+        "why": "The config stops every command on formatVersion 1 or more, before any other field."
       }
     ]
   },

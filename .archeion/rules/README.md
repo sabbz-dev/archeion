@@ -910,6 +910,7 @@ History:
 History:
 
 - 2026-12-07 · decided · [ADR 0002 · Amended 2026-12-07: the skill asks for its own update](../../docs/adr/0002-commands-and-layout.md#amended-2026-12-07-the-skill-asks-for-its-own-update) · In a kuma update step the skill copies stayed on next.0 under a next.1 install, and their pinned npx call failed offline.
+- 2026-12-07 · built · [#99](https://github.com/sabbz-dev/archeion/issues/99) · The skill's first step compares versions and asks for archeion skill; archeion skill no longer fills the version into the text.
 
 ### `cmd.ship-tag`
 
@@ -1576,6 +1577,7 @@ History:
 History:
 
 - 2026-12-07 · decided · [ADR 0003 · Amended 2026-12-07: a correction may cite a PR](../../docs/adr/0003-the-registry-format.md#amended-2026-12-07-a-correction-may-cite-a-pr) · A repeated removed event on a rule whose only ADR was deleted could be neither kept nor dropped, since the corrected event had nothing to cite.
+- 2026-12-07 · built · [#99](https://github.com/sabbz-dev/archeion/issues/99) · REF_KINDS lets corrected cite a PR or issue, and the repeated-close message names it.
 
 ### `fmt.format-version-guard`
 
@@ -1586,6 +1588,7 @@ History:
 History:
 
 - 2026-12-07 · decided · [ADR 0003 · Clarified 2026-12-07: a registry from a later format](../../docs/adr/0003-the-registry-format.md#clarified-2026-12-07-a-registry-from-a-later-format) · 0.3.0 would reject 0.4.0's new key as an unknown field, which doesn't say an upgrade is needed.
+- 2026-12-07 · built · [#99](https://github.com/sabbz-dev/archeion/issues/99) · The config stops every command on formatVersion 1 or more, before any other field.
 
 ### `fmt.adr-templates`
 
