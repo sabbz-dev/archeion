@@ -1,6 +1,6 @@
 # ADR 0010: Fact-block hints
 
-- **Status:** Accepted 2026-12-06 (#87)
+- **Status:** Accepted 2026-12-06 (#87); amended 2026-12-07 (proposed)
 - **Date:** 2026-12-06
 
 ## Context
@@ -69,6 +69,21 @@ Rules: (bears on) `cmd.triage-blocks`
 ### 4. Style checks stay open
 
 The eval labelled facts, not statements, so it says nothing about style checks on a rule (a why in the statement, two facts in one). They aren't decided here. The trials score "one fact per rule" by hand: 27 of 40 sampled rules in consult and 25 of 40 in kuma state one fact. A later ADR can use those reports.
+
+Rules: (bears on) `cmd.triage-blocks`
+
+### Amended 2026-12-07: the hint as built
+
+Proposed 2026-12-07, waiting for review. Built after the 0.3.0 re-run, as decision 1 said (0.3.0 grill Q108). Decision 2 left the `archeion.json` key to the build; this records it and how `triage` feeds the rules.
+
+- **What `triage` gives:** each unit in `triage --json` has `blocks`, one per block, with its first line, `fact` (true or false) and `rule`, the first rule in decision 2's order that set it aside: `empty`, `process`, `lead-in`, `bold-heading`, `image`, `example`, `not-committed` or `labelled`. A likely fact has `rule: null`.
+- **Which blocks:** the block parser's paragraphs, list items, tables, code blocks and quotes whose first line is inside the unit. Headings and `Rules:` lines aren't blocks. A block ends where the next one starts, and the rules read its lines as the trials' heuristic did.
+- **The same answers as the heuristic the trials froze:** the rules are ported rule for rule. Run on the same input, each labelled repo's settled units and blocks, the two agree on every block, fact and rule alike: 2,123 blocks in seven repos, 496 in Archeion, 458 in isoloop, 61 in i-dot-ai/consult, 544 in kumahq/kuma, 336 in IntersectMBO/UPLC-CAPE, 207 in celestiaorg/celestia-app and 21 in pod-os/PodOS. So decision 3's counts hold for the code as built.
+- **The key:** `adr.hints` in `archeion.json`, with five lists of signal words: `empty` (rule 1), `process` (rule 2), `examples` (rule 6), `notCommitted` (rule 7) and `labels` (rule 8). Each list is added to the English defaults, never replacing them, as the other `adr` lists are, and its words are matched as whole words in any case. `archeion check` fails on any other list. It sits under `adr` because it is about reading ADRs, so ADR 0009's "fails on any other key in it" now allows `hints` too. The word counts and the bold-heading length stay fixed: the trials measured those, not other values.
+- **On a repo no tuning saw:** pod-os/PodOS, labelled for the 0.3.0 re-run, has 21 blocks in its labelled units, 17 of them facts. The hint sets aside none of the 4 non-facts and loses no fact, so there it neither helps nor hurts.
+- **The JSON keeps version 1:** `blocks` is a field added to each unit, and nothing else changed.
+
+Rules: `cmd.config-hint-words`, `cmd.config-adr`
 
 Rules: (bears on) `cmd.triage-blocks`
 

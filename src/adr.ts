@@ -3,6 +3,7 @@
 // decision units, inline notes, `Rules:` lines, the status and change markers.
 // Nothing here knows about one particular repo: extra section names come from
 // the `adr` key in archeion.json.
+import type { HintWords } from './hints.ts';
 
 // --- Headings and anchors -------------------------------------------------------
 
@@ -30,7 +31,7 @@ export function slug(text: string): string {
 
 const FENCE = /^\s*(```+|~~~+)/;
 const ATX = /^ {0,3}(#{1,6})\s+(.+?)\s*#*\s*$/;
-const RULES_LINE = /^\s*Rules:(.*)$/;
+export const RULES_LINE = /^\s*Rules:(.*)$/;
 
 /** Each line of a Markdown file with its number (from 1) and whether it's inside a code fence. */
 interface Line {
@@ -266,6 +267,8 @@ export interface AdrNames {
   decision: string[];
   alternatives: string[];
   notUnits: string[];
+  /** Signal words for the fact-block hints, each list added to the defaults (ADR 0010, amended 2026-12-07). */
+  hints?: HintWords;
 }
 
 export const NO_NAMES: AdrNames = { files: [], decision: [], alternatives: [], notUnits: [] };

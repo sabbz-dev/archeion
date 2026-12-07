@@ -1840,8 +1840,15 @@
         "date": "2026-12-06",
         "ref": "adr/0010#1-triage-marks-likely-fact-blocks-as-a-hint",
         "why": "Eight deterministic rules beat the every-block baseline on all six labelled repos and passed the gate on the held-out pair, removing 49 of 78 and 11 of 37 non-fact blocks."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-07",
+        "ref": "#96",
+        "why": "triage --json gives each unit's blocks a likely-fact hint and the rule that set a block aside, matching the frozen heuristic on all 2,123 labelled blocks."
       }
-    ]
+    ],
+    "code": ["src/hints.ts", "src/triage.ts"]
   },
   {
     "id": "cmd.pair-per-unit",
@@ -1908,11 +1915,11 @@
   },
   {
     "id": "cmd.config-adr",
-    "statement": "`archeion.json` may have an `adr` key with lists `files`, `decision`, `alternatives` and `notUnits`, each added to the built-in defaults; `archeion check` fails on any other key in it.",
+    "statement": "`archeion.json` may have an `adr` key with lists `files`, `decision`, `alternatives` and `notUnits`, each added to the built-in defaults, and an object `hints` of signal words for the fact-block hints; `archeion check` fails on any other key in it.",
     "status": "active",
     "code": ["src/config.ts"],
     "since": "0.2.0",
-    "related": ["cmd.config", "fmt.decision-section"],
+    "related": ["cmd.config", "fmt.decision-section", "cmd.config-hint-words"],
     "events": [
       {
         "type": "decided",
@@ -1931,6 +1938,35 @@
         "date": "2026-12-03",
         "ref": "v0.2.0",
         "why": "First released in 0.2.0."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-07",
+        "ref": "adr/0010#amended-2026-12-07-the-hint-as-built",
+        "why": "The fact-block hints take their signal words from adr, so the key holds hints too.",
+        "prev": "`archeion.json` may have an `adr` key with lists `files`, `decision`, `alternatives` and `notUnits`, each added to the built-in defaults; `archeion check` fails on any other key in it."
+      }
+    ]
+  },
+  {
+    "id": "cmd.config-hint-words",
+    "statement": "`adr.hints` in `archeion.json` may hold lists `empty`, `process`, `examples`, `notCommitted` and `labels`, signal words for `triage`'s fact-block hints, each added to the English defaults and matched as whole words in any case; `archeion check` fails on any other list.",
+    "status": "decided",
+    "code": ["src/config.ts", "src/hints.ts"],
+    "target": "0.3.0",
+    "related": ["cmd.config-adr", "cmd.triage-blocks"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-07",
+        "ref": "adr/0010#amended-2026-12-07-the-hint-as-built",
+        "why": "ADR 0009 promised a repo could change the English signal words; adding to the defaults matches the other adr lists."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-07",
+        "ref": "#96",
+        "why": "archeion.json reads adr.hints with five lists added to the defaults; any other list fails."
       }
     ]
   },

@@ -146,7 +146,8 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.triage-blocks` | `archeion triage` marks each block of a decision, amendment or clarification unit as a likely fact or not, naming the rule that set it aside, as a hint for the skill; nothing in `archeion check` fails on it. |  | decided | target `0.3.0` |
 | `cmd.pair-per-unit` | For each counted ADR, `archeion check` fails when a unit that changed since the base, other than cosmetically, has no change to a rule on its `Rules:` line and no new id on that line, or when the ADR's Status line ended it and no rule citing it changed. A change to a rule is a change to its JSON object, not to the file's formatting. A changed unit with no `Rules:` line needs any change under `rules/`. |  | active | since `0.2.0` |
 | `cmd.pair-cosmetic` | An ADR whose changes since the base are all cosmetic passes pairing without `--no-rules`, and `archeion check` prints a line for each ADR it passed this way. |  | active | since `0.2.0` |
-| `cmd.config-adr` | `archeion.json` may have an `adr` key with lists `files`, `decision`, `alternatives` and `notUnits`, each added to the built-in defaults; `archeion check` fails on any other key in it. |  | active | since `0.2.0` |
+| `cmd.config-adr` | `archeion.json` may have an `adr` key with lists `files`, `decision`, `alternatives` and `notUnits`, each added to the built-in defaults, and an object `hints` of signal words for the fact-block hints; `archeion check` fails on any other key in it. |  | active | since `0.2.0` |
+| `cmd.config-hint-words` | `adr.hints` in `archeion.json` may hold lists `empty`, `process`, `examples`, `notCommitted` and `labels`, signal words for `triage`'s fact-block hints, each added to the English defaults and matched as whole words in any case; `archeion check` fails on any other list. |  | decided | target `0.3.0` |
 | `cmd.skill-standalone` | The skill doesn't link or point to Archeion's own ADRs; it states inline the format and the steps an agent needs. |  | decided | target `0.3.0` |
 | `cmd.ship-tag` | `archeion ship <version>` cites `v<version>` or `<version>`, whichever tag exists, `v` first; with neither, it cites the bare form only when the repo has version tags and none starts with `v`. |  | decided | target `0.3.0` |
 
@@ -831,6 +832,7 @@ History:
 
 ### `cmd.triage-blocks`
 
+- **Code:** `src/hints.ts`, `src/triage.ts`
 - **Related:** `cmd.triage`
 - **Why:** Eight deterministic rules beat the every-block baseline on all six labelled repos and passed the gate on the held-out pair, removing 49 of 78 and 11 of 37 non-fact blocks.
 
@@ -838,6 +840,7 @@ History:
 
 - 2026-12-02 · proposed · [ADR 0009 · 8. Left for ADR 0010](../../docs/adr/0009-reading-adrs.md#8-left-for-adr-0010) · Most rules combine sentences of one block; whether heuristics are good enough waits for an eval and ADR 0010.
 - 2026-12-06 · decided · [ADR 0010 · 1. triage marks likely fact blocks, as a hint](../../docs/adr/0010-fact-block-hints.md#1-triage-marks-likely-fact-blocks-as-a-hint) · Eight deterministic rules beat the every-block baseline on all six labelled repos and passed the gate on the held-out pair, removing 49 of 78 and 11 of 37 non-fact blocks.
+- 2026-12-07 · built · [#96](https://github.com/sabbz-dev/archeion/issues/96) · triage --json gives each unit's blocks a likely-fact hint and the rule that set a block aside, matching the frozen heuristic on all 2,123 labelled blocks.
 
 ### `cmd.pair-per-unit`
 
@@ -867,14 +870,26 @@ History:
 ### `cmd.config-adr`
 
 - **Code:** `src/config.ts`
-- **Related:** `cmd.config`, `fmt.decision-section`
-- **Why:** One reader with defaults from the survey, which a repo can extend, instead of a profile per template.
+- **Related:** `cmd.config`, `fmt.decision-section`, `cmd.config-hint-words`
+- **Why:** The fact-block hints take their signal words from adr, so the key holds hints too.
 
 History:
 
 - 2026-12-02 · decided · [ADR 0009 · Amended 2026-12-02: ADRs in other templates](../../docs/adr/0009-reading-adrs.md#amended-2026-12-02-adrs-in-other-templates) · One reader with defaults from the survey, which a repo can extend, instead of a profile per template.
 - 2026-12-02 · built · [#72](https://github.com/sabbz-dev/archeion/issues/72) · archeion.json reads adr.files, decision, alternatives and notUnits; any other key fails.
 - 2026-12-03 · shipped · [v0.2.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.2.0) · First released in 0.2.0.
+- 2026-12-07 · amended · [ADR 0010 · Amended 2026-12-07: the hint as built](../../docs/adr/0010-fact-block-hints.md#amended-2026-12-07-the-hint-as-built) · The fact-block hints take their signal words from adr, so the key holds hints too. Before: `archeion.json` may have an `adr` key with lists `files`, `decision`, `alternatives` and `notUnits`, each added to the built-in defaults; `archeion check` fails on any other key in it.
+
+### `cmd.config-hint-words`
+
+- **Code:** `src/config.ts`, `src/hints.ts`
+- **Related:** `cmd.config-adr`, `cmd.triage-blocks`
+- **Why:** ADR 0009 promised a repo could change the English signal words; adding to the defaults matches the other adr lists.
+
+History:
+
+- 2026-12-07 · decided · [ADR 0010 · Amended 2026-12-07: the hint as built](../../docs/adr/0010-fact-block-hints.md#amended-2026-12-07-the-hint-as-built) · ADR 0009 promised a repo could change the English signal words; adding to the defaults matches the other adr lists.
+- 2026-12-07 · built · [#96](https://github.com/sabbz-dev/archeion/issues/96) · archeion.json reads adr.hints with five lists added to the defaults; any other list fails.
 
 ### `cmd.skill-standalone`
 

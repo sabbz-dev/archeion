@@ -5,6 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import type { AdrNames } from './adr.ts';
+import { HINT_WORD_KEYS, type HintWords } from './hints.ts';
 
 /** Text with CRLF and lone CR line endings turned into LF, so a Windows checkout reads the same. */
 export const toLf = (text: string): string => text.replace(/\r\n?/g, '\n');
@@ -152,16 +153,39 @@ export function parseConfig(raw: unknown): Config {
   return out;
 }
 
+const isStrings = (v: unknown): v is string[] =>
+  Array.isArray(v) && v.every((x) => typeof x === 'string');
+
 /** The `adr` key: lists of section names, each added to the reader's defaults. */
 function parseAdrNames(v: unknown): AdrNames {
   if (!isRec(v)) throw new Error(`${CONFIG_FILE}: "adr" must be an object`);
   const out: AdrNames = { files: [], decision: [], alternatives: [], notUnits: [] };
   for (const [k, list] of Object.entries(v)) {
+    if (k === 'hints') {
+      out.hints = parseHintWords(list);
+      continue;
+    }
     if (k !== 'files' && k !== 'decision' && k !== 'alternatives' && k !== 'notUnits')
       throw new Error(`${CONFIG_FILE}: unknown field "adr.${k}"`);
-    if (!Array.isArray(list) || !list.every((x) => typeof x === 'string'))
-      throw new Error(`${CONFIG_FILE}: "adr.${k}" must be an array of strings`);
+    if (!isStrings(list)) throw new Error(`${CONFIG_FILE}: "adr.${k}" must be an array of strings`);
     out[k] = list;
+  }
+  return out;
+}
+
+/** `adr.hints`: signal words for the fact-block hints, each list added to the defaults (ADR 0010). */
+function parseHintWords(v: unknown): HintWords {
+  if (!isRec(v)) throw new Error(`${CONFIG_FILE}: "adr.hints" must be an object`);
+  const out: HintWords = { empty: [], process: [], examples: [], notCommitted: [], labels: [] };
+  for (const [k, list] of Object.entries(v)) {
+    const key = HINT_WORD_KEYS.find((h) => h === k);
+    if (key === undefined)
+      throw new Error(
+        `${CONFIG_FILE}: unknown field "adr.hints.${k}"; the lists are ${HINT_WORD_KEYS.join(', ')}`,
+      );
+    if (!isStrings(list))
+      throw new Error(`${CONFIG_FILE}: "adr.hints.${k}" must be an array of strings`);
+    out[key] = list;
   }
   return out;
 }
