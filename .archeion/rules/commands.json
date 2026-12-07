@@ -402,6 +402,22 @@
     ]
   },
   {
+    "id": "cmd.version",
+    "statement": "`archeion --version`, or `-v`, prints the package version and exits 0.",
+    "status": "decided",
+    "code": ["src/cli.ts"],
+    "target": "0.3.0",
+    "related": ["cmd.cli"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-07",
+        "ref": "adr/0002#clarified-2026-12-07-archeion---version",
+        "why": "The only way to see which CLI ran was to read its package.json."
+      }
+    ]
+  },
+  {
     "id": "cmd.init",
     "statement": "`/archeion init` runs once: it finds the ADRs, proposes concepts, extracts the rules and records the current commit and its date in `state.json` with `archeion check --record`. With `archeion.json` already there it stops and points to `update`; `--force` starts over. In a repo with a `package.json`, it asks once whether to install `@sabbz/archeion` as a devDependency pinned to its exact version or to keep using `npx`.",
     "status": "active",
@@ -1235,6 +1251,22 @@
         "date": "2026-12-06",
         "ref": "#90",
         "why": "Pairing compares each rule's events at the base and at HEAD by type and date, next to the id check."
+      }
+    ]
+  },
+  {
+    "id": "cmd.pair-base-note",
+    "statement": "`archeion check` prints the base it paired against and how many files under the ADR folder changed since, or \"no base: nothing compared\" when it has none.",
+    "status": "decided",
+    "code": ["src/pairing.ts"],
+    "target": "0.3.0",
+    "related": ["cmd.check", "cmd.pair-no-state"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-07",
+        "ref": "adr/0007#clarified-2026-12-07-saying-what-was-compared",
+        "why": "A pass with nothing to compare looked the same as a real pass."
       }
     ]
   },

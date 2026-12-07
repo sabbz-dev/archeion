@@ -263,7 +263,7 @@ The registry is JSON, one file per concept in `rules/`, plus `concepts.json` (th
 
 - **`id`**: `<prefix>.<slug>`, never changed. A renamed rule gets a new id and keeps the old one in `aliases`.
 - **`statement`**: what holds, in one or two present-tense sentences, with no why.
-- **`status`**: `active`, `decided`, `proposed`, `withdrawn`, `rejected` or `superseded`. A rule that stops holding changes status; it's never deleted.
+- **`status`**: `active`, `decided`, `proposed`, `withdrawn`, `rejected` or `superseded`. A rule that stops holding changes status; it's never deleted. When its last `removed`, `withdrawn`, `superseded` or `rejected` event comes after any `reopened`, `proposed` or `decided` one, its status is `withdrawn`, `superseded` or `rejected` (`removed` leads to `withdrawn`), and the same closing event twice in a row fails `check`.
 - **Other fields**: `since` and `target` (versions), `values`, `knob`, `errors`, `code` (paths), `related`, `supersededBy`, `aliases`, `keywords`, `experimental`, and `repo` for a rule about how the repo works rather than what it ships.
 
 Each event has a `type`, a `date`, a `ref` a reader can open, and a one-line `why`:
@@ -280,7 +280,7 @@ Each event has a `type`, a `date`, a `ref` a reader can open, and a one-line `wh
 | `reopened` | Open again after it was settled. | PR or issue |
 | `removed` | Taken out: it no longer holds. | ADR, source document, PR or issue |
 | `rejected` | Considered and turned down. | ADR or source document |
-| `withdrawn` | Proposed, then dropped. | ADR, source document, PR or issue |
+| `withdrawn` | No longer holds, before or after it shipped. | ADR, source document, PR or issue |
 | `superseded` | Replaced by another rule. | ADR or source document |
 
 A ref is `adr/NNNN#anchor` for an ADR heading (`adr/<file name>#anchor` when two ADR files share a number), `<kind>/NNNN#anchor` for another source document, `#N` for a PR or issue here (`repo#N` or `owner/repo#N` elsewhere), or `vX.Y.Z` (`X.Y.Z` where the repo's tags have no `v`) for a release tag. A ref to an ADR that was later deleted still resolves, through git history, once the rule is withdrawn, superseded or removed. Events are append-only: `check` fails when a past event is gone or has a new type or date, unless a `corrected` event names it in `corrects`.

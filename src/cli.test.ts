@@ -19,6 +19,7 @@ import { BOARD_DIR } from './build.ts';
 import { findHome, findMarkers, openWorkspace } from './config.ts';
 import { rulesIn } from './registry.ts';
 import { listenFrom, serve } from './serve.ts';
+import { packageInfo } from './skill.ts';
 
 const FIXTURE = join(import.meta.dirname, '../fixtures/demo');
 
@@ -105,6 +106,19 @@ describe('the command line', () => {
     expect(codes).toEqual([2, 2, 2, 2]);
     expect(await run(['ship', '1.1.0', '--dryrun'])).toBe(2);
     expect(await run(['nope'])).toBe(2);
+  });
+
+  it("prints the package's version with --version or -v", async () => {
+    const out: string[] = [];
+    vi.spyOn(process.stdout, 'write').mockImplementation((s) => {
+      out.push(String(s));
+      return true;
+    });
+    const { version } = packageInfo();
+    expect(version).toMatch(/^\d+\.\d+\.\d+/);
+    expect(await run(['--version'])).toBe(0);
+    expect(await run(['-v'])).toBe(0);
+    expect(out).toEqual([`${version}\n`, `${version}\n`]);
   });
 
   it('builds the README and the site, then passes check', async () => {

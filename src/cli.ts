@@ -10,10 +10,11 @@ import { recordState, runPairing } from './pairing.ts';
 import { isVersion } from './registry.ts';
 import { serve } from './serve.ts';
 import { runShip } from './ship.ts';
-import { installSkill, skillNotes } from './skill.ts';
+import { installSkill, packageInfo, skillNotes } from './skill.ts';
 import { formatTriage, runTriage } from './triage.ts';
 
 const USAGE = `usage: archeion <command> [options]
+       archeion --version
 
 commands:
   serve                 the site on localhost (port 2724, or the next free one), rebuilt on change
@@ -65,6 +66,10 @@ export async function main(argv: string[]): Promise<number> {
   if (!command || command === '--help' || command === '-h' || command === 'help') {
     process.stdout.write(USAGE);
     return command ? 0 : 1;
+  }
+  if (command === '--version' || command === '-v') {
+    process.stdout.write(`${packageInfo().version}\n`);
+    return 0;
   }
   const spec = COMMANDS[command];
   if (!spec) throw new UsageError(`unknown command "${command}"`);

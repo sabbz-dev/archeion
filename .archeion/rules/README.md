@@ -100,6 +100,7 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.skill-refusal` | When `archeion skill` refuses any copy, it writes none, so the folders never end up on different versions. |  | active | since `0.1.0` |
 | `cmd.skill-one-file` | `archeion skill` installs only `SKILL.md`; another file in `skill/` would need its own decision. |  | active | since `0.1.0` |
 | `cmd.cli` | The `archeion` command, from `@sabbz/archeion`, does the exact work: `serve`, `build`, `check`, `ship` and `skill`. `/archeion run` and `/archeion build` call it. |  | active | since `0.1.0` |
+| `cmd.version` | `archeion --version`, or `-v`, prints the package version and exits 0. |  | decided | target `0.3.0` |
 | `cmd.init` | `/archeion init` runs once: it finds the ADRs, proposes concepts, extracts the rules and records the current commit and its date in `state.json` with `archeion check --record`. With `archeion.json` already there it stops and points to `update`; `--force` starts over. In a repo with a `package.json`, it asks once whether to install `@sabbz/archeion` as a devDependency pinned to its exact version or to keep using `npx`. |  | active | since `0.1.0` |
 | `cmd.init-prs` | `/archeion init` shows the rule counts, then asks whether to open one PR for everything or one PR per concept. |  | active | since `0.1.0` |
 | `cmd.init-asks` | `/archeion init` asks before adding `Rules:` lines to the user's ADRs, and offers a CI workflow that runs `archeion check`. |  | active | since `0.1.0` |
@@ -124,6 +125,7 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.pair-rules-changed` | When a counted ADR changed since the base, `archeion check` fails unless something under `rules/` changed too. |  | superseded | since `0.1.0` |
 | `cmd.pair-ids-kept` | `archeion check` fails when an id or alias in the registry at the base is no longer an id or alias at `HEAD`. |  | active | since `0.1.0` |
 | `cmd.pair-events-kept` | `archeion check` fails when an event a rule had at the base is no longer on it at `HEAD` with the same type and date, the rule found by id or alias; its ref, why and prev may change, and each `corrects` on a `corrected` event excuses one past event. It runs in every repo with a base. |  | decided | target `0.3.0` |
+| `cmd.pair-base-note` | `archeion check` prints the base it paired against and how many files under the ADR folder changed since, or "no base: nothing compared" when it has none. |  | decided | target `0.3.0` |
 | `cmd.pair-no-rules` | `archeion check --no-rules` lets a counted ADR change without a registry change. |  | active | since `0.1.0` |
 | `cmd.pair-rules-moved` | `archeion check --rules-moved` lets rule ids disappear. |  | active | since `0.1.0` |
 | `cmd.pair-read-only` | `archeion check` writes nothing unless it's given `--record`. |  | active | since `0.1.0` |
@@ -300,6 +302,16 @@ History:
 - 2026-11-29 · amended · [ADR 0002 · Amended 2026-11-29: distributing the skill](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-distributing-the-skill) · Installing the skill is exact work, so it is a CLI command. Before: The `archeion` command, from `@sabbz/archeion`, does the exact work: `serve`, `build`, `check` and `ship`. `/archeion run` and `/archeion build` call it.
 - 2026-11-29 · built · [#22](https://github.com/sabbz-dev/archeion/issues/22) · The fifth command, skill, joins serve, build, check and ship.
 - 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
+
+### `cmd.version`
+
+- **Code:** `src/cli.ts`
+- **Related:** `cmd.cli`
+- **Why:** The only way to see which CLI ran was to read its package.json.
+
+History:
+
+- 2026-12-07 · decided · [ADR 0002 · Clarified 2026-12-07: archeion --version](../../docs/adr/0002-commands-and-layout.md#clarified-2026-12-07-archeion---version) · The only way to see which CLI ran was to read its package.json.
 
 ### `cmd.init`
 
@@ -596,6 +608,16 @@ History:
 
 - 2026-12-06 · decided · [ADR 0007 · Amended 2026-12-06: past events are append-only](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#amended-2026-12-06-past-events-are-append-only) · Agents retyped past events as proposed in place, and the history was lost while check passed.
 - 2026-12-06 · built · [#90](https://github.com/sabbz-dev/archeion/issues/90) · Pairing compares each rule's events at the base and at HEAD by type and date, next to the id check.
+
+### `cmd.pair-base-note`
+
+- **Code:** `src/pairing.ts`
+- **Related:** `cmd.check`, `cmd.pair-no-state`
+- **Why:** A pass with nothing to compare looked the same as a real pass.
+
+History:
+
+- 2026-12-07 · decided · [ADR 0007 · Clarified 2026-12-07: saying what was compared](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#clarified-2026-12-07-saying-what-was-compared) · A pass with nothing to compare looked the same as a real pass.
 
 ### `cmd.pair-no-rules`
 
@@ -925,6 +947,8 @@ The registry format: rules, events, refs, concepts and keywords. Prefix `fmt`.
 | `fmt.adr-ref-deleted` | An ADR ref to a file gone from the ADR folder resolves through the repo's history, at the last commit that had the file, when the rule has a `withdrawn`, `superseded` or `removed` event at or after the event citing it; otherwise `check` fails. A ref to a file the history shows renamed is repointed, and on a shallow clone `check` says to fetch the full history. |  | decided | target `0.3.0` |
 | `fmt.adr-ref-deleted-links` | The page links a ref to a deleted ADR to the file at the last commit that had it, labelled `ADR N (deleted)`; the rules README shows the label with no link. |  | decided | target `0.3.0` |
 | `fmt.closing-refs` | A `withdrawn` or `removed` event may cite a PR or issue, such as the PR that deleted the ADR or removed the feature, as well as an ADR or a source document. |  | decided | target `0.3.0` |
+| `fmt.closed-status` | When a rule's last status-setting event (`removed`, `withdrawn`, `superseded` or `rejected`, against `reopened`, `proposed` or `decided`) closes it, its status is closed: `withdrawn`, `superseded` or `rejected`, with `removed` leading to `withdrawn`. |  | decided | target `0.3.0` |
+| `fmt.no-repeat-close` | The same closing event twice in a row on a rule, with no `reopened`, `proposed` or `decided` event between, fails `check`; two different closing events stay valid. |  | decided | target `0.3.0` |
 | `fmt.corrects` | A `corrected` event may carry `corrects`, the type and date of a past event that was recorded wrong, such as `decided 2026-11-27`; no other event type has it. |  | decided | target `0.3.0` |
 | `fmt.adr-templates` | A file in the ADR folder whose name after the number is `template`, in any case, isn’t an ADR: `0000-TEMPLATE.md`, `000-template.md` and `adr-000-template.md` are skipped. |  | active | since `0.2.1` |
 | `fmt.tag-refs` | A release tag ref is `vX.Y.Z` or `X.Y.Z`, as the repo names its tags. |  | decided | target `0.3.0` |
@@ -1480,6 +1504,26 @@ History:
 
 - 2026-12-06 · decided · [ADR 0003 · Amended 2026-12-06: deleted ADRs, closing refs and corrections](../../docs/adr/0003-the-registry-format.md#amended-2026-12-06-deleted-adrs-closing-refs-and-corrections) · Once an ADR is deleted, or a feature is removed in code with no ADR, the closing event had nothing valid to cite.
 - 2026-12-06 · built · [#90](https://github.com/sabbz-dev/archeion/issues/90) · REF_KINDS lets withdrawn and removed cite a PR or issue.
+
+### `fmt.closed-status`
+
+- **Code:** `src/check.ts`
+- **Related:** `fmt.statuses`, `fmt.events`, `fmt.no-repeat-close`
+- **Why:** In the 0.3.0 re-run, 101 kuma rules ended on a removed or withdrawn event and kept an open status.
+
+History:
+
+- 2026-12-07 · decided · [ADR 0003 · Amended 2026-12-07: a closed rule has a closed status](../../docs/adr/0003-the-registry-format.md#amended-2026-12-07-a-closed-rule-has-a-closed-status) · In the 0.3.0 re-run, 101 kuma rules ended on a removed or withdrawn event and kept an open status.
+
+### `fmt.no-repeat-close`
+
+- **Code:** `src/check.ts`
+- **Related:** `fmt.closed-status`
+- **Why:** A rule closed twice the same way records nothing new; superseded then removed records two facts.
+
+History:
+
+- 2026-12-07 · decided · [ADR 0003 · Amended 2026-12-07: a closed rule has a closed status](../../docs/adr/0003-the-registry-format.md#amended-2026-12-07-a-closed-rule-has-a-closed-status) · A rule closed twice the same way records nothing new; superseded then removed records two facts.
 
 ### `fmt.corrects`
 
