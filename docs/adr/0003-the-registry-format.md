@@ -1,6 +1,6 @@
 # ADR 0003: The registry format
 
-- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#15); clarified 2026-11-29 (#19); amended 2026-12-02 (#69); amended 2026-12-04 (#84); amended 2026-12-06 (#88); amended 2026-12-06 (#90); amended 2026-12-07 (proposed)
+- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#15); clarified 2026-11-29 (#19); amended 2026-12-02 (#69); amended 2026-12-04 (#84); amended 2026-12-06 (#88); amended 2026-12-06 (#90); amended 2026-12-07 (#94)
 - **Date:** 2026-11-28
 - **From:** isoloop's [ADR 0026](https://github.com/isoloop/isoloop/blob/main/docs/adr/0026-rules-registry.md) (decisions 1–9 and its amendments of 2026-11-27 and 2026-11-28), where the format was grilled and accepted. Their history continues here; isoloop keeps only how it uses Archeion.
 
@@ -181,7 +181,7 @@ Rules: `fmt.adr-ref-deleted`, `fmt.adr-ref-deleted-links`, `fmt.closing-refs`, `
 
 ### Amended 2026-12-07: a closed rule has a closed status
 
-Proposed 2026-12-07, waiting for review. Settled in the 0.3.0 grill (Q104 and Q109) from the re-run of the [0.3.0 trials](../trials/method.md) on 0.3.0-next.0. The skill now tells agents to append a closing event when a decision or a feature goes, but nothing said which status follows. In kuma, 101 rules ended on a `removed` or `withdrawn` event and kept status `active` or `decided`: 87 of them after a `removed` event, the shipped feature taken out of the code. `check` asked for a `withdrawn` event on every withdrawn rule, so a rule closed by `removed` couldn't be set to `withdrawn` without a second, made-up event. The 0.2.0 baseline had none of these.
+Accepted 2026-12-07 (#94). Settled in the 0.3.0 grill (Q104 and Q109) from the re-run of the [0.3.0 trials](../trials/method.md) on 0.3.0-next.0. The skill now tells agents to append a closing event when a decision or a feature goes, but nothing said which status follows. In kuma, 101 rules ended on a `removed` or `withdrawn` event and kept status `active` or `decided`: 87 of them after a `removed` event, the shipped feature taken out of the code. `check` asked for a `withdrawn` event on every withdrawn rule, so a rule closed by `removed` couldn't be set to `withdrawn` without a second, made-up event. The 0.2.0 baseline had none of these.
 
 - **The last status-setting event decides.** Closing events are `removed`, `withdrawn`, `superseded` and `rejected`; opening events are `reopened`, `proposed` and `decided`. When the last of these closes the rule, its status is closed too: `withdrawn`, `rejected` or `superseded`, and `check` fails otherwise. A `clarified`, `amended`, `corrected`, `built` or `shipped` event after a close doesn't count; a `reopened` event does, and an open status is right again after it.
 - **`removed` leads to `withdrawn`.** A withdrawn rule no longer holds, before or after it shipped, so it needs a `withdrawn` or a `removed` event. A rule that was `rejected` and then had its code removed stays `rejected`.

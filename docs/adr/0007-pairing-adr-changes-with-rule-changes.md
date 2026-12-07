@@ -1,6 +1,6 @@
 # ADR 0007: Pairing ADR changes with rule changes
 
-- **Status:** Accepted 2026-11-29 (#14); amended 2026-11-29 (#19); amended 2026-12-02 (#67); clarified 2026-12-06 (#90); amended 2026-12-06 (#90); clarified 2026-12-07 (proposed)
+- **Status:** Accepted 2026-11-29 (#14); amended 2026-11-29 (#19); amended 2026-12-02 (#67); clarified 2026-12-06 (#90); amended 2026-12-06 (#90); clarified 2026-12-07 (#94)
 - **Date:** 2026-11-29
 - **From:** isoloop's Rules workflow (`scripts/rules-pairing/pr.ts`, isoloop ADR 0026 decision 11), which did this for one repo.
 
@@ -126,7 +126,7 @@ Rules: `cmd.pair-events-kept`
 
 ### Clarified 2026-12-07: saying what was compared
 
-Proposed 2026-12-07, waiting for review. Settled in the 0.3.0 grill (Q106). In the re-run of the [0.3.0 trials](../trials/method.md), the harness ran `check` against the base the agent had just recorded, so there was nothing to compare and the append-only check of the amendment above never ran. Every step passed, and nothing showed that the pass compared nothing.
+Accepted 2026-12-07 (#94). Settled in the 0.3.0 grill (Q106). In the re-run of the [0.3.0 trials](../trials/method.md), the harness ran `check` against the base the agent had just recorded, so there was nothing to compare and the append-only check of the amendment above never ran. Every step passed, and nothing showed that the pass compared nothing.
 
 - After the pairing, `check` prints a notice naming the base it paired against (its commit, and how it was found when that wasn't `state.json`'s commit) and how many files under the ADR folder changed since. With no base, decision 7's notice now ends "no base: nothing compared". Neither notice fails the check.
 

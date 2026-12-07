@@ -1,6 +1,6 @@
 # ADR 0010: Fact-block hints
 
-- **Status:** Accepted 2026-12-06 (#87); amended 2026-12-07 (proposed)
+- **Status:** Accepted 2026-12-06 (#87); amended 2026-12-07 (#96)
 - **Date:** 2026-12-06
 
 ## Context
@@ -74,7 +74,7 @@ Rules: (bears on) `cmd.triage-blocks`
 
 ### Amended 2026-12-07: the hint as built
 
-Proposed 2026-12-07, waiting for review. Built after the 0.3.0 re-run, as decision 1 said (0.3.0 grill Q108). Decision 2 left the `archeion.json` key to the build; this records it and how `triage` feeds the rules.
+Accepted 2026-12-07 (#96). Built after the 0.3.0 re-run, as decision 1 said (0.3.0 grill Q108). Decision 2 left the `archeion.json` key to the build; this records it and how `triage` feeds the rules.
 
 - **What `triage` gives:** each unit in `triage --json` has `blocks`, one per block, with its first line, `fact` (true or false) and `rule`, the first rule in decision 2's order that set it aside: `empty`, `process`, `lead-in`, `bold-heading`, `image`, `example`, `not-committed` or `labelled`. A likely fact has `rule: null`.
 - **Which blocks:** the block parser's paragraphs, list items, tables, code blocks and quotes whose first line is inside the unit. Headings and `Rules:` lines aren't blocks. A block ends where the next one starts, and the rules read its lines as the trials' heuristic did.
