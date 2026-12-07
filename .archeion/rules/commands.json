@@ -414,6 +414,12 @@
         "date": "2026-12-07",
         "ref": "adr/0002#clarified-2026-12-07-archeion---version",
         "why": "The only way to see which CLI ran was to read its package.json."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-07",
+        "ref": "#94",
+        "why": "archeion --version and -v print the package version."
       }
     ]
   },
@@ -1267,6 +1273,12 @@
         "date": "2026-12-07",
         "ref": "adr/0007#clarified-2026-12-07-saying-what-was-compared",
         "why": "A pass with nothing to compare looked the same as a real pass."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-07",
+        "ref": "#94",
+        "why": "check prints the base it paired against and the ADR files changed since, or that it compared nothing."
       }
     ]
   },

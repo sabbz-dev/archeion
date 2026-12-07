@@ -1482,6 +1482,12 @@
         "date": "2026-12-07",
         "ref": "adr/0003#amended-2026-12-07-a-closed-rule-has-a-closed-status",
         "why": "In the 0.3.0 re-run, 101 kuma rules ended on a removed or withdrawn event and kept an open status."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-07",
+        "ref": "#94",
+        "why": "check fails when the last status-setting event closes a rule and its status is open; a removed event serves for a withdrawn rule."
       }
     ]
   },
@@ -1498,6 +1504,12 @@
         "date": "2026-12-07",
         "ref": "adr/0003#amended-2026-12-07-a-closed-rule-has-a-closed-status",
         "why": "A rule closed twice the same way records nothing new; superseded then removed records two facts."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-07",
+        "ref": "#94",
+        "why": "check fails when the same closing event comes twice in a row with no opening event between."
       }
     ]
   },

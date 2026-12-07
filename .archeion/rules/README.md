@@ -312,6 +312,7 @@ History:
 History:
 
 - 2026-12-07 · decided · [ADR 0002 · Clarified 2026-12-07: archeion --version](../../docs/adr/0002-commands-and-layout.md#clarified-2026-12-07-archeion---version) · The only way to see which CLI ran was to read its package.json.
+- 2026-12-07 · built · [#94](https://github.com/sabbz-dev/archeion/issues/94) · archeion --version and -v print the package version.
 
 ### `cmd.init`
 
@@ -618,6 +619,7 @@ History:
 History:
 
 - 2026-12-07 · decided · [ADR 0007 · Clarified 2026-12-07: saying what was compared](../../docs/adr/0007-pairing-adr-changes-with-rule-changes.md#clarified-2026-12-07-saying-what-was-compared) · A pass with nothing to compare looked the same as a real pass.
+- 2026-12-07 · built · [#94](https://github.com/sabbz-dev/archeion/issues/94) · check prints the base it paired against and the ADR files changed since, or that it compared nothing.
 
 ### `cmd.pair-no-rules`
 
@@ -1514,6 +1516,7 @@ History:
 History:
 
 - 2026-12-07 · decided · [ADR 0003 · Amended 2026-12-07: a closed rule has a closed status](../../docs/adr/0003-the-registry-format.md#amended-2026-12-07-a-closed-rule-has-a-closed-status) · In the 0.3.0 re-run, 101 kuma rules ended on a removed or withdrawn event and kept an open status.
+- 2026-12-07 · built · [#94](https://github.com/sabbz-dev/archeion/issues/94) · check fails when the last status-setting event closes a rule and its status is open; a removed event serves for a withdrawn rule.
 
 ### `fmt.no-repeat-close`
 
@@ -1524,6 +1527,7 @@ History:
 History:
 
 - 2026-12-07 · decided · [ADR 0003 · Amended 2026-12-07: a closed rule has a closed status](../../docs/adr/0003-the-registry-format.md#amended-2026-12-07-a-closed-rule-has-a-closed-status) · A rule closed twice the same way records nothing new; superseded then removed records two facts.
+- 2026-12-07 · built · [#94](https://github.com/sabbz-dev/archeion/issues/94) · check fails when the same closing event comes twice in a row with no opening event between.
 
 ### `fmt.corrects`
 
