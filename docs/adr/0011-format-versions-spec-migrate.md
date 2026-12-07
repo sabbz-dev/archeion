@@ -1,6 +1,6 @@
 # ADR 0011: Format versions, the spec and migrate
 
-- **Status:** Proposed 2026-12-07, waiting for review
+- **Status:** Accepted 2026-12-07 (#100)
 - **Date:** 2026-12-07
 
 ## Context

@@ -1,6 +1,6 @@
 # ADR 0003: The registry format
 
-- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#15); clarified 2026-11-29 (#19); amended 2026-12-02 (#69); amended 2026-12-04 (#84); amended 2026-12-06 (#88); amended 2026-12-06 (#90); amended 2026-12-07 (#94); amended 2026-12-07 (proposed); clarified 2026-12-07 (proposed)
+- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#15); clarified 2026-11-29 (#19); amended 2026-12-02 (#69); amended 2026-12-04 (#84); amended 2026-12-06 (#88); amended 2026-12-06 (#90); amended 2026-12-07 (#94); amended 2026-12-07 (#99); clarified 2026-12-07 (#99)
 - **Date:** 2026-11-28
 - **From:** isoloop's [ADR 0026](https://github.com/isoloop/isoloop/blob/main/docs/adr/0026-rules-registry.md) (decisions 1–9 and its amendments of 2026-11-27 and 2026-11-28), where the format was grilled and accepted. Their history continues here; isoloop keeps only how it uses Archeion.
 
@@ -194,7 +194,7 @@ Rules: (bears on) `fmt.statuses`, `fmt.events`
 
 ### Amended 2026-12-07: a correction may cite a PR
 
-Proposed 2026-12-07, waiting for review. Settled in the 0.3.0 grill (Q118) from one kuma update step run on 0.3.0-next.1. The amendment of 2026-12-06 (#90) let a closing event cite a PR or issue once an ADR is deleted, but left `corrected` citing only an ADR or a source document. A rule whose only ADR was deleted, closed by `removed` twice in a row on `main`, then had no way out: `check` fails the repeat, dropping it breaks append-only, and the `corrected` event that excuses the drop had nothing it could cite.
+Accepted 2026-12-07 (#99). Settled in the 0.3.0 grill (Q118) from one kuma update step run on 0.3.0-next.1. The amendment of 2026-12-06 (#90) let a closing event cite a PR or issue once an ADR is deleted, but left `corrected` citing only an ADR or a source document. A rule whose only ADR was deleted, closed by `removed` twice in a row on `main`, then had no way out: `check` fails the repeat, dropping it breaks append-only, and the `corrected` event that excuses the drop had nothing it could cite.
 
 - **A `corrected` event may cite a PR or issue,** such as the PR that puts the record right, as well as an ADR or a source document. This replaces "the `corrected` event cites the ADR or source document the replaced event was about" in the amendment of 2026-12-06.
 - **The repeat's message names the way out:** drop the repeat, with a `corrected` event whose `corrects` names it when it was already merged, or add a `reopened` event between the two.
@@ -204,7 +204,7 @@ Rules: (bears on) `fmt.corrects`, `fmt.no-repeat-close`
 
 ### Clarified 2026-12-07: a registry from a later format
 
-Proposed 2026-12-07, waiting for review. Settled in the 0.4.0 grill (Q113). 0.4.0 adds a `formatVersion` key to `archeion.json`, and 0.3.0 would stop on it as an unknown field, which says nothing about the cause. 0.3.0 doesn't define the format's versions; it only knows the key.
+Accepted 2026-12-07 (#99). Settled in the 0.4.0 grill (Q113). 0.4.0 adds a `formatVersion` key to `archeion.json`, and 0.3.0 would stop on it as an unknown field, which says nothing about the cause. 0.3.0 doesn't define the format's versions; it only knows the key.
 
 - **Missing or `0`:** read as today.
 - **A whole number of 1 or more:** every command stops and says the registry uses that format version and needs Archeion 0.4.0 or later, before any other field is read.

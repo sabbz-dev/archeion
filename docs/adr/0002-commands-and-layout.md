@@ -1,6 +1,6 @@
 # ADR 0002: Commands and layout
 
-- **Status:** Accepted 2026-11-28 (#1); amended 2026-11-29 (#19); amended 2026-11-29 (#21); amended 2026-11-29 (#23); clarified 2026-11-29 (#37); amended 2026-12-01 (#62); amended 2026-12-06 (#88); clarified 2026-12-07 (#94); amended 2026-12-07 (proposed)
+- **Status:** Accepted 2026-11-28 (#1); amended 2026-11-29 (#19); amended 2026-11-29 (#21); amended 2026-11-29 (#23); clarified 2026-11-29 (#37); amended 2026-12-01 (#62); amended 2026-12-06 (#88); clarified 2026-12-07 (#94); amended 2026-12-07 (#99)
 - **Date:** 2026-11-28
 
 ## Context
@@ -216,7 +216,7 @@ Rules: `cmd.version`
 
 ### Amended 2026-12-07: the skill asks for its own update
 
-Proposed 2026-12-07, waiting for review. Settled in the 0.3.0 grill (Q117) from one kuma update step run on 0.3.0-next.1. The repo had next.1 installed and the skill copies from next.0. The update flow never ran `archeion skill`, the agent couldn't write `.claude/skills/` in its sandbox, and the old copy ran `npx @sabbz/archeion@0.3.0-next.0`, which fails offline.
+Accepted 2026-12-07 (#99). Settled in the 0.3.0 grill (Q117) from one kuma update step run on 0.3.0-next.1. The repo had next.1 installed and the skill copies from next.0. The update flow never ran `archeion skill`, the agent couldn't write `.claude/skills/` in its sandbox, and the old copy ran `npx @sabbz/archeion@0.3.0-next.0`, which fails offline.
 
 - **The version is written once in a copy,** as `archeion-version` in its `metadata`. `archeion skill` no longer fills a `{{version}}` placeholder in the text; the skill reads its version from its metadata. This replaces the placeholder in "installing the skill, as built". It still points the links at the version's tag.
 - **The skill runs the CLI as before:** the repo's install when `node_modules/@sabbz/archeion` exists, otherwise `npx @sabbz/archeion@<version>` at its own version. Bare `npx archeion` is used only with the install, since without it npx fetches a different package.
