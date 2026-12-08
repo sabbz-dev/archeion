@@ -1,0 +1,14 @@
+{
+  "about": "0.3.0's append-only check: after state.json was recorded, core.alpha's built event got a new date. That's a change-class problem, so migrate only counts it.",
+  "steps": [
+    {
+      "dir": "01-start",
+      "date": "2026-01-12",
+      "record": true
+    },
+    {
+      "dir": "02-rewrite-event",
+      "date": "2026-01-20"
+    }
+  ]
+}

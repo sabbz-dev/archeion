@@ -1,0 +1,9 @@
+{
+  "about": "0.3.0: a rule its last event closed must have a closed status. migrate closes core.paged and drops its target; core.old was superseded, so naming what replaced it is left to do.",
+  "steps": [
+    {
+      "dir": "01-start",
+      "date": "2026-01-20"
+    }
+  ]
+}

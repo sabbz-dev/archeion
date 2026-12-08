@@ -1,0 +1,9 @@
+{
+  "about": "0.2.1: two ADR files share 0002. A bare ref to a heading only one has is repointed; a ref to a heading both have stays ambiguous.",
+  "steps": [
+    {
+      "dir": "01-start",
+      "date": "2026-01-12"
+    }
+  ]
+}

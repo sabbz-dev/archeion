@@ -1,0 +1,9 @@
+{
+  "about": "A format 1 registry with nothing wrong: check passes and migrate has nothing to do.",
+  "steps": [
+    {
+      "dir": "01-start",
+      "date": "2026-01-12"
+    }
+  ]
+}

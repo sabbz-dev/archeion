@@ -1,0 +1,27 @@
+{
+  "01-start": {
+    "format": 0,
+    "check": {
+      "exit": 1,
+      "problems": {
+        "unit.rules-line-missing": 1
+      }
+    },
+    "migrate": {
+      "exit": 0,
+      "applied": [
+        "format-version",
+        "readme"
+      ],
+      "todo": {
+        "unit.rules-line-missing": 1
+      },
+      "otherProblems": 0
+    },
+    "afterMigrate": {
+      "format": 1,
+      "problems": {},
+      "acceptedAtV1": true
+    }
+  }
+}

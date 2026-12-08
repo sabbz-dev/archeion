@@ -1,0 +1,84 @@
+{
+  "01-isoloop-539": {
+    "format": 0,
+    "check": {
+      "exit": 1,
+      "problems": {
+        "config.invalid": 1
+      }
+    },
+    "migrate": {
+      "exit": 1,
+      "refused": true
+    }
+  },
+  "01b-config-by-hand": {
+    "format": 0,
+    "check": {
+      "exit": 1,
+      "problems": {
+        "unit.mismatch": 19
+      }
+    },
+    "migrate": {
+      "exit": 0,
+      "applied": [
+        "format-version",
+        "readme"
+      ],
+      "todo": {
+        "unit.mismatch": 19
+      },
+      "otherProblems": 0
+    },
+    "afterMigrate": {
+      "format": 1,
+      "problems": {
+        "unit.mismatch": 19
+      },
+      "acceptedAtV1": false
+    }
+  },
+  "02-isoloop-567": {
+    "format": 0,
+    "check": {
+      "exit": 0,
+      "problems": {}
+    },
+    "migrate": {
+      "exit": 0,
+      "applied": [
+        "format-version",
+        "readme"
+      ],
+      "todo": {},
+      "otherProblems": 0
+    },
+    "afterMigrate": {
+      "format": 1,
+      "problems": {},
+      "acceptedAtV1": true
+    }
+  },
+  "03-isoloop-626": {
+    "format": 0,
+    "check": {
+      "exit": 0,
+      "problems": {}
+    },
+    "migrate": {
+      "exit": 0,
+      "applied": [
+        "format-version",
+        "readme"
+      ],
+      "todo": {},
+      "otherProblems": 0
+    },
+    "afterMigrate": {
+      "format": 1,
+      "problems": {},
+      "acceptedAtV1": true
+    }
+  }
+}

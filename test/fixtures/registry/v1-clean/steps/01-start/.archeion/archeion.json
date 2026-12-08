@@ -1,0 +1,10 @@
+{
+  "formatVersion": 1,
+  "project": "Fixture",
+  "adrDir": "docs/adr",
+  "rulesLinesFrom": "0001",
+  "github": {
+    "owner": "example",
+    "repo": "fixture"
+  }
+}

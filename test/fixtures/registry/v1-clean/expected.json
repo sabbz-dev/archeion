@@ -1,0 +1,20 @@
+{
+  "01-start": {
+    "format": 1,
+    "check": {
+      "exit": 0,
+      "problems": {}
+    },
+    "migrate": {
+      "exit": 0,
+      "applied": [],
+      "todo": {},
+      "otherProblems": 1
+    },
+    "afterMigrate": {
+      "format": 1,
+      "problems": {},
+      "acceptedAtV1": true
+    }
+  }
+}

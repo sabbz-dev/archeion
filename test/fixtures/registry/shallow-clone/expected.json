@@ -1,0 +1,27 @@
+{
+  "02-delete-adr": {
+    "format": 0,
+    "check": {
+      "exit": 1,
+      "problems": {
+        "ref.shallow-history": 3
+      }
+    },
+    "migrate": {
+      "exit": 0,
+      "applied": [
+        "format-version",
+        "readme"
+      ],
+      "todo": {},
+      "otherProblems": 3
+    },
+    "afterMigrate": {
+      "format": 1,
+      "problems": {
+        "ref.shallow-history": 3
+      },
+      "acceptedAtV1": true
+    }
+  }
+}

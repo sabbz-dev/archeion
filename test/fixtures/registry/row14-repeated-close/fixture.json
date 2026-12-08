@@ -1,0 +1,9 @@
+{
+  "about": "0.3.0: the same closing event twice in a row. Nothing was recorded, so the fix drops the repeat.",
+  "steps": [
+    {
+      "dir": "01-start",
+      "date": "2026-01-20"
+    }
+  ]
+}

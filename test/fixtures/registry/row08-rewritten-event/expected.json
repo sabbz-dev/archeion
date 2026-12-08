@@ -1,0 +1,25 @@
+{
+  "02-rewrite-event": {
+    "format": 0,
+    "check": {
+      "exit": 1,
+      "problems": {
+        "event.rewritten": 1
+      }
+    },
+    "migrate": {
+      "exit": 0,
+      "applied": [
+        "format-version",
+        "readme"
+      ],
+      "todo": {},
+      "otherProblems": 1
+    },
+    "afterMigrate": {
+      "format": 1,
+      "problems": {},
+      "acceptedAtV1": true
+    }
+  }
+}

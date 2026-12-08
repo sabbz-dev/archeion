@@ -1,0 +1,23 @@
+[
+  {
+    "id": "watchers",
+    "prefix": "watch",
+    "name": "Watchers",
+    "description": "Reading the current value per key, beside a stream.",
+    "order": 12
+  },
+  {
+    "id": "toolchain",
+    "prefix": "tool",
+    "name": "Toolchain & layout",
+    "description": "Tools, source layout, checks and the repo's own process.",
+    "order": 14
+  },
+  {
+    "id": "tauri",
+    "prefix": "tauri",
+    "name": "Tauri",
+    "description": "Isoloop inside a Tauri app.",
+    "order": 17
+  }
+]

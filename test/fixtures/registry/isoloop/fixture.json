@@ -1,0 +1,29 @@
+{
+  "about": "isoloop's registry at isoloop#539 (Archeion 0.1.0 pre-releases; then with its config fixed by hand, as 0.1.0's errors ask), #567 (0.2.0) and #626 (today), trimmed to the toolchain, watchers, tauri concepts by scripts/isoloop-fixture.ts.",
+  "steps": [
+    {
+      "dir": "01-isoloop-539",
+      "date": "2026-11-29",
+      "record": true
+    },
+    {
+      "dir": "01b-config-by-hand",
+      "date": "2026-11-29"
+    },
+    {
+      "dir": "02-isoloop-567",
+      "date": "2026-12-03",
+      "record": true
+    },
+    {
+      "dir": "03-isoloop-626",
+      "date": "2026-12-07"
+    }
+  ],
+  "checkpoints": [
+    "01-isoloop-539",
+    "01b-config-by-hand",
+    "02-isoloop-567",
+    "03-isoloop-626"
+  ]
+}

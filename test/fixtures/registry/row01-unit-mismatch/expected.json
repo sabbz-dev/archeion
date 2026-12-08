@@ -1,0 +1,27 @@
+{
+  "01-start": {
+    "format": 0,
+    "check": {
+      "exit": 1,
+      "problems": {
+        "unit.mismatch": 2
+      }
+    },
+    "migrate": {
+      "exit": 0,
+      "applied": [
+        "format-version",
+        "readme"
+      ],
+      "todo": {
+        "unit.mismatch": 2
+      },
+      "otherProblems": 0
+    },
+    "afterMigrate": {
+      "format": 1,
+      "problems": {},
+      "acceptedAtV1": true
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "01-start": {
+    "format": 0,
+    "check": {
+      "exit": 0,
+      "problems": {}
+    },
+    "migrate": {
+      "exit": 0,
+      "applied": [
+        "format-version",
+        "readme"
+      ],
+      "todo": {},
+      "otherProblems": 0
+    },
+    "afterMigrate": {
+      "format": 1,
+      "problems": {},
+      "acceptedAtV1": true
+    }
+  }
+}
