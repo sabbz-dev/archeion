@@ -87,12 +87,14 @@ History:
 
 ### `layout.spec`
 
+- **Code:** `docs/spec.md`
 - **Related:** `layout.docs`, `fmt.schemas`
 - **Why:** The format was written down in five places, and one of them had drifted.
 
 History:
 
 - 2026-12-07 · decided · [ADR 0011 · 5. The spec](../../docs/adr/0011-format-versions-spec-migrate.md#5-the-spec) · The format was written down in five places, and one of them had drifted.
+- 2026-12-08 · built · [#109](https://github.com/sabbz-dev/archeion/issues/109) · docs/spec.md written; the README and the skill link to it, and a test checks its list of check ids against src/ids.ts.
 
 ## Commands
 
@@ -1920,12 +1922,14 @@ History:
 
 ### `fmt.removed-label`
 
+- **Code:** `src/registry.ts`, `src/build.ts`, `src/board/shell.js`
 - **Related:** `fmt.statuses`, `fmt.closed-status`
 - **Why:** Settles ADR 0003's open point before v1 freezes the status set, without a seventh status.
 
 History:
 
 - 2026-12-07 · decided · [ADR 0011 · 6. No seventh status](../../docs/adr/0011-format-versions-spec-migrate.md#6-no-seventh-status) · Settles ADR 0003's open point before v1 freezes the status set, without a seventh status.
+- 2026-12-08 · built · [#109](https://github.com/sabbz-dev/archeion/issues/109) · build labels a withdrawn rule removed when its last closing event came after it shipped, in the README, web/rules.json and the page.
 
 ### `fmt.git-history`
 
@@ -1935,6 +1939,7 @@ History:
 History:
 
 - 2026-12-07 · decided · [ADR 0011 · 8. What the format leaves out](../../docs/adr/0011-format-versions-spec-migrate.md#8-what-the-format-leaves-out) · Several checks read history, not only files, and a tester has to know that before relying on the registry.
+- 2026-12-08 · built · [#109](https://github.com/sabbz-dev/archeion/issues/109) · docs/spec.md says the format needs the repo history and why a shallow clone can fail.
 
 ### `fmt.web-json-unstable`
 

@@ -188,7 +188,14 @@
         "date": "2026-12-07",
         "ref": "adr/0011#5-the-spec",
         "why": "The format was written down in five places, and one of them had drifted."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-08",
+        "ref": "#109",
+        "why": "docs/spec.md written; the README and the skill link to it, and a test checks its list of check ids against src/ids.ts."
       }
-    ]
+    ],
+    "code": ["docs/spec.md"]
   }
 ]

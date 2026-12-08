@@ -1798,8 +1798,15 @@
         "date": "2026-12-07",
         "ref": "adr/0011#6-no-seventh-status",
         "why": "Settles ADR 0003's open point before v1 freezes the status set, without a seventh status."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-08",
+        "ref": "#109",
+        "why": "build labels a withdrawn rule removed when its last closing event came after it shipped, in the README, web/rules.json and the page."
       }
-    ]
+    ],
+    "code": ["src/registry.ts", "src/build.ts", "src/board/shell.js"]
   },
   {
     "id": "fmt.git-history",
@@ -1813,6 +1820,12 @@
         "date": "2026-12-07",
         "ref": "adr/0011#8-what-the-format-leaves-out",
         "why": "Several checks read history, not only files, and a tester has to know that before relying on the registry."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-08",
+        "ref": "#109",
+        "why": "docs/spec.md says the format needs the repo history and why a shallow clone can fail."
       }
     ]
   },
