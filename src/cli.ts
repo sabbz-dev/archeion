@@ -4,7 +4,7 @@ import { parseArgs } from 'node:util';
 import { runBuild, workspaceTheme } from './build.ts';
 import { type CheckJson, runCheck } from './check.ts';
 import { contrastWarnings } from './theme.ts';
-import { CONFIG_FILE, ConfigError, openWorkspace, repoRootOf } from './config.ts';
+import { CONFIG_FILE, ConfigError, formatNotes, openWorkspace, repoRootOf } from './config.ts';
 import { gitIn } from './git.ts';
 import { recordState, runPairing } from './pairing.ts';
 import { isVersion, type Problem } from './registry.ts';
@@ -123,6 +123,10 @@ export async function main(argv: string[]): Promise<number> {
   if (command === 'check') return runCheckCommand(root, v);
 
   const ws = openWorkspace(process.cwd(), root);
+  // A registry in the previous format is read with a notice (ADR 0011, amended: Q132).
+  // triage carries it in its notes, so its JSON stays the only thing on stdout.
+  const formatNotices = formatNotes(ws.config);
+  if (command !== 'triage') for (const n of formatNotices) console.warn(`note: ${n}`);
 
   if (command === 'triage') {
     const t = runTriage(
@@ -130,6 +134,7 @@ export async function main(argv: string[]): Promise<number> {
       gitIn(ws.repoRoot),
       typeof v['base'] === 'string' ? { base: v['base'] } : {},
     );
+    t.notes.unshift(...formatNotices);
     process.stdout.write(v['json'] === true ? `${JSON.stringify(t, null, 2)}\n` : formatTriage(t));
     return 0;
   }
@@ -245,9 +250,12 @@ function runCheckCommand(
     noRules: v['no-rules'] === true,
     rulesMoved: v['rules-moved'] === true,
   });
-  const problems = [...runCheck(ws), ...pairing.problems];
+  const checked = runCheck(ws);
+  const problems = [...checked.problems, ...pairing.problems];
   const look = workspaceTheme(ws);
   const notes = [
+    ...formatNotes(ws.config),
+    ...checked.notices,
     ...pairing.notes,
     ...skillNotes(ws.repoRoot),
     ...look.notes,

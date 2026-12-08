@@ -3,7 +3,7 @@ import { boardData, readBoardSources, renderBoard, renderReadme } from './build.
 import { cpSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { pageName, parseConfig, useWorkspace } from './config.ts';
+import { formatNotes, pageName, parseConfig, useWorkspace } from './config.ts';
 import {
   buildModel,
   buildSources,
@@ -30,7 +30,8 @@ import {
   slug,
   unruledSections,
 } from './adr.ts';
-import { checkRules, type CheckInput } from './check.ts';
+import { checkRegistry, checkRules, type CheckInput } from './check.ts';
+import { CHECK_IDS } from './ids.ts';
 import {
   type Adr,
   compareVersions,
@@ -1477,15 +1478,40 @@ describe('the config', () => {
     expect(c.adrDir).toBe('docs/adr');
   });
 
-  it('reads formatVersion: missing or 0 as today, 1 or more needs 0.4.0, anything else a type error', () => {
-    expect(parseConfig({ formatVersion: 0, project: 'X' }).project).toBe('X');
-    expect(() => parseConfig({ formatVersion: 1, schemaOnlyIn04: true })).toThrow(
-      'archeion.json: this registry uses format version 1 and needs Archeion 0.4.0 or later; upgrade @sabbz/archeion',
+  it('reads formatVersion: missing or 0 is format 0, 1 is this one, newer stops, anything else a type error', () => {
+    expect(parseConfig({ project: 'X' }).formatVersion).toBe(0);
+    expect(parseConfig({ formatVersion: 0, project: 'X' }).formatVersion).toBe(0);
+    expect(parseConfig({ formatVersion: 1 }).formatVersion).toBe(1);
+    expect(() => parseConfig({ formatVersion: 2, schemaOnlyIn05: true })).toThrow(
+      'archeion.json: this registry uses format version 2, newer than this Archeion reads (1); upgrade @sabbz/archeion',
     );
     for (const bad of ['1', 1.5, -1, null])
       expect(() => parseConfig({ formatVersion: bad })).toThrow(
         'archeion.json: "formatVersion" must be a whole number',
       );
+  });
+
+  it('notes a registry in the previous format, starting with the fixed text the skill looks for', () => {
+    const [note, ...more] = formatNotes({ formatVersion: 0 });
+    expect(more).toEqual([]);
+    expect(note!.startsWith('format 0: run archeion migrate')).toBe(true);
+    expect(formatNotes({ formatVersion: 1 })).toEqual([]);
+  });
+
+  it('keeps a problem from a newer-format check as a notice on an older-format registry', () => {
+    const r = rules();
+    // A rule with no statement, which only the fake format 1 check below reports.
+    const reg = registry({ ...r, sup: [...r.sup, { ...r.sup[0]!, id: 'sup.x', statement: '' }] });
+    const ids = {
+      ...CHECK_IDS,
+      'rule.shape': { class: 'format', since: 1, what: 'fake' },
+    } as const;
+    const atZero = checkRegistry({ ...input(reg), formatVersion: 0, ids });
+    expect(atZero.problems.map((p) => p.id)).not.toContain('rule.shape');
+    expect(atZero.notices.some((n) => n.includes('[rule.shape]: a format 1 check'))).toBe(true);
+    const atOne = checkRegistry({ ...input(reg), formatVersion: 1, ids });
+    expect(atOne.problems.map((p) => p.id)).toContain('rule.shape');
+    expect(atOne.notices).toEqual([]);
   });
 
   it('refuses unknown fields and wrong types', () => {
