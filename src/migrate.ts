@@ -11,12 +11,7 @@ import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { adrsNamed, adrStem } from './adr.ts';
 import { renderReadme, workspaceTheme } from './build.ts';
-import {
-  checkRegistry,
-  CLOSED_STATUSES,
-  type CheckJson,
-  STATUS_FOR,
-} from './check.ts';
+import { checkRegistry, CLOSED_STATUSES, type CheckJson, STATUS_FOR } from './check.ts';
 import { CONFIG_FILE, FORMAT_VERSION, readText, type Workspace } from './config.ts';
 import { type Git, gitIn } from './git.ts';
 import { readAdrHistory } from './history.ts';
@@ -36,6 +31,8 @@ import {
   type Registry,
   rulesDir,
   sourceProblems,
+  CLOSES,
+  OPENS,
 } from './registry.ts';
 import { THEME_FILE, themeProblemId } from './theme.ts';
 

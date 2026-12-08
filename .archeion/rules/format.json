@@ -1788,7 +1788,7 @@
   },
   {
     "id": "fmt.removed-label",
-    "statement": "A `withdrawn` rule whose last closing event came after it shipped carries a derived label, removed, on the page, in `web/rules.json` and in the rules README; the label isn't stored and the status stays `withdrawn`.",
+    "statement": "A `withdrawn` rule whose last closing event came after it held, after its `shipped` event or a repo rule's `built` one, carries a derived label, removed, on the page, in `web/rules.json` and in the rules README; the label isn't stored and the status stays `withdrawn`.",
     "status": "decided",
     "target": "0.4.0",
     "related": ["fmt.statuses", "fmt.closed-status"],
@@ -1804,6 +1804,13 @@
         "date": "2026-12-08",
         "ref": "#109",
         "why": "build labels a withdrawn rule removed when its last closing event came after it shipped, in the README, web/rules.json and the page."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-08",
+        "ref": "adr/0011#amended-2026-12-08-the-spec-and-the-removed-label-as-built",
+        "why": "A repo rule holds from its built event and never ships, so the label covers it too.",
+        "prev": "A `withdrawn` rule whose last closing event came after it shipped carries a derived label, removed, on the page, in `web/rules.json` and in the rules README; the label isn't stored and the status stays `withdrawn`."
       }
     ],
     "code": ["src/registry.ts", "src/build.ts", "src/board/shell.js"]
@@ -1841,6 +1848,12 @@
         "date": "2026-12-08",
         "ref": "adr/0011#amended-2026-12-08-what-else-the-format-holds",
         "why": "Hosts read it, but none has asked for a promise yet; a version can come when one does."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-08",
+        "ref": "#109",
+        "why": "The spec and the README say web/rules.json is outside the format and may change in any minor until 1.0."
       }
     ]
   },
@@ -1856,6 +1869,12 @@
         "date": "2026-12-08",
         "ref": "adr/0011#amended-2026-12-08-check-ids-and-json-output",
         "why": "A new pairing, README or environment failure doesn't reject the stored registry, so it shouldn't force a format bump."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-08",
+        "ref": "#109",
+        "why": "docs/spec.md gives each check id its class and, for a format id, the format it arrived in."
       }
     ]
   },
@@ -1871,6 +1890,12 @@
         "date": "2026-12-08",
         "ref": "adr/0011#amended-2026-12-08-check-ids-and-json-output",
         "why": "The spec is the reference for format 1, so its list of checks can't drift from the code."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-08",
+        "ref": "#109",
+        "why": "src/ids.test.ts fails when the spec's check table and src/ids.ts disagree on an id, its class or its format."
       }
     ]
   },

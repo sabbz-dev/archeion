@@ -178,7 +178,7 @@
   },
   {
     "id": "layout.spec",
-    "statement": "`docs/spec.md` is the reference for format v1; the README's and the skill's format sections are a summary that links to it, and ADRs stay the history of why.",
+    "statement": "`docs/spec.md` is the reference for format v1; the README's format section is a summary that links to it, the skill's keeps what an agent needs to write rules and links to it, and ADRs stay the history of why.",
     "status": "decided",
     "target": "0.4.0",
     "related": ["layout.docs", "fmt.schemas"],
@@ -194,6 +194,13 @@
         "date": "2026-12-08",
         "ref": "#109",
         "why": "docs/spec.md written; the README and the skill link to it, and a test checks its list of check ids against src/ids.ts."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-08",
+        "ref": "adr/0011#amended-2026-12-08-the-spec-and-the-removed-label-as-built",
+        "why": "An agent writes rules from the skill, and an installed skill may not sit next to the spec.",
+        "prev": "`docs/spec.md` is the reference for format v1; the README's and the skill's format sections are a summary that links to it, and ADRs stay the history of why."
       }
     ],
     "code": ["docs/spec.md"]

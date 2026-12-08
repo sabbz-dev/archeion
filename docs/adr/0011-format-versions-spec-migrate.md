@@ -1,6 +1,6 @@
 # ADR 0011: Format versions, the spec and migrate
 
-- **Status:** Accepted 2026-12-07 (#100); amended 2026-12-08 (proposed); amended 2026-12-08 (proposed); amended 2026-12-08 (proposed); amended 2026-12-08 (proposed)
+- **Status:** Accepted 2026-12-07 (#100); amended 2026-12-08 (proposed); amended 2026-12-08 (proposed); amended 2026-12-08 (proposed); amended 2026-12-08 (proposed); amended 2026-12-08 (#109)
 - **Date:** 2026-12-07
 
 ## Context
@@ -209,6 +209,15 @@ Proposed 2026-12-08, waiting for review. Settled in the 0.4.0 grill (Q131, Q134,
   - `openWorkspace` and `parseConfig` take a read option, `readOlder`, so `migrate` can open formats older than the one-minor window. Only `migrate` passes it.
   - Migrations are a list of `{ from, to, steps }`, so format 1 to 2 is one more entry.
 Rules: `cmd.migrate-scope`, `cmd.migrate-todo`, `cmd.migrate-dry-run`, `cmd.migrate-steps`, `cmd.migrate-writes`, `cmd.migrate-exit`, `cmd.migrate-current`, `cmd.migrate-recipes`, `cmd.migrate-notices`, `cmd.init-format-version`
+
+### Amended 2026-12-08: the spec and the removed label as built
+
+Accepted 2026-12-08 (#109). Two points where #109 built decisions 5 and 6 differently from their text, approved by the maintainer.
+
+- **The removed label covers repo rules.** Decision 6 labels a `withdrawn` rule "removed" when its last closing event came after it shipped. A repo rule never ships: it holds from its `built` event. So "after it shipped" also means after a repo rule's `built` event.
+- **The skill keeps its format section.** Decision 5 shrinks the skill's "The format" section to a summary and a link. An agent writes rules from that section, and an installed skill may not sit next to the spec, so it stays nearly whole and opens with a link to the spec. The README's section is a summary, as decided.
+
+Rules: `fmt.removed-label`, `layout.spec`
 
 ## Consequences
 

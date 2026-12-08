@@ -14,7 +14,7 @@ Where Archeion keeps its files in a repo, and how it finds them. Prefix `layout`
 | `layout.docs` | The README and `docs/spec.md` are Archeion's documentation: the spec is the format's reference and the README links to it. Archeion's own registry page is published to GitHub Pages from `main` by `.github/workflows/pages.yml` as the live example the README links to. |  | active | since `0.1.0` |
 | `layout.folder-gitignore` | `archeion build` writes `.gitignore` holding `web/` in the Archeion folder when the folder has none, and leaves an existing one alone. |  | active | since `0.3.0` |
 | `layout.root-gitignore` | Archeion never edits the repo's root `.gitignore`. |  | active | since `0.3.0` |
-| `layout.spec` | `docs/spec.md` is the reference for format v1; the README's and the skill's format sections are a summary that links to it, and ADRs stay the history of why. |  | decided | target `0.4.0` |
+| `layout.spec` | `docs/spec.md` is the reference for format v1; the README's format section is a summary that links to it, the skill's keeps what an agent needs to write rules and links to it, and ADRs stay the history of why. |  | decided | target `0.4.0` |
 
 ### `layout.one-folder`
 
@@ -89,12 +89,13 @@ History:
 
 - **Code:** `docs/spec.md`
 - **Related:** `layout.docs`, `fmt.schemas`
-- **Why:** The format was written down in five places, and one of them had drifted.
+- **Why:** An agent writes rules from the skill, and an installed skill may not sit next to the spec.
 
 History:
 
 - 2026-12-07 · decided · [ADR 0011 · 5. The spec](../../docs/adr/0011-format-versions-spec-migrate.md#5-the-spec) · The format was written down in five places, and one of them had drifted.
 - 2026-12-08 · built · [#109](https://github.com/sabbz-dev/archeion/issues/109) · docs/spec.md written; the README and the skill link to it, and a test checks its list of check ids against src/ids.ts.
+- 2026-12-08 · amended · [ADR 0011 · Amended 2026-12-08: the spec and the removed label as built](../../docs/adr/0011-format-versions-spec-migrate.md#amended-2026-12-08-the-spec-and-the-removed-label-as-built) · An agent writes rules from the skill, and an installed skill may not sit next to the spec. Before: `docs/spec.md` is the reference for format v1; the README's and the skill's format sections are a summary that links to it, and ADRs stay the history of why.
 
 ## Commands
 
@@ -1231,11 +1232,11 @@ The registry format: rules, events, refs, concepts and keywords. Prefix `fmt`.
 | `fmt.format-change` | A format change is any release that rejects a registry the release before it accepted, new checks and reader changes included. |  | decided | target `0.4.0` |
 | `fmt.format-version` | `archeion.json` carries `formatVersion`, an integer; format 1 is what 0.4.0 writes, and a registry without the key is format 0. |  | decided | target `0.4.0` |
 | `fmt.schemas` | The npm package ships a JSON Schema for each format file under `schema/v1/`, generated from the code's constants, with `$id` `https://sabbz.dev/archeion/schema/v1/<file>.json`; `archeion check` stays the validator. |  | decided | target `0.4.0` |
-| `fmt.removed-label` | A `withdrawn` rule whose last closing event came after it shipped carries a derived label, removed, on the page, in `web/rules.json` and in the rules README; the label isn't stored and the status stays `withdrawn`. |  | decided | target `0.4.0` |
+| `fmt.removed-label` | A `withdrawn` rule whose last closing event came after it held, after its `shipped` event or a repo rule's `built` one, carries a derived label, removed, on the page, in `web/rules.json` and in the rules README; the label isn't stored and the status stays `withdrawn`. |  | decided | target `0.4.0` |
 | `fmt.git-history` | The format needs the repo's git history: refs to deleted ADRs, `state.json`'s commit and the append-only check read it, so a registry valid in a full clone can fail in a shallow one. |  | decided | target `0.4.0` |
 | `fmt.web-json-unstable` | `web/rules.json` is marked unstable until 1.0, in the spec and the README, and has no version field. |  | decided | target `0.4.0` |
 | `fmt.check-classes` | The spec gives every check id one class, format, change, generated or environment, and only a new failure in the format class is a format change. |  | decided | target `0.4.0` |
-| `fmt.spec-ids` | A test fails when `docs/spec.md` doesn't list exactly the check ids the code defines. |  | decided, repo |  |
+| `fmt.spec-ids` | A test fails when `docs/spec.md` doesn't list exactly the check ids the code defines. |  | decided, repo | in force since [#109](https://github.com/sabbz-dev/archeion/issues/109) |
 | `fmt.format-fixtures` | A test builds each format fixture as a git repo from committed steps and fails when `check` reports a new format-class id on one, unless `formatVersion` went up and `migrate` covers it. |  | decided, repo |  |
 
 ### `fmt.one-fact`
@@ -1924,12 +1925,13 @@ History:
 
 - **Code:** `src/registry.ts`, `src/build.ts`, `src/board/shell.js`
 - **Related:** `fmt.statuses`, `fmt.closed-status`
-- **Why:** Settles ADR 0003's open point before v1 freezes the status set, without a seventh status.
+- **Why:** A repo rule holds from its built event and never ships, so the label covers it too.
 
 History:
 
 - 2026-12-07 · decided · [ADR 0011 · 6. No seventh status](../../docs/adr/0011-format-versions-spec-migrate.md#6-no-seventh-status) · Settles ADR 0003's open point before v1 freezes the status set, without a seventh status.
 - 2026-12-08 · built · [#109](https://github.com/sabbz-dev/archeion/issues/109) · build labels a withdrawn rule removed when its last closing event came after it shipped, in the README, web/rules.json and the page.
+- 2026-12-08 · amended · [ADR 0011 · Amended 2026-12-08: the spec and the removed label as built](../../docs/adr/0011-format-versions-spec-migrate.md#amended-2026-12-08-the-spec-and-the-removed-label-as-built) · A repo rule holds from its built event and never ships, so the label covers it too. Before: A `withdrawn` rule whose last closing event came after it shipped carries a derived label, removed, on the page, in `web/rules.json` and in the rules README; the label isn't stored and the status stays `withdrawn`.
 
 ### `fmt.git-history`
 
@@ -1949,6 +1951,7 @@ History:
 History:
 
 - 2026-12-08 · decided · [ADR 0011 · Amended 2026-12-08: what else the format holds](../../docs/adr/0011-format-versions-spec-migrate.md#amended-2026-12-08-what-else-the-format-holds) · Hosts read it, but none has asked for a promise yet; a version can come when one does.
+- 2026-12-08 · built · [#109](https://github.com/sabbz-dev/archeion/issues/109) · The spec and the README say web/rules.json is outside the format and may change in any minor until 1.0.
 
 ### `fmt.check-classes`
 
@@ -1958,6 +1961,7 @@ History:
 History:
 
 - 2026-12-08 · decided · [ADR 0011 · Amended 2026-12-08: check ids and JSON output](../../docs/adr/0011-format-versions-spec-migrate.md#amended-2026-12-08-check-ids-and-json-output) · A new pairing, README or environment failure doesn't reject the stored registry, so it shouldn't force a format bump.
+- 2026-12-08 · built · [#109](https://github.com/sabbz-dev/archeion/issues/109) · docs/spec.md gives each check id its class and, for a format id, the format it arrived in.
 
 ### `fmt.spec-ids`
 
@@ -1967,6 +1971,7 @@ History:
 History:
 
 - 2026-12-08 · decided · [ADR 0011 · Amended 2026-12-08: check ids and JSON output](../../docs/adr/0011-format-versions-spec-migrate.md#amended-2026-12-08-check-ids-and-json-output) · The spec is the reference for format 1, so its list of checks can't drift from the code.
+- 2026-12-08 · built · [#109](https://github.com/sabbz-dev/archeion/issues/109) · src/ids.test.ts fails when the spec's check table and src/ids.ts disagree on an id, its class or its format.
 
 ### `fmt.format-fixtures`
 
