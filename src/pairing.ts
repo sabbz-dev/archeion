@@ -165,6 +165,7 @@ function pairAdr(
     if (ids.length === 0) {
       if (!touchesRules)
         problems.push({
+          id: 'pairing.unpaired',
           file: p,
           message: `${u.name} ${verb} ${since}, but ${input.rulesDir}/ didn't: update the rules it adds or changes, or pass --no-rules if the edit changes no fact`,
         });
@@ -173,6 +174,7 @@ function pairAdr(
     const newId = u.rulesAfter.some((id) => !u.rulesBefore.includes(id));
     if (!newId && !ids.some(changed))
       problems.push({
+        id: 'pairing.unpaired',
         file: p,
         message: `${u.name} ${verb} ${since}, but no rule on its Rules: line changed (${ids.join(', ')}): update the rule it changes, add the id of a rule it now decides, or pass --no-rules if the edit changes no fact`,
       });
@@ -185,6 +187,7 @@ function pairAdr(
     );
     if (!citing.some(([id]) => changed(id)))
       problems.push({
+        id: 'pairing.status-ended',
         file: p,
         message: `its status ended ${since}, but no rule citing ADR ${n ?? ''} changed: mark the rules it decided superseded, withdrawn or rejected, or pass --no-rules if no rule holds it`,
       });
@@ -231,6 +234,7 @@ export function pairing(input: PairInput): { problems: Problem[]; notes: string[
   gone.sort();
   if (gone.length > 0 && !input.rulesMoved)
     problems.push({
+      id: 'pairing.ids-removed',
       file: input.rulesDir,
       message: `rule ids removed since ${input.baseName}: ${gone.join(', ')}. A rule that stops holding changes status, and a renamed one keeps its old id in "aliases"; pass --rules-moved only when rules moved to another registry`,
     });
@@ -289,7 +293,9 @@ function rewrittenEvents(input: PairInput): Problem[] {
       if (missing.length === 0) continue;
       const list = missing.map((k) => `"${k}"`).join(', ');
       out.push({
+        id: 'event.rewritten',
         file: now.file,
+        ...(typeof id === 'string' ? { rule: id } : {}),
         message: `${String(id)}: events are append-only, but ${list} from ${input.baseName} is no longer on the rule with that type and date. Put it back and add a new event for what changed; if it was recorded wrong, add a corrected event with "corrects": "${missing[0]!}". A deleted ADR or a changed decision isn't a correction: add a withdrawn, superseded or amended event`,
       });
     }
@@ -314,6 +320,7 @@ export function findBase(git: Git, state: State, stateFile: string, baseFlag?: s
       return {
         kind: 'problem',
         problem: {
+          id: 'state.base-missing',
           file: stateFile,
           message: `--base ${baseFlag}: no merge base with HEAD; fetch the full history (actions/checkout with fetch-depth: 0)`,
         },
@@ -332,6 +339,7 @@ export function findBase(git: Git, state: State, stateFile: string, baseFlag?: s
     return {
       kind: 'problem',
       problem: {
+        id: 'state.base-missing',
         file: stateFile,
         message: `commit ${short} isn't in this clone and ${stateFile} has no date to fall back on: ${SHALLOW_HINT}`,
       },
@@ -342,6 +350,7 @@ export function findBase(git: Git, state: State, stateFile: string, baseFlag?: s
     return {
       kind: 'problem',
       problem: {
+        id: 'state.base-missing',
         file: stateFile,
         message: `commit ${short} isn't in this clone, and no commit on HEAD's history is from ${state.date} or earlier: ${SHALLOW_HINT}`,
       },

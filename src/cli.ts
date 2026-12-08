@@ -2,12 +2,12 @@
 // command rejects flags it doesn't know, so a typo never runs as something else.
 import { parseArgs } from 'node:util';
 import { runBuild, workspaceTheme } from './build.ts';
-import { runCheck } from './check.ts';
+import { type CheckJson, runCheck } from './check.ts';
 import { contrastWarnings } from './theme.ts';
-import { openWorkspace, repoRootOf } from './config.ts';
+import { CONFIG_FILE, ConfigError, openWorkspace, repoRootOf } from './config.ts';
 import { gitIn } from './git.ts';
 import { recordState, runPairing } from './pairing.ts';
-import { isVersion } from './registry.ts';
+import { isVersion, type Problem } from './registry.ts';
 import { serve } from './serve.ts';
 import { runShip } from './ship.ts';
 import { installSkill, packageInfo, skillNotes } from './skill.ts';
@@ -33,6 +33,7 @@ options:
           --no-rules     an ADR may change with no rules change (the edit changes no fact)
           --rules-moved  rule ids may disappear (rules moved to another registry)
           --record       after a pass, write HEAD to state.json
+          --json         the problems and notices as JSON, with "version": 1
   triage: --base <rev>   read changes against the merge base of <rev> and HEAD
           --json         the skill's input, with "version": 1
   ship:   --date <YYYY-MM-DD>   --dry  list what would change, write nothing
@@ -51,6 +52,7 @@ const COMMANDS: Record<string, Spec> = {
     'no-rules': { type: 'boolean' },
     'rules-moved': { type: 'boolean' },
     record: { type: 'boolean' },
+    json: { type: 'boolean' },
   },
   triage: { base: { type: 'string' }, json: { type: 'boolean' } },
   ship: { date: { type: 'string' }, dry: { type: 'boolean' } },
@@ -117,41 +119,10 @@ export async function main(argv: string[]): Promise<number> {
     return 0;
   }
 
-  const ws = openWorkspace(process.cwd(), typeof v['root'] === 'string' ? v['root'] : undefined);
+  const root = typeof v['root'] === 'string' ? v['root'] : undefined;
+  if (command === 'check') return runCheckCommand(root, v);
 
-  if (command === 'check') {
-    const t0 = performance.now();
-    const git = gitIn(ws.repoRoot);
-    const pairing = runPairing(ws, git, {
-      ...(typeof v['base'] === 'string' ? { base: v['base'] } : {}),
-      noRules: v['no-rules'] === true,
-      rulesMoved: v['rules-moved'] === true,
-    });
-    const problems = [...runCheck(ws), ...pairing.problems];
-    const ci = process.env['GITHUB_ACTIONS'] === 'true';
-    const look = workspaceTheme(ws);
-    const themeNotes = [...look.notes, ...contrastWarnings(look.theme)];
-    for (const n of [...pairing.notes, ...skillNotes(ws.repoRoot), ...themeNotes])
-      console.log(ci ? `::notice::${n}` : `note    ${n}`);
-    for (const p of problems)
-      console.log(ci ? `::error file=${p.file}::${p.message}` : `error   ${p.file}: ${p.message}`);
-    const ms = Math.round(performance.now() - t0);
-    console.log(
-      problems.length === 0
-        ? `archeion check passed in ${ms} ms`
-        : `archeion check: ${problems.length} problem(s), in ${ms} ms`,
-    );
-    if (problems.length > 0) return 1;
-    if (v['record'] === true) {
-      const head = recordState(ws, git);
-      if (!head) {
-        console.error('archeion check --record: no commit to record');
-        return 1;
-      }
-      console.log(`archeion check recorded ${head.slice(0, 7)} in state.json`);
-    }
-    return 0;
-  }
+  const ws = openWorkspace(process.cwd(), root);
 
   if (command === 'triage') {
     const t = runTriage(
@@ -211,6 +182,88 @@ export async function main(argv: string[]): Promise<number> {
   console.log(`archeion serve: ${served.url} (Ctrl+C to stop)`);
   await new Promise<void>((resolve) => process.once('SIGINT', () => resolve()));
   await served.close();
+  return 0;
+}
+
+/** One problem as a line: GitHub's annotation in Actions, plain text otherwise. */
+const problemLine = (p: Problem, ci: boolean): string =>
+  ci
+    ? `::error file=${p.file}::${p.message} [${p.id}]`
+    : `error   ${p.file}: ${p.message} [${p.id}]`;
+
+/**
+ * `archeion check`. A workspace that can't be opened (no archeion.json, a bad field, a
+ * format this version doesn't read) is one problem with its id (ADR 0011, amended: Q140).
+ * With `--json`, one JSON object on stdout and nothing else (Q142).
+ */
+function runCheckCommand(
+  root: string | undefined,
+  v: Record<string, string | boolean | undefined>,
+): number {
+  const t0 = performance.now();
+  const json = v['json'] === true;
+  const ci = !json && process.env['GITHUB_ACTIONS'] === 'true';
+  const report = (problems: Problem[], notes: string[], recorded?: string): void => {
+    if (json) {
+      const out: CheckJson = {
+        version: 1,
+        problems: problems.map((p) => ({
+          id: p.id,
+          file: p.file,
+          message: p.message,
+          ...(p.rule === undefined ? {} : { rule: p.rule }),
+        })),
+        notices: notes.map((message) => ({ message })),
+        ...(recorded === undefined ? {} : { recorded }),
+      };
+      process.stdout.write(`${JSON.stringify(out, null, 2)}\n`);
+      return;
+    }
+    for (const n of notes) console.log(ci ? `::notice::${n}` : `note    ${n}`);
+    for (const p of problems) console.log(problemLine(p, ci));
+    const ms = Math.round(performance.now() - t0);
+    console.log(
+      problems.length === 0
+        ? `archeion check passed in ${ms} ms`
+        : `archeion check: ${problems.length} problem(s), in ${ms} ms`,
+    );
+    if (recorded !== undefined)
+      console.log(`archeion check recorded ${recorded.slice(0, 7)} in state.json`);
+  };
+
+  let ws;
+  try {
+    ws = openWorkspace(process.cwd(), root);
+  } catch (e) {
+    const id = e instanceof ConfigError ? e.id : 'config.invalid';
+    report([{ id, file: CONFIG_FILE, message: e instanceof Error ? e.message : String(e) }], []);
+    return 1;
+  }
+  const git = gitIn(ws.repoRoot);
+  const pairing = runPairing(ws, git, {
+    ...(typeof v['base'] === 'string' ? { base: v['base'] } : {}),
+    noRules: v['no-rules'] === true,
+    rulesMoved: v['rules-moved'] === true,
+  });
+  const problems = [...runCheck(ws), ...pairing.problems];
+  const look = workspaceTheme(ws);
+  const notes = [
+    ...pairing.notes,
+    ...skillNotes(ws.repoRoot),
+    ...look.notes,
+    ...contrastWarnings(look.theme),
+  ];
+  if (problems.length > 0 || v['record'] !== true) {
+    report(problems, notes);
+    return problems.length > 0 ? 1 : 0;
+  }
+  const head = recordState(ws, git);
+  if (!head) {
+    report(problems, notes);
+    console.error('archeion check --record: no commit to record');
+    return 1;
+  }
+  report(problems, notes, head);
   return 0;
 }
 

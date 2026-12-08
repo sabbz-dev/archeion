@@ -6,7 +6,12 @@
 import { readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { readText } from './config.ts';
-import type { Problem } from './registry.ts';
+
+/** A literal where a token belongs. */
+export interface LiteralProblem {
+  file: string;
+  message: string;
+}
 
 /** The one allowlist: paths under the board folder where literals live. */
 export const LITERAL_ALLOW: readonly string[] = ['ds/tokens.css'];
@@ -37,8 +42,8 @@ export function stripComments(text: string): string {
 export function literalProblems(
   files: readonly { path: string; text: string }[],
   shown: (path: string) => string = (p) => p,
-): Problem[] {
-  const out: Problem[] = [];
+): LiteralProblem[] {
+  const out: LiteralProblem[] = [];
   for (const f of files) {
     if (LITERAL_ALLOW.some((a) => (a.endsWith('/') ? f.path.startsWith(a) : f.path === a)))
       continue;
