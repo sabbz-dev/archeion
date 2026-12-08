@@ -15,7 +15,7 @@ Where Archeion keeps its files in a repo, and how it finds them. Prefix `layout`
 | `layout.folder-gitignore` | `archeion build` writes `.gitignore` holding `web/` in the Archeion folder when the folder has none, and leaves an existing one alone. |  | active | since `0.3.0` |
 | `layout.root-gitignore` | Archeion never edits the repo's root `.gitignore`. |  | active | since `0.3.0` |
 | `layout.spec` | `docs/spec.md` is the reference for format v1; the README's format section is a summary that links to it, the skill's keeps what an agent needs to write rules and links to it, and ADRs stay the history of why. |  | decided | target `0.4.0` |
-| `layout.trial-feedback` | Trial feedback comes in through GitHub issues opened with the "Trial report" form, and the README's "Trying Archeion" section states what testers can count on: `migrate` on every format change, CLI warnings one minor ahead, no telemetry or network calls, the agent cost seen in the trials and best-effort support. |  | decided, repo |  |
+| `layout.trial-feedback` | Trial feedback comes in through GitHub issues opened with the "Trial report" form, and the README's "Trying Archeion" section states what testers can count on: `migrate` on every format change, CLI warnings one minor ahead, no telemetry or network calls, the agent cost seen in the trials and best-effort support. |  | active, repo | in force since [#111](https://github.com/sabbz-dev/archeion/issues/111) |
 
 ### `layout.one-folder`
 
@@ -107,6 +107,7 @@ History:
 History:
 
 - 2026-12-08 · decided · [ADR 0011 · 10. What testers are told](../../docs/adr/0011-format-versions-spec-migrate.md#10-what-testers-are-told) · Testers invest in their registry, so they need the promise and one place to report back before they start.
+- 2026-12-08 · built · [#111](https://github.com/sabbz-dev/archeion/issues/111) · The Trial report issue form and the README's Trying Archeion section.
 
 ## Commands
 
@@ -1060,6 +1061,7 @@ History:
 History:
 
 - 2026-12-08 · decided · [ADR 0011 · 9. CLI deprecations](../../docs/adr/0011-format-versions-spec-migrate.md#9-cli-deprecations) · Testers' scripts and CI need to know which parts of the CLI the one-minor warning protects.
+- 2026-12-08 · built · [#111](https://github.com/sabbz-dev/archeion/issues/111) · docs/cli.md written and linked from the README and the spec.
 
 ### `cmd.format-0-notice`
 

@@ -2262,6 +2262,12 @@
         "date": "2026-12-08",
         "ref": "adr/0011#9-cli-deprecations",
         "why": "Testers' scripts and CI need to know which parts of the CLI the one-minor warning protects."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-08",
+        "ref": "#111",
+        "why": "docs/cli.md written and linked from the README and the spec."
       }
     ]
   },
