@@ -144,6 +144,8 @@ export const HEX = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 /** A CSS value that can't close a declaration or a rule, or open markup. */
 export const SAFE_VALUE = /^[^;{}<>]+$/;
 export const TOKEN_NAME = /^[a-z][a-z0-9-]*$/;
+/** The id an unknown `tokens` key's notice carries (src/ids.ts). */
+const UNKNOWN_TOKEN: CheckId = 'theme.unknown-token';
 export const SIZE_RANGE = { fontSize: [10, 24], radius: [0, 24] } as const;
 export const DENSITIES: readonly Density[] = ['compact', 'roomy'];
 export const MODES: readonly Mode[] = ['light', 'dark'];
@@ -160,8 +162,9 @@ const isMode = (m: unknown): m is Mode => MODES.some((x) => x === m);
 export function parseTheme(
   raw: unknown,
   known: ReadonlySet<string>,
-): { theme: Theme; problems: string[] } {
+): { theme: Theme; problems: string[]; notes: string[] } {
   const problems: string[] = [];
+  const notes: string[] = [];
   const base = ARCHEION_THEME;
   const theme: Theme = {
     name: 'custom',
@@ -171,7 +174,7 @@ export function parseTheme(
     tokens: {},
     set: { brand: [], dark: [] },
   };
-  if (!isRec(raw)) return { theme, problems: ['must be a JSON object'] };
+  if (!isRec(raw)) return { theme, problems: ['must be a JSON object'], notes };
   for (const k of Object.keys(raw))
     if (!THEME_SECTIONS.has(k))
       problems.push(`unknown section "${k}"; a theme has brand, dark, modes and tokens`);
@@ -227,13 +230,18 @@ export function parseTheme(
     else
       for (const [k, v] of Object.entries(tokens)) {
         const name = k.replace(/^--ar-/, '');
-        if (!TOKEN_NAME.test(name) || !known.has(name)) problems.push(`tokens.${k}: no such token`);
+        // Not a token the page defines: a notice, not a problem (ADR 0011, amended: Q130),
+        // so renaming a token in the design system never changes the format.
+        if (!TOKEN_NAME.test(name) || !known.has(name))
+          notes.push(
+            `${THEME_FILE}: tokens.${k}: no such token, so it's ignored [${UNKNOWN_TOKEN}]`,
+          );
         else if (typeof v !== 'string' || !SAFE_VALUE.test(v))
           problems.push(`tokens.${k}: must be a CSS value, without ; { } < or >`);
         else theme.tokens[name] = v;
       }
   }
-  return { theme, problems };
+  return { theme, problems, notes };
 }
 
 function brandProblem(k: string, v: unknown): string | undefined {
@@ -268,7 +276,6 @@ export function knownTokens(tokensCss: string): Set<string> {
 export function themeProblemId(message: string): CheckId {
   if (message.startsWith('missing:') || message.startsWith("isn't valid JSON"))
     return 'theme.unreadable';
-  if (/^tokens\.[^:]+: no such token$/.test(message)) return 'theme.unknown-token';
   return 'theme.field';
 }
 
@@ -310,7 +317,7 @@ export function loadTheme(
       notes: [],
     };
   }
-  return { ...parseTheme(raw, known), notes: [] };
+  return parseTheme(raw, known);
 }
 
 // --- Colour maths ----------------------------------------------------------------

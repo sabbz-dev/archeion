@@ -29,6 +29,7 @@ Below, `archeion <command>` means whichever of the two applies. The format and t
 | `archeion triage [--base <rev>] [--json]` | What each ADR decides and what changed since the commit in `state.json`, read without a model: every unit with the ids on its `Rules:` line and the rules citing it, their mismatches, each of its blocks with whether it's likely a fact, the items under alternatives sections, the blocks it couldn't read, and each change since the base with its kind (`cosmetic`, `reworded`, `changed`, `added`, `removed`, `status`). It reads the working tree, so uncommitted edits show. Start `init` and `update` from `--json`. |
 | `archeion serve [--port <n>]` | The site on localhost, port 2724 or the next free one, rebuilt on change. |
 | `archeion ship <version> [--date YYYY-MM-DD] [--dry]` | Marks the rules targeting `<version>` as shipped. Try `--dry` first. |
+| `archeion migrate [--dry-run] [--json]` | Moves the registry to this CLI's format and lists what's left as `check` problems. It needs a clean tree; `--dry-run` writes nothing. See "Moving to a new format". |
 | `archeion skill [--dir <path>] [--force]` | Installs or updates this skill in `.agents/skills/archeion/`, and in `.claude/skills/archeion/` when the repo uses Claude Code. It refuses to replace a copy someone edited, unless `--force`. |
 
 Every command except `skill` takes `--root <dir>`, and every command rejects flags it doesn't know (exit code 2). Without `--root`, it finds the folder from `archeion.json`: `.archeion/` first, then the one in the repo.
@@ -38,7 +39,7 @@ Every command except `skill` takes `--root <dir>`, and every command rejects fla
 ## Commands
 
 - **`/archeion init`**: once per repo. Stop and suggest `update` if `archeion.json` already exists, unless the user passed `--force`.
-- **`/archeion update`**: bring the registry up to date with ADR changes since the commit in `state.json`.
+- **`/archeion update`**: bring the registry up to date with ADR changes since the commit in `state.json`. When `check` or `triage` notes `format <n>: run archeion migrate`, move the registry first (see "Moving to a new format").
 - **`/archeion run`**: run `archeion serve` in the background and give the user the URL it prints.
 - **`/archeion build`**: run `archeion build` with the user's `--out` / `--base`, and report where the site is.
 
@@ -123,6 +124,27 @@ jobs:
 
    Every changed unit `triage` listed either gets rules or events, or is an open point in the PR body with the reason it has none.
 3. **Run `archeion build`, commit the rule changes on the PR branch, then run `archeion check --record`.** It pairs the committed changes and moves `state.json` to that commit once everything passes; commit `state.json` and open one PR (with no remote, as in init step 10). When the audit found nothing to change, the PR holds only `state.json`, and its body says the registry was already in step.
+
+## Moving to a new format
+
+A new Archeion may read the registry in a new format. `check` and `triage` then note `format <n>: run archeion migrate`. Do this before an `update`:
+
+1. **On a clean tree, run `archeion migrate --json`.** It rewrites only the registry files, and `applied` lists every change it made. Read the `close-rule` entries: each rule was closed because its last event says so. If one holds again, tell the user; it needs a `reopened` event, citing the PR that brought it back.
+2. **Commit what it wrote** with `@sabbz/archeion` bumped in `package.json` and in the CI workflow's `npx` pin, in the same commit. Then ask the user to run `archeion skill`, as in "Running the CLI".
+3. **Fix each `todo` item, by its id.** Each is a `check` problem. You propose each fix; the user confirms any ADR edit before you make it.
+   - `rule.closed-status`: a rule's last event closed it, but its status is open. For `superseded`, find the rule that replaced it in the ADR, then set `supersededBy` and the status. If the rule holds again, add a `reopened` event instead.
+   - `unit.rules-line-missing`: the reader counts this ADR unit, and it has no `Rules:` line. Propose the line: the rules the unit decides, or a `(bears on)` line when it decides none.
+   - `unit.mismatch`: a unit's `Rules:` line and the events citing its heading disagree. Add the id to the line, move it to a `(bears on)` line, or repoint the event's ref, whichever matches what the unit decides.
+   - `unit.unknown-rule`: a `Rules:` line names a rule that doesn't exist. Fix the id, or add the rule.
+   - `ref.ambiguous`: two ADR files share the number and both have the heading. Read both, and repoint the ref to `adr/<file name>#anchor` for the one the event came from. `git log -p` on the rules file shows when it was added.
+   - `ref.adr-missing`, `ref.adr-renamed`: repoint the ref to the heading that holds the decision now.
+   - `ref.adr-deleted`: append `withdrawn` or `superseded` to the rule, citing the PR that deleted the ADR.
+   - `event.repeated-close`: the same closing event twice. If the second one is wrong, drop it, with a `corrected` event when it was already merged; if the rule was reopened between them, add the `reopened` event.
+   - `rule.status-fields`: the message names the field to set or remove.
+   - Any other id: the message names the fix.
+
+   `otherProblems` counts pairing and environment problems, such as `event.rewritten` and `pairing.unpaired`. They aren't part of migrating: fix them as `update` does.
+4. **Run `archeion build`, then `archeion migrate --json` again.** It says the format is current, and the to-do is done when `todo` is empty. Commit, run `archeion check --record`, and open one PR, as in update step 3.
 
 ## Writing rules
 

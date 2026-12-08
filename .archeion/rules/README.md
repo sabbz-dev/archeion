@@ -978,6 +978,7 @@ History:
 History:
 
 - 2026-12-07 · decided · [ADR 0011 · 3. archeion migrate](../../docs/adr/0011-format-versions-spec-migrate.md#3-archeion-migrate) · 0.2.0 and 0.3.0 shipped format changes with upgrade notes and no migration, against the roadmap's own rule.
+- 2026-12-08 · built · [#110](https://github.com/sabbz-dev/archeion/issues/110) · src/migrate.ts moves a registry one format at a time through a list of steps per format, and a second run says the format is current.
 
 ### `cmd.migrate-todo`
 
@@ -987,6 +988,7 @@ History:
 History:
 
 - 2026-12-07 · decided · [ADR 0011 · 3. archeion migrate](../../docs/adr/0011-format-versions-spec-migrate.md#3-archeion-migrate) · Some fixes need the host's ADR text, git history or a judgement; check failures keep the list without a file to commit or forget.
+- 2026-12-08 · built · [#110](https://github.com/sabbz-dev/archeion/issues/110) · What migrate leaves is the format-class check problems on the migrated registry, as text grouped by id and as --json; formatVersion is written with items pending.
 
 ### `cmd.migrate-dry-run`
 
@@ -996,6 +998,7 @@ History:
 History:
 
 - 2026-12-07 · decided · [ADR 0011 · 3. archeion migrate](../../docs/adr/0011-format-versions-spec-migrate.md#3-archeion-migrate) · A clean tree makes the migration one reviewable diff, and a dry run lets CI say a migration is due.
+- 2026-12-08 · built · [#110](https://github.com/sabbz-dev/archeion/issues/110) · --dry-run checks the migrated registry in memory and writes nothing; a real run refuses tracked changes and allows untracked files.
 
 ### `cmd.migrate-scope`
 
@@ -1005,6 +1008,7 @@ History:
 History:
 
 - 2026-12-07 · decided · [ADR 0011 · 3. archeion migrate](../../docs/adr/0011-format-versions-spec-migrate.md#3-archeion-migrate) · ADRs are the maintainer's, and past events are append-only, so the migration commit has to pass pairing.
+- 2026-12-08 · built · [#110](https://github.com/sabbz-dev/archeion/issues/110) · migrate writes archeion.json, the rules files it changed and rules/README.md; it repoints refs but never removes, retypes or redates an event, and never writes an ADR.
 
 ### `cmd.deprecation`
 

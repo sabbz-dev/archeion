@@ -109,6 +109,7 @@ npx @sabbz/archeion <command>
 | `triage` | What each ADR decides and what changed since the commit in `state.json`, read without a model: each decision with its `Rules:` line and the rules citing it, their mismatches, each block with whether it's likely a fact (a hint, [ADR 0010](docs/adr/0010-fact-block-hints.md)), the alternatives, the blocks it couldn't read, and each change with its kind. It reads the working tree. `--base <rev>` reads changes against a PR's base; `--json` is the skill's input. |
 | `check` | Validates the registry: fields, ids, events, refs to ADRs and other decision documents, `Rules:` lines, and that each ADR heading's `Rules:` line names exactly the rules whose events cite it ([ADR 0009](docs/adr/0009-reading-adrs.md)), and that the README is current. It also pairs ADR changes with rule changes since the commit in `state.json`, decision by decision: each decision that changed needs a change to a rule on its `Rules:` line, or a new id there, and a cosmetic change needs none. It fails when a rule id disappears ([ADR 0007](docs/adr/0007-pairing-adr-changes-with-rule-changes.md)). `--base <rev>` pairs against a PR's base instead; `--no-rules` and `--rules-moved` are the two exemptions; `--record` writes `HEAD` to `state.json` after a pass. Each problem ends with its id in brackets, such as `[rule.closed-status]`; `--json` prints the problems and notices as one JSON object with `"version": 1`. For CI, with the full history checked out. |
 | `ship <version>` | Marks the rules planned for `<version>` as shipped, citing and dated by the release's tag, `v<version>` or `<version>` as the repo names its tags. `--date <YYYY-MM-DD>` dates them when there's no tag; `--dry` lists them without writing. |
+| `migrate` | Moves the registry to this version's format: it writes `formatVersion` and fixes what needs no judgement. What's left is listed as `check` problems, for the skill's `/archeion update` to finish. It needs a clean tree; `--dry-run` writes nothing and works on a dirty one; `--json` prints what it changed and the to-do. See [Moving to a new format](#moving-to-a-new-format). |
 | `skill` | Installs or updates the skill for coding agents (see above). `check` notes a copy whose version differs from the CLI's. |
 
 Every command except `skill` takes `--root <dir>`, and every command rejects flags it doesn't know.
@@ -324,6 +325,21 @@ The rules files are JSON arrays, so they can't name a schema themselves. Map the
 ```
 
 This needs `@sabbz/archeion` installed as a devDependency. `archeion.json` and `theme.json` may instead name their schema in a `$schema` key. Neither `init` nor `migrate` writes one, because the schemas' `$id` URLs at `https://sabbz.dev/archeion/schema/v1/` are served only from 0.6.0.
+
+### Moving to a new format
+
+`archeion.json` holds the registry's `formatVersion`. A release that changes the format reads the previous one for one minor release, with a notice that starts `format <n>: run archeion migrate`. Older formats need `archeion migrate` from a release that still reads them; a newer one needs a newer Archeion ([ADR 0011](docs/adr/0011-format-versions-spec-migrate.md)).
+
+`archeion migrate` moves the registry one format at a time, and running it again changes nothing. From format 0 (0.1 to 0.3) to 1 it:
+
+- writes `"formatVersion": 1`, after `$schema` or first;
+- sets a closed status on each rule whose last event closed it (`removed` or `withdrawn` makes it `withdrawn`, `rejected` makes it `rejected`), and drops its `target`, so `ship` can't make it active again;
+- repoints a ref to a number two ADR files share, when only one of them has the heading, and a ref to an ADR git saw renamed, when the new file has the heading;
+- rebuilds `rules/README.md`.
+
+It writes only the files it changes, as 2-space JSON with the keys in their order, so a repo that formats JSON with Prettier may see one-line arrays expanded. It never edits ADRs, `state.json`, `web/` or `.gitignore`, and it never removes, retypes or redates a past event. What needs a judgement is left as `check` problems, such as a `Rules:` line to add to an ADR, or a superseded rule with no `supersededBy`. `/archeion update` finishes them with you.
+
+Commit the migration with `@sabbz/archeion` bumped in `package.json` and in your CI's `npx` pin, in the same commit, then run `archeion skill`: a CI on an older Archeion stops on a newer format.
 
 ## Licence
 

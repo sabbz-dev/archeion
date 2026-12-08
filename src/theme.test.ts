@@ -142,7 +142,7 @@ describe('reading theme.json', () => {
   });
 
   it('names every problem, and keeps what parsed', () => {
-    const { theme, problems } = parse({
+    const { theme, problems, notes } = parse({
       brand: {
         accent: 'blue',
         fontSize: 40,
@@ -166,8 +166,11 @@ describe('reading theme.json', () => {
       expect.stringMatching(/^dark\.fontSans: only colours can differ in dark mode/),
       'dark.text: must be a hex colour such as "#101418"',
       '"modes" must be ["light"], ["dark"] or ["light", "dark"]',
-      'tokens.nope: no such token',
       'tokens.cat-1: must be a CSS value, without ; { } < or >',
+    ]);
+    // ADR 0011, amended (Q130): an unknown token is a notice, never a problem.
+    expect(notes).toEqual([
+      "theme.json: tokens.nope: no such token, so it's ignored [theme.unknown-token]",
     ]);
     expect(theme.brand.surface).toBe('#fafafa');
     expect(theme.brand.accent).toBe(DEFAULT_THEME.brand.accent);

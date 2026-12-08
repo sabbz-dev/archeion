@@ -102,11 +102,11 @@ const CLOSING = ['withdrawn', 'superseded', 'removed'] as const;
  * them decides whether the rule still holds. `clarified`, `corrected` and the rest
  * don't count, so one appended after a close leaves the rule closed.
  */
-const CLOSES = ['removed', 'withdrawn', 'superseded', 'rejected'] as const;
-const OPENS = ['reopened', 'proposed', 'decided'] as const;
+export const CLOSES = ['removed', 'withdrawn', 'superseded', 'rejected'] as const;
+export const OPENS = ['reopened', 'proposed', 'decided'] as const;
 /** The statuses of a rule that no longer holds, and the one each closing event asks for. */
-const CLOSED_STATUSES = ['withdrawn', 'rejected', 'superseded'] as const;
-const STATUS_FOR: Record<(typeof CLOSES)[number], (typeof CLOSED_STATUSES)[number]> = {
+export const CLOSED_STATUSES = ['withdrawn', 'rejected', 'superseded'] as const;
+export const STATUS_FOR: Record<(typeof CLOSES)[number], (typeof CLOSED_STATUSES)[number]> = {
   removed: 'withdrawn',
   withdrawn: 'withdrawn',
   superseded: 'superseded',

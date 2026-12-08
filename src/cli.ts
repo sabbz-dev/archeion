@@ -1,4 +1,4 @@
-// The `archeion` command (ADR 0002): serve, build, check, triage, ship and skill. Every
+// The `archeion` command (ADR 0002): serve, build, check, triage, ship, migrate and skill. Every
 // command rejects flags it doesn't know, so a typo never runs as something else.
 import { parseArgs } from 'node:util';
 import { runBuild, workspaceTheme } from './build.ts';
@@ -6,6 +6,7 @@ import { type CheckJson, runCheck } from './check.ts';
 import { contrastWarnings } from './theme.ts';
 import { CONFIG_FILE, ConfigError, formatNotes, openWorkspace, repoRootOf } from './config.ts';
 import { gitIn } from './git.ts';
+import { formatMigrate, MigrateRefused, migrateJson, runMigrate } from './migrate.ts';
 import { recordState, runPairing } from './pairing.ts';
 import { isVersion, type Problem } from './registry.ts';
 import { serve } from './serve.ts';
@@ -22,6 +23,7 @@ commands:
   check                 validates the registry, and pairs ADR changes with rule changes; for CI
   triage                what each ADR decides and what changed since the base, for the skill
   ship <version>        marks the rules planned for <version> as shipped
+  migrate               moves the registry to this version's format; lists what's left to do
   skill                 installs the /archeion skill into the repo for coding agents
 
 options:
@@ -37,6 +39,8 @@ options:
   triage: --base <rev>   read changes against the merge base of <rev> and HEAD
           --json         the skill's input, with "version": 1
   ship:   --date <YYYY-MM-DD>   --dry  list what would change, write nothing
+  migrate: --dry-run     what it would change, written nowhere; works on a dirty tree
+          --json         what it changed and the to-do, with "version": 1
   skill:  --dir <path>  the one skills folder to write, instead of .agents/skills
                         (and .claude/skills when the repo uses Claude Code)
           --force       replace a copy that was edited after it was installed
@@ -56,6 +60,7 @@ const COMMANDS: Record<string, Spec> = {
   },
   triage: { base: { type: 'string' }, json: { type: 'boolean' } },
   ship: { date: { type: 'string' }, dry: { type: 'boolean' } },
+  migrate: { 'dry-run': { type: 'boolean' }, json: { type: 'boolean' } },
   skill: { dir: { type: 'string' }, force: { type: 'boolean' } },
 };
 /** `skill` runs before there's an Archeion folder, so it takes no `--root`. */
@@ -121,6 +126,7 @@ export async function main(argv: string[]): Promise<number> {
 
   const root = typeof v['root'] === 'string' ? v['root'] : undefined;
   if (command === 'check') return runCheckCommand(root, v);
+  if (command === 'migrate') return runMigrateCommand(root, v);
 
   const ws = openWorkspace(process.cwd(), root);
   // A registry in the previous format is read with a notice (ADR 0011, amended: Q132).
@@ -272,6 +278,31 @@ function runCheckCommand(
     return 1;
   }
   report(problems, notes, head);
+  return 0;
+}
+
+/**
+ * `archeion migrate` (ADR 0011, amended: Q146). It opens any older format without the
+ * format notice, and refuses a newer one through openWorkspace. It exits 0 with a to-do
+ * pending, since `check` carries those failures; 1 when it refuses or a file can't be read.
+ */
+function runMigrateCommand(
+  root: string | undefined,
+  v: Record<string, string | boolean | undefined>,
+): number {
+  const ws = openWorkspace(process.cwd(), root, { readOlder: true });
+  const dry = v['dry-run'] === true;
+  let res;
+  try {
+    res = runMigrate(ws, { dry });
+  } catch (e) {
+    if (!(e instanceof MigrateRefused)) throw e;
+    console.error(e.message);
+    return 1;
+  }
+  process.stdout.write(
+    v['json'] === true ? `${JSON.stringify(migrateJson(res), null, 2)}\n` : formatMigrate(res, dry),
+  );
   return 0;
 }
 
