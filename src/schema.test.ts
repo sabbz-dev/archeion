@@ -303,7 +303,7 @@ describe('the schemas and check agree', () => {
     ['a font size out of range', { brand: { fontSize: 40 } }],
     ['a dark font', { dark: { fontSans: 'Inter' } }],
     ['no modes', { modes: [] }],
-    ['a token value that could close a rule', { tokens: { 'chart-slot-3': 'red; }' } }],
+    ['a token value that could close a rule', { tokens: { hairline: 'red; }' } }],
   ];
   for (const [what, raw] of THEMES)
     it(`both reject a theme.json with ${what}`, () => {

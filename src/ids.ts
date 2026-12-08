@@ -178,7 +178,7 @@ export const CHECK_IDS = {
   'theme.unknown-token': {
     class: 'format',
     since: 0,
-    what: "a tokens key isn't a token the page defines",
+    what: "a tokens key isn't a token the page defines: a notice, never a problem, from format 1",
   },
   'readme.out-of-date': { class: 'generated', what: "rules/README.md isn't what build writes" },
 } as const satisfies Record<string, IdInfo>;

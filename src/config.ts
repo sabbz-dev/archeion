@@ -104,12 +104,17 @@ export const pageName = (c: Pick<Config, 'project'>): string =>
 const isRec = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
 
+/** How a config is read: `readOlder` opens any older format, for `archeion migrate`. */
+export interface ReadOptions {
+  readOlder?: boolean;
+}
+
 /** The config in `home`, merged over the defaults; throws on a field of the wrong type. */
-export function loadConfig(home: string): Config {
+export function loadConfig(home: string, opts: ReadOptions = {}): Config {
   const path = join(home, CONFIG_FILE);
   if (!existsSync(path)) return DEFAULTS;
   const raw: unknown = JSON.parse(readText(path));
-  return parseConfig(raw);
+  return parseConfig(raw, opts);
 }
 
 /**
@@ -117,7 +122,7 @@ export function loadConfig(home: string): Config {
  * wrote. This version reads its own format and the one before it, the older one with
  * a notice; anything older needs `archeion migrate` first, anything newer a newer Archeion.
  */
-function readFormatVersion(v: unknown): number {
+function readFormatVersion(v: unknown, readOlder = false): number {
   if (v === undefined) return 0;
   if (typeof v !== 'number' || !Number.isInteger(v) || v < 0)
     throw new ConfigError(
@@ -129,7 +134,7 @@ function readFormatVersion(v: unknown): number {
       'format.unsupported',
       `${CONFIG_FILE}: this registry uses format version ${v}, newer than this Archeion reads (${FORMAT_VERSION}); upgrade @sabbz/archeion`,
     );
-  if (v < FORMAT_VERSION - 1)
+  if (v < FORMAT_VERSION - 1 && !readOlder)
     throw new ConfigError(
       'format.unsupported',
       `${CONFIG_FILE}: this registry uses format version ${v}, older than this Archeion reads (${FORMAT_VERSION - 1} or ${FORMAT_VERSION}): run archeion migrate with the Archeion release that reads it`,
@@ -150,11 +155,11 @@ export function formatNotes(config: Pick<Config, 'formatVersion'>): string[] {
 }
 
 /** Validates and merges one parsed config over the defaults. */
-export function parseConfig(raw: unknown): Config {
+export function parseConfig(raw: unknown, opts: ReadOptions = {}): Config {
   if (!isRec(raw)) throw new Error(`${CONFIG_FILE}: must be an object`);
   // ADR 0011, decision 2: a later format stops every command before any other field is
   // read, since that format may add fields this version doesn't know.
-  const formatVersion = readFormatVersion(raw['formatVersion']);
+  const formatVersion = readFormatVersion(raw['formatVersion'], opts.readOlder === true);
   const out: Config = {
     ...DEFAULTS,
     formatVersion,
@@ -357,10 +362,10 @@ export function workspace(): Workspace {
  * the one that folder is in, not the one `cwd` is in, so a command run from one
  * checkout against another repo's Archeion folder reads that repo's ADRs.
  */
-export function openWorkspace(cwd: string, rootFlag?: string): Workspace {
+export function openWorkspace(cwd: string, rootFlag?: string, opts: ReadOptions = {}): Workspace {
   const repoRoot = repoRootOf(rootFlag === undefined ? cwd : resolve(cwd, rootFlag));
   const home = findHome(repoRoot, rootFlag);
-  const ws = { repoRoot, home, config: loadConfig(home) };
+  const ws = { repoRoot, home, config: loadConfig(home, opts) };
   useWorkspace(ws);
   return ws;
 }
