@@ -12,8 +12,8 @@ import { gitIn } from './git.ts';
 import { readAdrHistory } from './history.ts';
 import { ruleLinks, unitMismatches } from './links.ts';
 import { renderReadme, workspaceTheme } from './build.ts';
-import { cfg, fromRulesLines, readText, type Workspace } from './config.ts';
-import type { CheckId } from './ids.ts';
+import { cfg, FORMAT_VERSION, fromRulesLines, readText, type Workspace } from './config.ts';
+import { CHECK_IDS, type CheckId, type IdInfo, waitsForFormat } from './ids.ts';
 import { THEME_FILE, themeProblemId } from './theme.ts';
 import {
   type Adr,
@@ -47,7 +47,7 @@ export interface CheckInput {
   adrs: Map<string, Adr>;
   /** The config's source documents; none when left out. */
   sources?: Sources;
-  /** Source folders that are missing or hold two files with one name. */
+  /** Problems found before the registry is read: source folders, the theme. */
   sourceProblems?: Problem[];
   /** Whether a repo-relative path exists. */
   exists: (path: string) => boolean;
@@ -57,6 +57,10 @@ export interface CheckInput {
   version: string | undefined;
   /** Deleted ADR files from git history, for refs that name no ADR at HEAD; none when left out. */
   history?: AdrHistory;
+  /** The registry's format version (ADR 0011, decision 2); this version's when left out. */
+  formatVersion?: number;
+  /** The id table, for tests of a check from a later format; src/ids.ts when left out. */
+  ids?: Readonly<Record<string, IdInfo>>;
 }
 
 const ID = /^([a-z][a-z0-9]*)\.[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -188,13 +192,31 @@ const CONCEPT_FIELDS = new Set(['id', 'prefix', 'name', 'description', 'order'])
 const KEYWORD_FIELDS = new Set(['id', 'label', 'definition', 'aliases']);
 const KEYWORD_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
+/** The problems `checkRules` finds; see `checkRegistry` for the notices too. */
 export function checkRules(input: CheckInput): Problem[] {
+  return checkRegistry(input).problems;
+}
+
+/**
+ * The registry's problems, and its notices: on a registry in an older format, a problem
+ * from a check of a newer format waits as a notice (ADR 0011, amended: Q145).
+ */
+export function checkRegistry(input: CheckInput): { problems: Problem[]; notices: string[] } {
   const { reg, adrs, exists } = input;
   const sources: Sources = input.sources ?? new Map();
   const history = input.history ?? NO_HISTORY;
-  const problems: Problem[] = [...(input.sourceProblems ?? [])];
-  const at = (id: CheckId, file: string, message: string, rule?: string) =>
-    problems.push(rule === undefined ? { id, file, message } : { id, file, message, rule });
+  const format = input.formatVersion ?? FORMAT_VERSION;
+  const table: Readonly<Record<string, IdInfo>> = input.ids ?? CHECK_IDS;
+  const problems: Problem[] = [];
+  const notices: string[] = [];
+  const at = (id: CheckId, file: string, message: string, rule?: string) => {
+    if (waitsForFormat(id, format, table))
+      notices.push(
+        `${file}: ${message} [${id}]: a format ${String(table[id]?.since)} check, which this format ${format} registry meets after archeion migrate`,
+      );
+    else problems.push(rule === undefined ? { id, file, message } : { id, file, message, rule });
+  };
+  for (const p of input.sourceProblems ?? []) at(p.id, p.file, p.message, p.rule);
 
   // Concepts.
   const prefixOf = new Map<string, string>();
@@ -611,11 +633,11 @@ export function checkRules(input: CheckInput): Problem[] {
     if (input.readme !== want)
       at('readme.out-of-date', readmePath(), `out of date: run archeion build`);
   }
-  return problems;
+  return { problems, notices };
 }
 
-/** `archeion check`: the registry, its ADR refs and the README; returns the problems. */
-export function runCheck(ws: Workspace): Problem[] {
+/** `archeion check`: the registry, its ADR refs and the README; returns the problems and notices. */
+export function runCheck(ws: Workspace): { problems: Problem[]; notices: string[] } {
   const root = ws.repoRoot;
   const readmeAbs = join(root, readmePath());
   const themeFile = relative(root, join(ws.home, THEME_FILE)).split('\\').join('/');
@@ -626,19 +648,18 @@ export function runCheck(ws: Workspace): Problem[] {
   }));
   const reg = readRegistry(root);
   const adrs = readAdrs(root);
-  return [
-    ...themeProblems,
-    ...checkRules({
-      reg,
-      adrs,
-      history: readAdrHistory(gitIn(root), reg, adrs),
-      sources: readSources(root),
-      sourceProblems: sourceProblems(root),
-      exists: (p) => existsSync(join(root, p)),
-      readme: existsSync(readmeAbs) ? readText(readmeAbs) : undefined,
-      version: packagesVersion(root),
-    }),
-  ];
+  const found = checkRegistry({
+    reg,
+    adrs,
+    history: readAdrHistory(gitIn(root), reg, adrs),
+    sources: readSources(root),
+    sourceProblems: sourceProblems(root),
+    exists: (p) => existsSync(join(root, p)),
+    readme: existsSync(readmeAbs) ? readText(readmeAbs) : undefined,
+    version: packagesVersion(root),
+    formatVersion: ws.config.formatVersion,
+  });
+  return { problems: [...themeProblems, ...found.problems], notices: found.notices };
 }
 
 /** `archeion check --json` (ADR 0011, amended: Q142); stable under the CLI deprecation rule. */

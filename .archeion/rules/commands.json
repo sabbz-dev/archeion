@@ -2094,6 +2094,12 @@
         "date": "2026-12-07",
         "ref": "adr/0011#2-a-format-version",
         "why": "A tester gets one minor to migrate instead of an upgrade that stops their CI."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-08",
+        "ref": "#107",
+        "why": "A format-0 registry is read with a notice that starts \"format 0: run archeion migrate\" in every command."
       }
     ]
   },
@@ -2109,6 +2115,12 @@
         "date": "2026-12-07",
         "ref": "adr/0011#2-a-format-version",
         "why": "An unknown key used to stop every command with no hint of what to do."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-08",
+        "ref": "#107",
+        "why": "A newer format stops every command with \"upgrade @sabbz/archeion\"; one older than the previous stops with \"run archeion migrate\"."
       }
     ]
   },

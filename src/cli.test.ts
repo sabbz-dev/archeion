@@ -117,15 +117,45 @@ describe('the command line', () => {
     vi.mocked(console.log).mockImplementation((...a: unknown[]) => void err.push(a.join(' ')));
     const root = demo();
     const cfg = join(root, '.archeion/archeion.json');
-    writeFileSync(cfg, readFileSync(cfg, 'utf8').replace(/^\{/, '{ "formatVersion": 2,'));
+    writeFileSync(
+      cfg,
+      readFileSync(cfg, 'utf8').replace('"formatVersion": 1', '"formatVersion": 2'),
+    );
     process.chdir(root);
     const codes = await Promise.all(
       [['build'], ['check'], ['triage'], ['ship', '9.9.9', '--dry']].map((a) => run(a)),
     );
     expect(codes.every((c) => c !== 0)).toBe(true);
     expect(
-      err.filter((e) => e.includes('uses format version 2 and needs Archeion 0.4.0 or later')),
+      err.filter((e) => e.includes('uses format version 2, newer than this Archeion reads (1)')),
     ).toHaveLength(4);
+  });
+
+  it('reads a format-0 registry with the notice in every command, and check still passes', async () => {
+    const warned: string[] = [];
+    let stdout = '';
+    quiet();
+    vi.spyOn(console, 'warn').mockImplementation(
+      (...a: unknown[]) => void warned.push(a.join(' ')),
+    );
+    vi.spyOn(process.stdout, 'write').mockImplementation((s) => {
+      stdout += String(s);
+      return true;
+    });
+    const root = demo();
+    const cfg = join(root, '.archeion/archeion.json');
+    writeFileSync(cfg, readFileSync(cfg, 'utf8').replace('"formatVersion": 1,', ''));
+    process.chdir(root);
+    expect(await run(['check', '--json'])).toBe(0);
+    expect(JSON.parse(stdout)).toHaveProperty('problems', []);
+    expect(stdout).toContain('"message": "format 0: run archeion migrate');
+    stdout = '';
+    expect(await run(['triage', '--json'])).toBe(0);
+    expect(JSON.parse(stdout)).toHaveProperty('version', 1);
+    expect(stdout).toContain('"notes": [\n    "format 0: run archeion migrate');
+    expect(warned).toEqual([]);
+    expect(await run(['ship', '9.9.9', '--dry'])).toBe(0);
+    expect(warned.some((w) => w.startsWith('note: format 0: run archeion migrate'))).toBe(true);
   });
 
   it('ends each check problem with its id, and --json prints only the JSON', async () => {

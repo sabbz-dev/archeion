@@ -16,7 +16,7 @@ describe('the large fixture', () => {
 
   it('is a repo archeion check passes', () => {
     expect(made).toBe(LARGE.rules);
-    expect(runCheck(ws)).toEqual([]);
+    expect(runCheck(ws).problems).toEqual([]);
   });
 
   it('has the shape smoke relies on', () => {

@@ -180,10 +180,11 @@ Colours meet WCAG AA in both built-in themes, light and dark. Every chart has a 
 
 ## Configuration
 
-`archeion.json` in the Archeion folder. Every key is optional; `archeion check` fails on one it doesn't know.
+`archeion.json` in the Archeion folder. Every key is optional; every command stops on one it doesn't know.
 
 | Key | What it sets | Default |
 | --- | --- | --- |
+| `formatVersion` | The registry's format version, a whole number ([ADR 0011](docs/adr/0011-format-versions-spec-migrate.md)). This release reads `1`, and the skill's `init` writes it. It still reads a registry with no `formatVersion` (format 0, from 0.1 to 0.3), with a notice that starts `format 0: run archeion migrate`; a newer format stops every command until Archeion is upgraded. | `0` |
 | `project` | The project's name. The page and the rules README are called "<project> Archeion", or just "Archeion" without one. | none |
 | `theme` | The page's look: `"archeion"`, `"neutral"` or `"custom"` (see [Theming](#theming)). | `"archeion"` |
 | `mark` | `false` hides the Archeion mark, a link to this repo, from the page's top bar. | `true` |

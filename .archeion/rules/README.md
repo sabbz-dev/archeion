@@ -958,6 +958,7 @@ History:
 History:
 
 - 2026-12-07 · decided · [ADR 0011 · 2. A format version](../../docs/adr/0011-format-versions-spec-migrate.md#2-a-format-version) · A tester gets one minor to migrate instead of an upgrade that stops their CI.
+- 2026-12-08 · built · [#107](https://github.com/sabbz-dev/archeion/issues/107) · A format-0 registry is read with a notice that starts "format 0: run archeion migrate" in every command.
 
 ### `cmd.format-version-mismatch`
 
@@ -967,6 +968,7 @@ History:
 History:
 
 - 2026-12-07 · decided · [ADR 0011 · 2. A format version](../../docs/adr/0011-format-versions-spec-migrate.md#2-a-format-version) · An unknown key used to stop every command with no hint of what to do.
+- 2026-12-08 · built · [#107](https://github.com/sabbz-dev/archeion/issues/107) · A newer format stops every command with "upgrade @sabbz/archeion"; one older than the previous stops with "run archeion migrate".
 
 ### `cmd.migrate`
 
@@ -1746,6 +1748,7 @@ History:
 History:
 
 - 2026-12-07 · decided · [ADR 0011 · 2. A format version](../../docs/adr/0011-format-versions-spec-migrate.md#2-a-format-version) · Nothing in a registry said which format it was in, so no release could tell an old registry from a broken one.
+- 2026-12-08 · built · [#107](https://github.com/sabbz-dev/archeion/issues/107) · archeion.json reads formatVersion; a missing key is format 0 and 1 is the current format.
 
 ### `fmt.schemas`
 
