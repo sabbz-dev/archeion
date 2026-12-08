@@ -89,9 +89,9 @@
   },
   {
     "id": "layout.docs",
-    "statement": "The README is Archeion's only documentation, and Archeion's own registry page is published to GitHub Pages from `main` by `.github/workflows/pages.yml` as the live example it links to.",
+    "statement": "The README and `docs/spec.md` are Archeion's documentation: the spec is the format's reference and the README links to it. Archeion's own registry page is published to GitHub Pages from `main` by `.github/workflows/pages.yml` as the live example the README links to.",
     "status": "active",
-    "code": ["README.md", ".github/workflows/pages.yml"],
+    "code": ["README.md", "docs/spec.md", ".github/workflows/pages.yml"],
     "since": "0.1.0",
     "events": [
       {
@@ -111,6 +111,13 @@
         "date": "2026-12-01",
         "ref": "v0.1.0",
         "why": "First released in 0.1.0."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-08",
+        "ref": "adr/0003#amended-2026-12-08-the-spec-is-the-reference",
+        "why": "Format 1 has a written spec, so the README is no longer the only document.",
+        "prev": "The README is Archeion's only documentation, and Archeion's own registry page is published to GitHub Pages from `main` by `.github/workflows/pages.yml` as the live example it links to."
       }
     ]
   },

@@ -11,7 +11,7 @@ Where Archeion keeps its files in a repo, and how it finds them. Prefix `layout`
 | `layout.one-folder` | Everything Archeion writes lives in one folder, `.archeion/` by default or one the user chooses: `archeion.json`, `rules/` and `state.json` are committed, and `web/` is gitignored. |  | active | since `0.1.0` |
 | `layout.state` | `state.json` holds the last processed commit and its commit date, `{ "commit", "date" }`; a file with only `commit` still works while that commit exists. |  | active | since `0.1.0` |
 | `layout.marker` | `archeion.json` marks the Archeion folder. Commands look in `.archeion/` first, then search the repo skipping `node_modules`; `--root` always wins and also decides the repo, whose root is the git top level of the `--root` folder; two markers is an error that names both. |  | active | since `0.1.0` |
-| `layout.docs` | The README is Archeion's only documentation, and Archeion's own registry page is published to GitHub Pages from `main` by `.github/workflows/pages.yml` as the live example it links to. |  | active | since `0.1.0` |
+| `layout.docs` | The README and `docs/spec.md` are Archeion's documentation: the spec is the format's reference and the README links to it. Archeion's own registry page is published to GitHub Pages from `main` by `.github/workflows/pages.yml` as the live example the README links to. |  | active | since `0.1.0` |
 | `layout.folder-gitignore` | `archeion build` writes `.gitignore` holding `web/` in the Archeion folder when the folder has none, and leaves an existing one alone. |  | active | since `0.3.0` |
 | `layout.root-gitignore` | Archeion never edits the repo's root `.gitignore`. |  | active | since `0.3.0` |
 | `layout.spec` | `docs/spec.md` is the reference for format v1; the README's and the skill's format sections are a summary that links to it, and ADRs stay the history of why. |  | decided | target `0.4.0` |
@@ -52,14 +52,15 @@ History:
 
 ### `layout.docs`
 
-- **Code:** `README.md`, `.github/workflows/pages.yml`
-- **Why:** There's no website yet, so the README and a real page are what people read and try.
+- **Code:** `README.md`, `docs/spec.md`, `.github/workflows/pages.yml`
+- **Why:** Format 1 has a written spec, so the README is no longer the only document.
 
 History:
 
 - 2026-12-01 · decided · [ADR 0002 · Amended 2026-12-01: the README, and a live page](../../docs/adr/0002-commands-and-layout.md#amended-2026-12-01-the-readme-and-a-live-page) · There's no website yet, so the README and a real page are what people read and try.
 - 2026-12-01 · built · [#58](https://github.com/sabbz-dev/archeion/issues/58) · The README rewritten for 0.1.0, and the Pages workflow that publishes Archeion's own registry.
 - 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
+- 2026-12-08 · amended · [ADR 0003 · Amended 2026-12-08: the spec is the reference](../../docs/adr/0003-the-registry-format.md#amended-2026-12-08-the-spec-is-the-reference) · Format 1 has a written spec, so the README is no longer the only document. Before: The README is Archeion's only documentation, and Archeion's own registry page is published to GitHub Pages from `main` by `.github/workflows/pages.yml` as the live example it links to.
 
 ### `layout.folder-gitignore`
 

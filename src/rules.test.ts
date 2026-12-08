@@ -35,6 +35,7 @@ import { CHECK_IDS } from './ids.ts';
 import {
   type Adr,
   compareVersions,
+  isRemoved,
   parseAdr,
   parseRef,
   refLabel,
@@ -927,6 +928,28 @@ describe('rules:build', () => {
     );
   });
 
+  it('labels a withdrawn rule removed after it shipped, in the README and the data (ADR 0011, decision 6)', () => {
+    const r = rules();
+    const { since: _since, ...rest } = r.sup[0]!;
+    r.sup[0] = {
+      ...rest,
+      status: 'withdrawn',
+      events: [
+        ...rest.events,
+        { type: 'removed', date: '2026-11-30', ref: '#431', why: 'Taken out.' },
+      ],
+    };
+    const md = renderReadme(registry(r), adrs());
+    expect(md).toContain('| withdrawn, removed |');
+    // `removed` is the last key of the labelled rule, after its concept.
+    const json = JSON.stringify(boardData(registry(r), adrs()));
+    expect(json.match(/"removed":true/g)).toHaveLength(1);
+    expect(json.indexOf('"removed":true')).toBeGreaterThan(
+      json.indexOf('"id":"sup.restart-limit"'),
+    );
+    expect(json.indexOf('"removed":true')).toBeLessThan(json.indexOf('"id":"sup.short-runs"'));
+  });
+
   it("writes a section per concept, a table and each rule's history", () => {
     const md = renderReadme(registry(), adrs());
     expect(md).toContain('## Supervision');
@@ -1081,6 +1104,57 @@ const rule = (id: string, over: Partial<Rule> = {}): Rule => ({
   status: 'active',
   events: [{ type: 'decided', date: '2026-11-03', ref: 'adr/0007#one', why: 'Because.' }],
   ...over,
+});
+
+const closeEvent = (type: 'removed' | 'withdrawn', date = '2026-11-20') =>
+  ({ type, date, ref: '#2', why: 'Taken out.' }) as const;
+
+describe('the removed label (ADR 0011, decision 6)', () => {
+  const shipped = { type: 'shipped', date: '2026-11-10', ref: 'v0.1.0', why: 'Released.' } as const;
+  const built = { type: 'built', date: '2026-11-05', ref: '#1', why: 'Merged.' } as const;
+  const base = rule('a.x').events;
+
+  it('holds for a withdrawn rule closed after it shipped, by removed or withdrawn', () => {
+    expect(
+      isRemoved(
+        rule('a.x', { status: 'withdrawn', events: [...base, shipped, closeEvent('removed')] }),
+      ),
+    ).toBe(true);
+    expect(
+      isRemoved(
+        rule('a.x', { status: 'withdrawn', events: [...base, shipped, closeEvent('withdrawn')] }),
+      ),
+    ).toBe(true);
+  });
+
+  it('holds for a repo rule closed after its built event', () => {
+    expect(
+      isRemoved(
+        rule('a.x', {
+          status: 'withdrawn',
+          repo: true,
+          events: [...base, built, closeEvent('removed')],
+        }),
+      ),
+    ).toBe(true);
+  });
+
+  it("doesn't hold for a rule that never shipped, or isn't withdrawn", () => {
+    expect(
+      isRemoved(
+        rule('a.x', { status: 'withdrawn', events: [...base, built, closeEvent('removed')] }),
+      ),
+    ).toBe(false);
+    expect(
+      isRemoved(
+        rule('a.x', {
+          status: 'withdrawn',
+          events: [...base, closeEvent('withdrawn', '2026-11-04'), shipped],
+        }),
+      ),
+    ).toBe(false);
+    expect(isRemoved(rule('a.x', { status: 'active', events: [...base, shipped] }))).toBe(false);
+  });
 });
 
 describe('the derived model', () => {

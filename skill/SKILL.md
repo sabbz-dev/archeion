@@ -158,7 +158,7 @@ A new Archeion may read the registry in a new format. `check` and `triage` then 
 
 ## The format
 
-What `check` holds the registry to, from ADR 0003:
+What you need to write rules that pass `check`. The [format spec](https://github.com/sabbz-dev/archeion/blob/main/docs/spec.md) is the full reference, with every field, every check id and the order closing events may come in.
 
 - **Files.** `rules/concepts.json` is an array of `{ "id", "prefix", "name", "description", "order" }`. Each concept's rules are an array in `rules/<concept id>.json`, named by the concept's id, not its prefix, and every id in it starts with that concept's prefix. `rules/keywords.json` is an array of `{ "id", "label", "definition", "aliases" }`.
 - **Statuses and fields.**

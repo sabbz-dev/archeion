@@ -14,9 +14,7 @@ import { renderReadme, workspaceTheme } from './build.ts';
 import {
   checkRegistry,
   CLOSED_STATUSES,
-  CLOSES,
   type CheckJson,
-  OPENS,
   STATUS_FOR,
 } from './check.ts';
 import { CONFIG_FILE, FORMAT_VERSION, readText, type Workspace } from './config.ts';

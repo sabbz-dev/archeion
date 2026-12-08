@@ -559,6 +559,32 @@ export function inForce(rule: Rule): RuleEvent | undefined {
   return rule.repo ? rule.events.find((e) => e.type === 'built') : undefined;
 }
 
+/**
+ * The events that set a rule's status (ADR 0003, amended 2026-12-07): the last of them
+ * decides whether the rule still holds. `clarified`, `corrected` and the rest don't count.
+ */
+export const CLOSES = ['removed', 'withdrawn', 'superseded', 'rejected'] as const;
+export const OPENS = ['reopened', 'proposed', 'decided'] as const;
+const SETS_STATUS: ReadonlySet<string> = new Set([...CLOSES, ...OPENS]);
+
+/**
+ * Whether `build` labels a rule "removed" (ADR 0011, decision 6): it's `withdrawn`, and its
+ * last status-setting event came after it held, after its `shipped` event or, for a repo
+ * rule, its `built` one. The label is derived, never stored; the status stays `withdrawn`.
+ */
+export function isRemoved(rule: Rule): boolean {
+  if (rule.status !== 'withdrawn') return false;
+  const held = rule.events.findIndex(
+    (e) => e.type === 'shipped' || (rule.repo === true && e.type === 'built'),
+  );
+  if (held < 0) return false;
+  for (let i = rule.events.length - 1; i > held; i--) {
+    const t = rule.events[i]!.type;
+    if (SETS_STATUS.has(t)) return (CLOSES as readonly string[]).includes(t);
+  }
+  return false;
+}
+
 /** The current why (decision 3): the newest decided, amended or clarified event's. */
 export function currentWhy(rule: Rule): RuleEvent | undefined {
   for (let i = rule.events.length - 1; i >= 0; i--) {
