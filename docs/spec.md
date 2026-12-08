@@ -55,7 +55,9 @@ A release reads its own format and, for one minor after a format change, the for
 - **An older format:** every command stops and says to run `archeion migrate`.
 - **A newer format:** every command stops and says to upgrade `@sabbz/archeion`.
 
-`archeion migrate` takes a registry from the format it finds to the CLI's own. It rewrites only files in the Archeion folder, never edits ADRs, and never removes, retypes or redates a past event. Whatever needs a person's judgement it prints as a to-do, and each to-do item is also a `check` failure.
+`archeion migrate` takes a registry from the format it finds to the CLI's own, one format at a time, and running it again changes nothing. It rewrites only files in the Archeion folder, never edits ADRs, and never removes, retypes or redates a past event. Whatever needs a person's judgement it leaves as format-class `check` problems, its to-do. The README's [Moving to a new format](../README.md#moving-to-a-new-format) lists the steps from format 0 to 1.
+
+`migrate --json` prints `{ "version": 1, "from", "to", "applied": [{ "step", "file", "message", "rule"? }], "todo": [<check --json problems>], "otherProblems", "notices": [{ "message" }] }`. `otherProblems` counts the problems outside the format class, such as pairing against an old `state.json`.
 
 On format 0, `rules/README.md` from 0.3.x differs from what 0.4.0 writes when a rule carries the [derived "removed" label](#statuses). `check` reports `readme.out-of-date` until `build` or `migrate` writes it again.
 
@@ -242,7 +244,7 @@ Read only when `archeion.json` sets `"theme": "custom"`. A JSON object, with the
 | `modes` | yes | `["light"]`, `["dark"]` or `["light", "dark"]`. |
 | `tokens` | no | Any design token by name, such as `"cat-3": "#c2410c"`. |
 
-An unknown section, an unknown key in `brand` or `dark`, or a bad value fails `check`. `tokens` follows the design system, so its names may change without a format change. An unknown `tokens` key is meant to be a notice; until that lands, before 0.4.0 ships, it still fails as `theme.unknown-token`.
+An unknown section, an unknown key in `brand` or `dark`, or a bad value fails `check`. `tokens` follows the design system, so its names may change without a format change. An unknown `tokens` key is a notice, never a failure: the page ignores it, and the notice names `theme.unknown-token`.
 
 ## Git history
 
@@ -358,5 +360,5 @@ Under `check`, a broken `archeion.json` or a newer format is one problem with a 
 | `pairing.ids-removed` | change | | rule ids or aliases disappeared since the base |
 | `theme.unreadable` | format | 0 | `theme.json` is missing or isn't valid JSON |
 | `theme.field` | format | 0 | a theme section or value is wrong |
-| `theme.unknown-token` | format | 0 | a `tokens` key isn't a token the page defines |
+| `theme.unknown-token` | format | 0 | a `tokens` key isn't a token the page defines. A notice from format 1, never a failure |
 | `readme.out-of-date` | generated | | `rules/README.md` isn't what `build` writes |
