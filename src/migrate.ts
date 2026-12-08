@@ -338,7 +338,7 @@ export function runMigrate(ws: Workspace, opts: { dry?: boolean } = {}): Migrate
   const notices: string[] = [...checked.notices];
   if (existsSync(join(root, rulesDir(), 'schema.json')))
     notices.push(
-      `${rulesDir()}/schema.json is left as it is: @sabbz/archeion ships the format's schemas in schema/v${FORMAT_VERSION}/ now, and the README's "Schemas for your editor" shows the .vscode/settings.json mapping. Delete the old file once your editor uses them`,
+      `${rulesDir()}/schema.json is left as it is: @sabbz/archeion ships the format's schemas in schema/v${FORMAT_VERSION}/ now, and the "Schemas" section of docs/spec.md shows the .vscode/settings.json mapping. Delete the old file once your editor uses them`,
     );
   if (at !== from)
     notices.push(
