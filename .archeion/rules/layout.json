@@ -204,5 +204,21 @@
       }
     ],
     "code": ["docs/spec.md"]
+  },
+  {
+    "id": "layout.trial-feedback",
+    "statement": "Trial feedback comes in through GitHub issues opened with the \"Trial report\" form, and the README's \"Trying Archeion\" section states what testers can count on: `migrate` on every format change, CLI warnings one minor ahead, no telemetry or network calls, the agent cost seen in the trials and best-effort support.",
+    "status": "decided",
+    "repo": true,
+    "code": [".github/ISSUE_TEMPLATE/trial-report.yml", "README.md"],
+    "related": ["cmd.migrate", "cmd.deprecation"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-08",
+        "ref": "adr/0011#10-what-testers-are-told",
+        "why": "Testers invest in their registry, so they need the promise and one place to report back before they start."
+      }
+    ]
   }
 ]

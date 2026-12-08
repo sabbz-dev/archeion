@@ -15,6 +15,7 @@ Where Archeion keeps its files in a repo, and how it finds them. Prefix `layout`
 | `layout.folder-gitignore` | `archeion build` writes `.gitignore` holding `web/` in the Archeion folder when the folder has none, and leaves an existing one alone. |  | active | since `0.3.0` |
 | `layout.root-gitignore` | Archeion never edits the repo's root `.gitignore`. |  | active | since `0.3.0` |
 | `layout.spec` | `docs/spec.md` is the reference for format v1; the README's format section is a summary that links to it, the skill's keeps what an agent needs to write rules and links to it, and ADRs stay the history of why. |  | decided | target `0.4.0` |
+| `layout.trial-feedback` | Trial feedback comes in through GitHub issues opened with the "Trial report" form, and the README's "Trying Archeion" section states what testers can count on: `migrate` on every format change, CLI warnings one minor ahead, no telemetry or network calls, the agent cost seen in the trials and best-effort support. |  | decided, repo |  |
 
 ### `layout.one-folder`
 
@@ -97,6 +98,16 @@ History:
 - 2026-12-08 · built · [#109](https://github.com/sabbz-dev/archeion/issues/109) · docs/spec.md written; the README and the skill link to it, and a test checks its list of check ids against src/ids.ts.
 - 2026-12-08 · amended · [ADR 0011 · Amended 2026-12-08: the spec and the removed label as built](../../docs/adr/0011-format-versions-spec-migrate.md#amended-2026-12-08-the-spec-and-the-removed-label-as-built) · An agent writes rules from the skill, and an installed skill may not sit next to the spec. Before: `docs/spec.md` is the reference for format v1; the README's and the skill's format sections are a summary that links to it, and ADRs stay the history of why.
 
+### `layout.trial-feedback`
+
+- **Code:** `.github/ISSUE_TEMPLATE/trial-report.yml`, `README.md`
+- **Related:** `cmd.migrate`, `cmd.deprecation`
+- **Why:** Testers invest in their registry, so they need the promise and one place to report back before they start.
+
+History:
+
+- 2026-12-08 · decided · [ADR 0011 · 10. What testers are told](../../docs/adr/0011-format-versions-spec-migrate.md#10-what-testers-are-told) · Testers invest in their registry, so they need the promise and one place to report back before they start.
+
 ## Commands
 
 The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
@@ -174,6 +185,7 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.migrate-dry-run` | `archeion migrate --dry-run` writes nothing, checks the migrated registry in memory, and works on a dirty tree and in CI; without it, `migrate` needs no changes to tracked files, untracked files allowed. |  | decided | target `0.4.0` |
 | `cmd.migrate-scope` | `archeion migrate` changes only files in the Archeion folder: it never edits ADRs and never removes, retypes or redates a past event. |  | decided | target `0.4.0` |
 | `cmd.deprecation` | From 0.4.0, a command, flag or output that is going away or changing keeps working for one minor and prints a warning first. |  | decided | target `0.4.0` |
+| `cmd.cli-surface` | `docs/cli.md` lists the CLI surface the deprecation rule covers: commands, flags, exit codes, `check` problem lines, check ids, `check --json`, `migrate --json` and the format notice. It names `triage --json`, `web/rules.json` and the skill's wording as not covered. |  | decided | target `0.4.0` |
 | `cmd.format-0-notice` | On a format-0 registry, every command, `ship` included, prints a notice that starts with `format 0: run archeion migrate`; under `--json` the notice goes in the JSON, not as text on stdout. |  | decided | target `0.4.0` |
 | `cmd.format-newer-checks` | On a registry in the format before the CLI's own, a check that the newer format added is a notice, not a failure. |  | decided | target `0.4.0` |
 | `cmd.check-ids` | Every `archeion check` problem has a stable id, `<area>.<what>` in kebab case, kept when its message is reworded. |  | decided | target `0.4.0` |
@@ -1038,6 +1050,16 @@ History:
 History:
 
 - 2026-12-07 · decided · [ADR 0011 · 9. CLI deprecations](../../docs/adr/0011-format-versions-spec-migrate.md#9-cli-deprecations) · Testers' CI and scripts depend on the CLI, and a warning gives them a minor to adapt.
+
+### `cmd.cli-surface`
+
+- **Code:** `docs/cli.md`
+- **Related:** `cmd.deprecation`, `cmd.check-json`
+- **Why:** Testers' scripts and CI need to know which parts of the CLI the one-minor warning protects.
+
+History:
+
+- 2026-12-08 · decided · [ADR 0011 · 9. CLI deprecations](../../docs/adr/0011-format-versions-spec-migrate.md#9-cli-deprecations) · Testers' scripts and CI need to know which parts of the CLI the one-minor warning protects.
 
 ### `cmd.format-0-notice`
 

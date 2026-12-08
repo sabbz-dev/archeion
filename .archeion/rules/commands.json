@@ -2250,6 +2250,22 @@
     ]
   },
   {
+    "id": "cmd.cli-surface",
+    "statement": "`docs/cli.md` lists the CLI surface the deprecation rule covers: commands, flags, exit codes, `check` problem lines, check ids, `check --json`, `migrate --json` and the format notice. It names `triage --json`, `web/rules.json` and the skill's wording as not covered.",
+    "status": "decided",
+    "target": "0.4.0",
+    "code": ["docs/cli.md"],
+    "related": ["cmd.deprecation", "cmd.check-json"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-08",
+        "ref": "adr/0011#9-cli-deprecations",
+        "why": "Testers' scripts and CI need to know which parts of the CLI the one-minor warning protects."
+      }
+    ]
+  },
+  {
     "id": "cmd.format-0-notice",
     "statement": "On a format-0 registry, every command, `ship` included, prints a notice that starts with `format 0: run archeion migrate`; under `--json` the notice goes in the JSON, not as text on stdout.",
     "status": "decided",
