@@ -63,8 +63,8 @@ export interface CheckInput {
   ids?: Readonly<Record<string, IdInfo>>;
 }
 
-const ID = /^([a-z][a-z0-9]*)\.[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
+export const RULE_ID = /^([a-z][a-z0-9]*)\.[a-z0-9]+(?:-[a-z0-9]+)*$/;
+export const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 const isObj = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -76,7 +76,7 @@ const isStrArr = (v: unknown): v is string[] => Array.isArray(v) && v.every(isSt
 const ruleOf = (r: Record<string, unknown>): string | undefined =>
   isStr(r['id']) ? r['id'] : undefined;
 
-const RULE_FIELDS = new Set([
+export const RULE_FIELDS = new Set([
   'id',
   'statement',
   'status',
@@ -94,7 +94,7 @@ const RULE_FIELDS = new Set([
   'keywords',
   'events',
 ]);
-const EVENT_FIELDS = new Set(['type', 'date', 'ref', 'why', 'prev', 'corrects']);
+export const EVENT_FIELDS = new Set(['type', 'date', 'ref', 'why', 'prev', 'corrects']);
 /** The events after which a ref to a deleted ADR holds (ADR 0003, amended 2026-12-06). */
 const CLOSING = ['withdrawn', 'superseded', 'removed'] as const;
 /**
@@ -113,7 +113,7 @@ const STATUS_FOR: Record<(typeof CLOSES)[number], (typeof CLOSED_STATUSES)[numbe
   rejected: 'rejected',
 };
 /** A `corrects` value: the type and date of the past event a `corrected` event replaces. */
-const CORRECTS = /^([a-z]+) (\d{4}-\d{2}-\d{2})$/;
+export const CORRECTS = /^([a-z]+) (\d{4}-\d{2}-\d{2})$/;
 
 /** `adr/<the file's name>#anchor`, for a hint. */
 const fileRef = (a: Adr, anchor: string) => `adr/${adrStem(a.file)}#${anchor}`;
@@ -188,9 +188,10 @@ function adrRefProblem(
     );
   return undefined;
 }
-const CONCEPT_FIELDS = new Set(['id', 'prefix', 'name', 'description', 'order']);
-const KEYWORD_FIELDS = new Set(['id', 'label', 'definition', 'aliases']);
-const KEYWORD_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+export const CONCEPT_FIELDS = new Set(['id', 'prefix', 'name', 'description', 'order']);
+export const KEYWORD_FIELDS = new Set(['id', 'label', 'definition', 'aliases']);
+export const KEYWORD_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+export const CONCEPT_PREFIX = /^[a-z][a-z0-9]*$/;
 
 /** The problems `checkRules` finds; see `checkRegistry` for the notices too. */
 export function checkRules(input: CheckInput): Problem[] {
@@ -239,7 +240,7 @@ export function checkRegistry(input: CheckInput): { problems: Problem[]; notices
       if (typeof c['order'] !== 'number')
         at('concept.shape', conceptsFile(), `${where}: "order" must be a number`);
       if (!isStr(c['id']) || !isStr(c['prefix'])) return;
-      if (!/^[a-z][a-z0-9]*$/.test(c['prefix']))
+      if (!CONCEPT_PREFIX.test(c['prefix']))
         at(
           'concept.shape',
           conceptsFile(),
@@ -314,7 +315,7 @@ export function checkRegistry(input: CheckInput): { problems: Problem[]; notices
       if (!isStr(r['id']))
         at('rule.shape', f.path, `${name}: "id" must be a non-empty string`, ruleOf(r));
       else {
-        const m = ID.exec(r['id']);
+        const m = RULE_ID.exec(r['id']);
         if (!m) at('rule.id', f.path, `${name}: id must be <prefix>.<kebab-case-slug>`, ruleOf(r));
         else if (!conceptOfPrefix.has(m[1]!))
           at('rule.id', f.path, `${name}: prefix "${m[1]}" isn't in ${conceptsFile()}`, ruleOf(r));
@@ -351,7 +352,7 @@ export function checkRegistry(input: CheckInput): { problems: Problem[]; notices
         at('rule.shape', f.path, `${name}: "events" must be a non-empty array`, ruleOf(r));
       for (const id of [r['id'], ...(isStrArr(r['aliases']) ? r['aliases'] : [])]) {
         if (!isStr(id)) continue;
-        if (id !== r['id'] && !(ID.exec(id) && conceptOfPrefix.has(ID.exec(id)![1]!)))
+        if (id !== r['id'] && !(RULE_ID.exec(id) && conceptOfPrefix.has(RULE_ID.exec(id)![1]!)))
           at('rule.id', f.path, `${name}: alias "${id}" must be <known prefix>.<slug>`, ruleOf(r));
         const prev = owner.get(id);
         if (prev !== undefined)

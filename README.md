@@ -286,6 +286,45 @@ Each event has a `type`, a `date`, a `ref` a reader can open, and a one-line `wh
 
 A ref is `adr/NNNN#anchor` for an ADR heading (`adr/<file name>#anchor` when two ADR files share a number), `<kind>/NNNN#anchor` for another source document, `#N` for a PR or issue here (`repo#N` or `owner/repo#N` elsewhere), or `vX.Y.Z` (`X.Y.Z` where the repo's tags have no `v`) for a release tag. A ref to an ADR that was later deleted still resolves, through git history, once the rule is withdrawn, superseded or removed. Events are append-only: `check` fails when a past event is gone or has a new type or date, unless a `corrected` event names it in `corrects`.
 
+### Schemas for your editor
+
+The package ships a JSON Schema for each format file in `schema/v1/`: `archeion.json`, `rules.json` (any rules file), `concepts.json`, `keywords.json`, `state.json` and `theme.json`. They give your editor completion and hints. `archeion check` stays the validator, and checks more than a schema can, such as refs that resolve and ids that match their concept.
+
+The rules files are JSON arrays, so they can't name a schema themselves. Map them by path instead, in `.vscode/settings.json`:
+
+```json
+{
+  "json.schemas": [
+    {
+      "fileMatch": ["/.archeion/archeion.json"],
+      "url": "./node_modules/@sabbz/archeion/schema/v1/archeion.json"
+    },
+    {
+      "fileMatch": ["/.archeion/theme.json"],
+      "url": "./node_modules/@sabbz/archeion/schema/v1/theme.json"
+    },
+    {
+      "fileMatch": ["/.archeion/rules/concepts.json"],
+      "url": "./node_modules/@sabbz/archeion/schema/v1/concepts.json"
+    },
+    {
+      "fileMatch": ["/.archeion/rules/keywords.json"],
+      "url": "./node_modules/@sabbz/archeion/schema/v1/keywords.json"
+    },
+    {
+      "fileMatch": [
+        "/.archeion/rules/*.json",
+        "!/.archeion/rules/concepts.json",
+        "!/.archeion/rules/keywords.json"
+      ],
+      "url": "./node_modules/@sabbz/archeion/schema/v1/rules.json"
+    }
+  ]
+}
+```
+
+This needs `@sabbz/archeion` installed as a devDependency. `archeion.json` and `theme.json` may instead name their schema in a `$schema` key. Neither `init` nor `migrate` writes one, because the schemas' `$id` URLs at `https://sabbz.dev/archeion/schema/v1/` are served only from 0.6.0.
+
 ## Licence
 
 [MIT](LICENSE)
