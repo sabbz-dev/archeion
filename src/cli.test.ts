@@ -95,6 +95,7 @@ describe('the command line', () => {
   afterEach(() => {
     process.chdir(cwd);
     vi.restoreAllMocks();
+    vi.unstubAllEnvs();
   });
 
   it('rejects an unknown flag on every command with exit code 2', async () => {
@@ -131,6 +132,7 @@ describe('the command line', () => {
     const lines: string[] = [];
     let stdout = '';
     quiet();
+    vi.stubEnv('GITHUB_ACTIONS', 'false');
     vi.mocked(console.log).mockImplementation((...a: unknown[]) => void lines.push(a.join(' ')));
     vi.spyOn(process.stdout, 'write').mockImplementation((s) => {
       stdout += String(s);
