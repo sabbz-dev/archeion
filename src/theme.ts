@@ -140,14 +140,14 @@ export const BUILT_IN_THEMES: Readonly<Record<Exclude<ThemeName, 'custom'>, Them
 
 const isRec = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
-const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
+export const HEX = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 /** A CSS value that can't close a declaration or a rule, or open markup. */
-const SAFE_VALUE = /^[^;{}<>]+$/;
-const TOKEN_NAME = /^[a-z][a-z0-9-]*$/;
-const SIZE_RANGE = { fontSize: [10, 24], radius: [0, 24] } as const;
-const DENSITIES: readonly Density[] = ['compact', 'roomy'];
-const MODES: readonly Mode[] = ['light', 'dark'];
-const SECTIONS = new Set(['$schema', 'brand', 'dark', 'modes', 'tokens']);
+export const SAFE_VALUE = /^[^;{}<>]+$/;
+export const TOKEN_NAME = /^[a-z][a-z0-9-]*$/;
+export const SIZE_RANGE = { fontSize: [10, 24], radius: [0, 24] } as const;
+export const DENSITIES: readonly Density[] = ['compact', 'roomy'];
+export const MODES: readonly Mode[] = ['light', 'dark'];
+export const THEME_SECTIONS = new Set(['$schema', 'brand', 'dark', 'modes', 'tokens']);
 const isColourKey = (k: string): k is ColourKey => COLOUR_KEYS.some((c) => c === k);
 const isMode = (m: unknown): m is Mode => MODES.some((x) => x === m);
 
@@ -173,7 +173,7 @@ export function parseTheme(
   };
   if (!isRec(raw)) return { theme, problems: ['must be a JSON object'] };
   for (const k of Object.keys(raw))
-    if (!SECTIONS.has(k))
+    if (!THEME_SECTIONS.has(k))
       problems.push(`unknown section "${k}"; a theme has brand, dark, modes and tokens`);
 
   const brand = raw['brand'];

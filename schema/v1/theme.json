@@ -1,0 +1,184 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sabbz.dev/archeion/schema/v1/theme.json",
+  "title": "theme.json",
+  "description": "Editor hints only: archeion check does the validation, and checks more than this.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "brand": {
+      "type": "object",
+      "properties": {
+        "background": {
+          "type": "string",
+          "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+          "description": "A hex colour, such as \"#3050c8\"."
+        },
+        "surface": {
+          "type": "string",
+          "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+          "description": "A hex colour, such as \"#3050c8\"."
+        },
+        "text": {
+          "type": "string",
+          "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+          "description": "A hex colour, such as \"#3050c8\"."
+        },
+        "muted": {
+          "type": "string",
+          "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+          "description": "A hex colour, such as \"#3050c8\"."
+        },
+        "border": {
+          "type": "string",
+          "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+          "description": "A hex colour, such as \"#3050c8\"."
+        },
+        "accent": {
+          "type": "string",
+          "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+          "description": "A hex colour, such as \"#3050c8\"."
+        },
+        "accentText": {
+          "type": "string",
+          "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+          "description": "A hex colour, such as \"#3050c8\"."
+        },
+        "success": {
+          "type": "string",
+          "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+          "description": "A hex colour, such as \"#3050c8\"."
+        },
+        "warning": {
+          "type": "string",
+          "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+          "description": "A hex colour, such as \"#3050c8\"."
+        },
+        "danger": {
+          "type": "string",
+          "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+          "description": "A hex colour, such as \"#3050c8\"."
+        },
+        "fontSans": {
+          "type": "string",
+          "allOf": [
+            {
+              "pattern": "\\S"
+            },
+            {
+              "pattern": "^[^;{}<>]+$"
+            }
+          ],
+          "description": "A font-family list, such as \"Inter, sans-serif\"."
+        },
+        "fontMono": {
+          "type": "string",
+          "allOf": [
+            {
+              "pattern": "\\S"
+            },
+            {
+              "pattern": "^[^;{}<>]+$"
+            }
+          ],
+          "description": "A font-family list, such as \"Inter, sans-serif\"."
+        },
+        "fontSize": {
+          "type": "number",
+          "minimum": 10,
+          "maximum": 24,
+          "description": "px, from 10 to 24."
+        },
+        "radius": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 24,
+          "description": "px, from 0 to 24."
+        },
+        "density": {
+          "enum": ["compact", "roomy"]
+        }
+      },
+      "additionalProperties": false
+    },
+    "dark": {
+      "type": "object",
+      "properties": {
+        "background": {
+          "type": "string",
+          "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+          "description": "A hex colour, such as \"#3050c8\"."
+        },
+        "surface": {
+          "type": "string",
+          "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+          "description": "A hex colour, such as \"#3050c8\"."
+        },
+        "text": {
+          "type": "string",
+          "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+          "description": "A hex colour, such as \"#3050c8\"."
+        },
+        "muted": {
+          "type": "string",
+          "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+          "description": "A hex colour, such as \"#3050c8\"."
+        },
+        "border": {
+          "type": "string",
+          "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+          "description": "A hex colour, such as \"#3050c8\"."
+        },
+        "accent": {
+          "type": "string",
+          "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+          "description": "A hex colour, such as \"#3050c8\"."
+        },
+        "accentText": {
+          "type": "string",
+          "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+          "description": "A hex colour, such as \"#3050c8\"."
+        },
+        "success": {
+          "type": "string",
+          "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+          "description": "A hex colour, such as \"#3050c8\"."
+        },
+        "warning": {
+          "type": "string",
+          "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+          "description": "A hex colour, such as \"#3050c8\"."
+        },
+        "danger": {
+          "type": "string",
+          "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+          "description": "A hex colour, such as \"#3050c8\"."
+        }
+      },
+      "additionalProperties": false,
+      "description": "Colours for dark mode; the rest are derived from brand."
+    },
+    "modes": {
+      "type": "array",
+      "items": {
+        "enum": ["light", "dark"]
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "tokens": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^(?:--ar-)?[a-z][a-z0-9-]*$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[^;{}<>]+$"
+      },
+      "description": "Any design-system token by name: the escape hatch. Token names follow the design system, so they are not part of the format."
+    }
+  },
+  "additionalProperties": false
+}

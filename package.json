@@ -15,6 +15,7 @@
   "files": [
     "bin/",
     "dist/",
+    "schema/",
     "skill/"
   ],
   "engines": {
@@ -31,6 +32,7 @@
     "literals": "node scripts/literals.ts",
     "fixture:large": "node scripts/large-fixture.ts",
     "smoke": "node src/smoke.ts",
+    "schemas": "node scripts/schemas.ts",
     "changeset": "changeset",
     "prepack": "pnpm build",
     "check": "node src/cli.ts check",

@@ -194,6 +194,35 @@ export type Ref =
   | { kind: 'issue'; owner?: string; repo?: string; number: number }
   | { kind: 'tag'; tag: string };
 
+/** A version: `0.2.0` or `1.0.0-next.1` (decision 13). */
+export const VERSION = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
+
+/**
+ * Each ref form's pattern, shared by `parseRef` and the JSON Schemas (ADR 0011,
+ * decision 4). Where two forms overlap, `parseRef` takes the first that matches: an
+ * anchor of digits only reads as an issue before it reads as a source heading.
+ */
+export const REF_FORMS = {
+  /** `adr/0007#anchor`. */
+  adrNumber: /^adr\/(\d+)#([a-z0-9_-]+)$/,
+  /** `adr/0007-bus-worker-supervision#anchor`: the file's name, which holds its number. */
+  adrFile: /^adr\/(?=[\w.-]*\d)([A-Za-z0-9][\w.-]*)#([a-z0-9_-]+)$/,
+  /** `#390`, `web#285` or `owner/repo#483`. */
+  issue: /^(?:(?:([A-Za-z0-9][\w.-]*)\/)?([A-Za-z0-9][\w.-]*))?#(\d+)$/,
+  /** `v0.1.0` or `0.1.0`. */
+  tag: /^v?\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/,
+  /** `rfc/0001#anchor`: a kind from `sources`, never `adr`. */
+  source: /^(?!adr\/)([a-z][a-z0-9-]*)\/([A-Za-z0-9][\w.-]*)#([a-z0-9_-]+)$/,
+} as const satisfies Record<string, RegExp>;
+
+/** The ref forms of each kind. */
+export const REF_KIND_FORMS: Record<RefKind, readonly RegExp[]> = {
+  adr: [REF_FORMS.adrNumber, REF_FORMS.adrFile],
+  source: [REF_FORMS.source],
+  issue: [REF_FORMS.issue],
+  tag: [REF_FORMS.tag],
+};
+
 /**
  * The ref forms:
  * - `adr/0007#1-supervise-the-bus-like-an-isolate` (an ADR and a heading in it; the
@@ -208,21 +237,19 @@ export type Ref =
  *   a PR in another repo, which comes first.
  */
 export function parseRef(ref: string): Ref | undefined {
-  let m = /^adr\/(\d+)#([a-z0-9_-]+)$/.exec(ref);
+  let m = REF_FORMS.adrNumber.exec(ref);
   if (m) return { kind: 'adr', number: m[1]!, anchor: m[2]! };
-  m = /^adr\/([A-Za-z0-9][\w.-]*)#([a-z0-9_-]+)$/.exec(ref);
-  const n = m ? /\d+/.exec(m[1]!) : null;
-  if (m && n) return { kind: 'adr', number: n[0], file: m[1]!, anchor: m[2]! };
-  m = /^(?:(?:([A-Za-z0-9][\w.-]*)\/)?([A-Za-z0-9][\w.-]*))?#(\d+)$/.exec(ref);
+  m = REF_FORMS.adrFile.exec(ref);
+  if (m) return { kind: 'adr', number: /\d+/.exec(m[1]!)![0], file: m[1]!, anchor: m[2]! };
+  m = REF_FORMS.issue.exec(ref);
   if (m) {
     const number = Number(m[3]);
     if (m[1]) return { kind: 'issue', owner: m[1], repo: m[2]!, number };
     return m[2] ? { kind: 'issue', repo: m[2], number } : { kind: 'issue', number };
   }
-  m = /^v?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/.exec(ref);
-  if (m) return { kind: 'tag', tag: ref };
-  m = /^([a-z][a-z0-9-]*)\/([A-Za-z0-9][\w.-]*)#([a-z0-9_-]+)$/.exec(ref);
-  if (m && m[1] !== 'adr') return { kind: 'source', source: m[1]!, name: m[2]!, anchor: m[3]! };
+  if (REF_FORMS.tag.test(ref)) return { kind: 'tag', tag: ref };
+  m = REF_FORMS.source.exec(ref);
+  if (m) return { kind: 'source', source: m[1]!, name: m[2]!, anchor: m[3]! };
   return undefined;
 }
 
@@ -451,7 +478,7 @@ export function keywordsOf(reg: Registry): Keyword[] {
 
 // --- Versions -----------------------------------------------------------------
 
-export const isVersion = (v: string): boolean => /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(v);
+export const isVersion = (v: string): boolean => VERSION.test(v);
 
 /** Semver order, prereleases below their release; prerelease ids compared numerically or as text. */
 export function compareVersions(a: string, b: string): number {

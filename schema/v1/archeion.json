@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sabbz.dev/archeion/schema/v1/archeion.json",
+  "title": "archeion.json",
+  "description": "Editor hints only: archeion check does the validation, and checks more than this.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "formatVersion": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "The registry's format version. This format is 1; 0 is read with a notice to run archeion migrate."
+    },
+    "project": {
+      "type": "string",
+      "description": "The project's name: the page and the rules README are called \"<project> Archeion\"."
+    },
+    "readmeIntro": {
+      "type": "string",
+      "description": "The rules README's first paragraph, in Markdown."
+    },
+    "adrDir": {
+      "type": "string",
+      "description": "Where the ADRs live, relative to the repo root."
+    },
+    "rulesLinesFrom": {
+      "type": "string",
+      "description": "From this ADR number on, every decision and amendment has a Rules: line; empty holds no ADR to them by number."
+    },
+    "sources": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$",
+        "not": {
+          "const": "adr"
+        }
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Other folders of decision documents a ref can open, by kind: { \"rfc\": \"docs/rfcs\" } makes rfc/0001#anchor a ref."
+    },
+    "github": {
+      "type": "object",
+      "properties": {
+        "owner": {
+          "type": "string"
+        },
+        "repo": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Owner and repo on GitHub, for links from refs; empty leaves refs unlinked."
+    },
+    "packagesDir": {
+      "type": "string",
+      "description": "Where published packages live, relative to the repo root, to read a shared version."
+    },
+    "links": {
+      "type": "object",
+      "properties": {
+        "cap": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Derived links between rules: a key shared by more than cap rules in view is not drawn."
+    },
+    "symbolsIgnore": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Backticked names that aren't symbols worth linking or searching by."
+    },
+    "theme": {
+      "enum": ["archeion", "neutral", "custom"],
+      "description": "The page's look; \"custom\" reads theme.json in the Archeion folder."
+    },
+    "mark": {
+      "type": "boolean",
+      "description": "false hides the Archeion mark from the page's top bar."
+    },
+    "adr": {
+      "type": "object",
+      "properties": {
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "decision": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "alternatives": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "notUnits": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "hints": {
+          "type": "object",
+          "properties": {
+            "empty": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "process": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "examples": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "notCommitted": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "labels": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false,
+      "description": "File patterns, section names and hint words added to the ADR reader's defaults."
+    }
+  },
+  "additionalProperties": false
+}

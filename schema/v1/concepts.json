@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sabbz.dev/archeion/schema/v1/concepts.json",
+  "title": "rules/concepts.json",
+  "description": "Editor hints only: archeion check does the validation, and checks more than this.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "prefix": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9]*$",
+        "description": "Lower-case letters and digits; each rule's id starts with it."
+      },
+      "name": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "description": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "order": {
+        "type": "number"
+      }
+    },
+    "required": ["id", "prefix", "name", "description", "order"],
+    "additionalProperties": false
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sabbz.dev/archeion/schema/v1/keywords.json",
+  "title": "rules/keywords.json",
+  "description": "Editor hints only: archeion check does the validation, and checks more than this.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+        "description": "kebab-case."
+      },
+      "label": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "definition": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "aliases": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      }
+    },
+    "required": ["id", "label", "definition", "aliases"],
+    "additionalProperties": false
+  }
+}

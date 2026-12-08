@@ -1758,6 +1758,7 @@ History:
 History:
 
 - 2026-12-07 · decided · [ADR 0011 · 4. JSON Schemas](../../docs/adr/0011-format-versions-spec-migrate.md#4-json-schemas) · isoloop's hand-written schema drifted and rejects valid refs; a schema generated from the code and tested against check can't.
+- 2026-12-08 · built · [#108](https://github.com/sabbz-dev/archeion/issues/108) · src/schema.ts builds schema/v1/ from check's constants; a test fails on drift and on any schema that rejects a registry check accepts.
 
 ### `fmt.removed-label`
 

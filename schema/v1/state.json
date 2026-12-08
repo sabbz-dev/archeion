@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sabbz.dev/archeion/schema/v1/state.json",
+  "title": "state.json, written by archeion check --record",
+  "description": "Editor hints only: archeion check does the validation, and checks more than this.",
+  "type": "object",
+  "properties": {
+    "commit": {
+      "type": "string",
+      "description": "The commit the registry was last recorded at."
+    },
+    "date": {
+      "type": "string",
+      "description": "That commit's date, ISO 8601."
+    }
+  }
+}
