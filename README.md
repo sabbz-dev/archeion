@@ -230,101 +230,51 @@ The page loads no fonts itself, so name fonts your site already serves, with a f
 
 ## The format
 
-The registry is JSON, one file per concept in `rules/`, plus `concepts.json` (the concepts, in order) and `keywords.json` (the keyword vocabulary). `archeion check` validates it with no library ([ADR 0003](docs/adr/0003-the-registry-format.md)). One rule, from this repo:
+The registry is JSON in the Archeion folder: one file per concept in `rules/`, plus `concepts.json` (the concepts, in order) and `keywords.json` (the keyword vocabulary). Each rule is one fact. One rule, from this repo:
 
 ```json
 {
-  "id": "cmd.skill-folders",
-  "statement": "`archeion skill` always writes `.agents/skills/archeion/`, also writes `.claude/skills/archeion/` when the repo root has `.claude/` or `CLAUDE.md`, and writes nothing else; `--dir <path>` names one skills folder instead, read from the repo root unless absolute, and the skill goes in `archeion/` under it. It reports each folder it wrote and why.",
-  "status": "decided",
-  "target": "0.1.0",
-  "related": ["cmd.skill"],
+  "id": "cmd.ship-dry",
+  "statement": "`archeion ship --dry` lists the rules it would ship and writes nothing.",
+  "status": "active",
+  "code": [
+    "src/ship.ts"
+  ],
+  "since": "0.1.0",
+  "related": [
+    "cmd.ship"
+  ],
   "events": [
     {
       "type": "decided",
-      "date": "2026-11-29",
-      "ref": "adr/0002#amended-2026-11-29-distributing-the-skill",
-      "why": "Codex, Gemini CLI, Copilot and Cursor read `.agents/skills/`; Claude Code reads only `.claude/skills/`."
+      "date": "2026-11-28",
+      "ref": "adr/0004#6-strict-flags",
+      "why": "A release step should be safe to preview."
     },
     {
       "type": "built",
-      "date": "2026-11-29",
-      "ref": "#22",
-      "why": "archeion skill writes .agents/skills/ always, .claude/skills/ when Claude Code is found, or the one --dir folder."
+      "date": "2026-11-28",
+      "ref": "#4",
+      "why": "Built in the @sabbz/archeion package."
     },
     {
-      "type": "clarified",
-      "date": "2026-11-29",
-      "ref": "adr/0002#amended-2026-11-29-installing-the-skill-as-built",
-      "why": "#22 settled what `--dir` names and where a relative path starts.",
-      "prev": "`archeion skill` always writes `.agents/skills/archeion/`, also writes `.claude/skills/archeion/` when the repo root has `.claude/` or `CLAUDE.md`, and writes nothing else; `--dir <path>` writes that one folder instead. It reports each folder it wrote and why."
+      "type": "shipped",
+      "date": "2026-12-01",
+      "ref": "v0.1.0",
+      "why": "First released in 0.1.0."
     }
   ]
 }
 ```
 
-- **`id`**: `<prefix>.<slug>`, never changed. A renamed rule gets a new id and keeps the old one in `aliases`.
-- **`statement`**: what holds, in one or two present-tense sentences, with no why.
-- **`status`**: `active`, `decided`, `proposed`, `withdrawn`, `rejected` or `superseded`. A rule that stops holding changes status; it's never deleted. When its last `removed`, `withdrawn`, `superseded` or `rejected` event comes after any `reopened`, `proposed` or `decided` one, its status is `withdrawn`, `superseded` or `rejected` (`removed` leads to `withdrawn`), and the same closing event twice in a row fails `check`.
-- **Other fields**: `since` and `target` (versions), `values`, `knob`, `errors`, `code` (paths), `related`, `supersededBy`, `aliases`, `keywords`, `experimental`, and `repo` for a rule about how the repo works rather than what it ships.
+- **Six statuses:** `active`, `decided`, `proposed`, `withdrawn`, `rejected` and `superseded`. A rule that stops holding changes status; it's never deleted.
+- **Twelve event types,** each with a date, a ref a reader can open and a one-line why. Events are append-only.
+- **`Rules:` lines** in your ADRs name the rules each decision adds or changes, and `check` holds the two sides together.
+- **A format version** in `archeion.json`. From 0.4.0, every format change ships with `archeion migrate`.
+- **JSON Schemas** for your editor ship in the package, in `schema/v1/`.
+- **Git history is needed:** in CI, fetch the full history.
 
-Each event has a `type`, a `date`, a `ref` a reader can open, and a one-line `why`:
-
-| Event | What happened | Ref |
-| --- | --- | --- |
-| `proposed` | Put forward, not yet decided. | ADR, source document, PR or issue |
-| `decided` | Decided. | ADR or source document |
-| `clarified` | Reworded, with no change to what holds; carries `prev`. | ADR or source document |
-| `amended` | Changed; carries `prev`, what held before. | ADR or source document |
-| `built` | Merged, not yet released. | PR or issue |
-| `shipped` | Released. | Release tag |
-| `corrected` | The record put right, where it said something the decision didn't; may carry `corrects`, the past event it replaces. | ADR or source document |
-| `reopened` | Open again after it was settled. | PR or issue |
-| `removed` | Taken out: it no longer holds. | ADR, source document, PR or issue |
-| `rejected` | Considered and turned down. | ADR or source document |
-| `withdrawn` | No longer holds, before or after it shipped. | ADR, source document, PR or issue |
-| `superseded` | Replaced by another rule. | ADR or source document |
-
-A ref is `adr/NNNN#anchor` for an ADR heading (`adr/<file name>#anchor` when two ADR files share a number), `<kind>/NNNN#anchor` for another source document, `#N` for a PR or issue here (`repo#N` or `owner/repo#N` elsewhere), or `vX.Y.Z` (`X.Y.Z` where the repo's tags have no `v`) for a release tag. A ref to an ADR that was later deleted still resolves, through git history, once the rule is withdrawn, superseded or removed. Events are append-only: `check` fails when a past event is gone or has a new type or date, unless a `corrected` event names it in `corrects`.
-
-### Schemas for your editor
-
-The package ships a JSON Schema for each format file in `schema/v1/`: `archeion.json`, `rules.json` (any rules file), `concepts.json`, `keywords.json`, `state.json` and `theme.json`. They give your editor completion and hints. `archeion check` stays the validator, and checks more than a schema can, such as refs that resolve and ids that match their concept.
-
-The rules files are JSON arrays, so they can't name a schema themselves. Map them by path instead, in `.vscode/settings.json`:
-
-```json
-{
-  "json.schemas": [
-    {
-      "fileMatch": ["/.archeion/archeion.json"],
-      "url": "./node_modules/@sabbz/archeion/schema/v1/archeion.json"
-    },
-    {
-      "fileMatch": ["/.archeion/theme.json"],
-      "url": "./node_modules/@sabbz/archeion/schema/v1/theme.json"
-    },
-    {
-      "fileMatch": ["/.archeion/rules/concepts.json"],
-      "url": "./node_modules/@sabbz/archeion/schema/v1/concepts.json"
-    },
-    {
-      "fileMatch": ["/.archeion/rules/keywords.json"],
-      "url": "./node_modules/@sabbz/archeion/schema/v1/keywords.json"
-    },
-    {
-      "fileMatch": [
-        "/.archeion/rules/*.json",
-        "!/.archeion/rules/concepts.json",
-        "!/.archeion/rules/keywords.json"
-      ],
-      "url": "./node_modules/@sabbz/archeion/schema/v1/rules.json"
-    }
-  ]
-}
-```
-
-This needs `@sabbz/archeion` installed as a devDependency. `archeion.json` and `theme.json` may instead name their schema in a `$schema` key. Neither `init` nor `migrate` writes one, because the schemas' `$id` URLs at `https://sabbz.dev/archeion/schema/v1/` are served only from 0.6.0.
+[The format spec](docs/spec.md) is the reference: every file, field, status, event type, ref form and check id, the order closing events may come in, and how to bind the schemas in your editor. `web/rules.json`, the data the page reads, isn't part of the format and may change in any minor until 1.0.
 
 ### Moving to a new format
 

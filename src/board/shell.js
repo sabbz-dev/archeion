@@ -131,7 +131,9 @@ const Rules = (() => {
     return undefined;
   };
   const statusMark = (status, label = false) => AR.Mark({ status, label });
-  const statusPill = (r) => AR.Pill({ text: STATUS[r.status], tone: STATUS_TONE[r.status] });
+  /** A withdrawn rule taken out after it held shows "Removed": `build` derives `removed` (ADR 0011, decision 6). */
+  const statusPill = (r) =>
+    AR.Pill({ text: r.removed ? 'Removed' : STATUS[r.status], tone: STATUS_TONE[r.status] });
   const eventLabel = (type) =>
     html`<span class="ar-shell-event" ${attrs({ 'data-tone': EVENT_TONE[type] })}>${type}</span>`;
   const load = (k) => {
@@ -1300,7 +1302,7 @@ const Rules = (() => {
       [
         'Status',
         html`<span class="ar-shell-status"
-          >${statusMark(status, true)}${r.experimental ? AR.Pill({ text: 'experimental', tone: 'warn', variant: 'outline' }) : ''}${r.repo ? AR.Pill({ text: 'repo', variant: 'code' }) : ''}</span
+          >${statusMark(status, true)}${!then && r.removed ? AR.Pill({ text: 'removed', tone: 'off', variant: 'outline' }) : ''}${r.experimental ? AR.Pill({ text: 'experimental', tone: 'warn', variant: 'outline' }) : ''}${r.repo ? AR.Pill({ text: 'repo', variant: 'code' }) : ''}</span
         >`,
       ],
       ['Concept', cName[r.concept] || r.concept],

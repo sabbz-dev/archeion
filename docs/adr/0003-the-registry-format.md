@@ -1,6 +1,6 @@
 # ADR 0003: The registry format
 
-- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#15); clarified 2026-11-29 (#19); amended 2026-12-02 (#69); amended 2026-12-04 (#84); amended 2026-12-06 (#88); amended 2026-12-06 (#90); amended 2026-12-07 (#94); amended 2026-12-07 (#99); clarified 2026-12-07 (#99)
+- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#15); clarified 2026-11-29 (#19); amended 2026-12-02 (#69); amended 2026-12-04 (#84); amended 2026-12-06 (#88); amended 2026-12-06 (#90); amended 2026-12-07 (#94); amended 2026-12-07 (#99); clarified 2026-12-07 (#99); amended 2026-12-08 (proposed)
 - **Date:** 2026-11-28
 - **From:** isoloop's [ADR 0026](https://github.com/isoloop/isoloop/blob/main/docs/adr/0026-rules-registry.md) (decisions 1–9 and its amendments of 2026-11-27 and 2026-11-28), where the format was grilled and accepted. Their history continues here; isoloop keeps only how it uses Archeion.
 
@@ -211,6 +211,17 @@ Accepted 2026-12-07 (#99). Settled in the 0.4.0 grill (Q113). 0.4.0 adds a `form
 - **Anything else:** `archeion.json` fails with a type error.
 
 Rules: `fmt.format-version-guard`
+
+### Amended 2026-12-08: the spec is the reference
+
+Proposed 2026-12-08, waiting for review. [ADR 0011](0011-format-versions-spec-migrate.md#5-the-spec) makes [`docs/spec.md`](../spec.md) the reference for format 1. This ADR and its amendments described the format until then, together with the README and the skill.
+
+- **The spec is current.** Every file, field, status, event type, ref form, check id and the order of closing events is in the spec. Where this ADR's text and the spec differ, the spec and `archeion check` are right.
+- **This ADR is history.** It and its amendments keep why each part of the format is the way it is. A later change to the format amends an ADR and updates the spec in the same PR.
+- **The README and the skill** summarise the format and link to the spec. The skill keeps what an agent needs to write rules.
+
+Rules: `layout.docs`
+Rules: (bears on) `layout.spec`
 
 ## Consequences
 

@@ -17,6 +17,7 @@ import {
   conceptsOf,
   currentWhy,
   inForce,
+  isRemoved,
   keywordsOf,
   parseRef,
   readmePath,
@@ -98,6 +99,7 @@ export function renderReadme(
     for (const r of rules) {
       const status = [
         r.status,
+        ...(isRemoved(r) ? ['removed'] : []),
         ...(r.experimental ? ['experimental'] : []),
         ...(r.repo ? ['repo'] : []),
       ].join(', ');
@@ -173,7 +175,10 @@ export function boardData(
       adrDir: cfg().adrDir,
     },
     concepts: conceptsOf(reg),
-    rules: all.map(({ concept, rule }) => Object.assign({}, rule, { concept })),
+    // `removed` is derived, never stored (ADR 0011, decision 6).
+    rules: all.map(({ concept, rule }) =>
+      Object.assign({}, rule, { concept }, isRemoved(rule) ? { removed: true } : {}),
+    ),
     refs,
     keywords,
     model: { ...model, sources: buildSources(all, adrList, model) },

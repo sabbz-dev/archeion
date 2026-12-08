@@ -40,6 +40,8 @@ import {
   rulesLinesFrom,
   type Registry,
   STATUSES,
+  CLOSES,
+  OPENS,
 } from './registry.ts';
 
 export interface CheckInput {
@@ -97,13 +99,8 @@ export const RULE_FIELDS = new Set([
 export const EVENT_FIELDS = new Set(['type', 'date', 'ref', 'why', 'prev', 'corrects']);
 /** The events after which a ref to a deleted ADR holds (ADR 0003, amended 2026-12-06). */
 const CLOSING = ['withdrawn', 'superseded', 'removed'] as const;
-/**
- * The events that set a rule's status (ADR 0003, amended 2026-12-07): the last of
- * them decides whether the rule still holds. `clarified`, `corrected` and the rest
- * don't count, so one appended after a close leaves the rule closed.
- */
-export const CLOSES = ['removed', 'withdrawn', 'superseded', 'rejected'] as const;
-export const OPENS = ['reopened', 'proposed', 'decided'] as const;
+// CLOSES and OPENS (registry.ts) are the events that set a rule's status: the last of
+// them decides whether it still holds, so a `clarified` appended after a close leaves it closed.
 /** The statuses of a rule that no longer holds, and the one each closing event asks for. */
 export const CLOSED_STATUSES = ['withdrawn', 'rejected', 'superseded'] as const;
 export const STATUS_FOR: Record<(typeof CLOSES)[number], (typeof CLOSED_STATUSES)[number]> = {

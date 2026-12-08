@@ -89,9 +89,9 @@
   },
   {
     "id": "layout.docs",
-    "statement": "The README is Archeion's only documentation, and Archeion's own registry page is published to GitHub Pages from `main` by `.github/workflows/pages.yml` as the live example it links to.",
+    "statement": "The README and `docs/spec.md` are Archeion's documentation: the spec is the format's reference and the README links to it. Archeion's own registry page is published to GitHub Pages from `main` by `.github/workflows/pages.yml` as the live example the README links to.",
     "status": "active",
-    "code": ["README.md", ".github/workflows/pages.yml"],
+    "code": ["README.md", "docs/spec.md", ".github/workflows/pages.yml"],
     "since": "0.1.0",
     "events": [
       {
@@ -111,6 +111,13 @@
         "date": "2026-12-01",
         "ref": "v0.1.0",
         "why": "First released in 0.1.0."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-08",
+        "ref": "adr/0003#amended-2026-12-08-the-spec-is-the-reference",
+        "why": "Format 1 has a written spec, so the README is no longer the only document.",
+        "prev": "The README is Archeion's only documentation, and Archeion's own registry page is published to GitHub Pages from `main` by `.github/workflows/pages.yml` as the live example it links to."
       }
     ]
   },
@@ -171,7 +178,7 @@
   },
   {
     "id": "layout.spec",
-    "statement": "`docs/spec.md` is the reference for format v1; the README's and the skill's format sections are a summary that links to it, and ADRs stay the history of why.",
+    "statement": "`docs/spec.md` is the reference for format v1; the README's format section is a summary that links to it, the skill's keeps what an agent needs to write rules and links to it, and ADRs stay the history of why.",
     "status": "decided",
     "target": "0.4.0",
     "related": ["layout.docs", "fmt.schemas"],
@@ -181,7 +188,21 @@
         "date": "2026-12-07",
         "ref": "adr/0011#5-the-spec",
         "why": "The format was written down in five places, and one of them had drifted."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-08",
+        "ref": "#109",
+        "why": "docs/spec.md written; the README and the skill link to it, and a test checks its list of check ids against src/ids.ts."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-08",
+        "ref": "adr/0011#amended-2026-12-08-the-spec-and-the-removed-label-as-built",
+        "why": "An agent writes rules from the skill, and an installed skill may not sit next to the spec.",
+        "prev": "`docs/spec.md` is the reference for format v1; the README's and the skill's format sections are a summary that links to it, and ADRs stay the history of why."
       }
-    ]
+    ],
+    "code": ["docs/spec.md"]
   }
 ]
