@@ -49,7 +49,7 @@ It comes in three parts:
 
 ## Status
 
-0.3.0 is the current release, on npm's `latest` tag as `@sabbz/archeion`; 0.1.0 was the first. It was tried on five outside repos; the [trial reports](docs/trials/README.md) have the scores. The code moved here from [isoloop](https://github.com/isoloop/isoloop), where it was built on that project's real registry (527 rules), with its history.
+0.4.0 is the current release, on npm's `latest` tag as `@sabbz/archeion`; 0.1.0 was the first. The format now has a version and a written [spec](docs/spec.md), and `archeion migrate` upgrades a registry from one format to the next. To try it on your own repo, see [Trying Archeion](#trying-archeion). 0.3.0 was tried on five outside repos; the [trial reports](docs/trials/README.md) have the scores. The code moved here from [isoloop](https://github.com/isoloop/isoloop), where it was built on that project's real registry (527 rules), with its history.
 
 ## How it works
 
