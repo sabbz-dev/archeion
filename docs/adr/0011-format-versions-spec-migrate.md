@@ -1,6 +1,6 @@
 # ADR 0011: Format versions, the spec and migrate
 
-- **Status:** Accepted 2026-12-07 (#100)
+- **Status:** Accepted 2026-12-07 (#100); amended 2026-12-08 (proposed); amended 2026-12-08 (proposed); amended 2026-12-08 (proposed); amended 2026-12-08 (proposed)
 - **Date:** 2026-12-07
 
 ## Context
@@ -48,7 +48,7 @@ For one minor after a format change, a release also reads the format before it, 
 
 0.3.0 already recognises the key: a `formatVersion` of 1 or more makes it say the registry needs Archeion 0.4.0 or later, instead of failing on an unknown key.
 
-Rules: `fmt.format-version`, `cmd.format-version-previous`, `cmd.format-version-mismatch`
+Rules: `fmt.format-version`, `cmd.format-version-previous`, `cmd.format-version-mismatch`, `fmt.format-version-guard`
 
 ### 3. `archeion migrate`
 
@@ -122,6 +122,93 @@ Testers are recruited after 0.4.0 ships. They're told:
 - before `init`, what an agent run costs: $7 to $43 per repo in the [0.3.0 trials](../trials/README.md), for `init` and the update steps.
 
 Rules: (bears on) `cmd.migrate`
+
+### Amended 2026-12-08: what else the format holds
+
+Proposed 2026-12-08, waiting for review. Settled in the 0.4.0 grill (Q130, Q131, Q133), after an Opus review. Decision 1 named neither `theme.json` nor the reserved name `rules/schema.json`, and decision 8 left `web/rules.json` open.
+
+- **`theme.json`:** its `brand`, `dark` and `modes` sections are part of format 1, with a schema in `schema/v1/`. Its `tokens` keys are not. They name the design system's tokens, so a token rename would otherwise be a format change. An unknown `tokens` key becomes a notice instead of a `check` failure, and the page ignores it, as it already falls back today.
+- **`rules/schema.json`:** the name stays reserved in format 1, so a hand-written schema there is never read as a rules file.
+- **`web/rules.json`:** the spec and the README mark it unstable until 1.0, and it gets no version field. A version comes when a host asks for one. This settles decision 8's open point.
+- **As built in #106:** an unknown theme token has its own id, `theme.unknown-token`, so the switch to a notice can apply to that id alone. The switch isn't built yet. Theme problems stay plain strings in `theme.ts`, and each gets its id from how its message starts.
+- **As built in #108,** for decision 4's schemas:
+  - The schemas and `check` agree one way: a schema never rejects what `check` accepts, and it catches the same shape errors. Checks across files and across history can't be written as a schema.
+  - The `state.json` schema types `commit` and `date` as strings, though `check` ignores a wrong type there. Only `check --record` writes that file.
+  - The theme schema accepts any well-formed token name, as this amendment says. `check` still reports an unknown token as a problem until the switch to a notice is built.
+  - The `formatVersion` schema accepts 0 and 1.
+  - The rules-file schema is `schema/v1/rules.json`, which isn't `web/rules.json`.
+
+- **As built in #110:** the switch to a notice is built. Format-1 notices have no id field, so the notice ends with `[theme.unknown-token]` in its text, and the id stays in `src/ids.ts` as its marker. The schema test's bad-token case now uses a real token with an unsafe value, since an unknown token no longer fails.
+Rules: `fmt.format-scope`, `ds.theme-unknown-token`, `fmt.web-json-unstable`
+Rules: (bears on) `ds.theme-valid`, `cmd.build`, `fmt.schemas`
+
+### Amended 2026-12-08: reading the format before
+
+Proposed 2026-12-08, waiting for review. Settled in the 0.4.0 grill (Q132, Q145), after an Opus review. Decision 2 says a release reads the format before its own with a notice. It didn't say which checks run on it, or what the notice says.
+
+- **The notice:** on a format-0 registry (no `formatVersion`, or `0`), every command, `ship` included, prints a notice that starts with the fixed text `format 0: run archeion migrate`, so the skill can test for it. Under `--json` the notice goes in the JSON, never as text on stdout.
+- **Every check runs.** Format 1 is format 0 plus `formatVersion`, so nothing needs switching off. One failure is expected: decision 6's "removed" label changes `rules/README.md`, so `check`'s comparison of the README fails until `build` or `migrate` writes it again. The upgrade notes say so.
+- **Checks from a newer format:** `check` is given the registry's format version, and each format check (see "check ids and JSON output" below) records the format it arrived in. On a registry in the format before, a check from a newer format is a notice, not a failure, so the minor of reading the old format is a real one. No check needs this in 0.4.0. The first format-2 check will.
+- **As built in #107:**
+  - Every existing format check is recorded as arriving in format 0, since 0.1 to 0.3 ran them all.
+  - The notice names `archeion migrate`, which arrives with step E, before 0.4.0 ships.
+  - A newer-format problem that becomes a notice doesn't hold back the README comparison.
+  - 0.3.0's guard, "needs Archeion 0.4.0 or later", no longer holds. Decision 2's newer-format failure replaces it, so its rule is superseded and named on decision 2's `Rules:` line.
+  - Every command stops on an `archeion.json` key it doesn't know, not only `check`, as the code always did. The README now says so.
+
+Rules: `cmd.format-0-notice`, `cmd.format-newer-checks`
+Rules: (bears on) `cmd.format-version-previous`
+
+### Amended 2026-12-08: check ids and JSON output
+
+Proposed 2026-12-08, waiting for review. Settled in the 0.4.0 grill (Q135, Q140 to Q142, Q144), after an Opus review. A `check` problem is a file and a message, with nothing stable to point at. `migrate`'s to-do, the spec's list of checks and a tester's CI all need one.
+
+- **Every problem has an id,** `<area>.<what>` in kebab case. The areas are `config`, `format`, `concept`, `keyword`, `rule`, `event`, `ref`, `unit`, `source`, `state`, `pairing`, `theme` and `readme`, as in `rule.closed-status`. One id may cover several messages that share a fix. A message may be reworded, but its id stays. The ids are one list in one small module, and a test fails when `docs/spec.md` doesn't list exactly those ids.
+- **Text output** ends each problem with its id in brackets: `<file>: <message> [rule.closed-status]`.
+- **Config and format errors are problems.** Under `check`, a broken `archeion.json` or a newer format, which today stops the command before any check runs, is one problem with a `config.*` or `format.*` id, and the exit code is 1. Other commands still stop with the message.
+- **`check --json`** prints `{ "version": 1, "problems": [{ "id", "file", "message", "rule"? }], "notices": [{ "message" }], "recorded"?: "<sha>" }` on stdout, with the same exit code as text output. A problem in an ADR has the ADR's path as its `file`. Notices have no ids in version 1, since adding them later is additive. There's no summary line and no GitHub Actions formatting.
+- **CLI surface, not format.** Ids, the text output and `check --json` fall under decision 9's deprecation rule.
+- **Four classes.** The spec gives each id one class:
+  - **format:** fails stored data;
+  - **change:** judges a diff against a base, such as per-unit pairing, kept events and kept ids;
+  - **generated:** `readme.*`, put right by `build`;
+  - **environment:** fails because the host repo changed, such as a target already reached, a missing code path or a shallow clone.
+
+  Only a new failure in the format class is a format change in decision 1's sense.
+- **The fixture test.** Refs to deleted ADRs, `state.json` and kept events need history, so each fixture is a git repo that the test builds from committed steps. For each one it writes the README again, pins the package versions and keeps a snapshot of the ids `check` reports. A new format-class id on a fixture fails CI, unless `formatVersion` went up and `migrate` covers it.
+- **As built in #106:**
+  - The ids and their classes are in `src/ids.ts`.
+  - The test that `docs/spec.md` lists exactly the ids lands with the spec in step D. Until then, a test checks that the ids are unique and well formed, and that each is raised somewhere.
+  - `source.missing-folder` is classed as environment, not format: the host's repo changed, not the registry.
+  - Config problems name their file as `archeion.json`, without its folder, since the folder may be what's missing.
+
+Rules: `cmd.check-ids`, `cmd.check-ids-text`, `cmd.check-config-problems`, `cmd.check-json`, `fmt.check-classes`, `fmt.spec-ids`, `fmt.format-fixtures`
+Rules: (bears on) `cmd.deprecation`, `fmt.format-change`
+
+### Amended 2026-12-08: what migrate does
+
+Proposed 2026-12-08, waiting for review. Settled in the 0.4.0 grill (Q131, Q134, Q143, Q146, Q147), after an Opus review. Decision 3 said what `migrate` promises, not what it does on a format-0 registry or how it runs.
+
+- **Automatic steps, format 0 to 1:**
+  1. write `"formatVersion": 1` in `archeion.json`, after `$schema` or first;
+  2. close a rule that its last closing event decides: `removed` or `withdrawn` sets `withdrawn`, `rejected` sets `rejected`. The status is set in place and `target` is dropped, since `ship` picks rules by `target`. Each rule it closes is its own entry in the output, for review. `superseded` without `supersededBy` stays on the to-do;
+  3. repoint a ref to an ADR number that several files share, when exactly one of them has the anchor;
+  4. repoint a ref to an ADR that git saw renamed, when the new file has the anchor;
+  5. write `rules/README.md` again, and nothing else that `build` writes.
+
+  These steps catch up with checks that 0.2.0 and 0.3.0 added. The upgrade notes say so. `migrate` leaves `rulesLinesFrom` alone, since it can't tell whether a repo relied on the old default, and the notes say that too.
+- **How it writes:** only the files it changes, as 2-space JSON with a trailing newline, keeping the key order. In a host that formats JSON with prettier, this may expand one-line arrays, and the notes say so. It never touches `state.json`, `web/` or `.gitignore`, and it adds no `$schema`.
+- **Past events:** decision 3's "never rewrites past events" becomes "never removes, retypes or redates a past event". Repointing an event's ref is allowed, since kept events are matched on type and date, and the ref may change ([ADR 0007](0007-pairing-adr-changes-with-rule-changes.md#amended-2026-12-06-past-events-are-append-only)). Closing a rule changes its status, not its events.
+- **The to-do** is what `check` still finds in the format class after the steps. Problems in the change class, such as pairing against an old `state.json`, are counted on one line and left out. `migrate --json` prints `{ "version": 1, "from", "to", "applied": [{ "step", "file", "message", "rule"? }], "todo": [<check --json problems>], "otherProblems" }`. Text output groups the to-do by id. The skill has a recipe for each id a format-0 to format-1 migration can leave, about eight, and one fallback for the rest. The agent proposes each fix, and the maintainer confirms any ADR edit. `--dry-run` checks the migrated registry in memory.
+- **Running it:** it opens a format-0 registry without the notice, and stops on a newer format, a broken config or JSON it can't read. A clean tree means no changes to tracked files; untracked files are allowed. It exits 0 while to-do items are pending, since `check` carries them, and non-zero on a dirty tree, a newer format or an error. On a registry already in its format it prints "format 1, nothing to migrate" and the to-do, so the skill can always run `migrate --json`.
+- **Around the registry:** `migrate` leaves `rules/schema.json` alone and prints a notice that the package ships the schemas, with the editor mapping to use. It also prints a notice to bump `@sabbz/archeion` in `package.json` and in the CI workflow's `npx` pin in the same commit, then run `archeion skill`, since a CI pinned to 0.3.x stops on a format-1 registry. The skill's `init` writes `"formatVersion"`. Neither `init` nor `migrate` writes `$schema` in 0.4.0: the URL is served from 0.6.0, and `npx` users have no copy in `node_modules`. The spec shows both ways to bind a schema.
+
+- **As built in #110:**
+  - `migrate --json` also carries `notices: [{ "message" }]`, as `check --json` does, so the `rules/schema.json` and CI-pin notices reach the skill.
+  - `otherProblems` counts environment and generated problems too, not only the change class. Its line says "pairing, or the repo around the registry".
+  - `openWorkspace` and `parseConfig` take a read option, `readOlder`, so `migrate` can open formats older than the one-minor window. Only `migrate` passes it.
+  - Migrations are a list of `{ from, to, steps }`, so format 1 to 2 is one more entry.
+Rules: `cmd.migrate-scope`, `cmd.migrate-todo`, `cmd.migrate-dry-run`, `cmd.migrate-steps`, `cmd.migrate-writes`, `cmd.migrate-exit`, `cmd.migrate-current`, `cmd.migrate-recipes`, `cmd.migrate-notices`, `cmd.init-format-version`
 
 ## Consequences
 
