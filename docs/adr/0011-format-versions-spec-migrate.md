@@ -109,7 +109,7 @@ Rules: (bears on) `cmd.triage-json`, `cmd.build`
 
 From 0.4.0, a command, flag or output that is going away or changing keeps working for one minor and prints a warning first. Format changes follow decisions 2 and 3. Before 1.0, a minor may still break the CLI, but only after that warning. A patch only fixes.
 
-Rules: `cmd.deprecation`
+Rules: `cmd.deprecation`, `cmd.cli-surface`
 
 ### 10. What testers are told
 
@@ -121,6 +121,7 @@ Testers are recruited after 0.4.0 ships. They're told:
 - there's one feedback channel, GitHub issues with an issue template, and support is best effort;
 - before `init`, what an agent run costs: $7 to $43 per repo in the [0.3.0 trials](../trials/README.md), for `init` and the update steps.
 
+Rules: `layout.trial-feedback`
 Rules: (bears on) `cmd.migrate`
 
 ### Amended 2026-12-08: what else the format holds

@@ -40,6 +40,7 @@ It comes in three parts:
 - [How it works](#how-it-works)
 - [Install](#install)
 - [Getting started](#getting-started)
+- [Trying Archeion](#trying-archeion)
 - [Commands](#commands)
 - [The page](#the-page)
 - [Configuration](#configuration)
@@ -96,6 +97,18 @@ It writes `.agents/skills/archeion/`, which Codex, Gemini CLI, GitHub Copilot an
 
 The skill runs the CLI of its own version: the repo's install when there is one, otherwise `npx @sabbz/archeion@<that version>`, which adds nothing to the repo. When the CLI and the skill name different versions, the skill asks you to run `archeion skill` first. In a Node repo, `/archeion init` offers the dev dependency ([Install](#install)). To upgrade, bump the version and run `archeion skill` again: it replaces copies nobody edited and refuses edited ones unless `--force`.
 
+## Trying Archeion
+
+Archeion hasn't reached 1.0, and we're looking for repos to try it on. What you can count on ([ADR 0011](docs/adr/0011-format-versions-spec-migrate.md)):
+
+- **Your registry survives upgrades.** Every format change ships with `archeion migrate`, which rewrites the registry files for you. Anything that needs a decision about your ADRs comes back as a list, for you or your agent to work through.
+- **CLI changes are warned first.** A command, flag or output that changes keeps working for one minor release and prints a warning. [The CLI surface](docs/cli.md) lists what this covers.
+- **Nothing leaves your machine.** Archeion sends no telemetry and makes no network calls. `serve` listens on localhost only.
+- **Agent runs cost money.** `/archeion init` and the update steps run on your coding agent. In the [0.3.0 trials](docs/trials/README.md) that came to $7 to $43 per repo.
+- **Support is best effort,** with no set response time.
+
+To tell us how it went, open a [trial report](https://github.com/sabbz-dev/archeion/issues/new?template=trial-report.yml). It asks for the repo, your ADR style, the versions, what the agent cost and what went wrong. Your registry is only used as a test fixture if you say yes.
+
 ## Commands
 
 ```sh
@@ -113,6 +126,8 @@ npx @sabbz/archeion <command>
 | `skill` | Installs or updates the skill for coding agents (see above). `check` notes a copy whose version differs from the CLI's. |
 
 Every command except `skill` takes `--root <dir>`, and every command rejects flags it doesn't know.
+
+[The CLI surface](docs/cli.md) lists the flags, exit codes and JSON output that scripts and CI can rely on.
 
 Everything lives in one folder, `.archeion/` by default ([ADR 0002](docs/adr/0002-commands-and-layout.md)):
 

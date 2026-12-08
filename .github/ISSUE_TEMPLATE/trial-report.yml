@@ -1,0 +1,62 @@
+name: Trial report
+description: You tried Archeion on a repo. Tell us what happened, good or bad.
+title: 'Trial report: '
+labels: ['trial-report']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for trying Archeion. One report per repo is ideal, and a short one is fine.
+        Support is best effort, with no set response time. Leave out anything you can't share.
+  - type: input
+    id: repo
+    attributes:
+      label: Repo
+      description: A link to a public repo, or a short description of a private one (language, size, how many ADRs).
+      placeholder: https://github.com/owner/repo
+    validations:
+      required: true
+  - type: input
+    id: adr-style
+    attributes:
+      label: ADR style
+      description: The template your ADRs follow, such as Nygard, MADR or adr-tools, or "our own".
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Archeion version and format version
+      description: The output of `npx @sabbz/archeion --version`, and `formatVersion` from `.archeion/archeion.json` (none means 0).
+      placeholder: 0.4.0, format 1
+    validations:
+      required: true
+  - type: input
+    id: agent
+    attributes:
+      label: Agent and rough cost
+      description: The coding agent and model you ran the skill with, and roughly what the run cost.
+      placeholder: Claude Code, about $12
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What init or migrate did
+      description: Which steps you ran (`/archeion init`, `/archeion update`, `archeion migrate`), how many rules came out, and what you had to fix by hand.
+    validations:
+      required: true
+  - type: textarea
+    id: what-went-wrong
+    attributes:
+      label: What went wrong
+      description: Errors, wrong rules, missed decisions, confusing messages. Paste `archeion check` output if it helps.
+  - type: dropdown
+    id: fixture
+    attributes:
+      label: May we use your registry as a test fixture?
+      description: If yes, we may keep a copy of your `.archeion/` folder and ADRs and test each future release against it. We won't without a yes here.
+      options:
+        - 'No'
+        - 'Yes'
+      default: 0
+    validations:
+      required: true

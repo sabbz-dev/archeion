@@ -258,7 +258,7 @@ These are not part of format 1 and carry no promise across versions:
 - **`triage --json`**, which is for the skill. It has its own `version` and makes no promise to anything else.
 - **`rules/README.md`** and the rest of what `build` writes.
 
-`check --json` and the check ids below are CLI surface, not format: a change to them gets a warning one minor ahead, under [ADR 0011's](adr/0011-format-versions-spec-migrate.md#9-cli-deprecations) deprecation rule.
+`check --json` and the check ids below are CLI surface, not format: a change to them gets a warning one minor ahead, under [ADR 0011's](adr/0011-format-versions-spec-migrate.md#9-cli-deprecations) deprecation rule. [The CLI surface](cli.md) lists everything that rule covers.
 
 ## Schemas
 
