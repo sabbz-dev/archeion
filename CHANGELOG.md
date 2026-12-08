@@ -1,5 +1,48 @@
 # @sabbz/archeion
 
+## 0.4.0
+
+The format becomes a spec. A registry now says which format it's in, `docs/spec.md` describes format 1, the package ships its JSON Schemas, and `archeion migrate` moves a registry from one format to the next. From this release on, a format change ships with its migration ([ADR 0011](docs/adr/0011-format-versions-spec-migrate.md)). Every `check` problem has a stable id, and `check --json` gives them to scripts and CI.
+
+0.2.0 and 0.3.0 didn't keep that rule: each shipped checks that failed registries the release before accepted, with upgrade notes and no migration. `migrate`'s first steps are the catch-up for those breaks. It was run on the five trial repos and on isoloop: each came out at format 1, a second run changed nothing, and no ADR, `state.json` or `web/` file was touched.
+
+### Upgrading from 0.3.x
+
+- **Run `archeion migrate`** on a clean tree, then commit. It writes `"formatVersion": 1` and fixes what needs no judgement. Run `archeion migrate --dry-run` first to see what it will change.
+- **Bump `@sabbz/archeion` in `package.json` and in your CI's npx pin in the same commit:** a CI on 0.3.x stops on a format-1 registry.
+- **Run `archeion skill`,** and commit the new copies.
+- **Then run `/archeion update`** if `migrate` left a to-do. Each item is a `check` problem with an id, and the skill's "Moving to a new format" section says how to finish it.
+- **If you kept the hand-written `rules/schema.json`,** point your editor at the package's schemas instead; `docs/spec.md`'s "Schemas" section has the mapping. `migrate` leaves the old file alone.
+- **Known limits:**
+  - `migrate` closes a rule whose last closing event is followed by a `built` or `shipped` event, so check its list of closed rules in the diff.
+  - It rewrites each changed file as 2-space JSON, so compact files show large diffs; a JSON formatter folds them back.
+  - It prints the notice to bump the CI pin even in a repo that has no pin.
+
+### Minor Changes
+
+- 85eddc7: `archeion check` gives every problem a stable id, shown at the end of each line (`[rule.closed-status]`), and `check --json` prints the problems and notices as one JSON object with `"version": 1`. An `archeion.json` that can't be read is now one `check` problem with a `config.*` or `format.*` id, in the text and the JSON output (ADR 0011, amended: Q140 to Q142).
+- 2be3359: `archeion.json` carries `"formatVersion": 1`, the format this release reads. A registry without it (format 0, written by 0.1 to 0.3) still works, with a notice in every command that starts `format 0: run archeion migrate`: `check` puts it in its notes (and in `--json`'s `notices`), `triage` in its `notes`, and `build`, `serve` and `ship` on stderr. `check` still passes on a format-0 registry with nothing else wrong. A newer format stops every command with "upgrade @sabbz/archeion" (ADR 0011, decision 2; amended: Q132, Q145).
+- af1f570: `archeion migrate` moves a registry to the format this release reads, one format at a time; running it again changes nothing (ADR 0011, decision 3; amended: Q134, Q143, Q146).
+  
+  0.2.0 and 0.3.0 broke the roadmap's own rule: they shipped checks that failed registries the release before accepted, with upgrade notes and no migration. So format 0 to 1 is mostly catch-up for those breaks. It:
+  
+  - writes `"formatVersion": 1` in `archeion.json`, after `$schema` or first;
+  - sets a closed status on each rule whose last event closed it (`removed` or `withdrawn` makes it `withdrawn`, `rejected` makes it `rejected`) and drops its `target`;
+  - repoints a ref to a number two ADR files share when only one of them has the heading, and a ref to an ADR git saw renamed when the new file has the heading;
+  - rebuilds `rules/README.md`.
+  
+  What needs a judgement is left as `check` problems, listed as a to-do grouped by id; `--json` gives `{ version, from, to, applied, todo, otherProblems, notices }` for the skill, whose new "Moving to a new format" section finishes them with you. `migrate` needs a clean tree for tracked files; `--dry-run` writes nothing and works on a dirty tree and in CI. It exits 0 with a to-do pending, and 1 on a dirty tree, a newer format or a file it can't read.
+  
+  It writes only the files it changes, as 2-space JSON with the keys in their order, so a repo that formats JSON with Prettier may see one-line arrays expanded. It never edits ADRs, `state.json`, `web/`, `.gitignore` or `rules/schema.json`, and never removes, retypes or redates a past event. It doesn't touch `rulesLinesFrom`: 0.3.0 changed its default from `"9999"` to `""`, and a repo that relied on the old default sets `"rulesLinesFrom": "9999"` itself.
+  
+  An unknown key under `tokens` in `theme.json` is now a notice, not a `check` problem: the page ignores it, and renaming a design-system token no longer changes the format (Q130).
+- 139f11c: The package ships a JSON Schema for each format file in `schema/v1/`: `archeion.json`, `rules.json` (any rules file), `concepts.json`, `keywords.json`, `state.json` and `theme.json`, with `$id` under `https://sabbz.dev/archeion/schema/v1/`. They're generated from the constants `archeion check` validates with, and a test checks that no schema rejects a registry `check` accepts. They're editor hints only, and the CLI doesn't read them; the README shows the `.vscode/settings.json` mapping for the rules files, which can't name a schema themselves (ADR 0011, decision 4).
+- 42733bc: `docs/spec.md` is the reference for format 1: every file, field, status, event type, ref form and check id, and the order closing events may come in. The README's and the skill's format sections now summarise it and link to it (ADR 0011, decision 5). `build` labels a `withdrawn` rule "removed" when its last closing event came after it shipped: on the page, as `"removed": true` in `web/rules.json`, and as `withdrawn, removed` in the rules README. The status stays `withdrawn` and nothing new is stored (ADR 0011, decision 6). A format-0 registry with such a rule fails `check`'s README comparison until `build` runs.
+
+### Patch Changes
+
+- eb73bb5: `migrate`'s notice about an old `rules/schema.json` now points to the "Schemas" section of `docs/spec.md`, where the editor mapping moved.
+
 ## 0.4.0-next.0
 
 The format becomes a spec. A registry now says which format it's in, `docs/spec.md` describes format 1, the package ships its JSON Schemas, and `archeion migrate` moves a registry from one format to the next. From this release on, a format change ships with its migration ([ADR 0011](docs/adr/0011-format-versions-spec-migrate.md)).

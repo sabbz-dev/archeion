@@ -1251,8 +1251,8 @@
   {
     "id": "ds.theme-unknown-token",
     "statement": "An unknown `tokens` key in `theme.json` is a notice, not an `archeion check` failure, and the page ignores it.",
-    "status": "decided",
-    "target": "0.4.0",
+    "status": "active",
+    "since": "0.4.0",
     "related": ["ds.theme-valid"],
     "events": [
       {
@@ -1266,6 +1266,12 @@
         "date": "2026-12-08",
         "ref": "#110",
         "why": "An unknown tokens key is a notice that ends [theme.unknown-token], and the page ignores it."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-08",
+        "ref": "v0.4.0",
+        "why": "First released in 0.4.0."
       }
     ]
   }

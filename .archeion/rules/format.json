@@ -1705,8 +1705,8 @@
   {
     "id": "fmt.format-scope",
     "statement": "The registry format is `archeion.json`, the JSON in `rules/`, `state.json`, the `brand`, `dark` and `modes` sections of `theme.json`, and the `Rules:` lines and `adr` key that tie the registry to the host's ADRs; `tokens` in `theme.json` and generated files, `rules/README.md` and `web/`, are not part of it.",
-    "status": "decided",
-    "target": "0.4.0",
+    "status": "active",
+    "since": "0.4.0",
     "related": ["fmt.format-change", "fmt.format-version"],
     "events": [
       {
@@ -1721,14 +1721,20 @@
         "ref": "adr/0011#amended-2026-12-08-what-else-the-format-holds",
         "why": "theme.json is committed and checked, so a change to it could reject a registry; its tokens keys follow the design system's token names, which change.",
         "prev": "The registry format is `archeion.json`, the JSON in `rules/`, `state.json`, and the `Rules:` lines and `adr` key that tie the registry to the host's ADRs; generated files, `rules/README.md` and `web/`, are not part of it."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-08",
+        "ref": "v0.4.0",
+        "why": "First released in 0.4.0."
       }
     ]
   },
   {
     "id": "fmt.format-change",
     "statement": "A format change is any release that rejects a registry the release before it accepted, new checks and reader changes included.",
-    "status": "decided",
-    "target": "0.4.0",
+    "status": "active",
+    "since": "0.4.0",
     "related": ["fmt.format-scope", "fmt.format-version"],
     "events": [
       {
@@ -1736,14 +1742,20 @@
         "date": "2026-12-07",
         "ref": "adr/0011#1-what-the-format-is",
         "why": "Of 21 format changes since 0.1.0, none renamed a field; every break came from new checks or the reader reading more."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-08",
+        "ref": "v0.4.0",
+        "why": "First released in 0.4.0."
       }
     ]
   },
   {
     "id": "fmt.format-version",
     "statement": "`archeion.json` carries `formatVersion`, an integer; format 1 is what 0.4.0 writes, and a registry without the key is format 0.",
-    "status": "decided",
-    "target": "0.4.0",
+    "status": "active",
+    "since": "0.4.0",
     "related": [
       "fmt.format-change",
       "cmd.format-version-previous",
@@ -1762,14 +1774,20 @@
         "date": "2026-12-08",
         "ref": "#107",
         "why": "archeion.json reads formatVersion; a missing key is format 0 and 1 is the current format."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-08",
+        "ref": "v0.4.0",
+        "why": "First released in 0.4.0."
       }
     ]
   },
   {
     "id": "fmt.schemas",
     "statement": "The npm package ships a JSON Schema for each format file under `schema/v1/`, generated from the code's constants, with `$id` `https://sabbz.dev/archeion/schema/v1/<file>.json`; `archeion check` stays the validator.",
-    "status": "decided",
-    "target": "0.4.0",
+    "status": "active",
+    "since": "0.4.0",
     "related": ["fmt.json", "fmt.format-version"],
     "events": [
       {
@@ -1783,14 +1801,21 @@
         "date": "2026-12-08",
         "ref": "#108",
         "why": "src/schema.ts builds schema/v1/ from check's constants; a test fails on drift and on any schema that rejects a registry check accepts."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-08",
+        "ref": "v0.4.0",
+        "why": "First released in 0.4.0."
       }
     ]
   },
   {
     "id": "fmt.removed-label",
     "statement": "A `withdrawn` rule whose last closing event came after it held, after its `shipped` event or a repo rule's `built` one, carries a derived label, removed, on the page, in `web/rules.json` and in the rules README; the label isn't stored and the status stays `withdrawn`.",
-    "status": "decided",
-    "target": "0.4.0",
+    "status": "active",
+    "code": ["src/registry.ts", "src/build.ts", "src/board/shell.js"],
+    "since": "0.4.0",
     "related": ["fmt.statuses", "fmt.closed-status"],
     "events": [
       {
@@ -1811,15 +1836,20 @@
         "ref": "adr/0011#amended-2026-12-08-the-spec-and-the-removed-label-as-built",
         "why": "A repo rule holds from its built event and never ships, so the label covers it too.",
         "prev": "A `withdrawn` rule whose last closing event came after it shipped carries a derived label, removed, on the page, in `web/rules.json` and in the rules README; the label isn't stored and the status stays `withdrawn`."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-08",
+        "ref": "v0.4.0",
+        "why": "First released in 0.4.0."
       }
-    ],
-    "code": ["src/registry.ts", "src/build.ts", "src/board/shell.js"]
+    ]
   },
   {
     "id": "fmt.git-history",
     "statement": "The format needs the repo's git history: refs to deleted ADRs, `state.json`'s commit and the append-only check read it, so a registry valid in a full clone can fail in a shallow one.",
-    "status": "decided",
-    "target": "0.4.0",
+    "status": "active",
+    "since": "0.4.0",
     "related": ["fmt.adr-ref-deleted", "cmd.pair-full-history"],
     "events": [
       {
@@ -1833,14 +1863,20 @@
         "date": "2026-12-08",
         "ref": "#109",
         "why": "docs/spec.md says the format needs the repo history and why a shallow clone can fail."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-08",
+        "ref": "v0.4.0",
+        "why": "First released in 0.4.0."
       }
     ]
   },
   {
     "id": "fmt.web-json-unstable",
     "statement": "`web/rules.json` is marked unstable until 1.0, in the spec and the README, and has no version field.",
-    "status": "decided",
-    "target": "0.4.0",
+    "status": "active",
+    "since": "0.4.0",
     "related": ["fmt.format-scope"],
     "events": [
       {
@@ -1854,14 +1890,20 @@
         "date": "2026-12-08",
         "ref": "#109",
         "why": "The spec and the README say web/rules.json is outside the format and may change in any minor until 1.0."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-08",
+        "ref": "v0.4.0",
+        "why": "First released in 0.4.0."
       }
     ]
   },
   {
     "id": "fmt.check-classes",
     "statement": "The spec gives every check id one class, format, change, generated or environment, and only a new failure in the format class is a format change.",
-    "status": "decided",
-    "target": "0.4.0",
+    "status": "active",
+    "since": "0.4.0",
     "related": ["fmt.format-change", "cmd.check-ids"],
     "events": [
       {
@@ -1875,6 +1917,12 @@
         "date": "2026-12-08",
         "ref": "#109",
         "why": "docs/spec.md gives each check id its class and, for a format id, the format it arrived in."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-08",
+        "ref": "v0.4.0",
+        "why": "First released in 0.4.0."
       }
     ]
   },
