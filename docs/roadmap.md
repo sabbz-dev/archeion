@@ -13,6 +13,7 @@ Where Archeion goes from its first release to 1.0. Each release has one theme an
 | **0.5.0** | Views you can trust | Theming is documented, with the brand tokens, the derived tokens and how to match a host site. |
 | **0.6.0** | Sharing | `build` output works on GitHub Pages and other static hosts, with a recipe for each. Search across rules. Docs and a live demo at `sabbz.dev/archeion`, built with Archeion. First public announcement. |
 | **0.7.0** | In the team's workflow | A published GitHub Action for `archeion check`. A PR comment that lists the rules an ADR change touches. |
+| **0.8.0** | What testers asked for | Every tester issue labelled `for-1.0` is closed. |
 | **0.9.x** | Release candidates | The format and the CLI are frozen. Deprecated paths are removed. More trials on outside repos. |
 | **1.0.0** | Stable | Every promise below holds. |
 

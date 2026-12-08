@@ -1614,7 +1614,7 @@
   {
     "id": "fmt.format-version-guard",
     "statement": "Every command stops on an `archeion.json` whose `formatVersion` is 1 or more, saying the registry needs Archeion 0.4.0 or later; a missing or `0` `formatVersion` reads as before, and any other value is a type error.",
-    "status": "active",
+    "status": "superseded",
     "code": ["src/config.ts"],
     "since": "0.3.0",
     "related": ["fmt.json"],
@@ -1636,8 +1636,15 @@
         "date": "2026-12-07",
         "ref": "v0.3.0",
         "why": "First released in 0.3.0."
+      },
+      {
+        "type": "superseded",
+        "date": "2026-12-08",
+        "ref": "adr/0011#2-a-format-version",
+        "why": "0.4.0 reads format 1, so the guard's \"needs 0.4.0\" gave way to decision 2's newer-format failure."
       }
-    ]
+    ],
+    "supersededBy": "cmd.format-version-mismatch"
   },
   {
     "id": "fmt.adr-templates",
@@ -1697,7 +1704,7 @@
   },
   {
     "id": "fmt.format-scope",
-    "statement": "The registry format is `archeion.json`, the JSON in `rules/`, `state.json`, and the `Rules:` lines and `adr` key that tie the registry to the host's ADRs; generated files, `rules/README.md` and `web/`, are not part of it.",
+    "statement": "The registry format is `archeion.json`, the JSON in `rules/`, `state.json`, the `brand`, `dark` and `modes` sections of `theme.json`, and the `Rules:` lines and `adr` key that tie the registry to the host's ADRs; `tokens` in `theme.json` and generated files, `rules/README.md` and `web/`, are not part of it.",
     "status": "decided",
     "target": "0.4.0",
     "related": ["fmt.format-change", "fmt.format-version"],
@@ -1707,6 +1714,13 @@
         "date": "2026-12-07",
         "ref": "adr/0011#1-what-the-format-is",
         "why": "A tester's registry must survive every upgrade, so what counts as the registry has to be named."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-08",
+        "ref": "adr/0011#amended-2026-12-08-what-else-the-format-holds",
+        "why": "theme.json is committed and checked, so a change to it could reject a registry; its tokens keys follow the design system's token names, which change.",
+        "prev": "The registry format is `archeion.json`, the JSON in `rules/`, `state.json`, and the `Rules:` lines and `adr` key that tie the registry to the host's ADRs; generated files, `rules/README.md` and `web/`, are not part of it."
       }
     ]
   },
@@ -1799,6 +1813,66 @@
         "date": "2026-12-07",
         "ref": "adr/0011#8-what-the-format-leaves-out",
         "why": "Several checks read history, not only files, and a tester has to know that before relying on the registry."
+      }
+    ]
+  },
+  {
+    "id": "fmt.web-json-unstable",
+    "statement": "`web/rules.json` is marked unstable until 1.0, in the spec and the README, and has no version field.",
+    "status": "decided",
+    "target": "0.4.0",
+    "related": ["fmt.format-scope"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-08",
+        "ref": "adr/0011#amended-2026-12-08-what-else-the-format-holds",
+        "why": "Hosts read it, but none has asked for a promise yet; a version can come when one does."
+      }
+    ]
+  },
+  {
+    "id": "fmt.check-classes",
+    "statement": "The spec gives every check id one class, format, change, generated or environment, and only a new failure in the format class is a format change.",
+    "status": "decided",
+    "target": "0.4.0",
+    "related": ["fmt.format-change", "cmd.check-ids"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-08",
+        "ref": "adr/0011#amended-2026-12-08-check-ids-and-json-output",
+        "why": "A new pairing, README or environment failure doesn't reject the stored registry, so it shouldn't force a format bump."
+      }
+    ]
+  },
+  {
+    "id": "fmt.spec-ids",
+    "statement": "A test fails when `docs/spec.md` doesn't list exactly the check ids the code defines.",
+    "status": "decided",
+    "repo": true,
+    "related": ["cmd.check-ids"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-08",
+        "ref": "adr/0011#amended-2026-12-08-check-ids-and-json-output",
+        "why": "The spec is the reference for format 1, so its list of checks can't drift from the code."
+      }
+    ]
+  },
+  {
+    "id": "fmt.format-fixtures",
+    "statement": "A test builds each format fixture as a git repo from committed steps and fails when `check` reports a new format-class id on one, unless `formatVersion` went up and `migrate` covers it.",
+    "status": "decided",
+    "repo": true,
+    "related": ["fmt.check-classes", "fmt.format-change"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-08",
+        "ref": "adr/0011#amended-2026-12-08-check-ids-and-json-output",
+        "why": "Deleted-ADR refs, state.json and kept events need history, and a bump without a migration is what testers must never meet."
       }
     ]
   }

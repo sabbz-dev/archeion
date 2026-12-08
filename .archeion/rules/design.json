@@ -1247,5 +1247,26 @@
         "why": "First released in 0.1.0."
       }
     ]
+  },
+  {
+    "id": "ds.theme-unknown-token",
+    "statement": "An unknown `tokens` key in `theme.json` is a notice, not an `archeion check` failure, and the page ignores it.",
+    "status": "decided",
+    "target": "0.4.0",
+    "related": ["ds.theme-valid"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-08",
+        "ref": "adr/0011#amended-2026-12-08-what-else-the-format-holds",
+        "why": "Token names follow the design system; a rename there shouldn't reject a registry."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-08",
+        "ref": "#110",
+        "why": "An unknown tokens key is a notice that ends [theme.unknown-token], and the page ignores it."
+      }
+    ]
   }
 ]
