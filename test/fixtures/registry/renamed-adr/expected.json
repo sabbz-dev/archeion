@@ -1,0 +1,27 @@
+{
+  "02-rename-adr": {
+    "format": 0,
+    "check": {
+      "exit": 1,
+      "problems": {
+        "ref.adr-renamed": 1,
+        "unit.mismatch": 1
+      }
+    },
+    "migrate": {
+      "exit": 0,
+      "applied": [
+        "format-version",
+        "repoint-renamed",
+        "readme"
+      ],
+      "todo": {},
+      "otherProblems": 0
+    },
+    "afterMigrate": {
+      "format": 1,
+      "problems": {},
+      "acceptedAtV1": true
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "01-start": {
+    "format": 0,
+    "check": {
+      "exit": 1,
+      "problems": {
+        "ref.ambiguous": 2,
+        "unit.mismatch": 1
+      }
+    },
+    "migrate": {
+      "exit": 0,
+      "applied": [
+        "format-version",
+        "repoint-shared",
+        "readme"
+      ],
+      "todo": {
+        "ref.ambiguous": 1,
+        "unit.mismatch": 1
+      },
+      "otherProblems": 0
+    },
+    "afterMigrate": {
+      "format": 1,
+      "problems": {},
+      "acceptedAtV1": true
+    }
+  }
+}

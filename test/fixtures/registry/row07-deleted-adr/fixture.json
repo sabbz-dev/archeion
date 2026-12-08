@@ -1,0 +1,13 @@
+{
+  "about": "0.3.0: an ADR deleted from the repo. A ref to it holds up to a closing event (core.gone); an active rule citing it (core.kept) fails until it closes.",
+  "steps": [
+    {
+      "dir": "01-start",
+      "date": "2026-01-12"
+    },
+    {
+      "dir": "02-delete-adr",
+      "date": "2026-01-20"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "about": "An ADR renamed from 0002 to 0003: git saw the rename, so migrate repoints the ref to the new file.",
+  "steps": [
+    {
+      "dir": "01-start",
+      "date": "2026-01-12"
+    },
+    {
+      "dir": "02-rename-adr",
+      "date": "2026-01-20"
+    }
+  ]
+}

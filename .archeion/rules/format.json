@@ -1902,7 +1902,7 @@
   {
     "id": "fmt.format-fixtures",
     "statement": "A test builds each format fixture as a git repo from committed steps and fails when `check` reports a new format-class id on one, unless `formatVersion` went up and `migrate` covers it.",
-    "status": "decided",
+    "status": "active",
     "repo": true,
     "related": ["fmt.check-classes", "fmt.format-change"],
     "events": [
@@ -1911,6 +1911,12 @@
         "date": "2026-12-08",
         "ref": "adr/0011#amended-2026-12-08-check-ids-and-json-output",
         "why": "Deleted-ADR refs, state.json and kept events need history, and a bump without a migration is what testers must never meet."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-08",
+        "ref": "#112",
+        "why": "src/format-fixtures.test.ts builds isoloop at three points and 13 synthetic repos, and fails on a new format-class id with \"format bump\"."
       }
     ]
   }

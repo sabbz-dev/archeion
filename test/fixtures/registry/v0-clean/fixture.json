@@ -1,0 +1,9 @@
+{
+  "about": "A format 0 registry with nothing else wrong: migrate writes formatVersion and nothing is left to do.",
+  "steps": [
+    {
+      "dir": "01-start",
+      "date": "2026-01-12"
+    }
+  ]
+}

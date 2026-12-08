@@ -1,0 +1,29 @@
+[
+  {
+    "id": "core.alpha",
+    "statement": "Alpha holds.",
+    "status": "active",
+    "repo": true,
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-01-10",
+        "ref": "adr/0001#1-alpha",
+        "why": "The ADR decided it."
+      },
+      {
+        "type": "built",
+        "date": "2026-01-13",
+        "ref": "#1",
+        "why": "Built in #1."
+      },
+      {
+        "type": "corrected",
+        "date": "2026-01-20",
+        "ref": "#3",
+        "why": "The build date was wrong.",
+        "corrects": "built 2026-01-12"
+      }
+    ]
+  }
+]

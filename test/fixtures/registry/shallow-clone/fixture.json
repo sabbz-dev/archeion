@@ -1,0 +1,14 @@
+{
+  "about": "A depth-1 clone of row07-deleted-adr's repo: the deleted ADR can't be looked up. That's the host's clone, not the registry.",
+  "steps": [
+    {
+      "dir": "01-start",
+      "date": "2026-01-12"
+    },
+    {
+      "dir": "02-delete-adr",
+      "date": "2026-01-20"
+    }
+  ],
+  "shallow": true
+}

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "core.alpha",
+    "statement": "Alpha holds.",
+    "status": "active",
+    "repo": true,
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-01-10",
+        "ref": "adr/0001#1-alpha",
+        "why": "The ADR decided it."
+      },
+      {
+        "type": "built",
+        "date": "2026-01-12",
+        "ref": "#1",
+        "why": "Built in #1."
+      }
+    ]
+  },
+  {
+    "id": "core.beta",
+    "statement": "Beta holds.",
+    "status": "active",
+    "repo": true,
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-01-10",
+        "ref": "adr/0001#1-alpha",
+        "why": "The ADR decided it."
+      },
+      {
+        "type": "built",
+        "date": "2026-01-12",
+        "ref": "#1",
+        "why": "Built in #1."
+      }
+    ]
+  }
+]

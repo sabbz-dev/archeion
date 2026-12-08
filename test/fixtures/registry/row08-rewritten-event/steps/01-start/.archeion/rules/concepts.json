@@ -1,0 +1,9 @@
+[
+  {
+    "id": "core",
+    "prefix": "core",
+    "name": "Core",
+    "description": "The core of the fixture.",
+    "order": 1
+  }
+]

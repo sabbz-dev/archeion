@@ -1237,7 +1237,7 @@ The registry format: rules, events, refs, concepts and keywords. Prefix `fmt`.
 | `fmt.web-json-unstable` | `web/rules.json` is marked unstable until 1.0, in the spec and the README, and has no version field. |  | decided | target `0.4.0` |
 | `fmt.check-classes` | The spec gives every check id one class, format, change, generated or environment, and only a new failure in the format class is a format change. |  | decided | target `0.4.0` |
 | `fmt.spec-ids` | A test fails when `docs/spec.md` doesn't list exactly the check ids the code defines. |  | decided, repo | in force since [#109](https://github.com/sabbz-dev/archeion/issues/109) |
-| `fmt.format-fixtures` | A test builds each format fixture as a git repo from committed steps and fails when `check` reports a new format-class id on one, unless `formatVersion` went up and `migrate` covers it. |  | decided, repo |  |
+| `fmt.format-fixtures` | A test builds each format fixture as a git repo from committed steps and fails when `check` reports a new format-class id on one, unless `formatVersion` went up and `migrate` covers it. |  | active, repo | in force since [#112](https://github.com/sabbz-dev/archeion/issues/112) |
 
 ### `fmt.one-fact`
 
@@ -1981,6 +1981,7 @@ History:
 History:
 
 - 2026-12-08 · decided · [ADR 0011 · Amended 2026-12-08: check ids and JSON output](../../docs/adr/0011-format-versions-spec-migrate.md#amended-2026-12-08-check-ids-and-json-output) · Deleted-ADR refs, state.json and kept events need history, and a bump without a migration is what testers must never meet.
+- 2026-12-08 · built · [#112](https://github.com/sabbz-dev/archeion/issues/112) · src/format-fixtures.test.ts builds isoloop at three points and 13 synthetic repos, and fails on a new format-class id with "format bump".
 
 ## Views
 
