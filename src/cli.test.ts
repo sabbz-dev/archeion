@@ -95,6 +95,7 @@ describe('the command line', () => {
   afterEach(() => {
     process.chdir(cwd);
     vi.restoreAllMocks();
+    vi.unstubAllEnvs();
   });
 
   it('rejects an unknown flag on every command with exit code 2', async () => {
@@ -112,6 +113,8 @@ describe('the command line', () => {
     const err: string[] = [];
     quiet();
     vi.mocked(console.error).mockImplementation((...a: unknown[]) => void err.push(a.join(' ')));
+    // check reports it as a problem on stdout (ADR 0011, amended: Q140).
+    vi.mocked(console.log).mockImplementation((...a: unknown[]) => void err.push(a.join(' ')));
     const root = demo();
     const cfg = join(root, '.archeion/archeion.json');
     writeFileSync(cfg, readFileSync(cfg, 'utf8').replace(/^\{/, '{ "formatVersion": 2,'));
@@ -123,6 +126,69 @@ describe('the command line', () => {
     expect(
       err.filter((e) => e.includes('uses format version 2 and needs Archeion 0.4.0 or later')),
     ).toHaveLength(4);
+  });
+
+  it('ends each check problem with its id, and --json prints only the JSON', async () => {
+    const lines: string[] = [];
+    let stdout = '';
+    quiet();
+    vi.stubEnv('GITHUB_ACTIONS', 'false');
+    vi.mocked(console.log).mockImplementation((...a: unknown[]) => void lines.push(a.join(' ')));
+    vi.spyOn(process.stdout, 'write').mockImplementation((s) => {
+      stdout += String(s);
+      return true;
+    });
+    const root = demo();
+    const readme = join(root, '.archeion/rules/README.md');
+    writeFileSync(readme, `${readFileSync(readme, 'utf8')}\nstale\n`);
+    process.chdir(root);
+    expect(await run(['check'])).toBe(1);
+    expect(lines).toContain(
+      'error   .archeion/rules/README.md: out of date: run archeion build [readme.out-of-date]',
+    );
+    lines.length = 0;
+    expect(await run(['check', '--json'])).toBe(1);
+    expect(lines).toEqual([]);
+    const out: unknown = JSON.parse(stdout);
+    expect(out).toMatchObject({
+      version: 1,
+      problems: [
+        {
+          id: 'readme.out-of-date',
+          file: '.archeion/rules/README.md',
+          message: 'out of date: run archeion build',
+        },
+      ],
+    });
+    expect(out).toHaveProperty('notices');
+  });
+
+  it('reports an archeion.json that fails to open as one check problem with an id', async () => {
+    let stdout = '';
+    quiet();
+    vi.spyOn(process.stdout, 'write').mockImplementation((s) => {
+      stdout += String(s);
+      return true;
+    });
+    const root = demo();
+    writeFileSync(join(root, '.archeion/archeion.json'), '{ "bogus": 1 }');
+    process.chdir(root);
+    expect(await run(['check', '--json'])).toBe(1);
+    expect(JSON.parse(stdout)).toEqual({
+      version: 1,
+      problems: [
+        {
+          id: 'config.invalid',
+          file: 'archeion.json',
+          message: 'archeion.json: unknown field "bogus"',
+        },
+      ],
+      notices: [],
+    });
+    stdout = '';
+    rmSync(join(root, '.archeion/archeion.json'));
+    expect(await run(['check', '--json'])).toBe(1);
+    expect(JSON.parse(stdout)).toMatchObject({ problems: [{ id: 'config.missing' }] });
   });
 
   it("prints the package's version with --version or -v", async () => {

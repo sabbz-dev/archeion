@@ -6,6 +6,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import type { AdrNames } from './adr.ts';
 import { HINT_WORD_KEYS, type HintWords } from './hints.ts';
+import type { CheckId } from './ids.ts';
 
 /** Text with CRLF and lone CR line endings turned into LF, so a Windows checkout reads the same. */
 export const toLf = (text: string): string => text.replace(/\r\n?/g, '\n');
@@ -15,6 +16,18 @@ export const readText = (path: string): string => toLf(readFileSync(path, 'utf8'
 
 /** The config file; it also marks the Archeion folder (ADR 0002, decision 4). */
 export const CONFIG_FILE = 'archeion.json';
+
+/**
+ * An error opening the workspace that carries its check id, so `check` reports it as a
+ * problem (ADR 0011, amended: Q140). Any other error there is `config.invalid`.
+ */
+export class ConfigError extends Error {
+  readonly id: CheckId;
+  constructor(id: CheckId, message: string) {
+    super(message);
+    this.id = id;
+  }
+}
 /** The default Archeion folder, at the repo root. */
 export const DEFAULT_HOME = '.archeion';
 
@@ -101,9 +114,13 @@ export function parseConfig(raw: unknown): Config {
   const format = raw['formatVersion'];
   if (format !== undefined) {
     if (typeof format !== 'number' || !Number.isInteger(format) || format < 0)
-      throw new Error(`${CONFIG_FILE}: "formatVersion" must be a whole number`);
+      throw new ConfigError(
+        'format.unsupported',
+        `${CONFIG_FILE}: "formatVersion" must be a whole number`,
+      );
     if (format > 0)
-      throw new Error(
+      throw new ConfigError(
+        'format.unsupported',
         `${CONFIG_FILE}: this registry uses format version ${format} and needs Archeion 0.4.0 or later; upgrade @sabbz/archeion`,
       );
   }
@@ -264,7 +281,7 @@ export function findHome(repoRoot: string, rootFlag?: string): string {
   if (rootFlag !== undefined) {
     const home = resolve(rootFlag);
     if (!existsSync(join(home, CONFIG_FILE)))
-      throw new Error(`--root ${rootFlag}: no ${CONFIG_FILE} there`);
+      throw new ConfigError('config.missing', `--root ${rootFlag}: no ${CONFIG_FILE} there`);
     return home;
   }
   const def = join(repoRoot, DEFAULT_HOME);
@@ -272,10 +289,14 @@ export function findHome(repoRoot: string, rootFlag?: string): string {
   const found = findMarkers(repoRoot);
   if (found.length === 1) return found[0]!;
   if (found.length > 1)
-    throw new Error(
+    throw new ConfigError(
+      'config.missing',
       `more than one ${CONFIG_FILE} in this repo (${found.map((f) => relative(repoRoot, f) || '.').join(', ')}): pass --root`,
     );
-  throw new Error(`no ${CONFIG_FILE} in this repo: run /archeion init, or pass --root`);
+  throw new ConfigError(
+    'config.missing',
+    `no ${CONFIG_FILE} in this repo: run /archeion init, or pass --root`,
+  );
 }
 
 export interface Workspace {

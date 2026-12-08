@@ -15,6 +15,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { readText, type ThemeName } from './config.ts';
+import type { CheckId } from './ids.ts';
 
 export { isThemeName, THEME_NAMES, type ThemeName } from './config.ts';
 
@@ -261,6 +262,14 @@ export function knownTokens(tokensCss: string): Set<string> {
   for (const k of Object.keys(sizes(DEFAULT_THEME.brand))) out.add(k);
   for (const m of tokensCss.matchAll(/--ar-([a-z0-9-]+)\s*:/g)) out.add(m[1]!);
   return out;
+}
+
+/** The check id for one of `loadTheme`'s problems (src/ids.ts). */
+export function themeProblemId(message: string): CheckId {
+  if (message.startsWith('missing:') || message.startsWith("isn't valid JSON"))
+    return 'theme.unreadable';
+  if (/^tokens\.[^:]+: no such token$/.test(message)) return 'theme.unknown-token';
+  return 'theme.field';
 }
 
 /**

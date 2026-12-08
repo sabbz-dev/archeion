@@ -13,6 +13,7 @@ import {
   unruledOf,
 } from './adr.ts';
 import { cfg, homeRel, readText, toLf } from './config.ts';
+import type { CheckId } from './ids.ts';
 
 // Paths relative to the repo root, read from the current workspace.
 /** The registry folder: `rules/` in the Archeion folder. */
@@ -176,8 +177,12 @@ export const NO_HISTORY: AdrHistory = { state: 'none', gone: new Map() };
 export const rulesLinesFrom = (): string => cfg().rulesLinesFrom;
 
 export interface Problem {
+  /** The check's stable id (src/ids.ts). */
+  id: CheckId;
   file: string;
   message: string;
+  /** The rule it's about, when it's about one. */
+  rule?: string;
 }
 
 // --- Refs ---------------------------------------------------------------------
@@ -375,7 +380,11 @@ export function sourceProblems(root: string): Problem[] {
   for (const [kind, dir] of Object.entries(cfg().sources)) {
     const abs = join(root, dir);
     if (!existsSync(abs)) {
-      out.push({ file: dir, message: `the "${kind}" source folder doesn't exist` });
+      out.push({
+        id: 'source.missing-folder',
+        file: dir,
+        message: `the "${kind}" source folder doesn't exist`,
+      });
       continue;
     }
     const seen = new Map<string, string>();
@@ -386,7 +395,11 @@ export function sourceProblems(root: string): Problem[] {
       if (name === undefined) continue;
       const first = seen.get(name);
       if (first)
-        out.push({ file: `${dir}/${file}`, message: `${kind}/${name} also names ${first}` });
+        out.push({
+          id: 'source.duplicate-name',
+          file: `${dir}/${file}`,
+          message: `${kind}/${name} also names ${first}`,
+        });
       else seen.set(name, file);
     }
   }
