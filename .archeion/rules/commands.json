@@ -2085,8 +2085,8 @@
   {
     "id": "cmd.format-version-previous",
     "statement": "For one minor after a format change, every command also reads the format before it, with a notice that names `archeion migrate`.",
-    "status": "decided",
-    "target": "0.4.0",
+    "status": "active",
+    "since": "0.4.0",
     "related": ["fmt.format-version", "cmd.migrate"],
     "events": [
       {
@@ -2100,14 +2100,20 @@
         "date": "2026-12-08",
         "ref": "#107",
         "why": "A format-0 registry is read with a notice that starts \"format 0: run archeion migrate\" in every command."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-08",
+        "ref": "v0.4.0",
+        "why": "First released in 0.4.0."
       }
     ]
   },
   {
     "id": "cmd.format-version-mismatch",
     "statement": "Every command fails on a format older than the ones it reads, saying to run `archeion migrate`, and on a newer one, saying to upgrade Archeion.",
-    "status": "decided",
-    "target": "0.4.0",
+    "status": "active",
+    "since": "0.4.0",
     "related": ["fmt.format-version", "cmd.migrate"],
     "events": [
       {
@@ -2121,14 +2127,20 @@
         "date": "2026-12-08",
         "ref": "#107",
         "why": "A newer format stops every command with \"upgrade @sabbz/archeion\"; one older than the previous stops with \"run archeion migrate\"."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-08",
+        "ref": "v0.4.0",
+        "why": "First released in 0.4.0."
       }
     ]
   },
   {
     "id": "cmd.migrate",
     "statement": "`archeion migrate` takes a registry from the format it finds to the CLI's own, one version at a time, and running it again changes nothing.",
-    "status": "decided",
-    "target": "0.4.0",
+    "status": "active",
+    "since": "0.4.0",
     "related": [
       "fmt.format-version",
       "cmd.migrate-todo",
@@ -2147,14 +2159,20 @@
         "date": "2026-12-08",
         "ref": "#110",
         "why": "src/migrate.ts moves a registry one format at a time through a list of steps per format, and a second run says the format is current."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-08",
+        "ref": "v0.4.0",
+        "why": "First released in 0.4.0."
       }
     ]
   },
   {
     "id": "cmd.migrate-todo",
     "statement": "What `archeion migrate` can't do in code is a to-do: the format-class problems `check` still finds after its steps, grouped by id, also with `--json`; change, environment and generated problems are only counted. It writes `formatVersion` even while items are pending.",
-    "status": "decided",
-    "target": "0.4.0",
+    "status": "active",
+    "since": "0.4.0",
     "related": ["cmd.migrate"],
     "events": [
       {
@@ -2175,14 +2193,20 @@
         "date": "2026-12-08",
         "ref": "#110",
         "why": "What migrate leaves is the format-class check problems on the migrated registry, as text grouped by id and as --json; formatVersion is written with items pending."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-08",
+        "ref": "v0.4.0",
+        "why": "First released in 0.4.0."
       }
     ]
   },
   {
     "id": "cmd.migrate-dry-run",
     "statement": "`archeion migrate --dry-run` writes nothing, checks the migrated registry in memory, and works on a dirty tree and in CI; without it, `migrate` needs no changes to tracked files, untracked files allowed.",
-    "status": "decided",
-    "target": "0.4.0",
+    "status": "active",
+    "since": "0.4.0",
     "related": ["cmd.migrate"],
     "events": [
       {
@@ -2203,14 +2227,20 @@
         "date": "2026-12-08",
         "ref": "#110",
         "why": "--dry-run checks the migrated registry in memory and writes nothing; a real run refuses tracked changes and allows untracked files."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-08",
+        "ref": "v0.4.0",
+        "why": "First released in 0.4.0."
       }
     ]
   },
   {
     "id": "cmd.migrate-scope",
     "statement": "`archeion migrate` changes only files in the Archeion folder: it never edits ADRs and never removes, retypes or redates a past event.",
-    "status": "decided",
-    "target": "0.4.0",
+    "status": "active",
+    "since": "0.4.0",
     "related": ["cmd.migrate"],
     "events": [
       {
@@ -2231,14 +2261,20 @@
         "date": "2026-12-08",
         "ref": "#110",
         "why": "migrate writes archeion.json, the rules files it changed and rules/README.md; it repoints refs but never removes, retypes or redates an event, and never writes an ADR."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-08",
+        "ref": "v0.4.0",
+        "why": "First released in 0.4.0."
       }
     ]
   },
   {
     "id": "cmd.deprecation",
     "statement": "From 0.4.0, a command, flag or output that is going away or changing keeps working for one minor and prints a warning first.",
-    "status": "decided",
-    "target": "0.4.0",
+    "status": "active",
+    "since": "0.4.0",
     "related": ["cmd.migrate"],
     "events": [
       {
@@ -2246,15 +2282,21 @@
         "date": "2026-12-07",
         "ref": "adr/0011#9-cli-deprecations",
         "why": "Testers' CI and scripts depend on the CLI, and a warning gives them a minor to adapt."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-08",
+        "ref": "v0.4.0",
+        "why": "First released in 0.4.0."
       }
     ]
   },
   {
     "id": "cmd.cli-surface",
     "statement": "`docs/cli.md` lists the CLI surface the deprecation rule covers: commands, flags, exit codes, `check` problem lines, check ids, `check --json`, `migrate --json` and the format notice. It names `triage --json`, `web/rules.json` and the skill's wording as not covered.",
-    "status": "decided",
-    "target": "0.4.0",
+    "status": "active",
     "code": ["docs/cli.md"],
+    "since": "0.4.0",
     "related": ["cmd.deprecation", "cmd.check-json"],
     "events": [
       {
@@ -2268,14 +2310,20 @@
         "date": "2026-12-08",
         "ref": "#111",
         "why": "docs/cli.md written and linked from the README and the spec."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-08",
+        "ref": "v0.4.0",
+        "why": "First released in 0.4.0."
       }
     ]
   },
   {
     "id": "cmd.format-0-notice",
     "statement": "On a format-0 registry, every command, `ship` included, prints a notice that starts with `format 0: run archeion migrate`; under `--json` the notice goes in the JSON, not as text on stdout.",
-    "status": "decided",
-    "target": "0.4.0",
+    "status": "active",
+    "since": "0.4.0",
     "related": ["cmd.format-version-previous", "cmd.migrate"],
     "events": [
       {
@@ -2289,14 +2337,20 @@
         "date": "2026-12-08",
         "ref": "#107",
         "why": "check and triage put the notice first in their notes and JSON; build, serve and ship print it on stderr."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-08",
+        "ref": "v0.4.0",
+        "why": "First released in 0.4.0."
       }
     ]
   },
   {
     "id": "cmd.format-newer-checks",
     "statement": "On a registry in the format before the CLI's own, a check that the newer format added is a notice, not a failure.",
-    "status": "decided",
-    "target": "0.4.0",
+    "status": "active",
+    "since": "0.4.0",
     "related": ["cmd.format-version-previous"],
     "events": [
       {
@@ -2310,14 +2364,20 @@
         "date": "2026-12-08",
         "ref": "#107",
         "why": "Each format id records the format it arrived in, and checkRegistry turns a newer-format problem into a notice on an older registry."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-08",
+        "ref": "v0.4.0",
+        "why": "First released in 0.4.0."
       }
     ]
   },
   {
     "id": "cmd.check-ids",
     "statement": "Every `archeion check` problem has a stable id, `<area>.<what>` in kebab case, kept when its message is reworded.",
-    "status": "decided",
-    "target": "0.4.0",
+    "status": "active",
+    "since": "0.4.0",
     "related": ["cmd.check-json"],
     "events": [
       {
@@ -2331,14 +2391,20 @@
         "date": "2026-12-08",
         "ref": "#106",
         "why": "Every problem raised in check, pairing, the theme and the source folders takes an id from src/ids.ts."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-08",
+        "ref": "v0.4.0",
+        "why": "First released in 0.4.0."
       }
     ]
   },
   {
     "id": "cmd.check-ids-text",
     "statement": "`archeion check`'s text output ends each problem with its id in brackets.",
-    "status": "decided",
-    "target": "0.4.0",
+    "status": "active",
+    "since": "0.4.0",
     "related": ["cmd.check-ids"],
     "events": [
       {
@@ -2352,14 +2418,20 @@
         "date": "2026-12-08",
         "ref": "#106",
         "why": "Text output and the GitHub Actions annotations end each problem with its id in brackets."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-08",
+        "ref": "v0.4.0",
+        "why": "First released in 0.4.0."
       }
     ]
   },
   {
     "id": "cmd.check-config-problems",
     "statement": "Under `archeion check`, a broken `archeion.json` or a newer format is one problem with a `config.*` or `format.*` id and exit code 1, not a stop before the checks.",
-    "status": "decided",
-    "target": "0.4.0",
+    "status": "active",
+    "since": "0.4.0",
     "related": ["cmd.check-ids"],
     "events": [
       {
@@ -2373,14 +2445,20 @@
         "date": "2026-12-08",
         "ref": "#106",
         "why": "Under check, a missing or broken archeion.json or an unsupported formatVersion is a config.* or format.* problem with exit 1."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-08",
+        "ref": "v0.4.0",
+        "why": "First released in 0.4.0."
       }
     ]
   },
   {
     "id": "cmd.check-json",
     "statement": "`archeion check --json` prints its problems, notices and any recorded commit as JSON on stdout, with no summary line and the same exit code as text output.",
-    "status": "decided",
-    "target": "0.4.0",
+    "status": "active",
+    "since": "0.4.0",
     "related": ["cmd.check-ids", "cmd.deprecation"],
     "events": [
       {
@@ -2394,14 +2472,20 @@
         "date": "2026-12-08",
         "ref": "#106",
         "why": "check --json prints problems, notices and any recorded commit as one JSON object with version 1, and nothing else on stdout."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-08",
+        "ref": "v0.4.0",
+        "why": "First released in 0.4.0."
       }
     ]
   },
   {
     "id": "cmd.migrate-steps",
     "statement": "From format 0 to 1, `archeion migrate` writes `formatVersion`, closes a rule its last closing event decides and drops its `target`, repoints a ref when exactly one ADR file has its anchor, and writes `rules/README.md` again.",
-    "status": "decided",
-    "target": "0.4.0",
+    "status": "active",
+    "since": "0.4.0",
     "related": ["cmd.migrate"],
     "events": [
       {
@@ -2415,14 +2499,20 @@
         "date": "2026-12-08",
         "ref": "#110",
         "why": "migrate writes formatVersion, closes rules in place and drops target, repoints shared-number and renamed-ADR refs, and rebuilds the README with renderReadme."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-08",
+        "ref": "v0.4.0",
+        "why": "First released in 0.4.0."
       }
     ]
   },
   {
     "id": "cmd.migrate-writes",
     "statement": "`archeion migrate` writes only the files it changes, as 2-space JSON with a trailing newline and the key order kept, and never touches `state.json`, `web/` or `.gitignore`.",
-    "status": "decided",
-    "target": "0.4.0",
+    "status": "active",
+    "since": "0.4.0",
     "related": ["cmd.migrate-scope"],
     "events": [
       {
@@ -2436,14 +2526,20 @@
         "date": "2026-12-08",
         "ref": "#110",
         "why": "migrate writes only changed files as 2-space JSON with keys in order, and leaves state.json, web/, .gitignore, rules/schema.json and ADRs alone."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-08",
+        "ref": "v0.4.0",
+        "why": "First released in 0.4.0."
       }
     ]
   },
   {
     "id": "cmd.migrate-exit",
     "statement": "`archeion migrate` exits 0 while to-do items are pending, and non-zero on a dirty tree, a newer format or an error.",
-    "status": "decided",
-    "target": "0.4.0",
+    "status": "active",
+    "since": "0.4.0",
     "related": ["cmd.migrate-todo"],
     "events": [
       {
@@ -2457,14 +2553,20 @@
         "date": "2026-12-08",
         "ref": "#110",
         "why": "migrate exits 0 with a to-do pending, and 1 on a dirty tree, a newer format or an unreadable file."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-08",
+        "ref": "v0.4.0",
+        "why": "First released in 0.4.0."
       }
     ]
   },
   {
     "id": "cmd.migrate-current",
     "statement": "On a registry already in the CLI's format, `archeion migrate` says there's nothing to migrate and prints the remaining to-do.",
-    "status": "decided",
-    "target": "0.4.0",
+    "status": "active",
+    "since": "0.4.0",
     "related": ["cmd.migrate"],
     "events": [
       {
@@ -2478,14 +2580,20 @@
         "date": "2026-12-08",
         "ref": "#110",
         "why": "On format 1, migrate says \"format 1, nothing to migrate\" and lists the to-do."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-08",
+        "ref": "v0.4.0",
+        "why": "First released in 0.4.0."
       }
     ]
   },
   {
     "id": "cmd.migrate-recipes",
     "statement": "The skill has a recipe for each check id a migration can leave and one fallback for the rest; the agent proposes each fix and the maintainer confirms any ADR edit.",
-    "status": "decided",
-    "target": "0.4.0",
+    "status": "active",
+    "since": "0.4.0",
     "related": ["cmd.migrate-todo"],
     "events": [
       {
@@ -2499,14 +2607,20 @@
         "date": "2026-12-08",
         "ref": "#110",
         "why": "SKILL.md's \"Moving to a new format\" has one recipe per id format 0 to 1 can leave, and a fallback."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-08",
+        "ref": "v0.4.0",
+        "why": "First released in 0.4.0."
       }
     ]
   },
   {
     "id": "cmd.migrate-notices",
     "statement": "`archeion migrate` prints a notice that the package ships the schemas, when `rules/schema.json` exists, and a notice to bump `@sabbz/archeion` in `package.json` and the CI workflow's pin in one commit, then run `archeion skill`.",
-    "status": "decided",
-    "target": "0.4.0",
+    "status": "active",
+    "since": "0.4.0",
     "related": ["cmd.migrate-scope"],
     "events": [
       {
@@ -2520,14 +2634,20 @@
         "date": "2026-12-08",
         "ref": "#110",
         "why": "migrate prints the rules/schema.json notice and the notice to bump package.json and the CI's npx pin in one commit."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-08",
+        "ref": "v0.4.0",
+        "why": "First released in 0.4.0."
       }
     ]
   },
   {
     "id": "cmd.init-format-version",
     "statement": "`/archeion init` writes `formatVersion` in `archeion.json` and no `$schema`.",
-    "status": "decided",
-    "target": "0.4.0",
+    "status": "active",
+    "since": "0.4.0",
     "related": ["fmt.format-version"],
     "events": [
       {
@@ -2541,6 +2661,12 @@
         "date": "2026-12-08",
         "ref": "#107",
         "why": "The skill's init writes \"formatVersion\": 1."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-08",
+        "ref": "v0.4.0",
+        "why": "First released in 0.4.0."
       }
     ]
   }

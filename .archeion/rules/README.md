@@ -14,7 +14,7 @@ Where Archeion keeps its files in a repo, and how it finds them. Prefix `layout`
 | `layout.docs` | The README and `docs/spec.md` are Archeion's documentation: the spec is the format's reference and the README links to it. Archeion's own registry page is published to GitHub Pages from `main` by `.github/workflows/pages.yml` as the live example the README links to. |  | active | since `0.1.0` |
 | `layout.folder-gitignore` | `archeion build` writes `.gitignore` holding `web/` in the Archeion folder when the folder has none, and leaves an existing one alone. |  | active | since `0.3.0` |
 | `layout.root-gitignore` | Archeion never edits the repo's root `.gitignore`. |  | active | since `0.3.0` |
-| `layout.spec` | `docs/spec.md` is the reference for format v1; the README's format section is a summary that links to it, the skill's keeps what an agent needs to write rules and links to it, and ADRs stay the history of why. |  | decided | target `0.4.0` |
+| `layout.spec` | `docs/spec.md` is the reference for format v1; the README's format section is a summary that links to it, the skill's keeps what an agent needs to write rules and links to it, and ADRs stay the history of why. |  | active | since `0.4.0` |
 | `layout.trial-feedback` | Trial feedback comes in through GitHub issues opened with the "Trial report" form, and the README's "Trying Archeion" section states what testers can count on: `migrate` on every format change, CLI warnings one minor ahead, no telemetry or network calls, the agent cost seen in the trials and best-effort support. |  | active, repo | in force since [#111](https://github.com/sabbz-dev/archeion/issues/111) |
 
 ### `layout.one-folder`
@@ -97,6 +97,7 @@ History:
 - 2026-12-07 · decided · [ADR 0011 · 5. The spec](../../docs/adr/0011-format-versions-spec-migrate.md#5-the-spec) · The format was written down in five places, and one of them had drifted.
 - 2026-12-08 · built · [#109](https://github.com/sabbz-dev/archeion/issues/109) · docs/spec.md written; the README and the skill link to it, and a test checks its list of check ids against src/ids.ts.
 - 2026-12-08 · amended · [ADR 0011 · Amended 2026-12-08: the spec and the removed label as built](../../docs/adr/0011-format-versions-spec-migrate.md#amended-2026-12-08-the-spec-and-the-removed-label-as-built) · An agent writes rules from the skill, and an installed skill may not sit next to the spec. Before: `docs/spec.md` is the reference for format v1; the README's and the skill's format sections are a summary that links to it, and ADRs stay the history of why.
+- 2026-12-08 · shipped · [v0.4.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.4.0) · First released in 0.4.0.
 
 ### `layout.trial-feedback`
 
@@ -179,27 +180,27 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.skill-standalone` | The skill doesn't link or point to Archeion's own ADRs; it states inline the format and the steps an agent needs. |  | active | since `0.3.0` |
 | `cmd.skill-refresh-first` | The first step of `/archeion init` and `/archeion update` compares `archeion --version` with the skill's `archeion-version`; when they differ, the skill tells the user to run `archeion skill` and waits, and never writes `.agents/skills/` or `.claude/skills/` itself. |  | active | since `0.3.0` |
 | `cmd.ship-tag` | `archeion ship <version>` cites `v<version>` or `<version>`, whichever tag exists, `v` first; with neither, it cites the bare form only when the repo has version tags and none starts with `v`. |  | active | since `0.3.0` |
-| `cmd.format-version-previous` | For one minor after a format change, every command also reads the format before it, with a notice that names `archeion migrate`. |  | decided | target `0.4.0` |
-| `cmd.format-version-mismatch` | Every command fails on a format older than the ones it reads, saying to run `archeion migrate`, and on a newer one, saying to upgrade Archeion. |  | decided | target `0.4.0` |
-| `cmd.migrate` | `archeion migrate` takes a registry from the format it finds to the CLI's own, one version at a time, and running it again changes nothing. |  | decided | target `0.4.0` |
-| `cmd.migrate-todo` | What `archeion migrate` can't do in code is a to-do: the format-class problems `check` still finds after its steps, grouped by id, also with `--json`; change, environment and generated problems are only counted. It writes `formatVersion` even while items are pending. |  | decided | target `0.4.0` |
-| `cmd.migrate-dry-run` | `archeion migrate --dry-run` writes nothing, checks the migrated registry in memory, and works on a dirty tree and in CI; without it, `migrate` needs no changes to tracked files, untracked files allowed. |  | decided | target `0.4.0` |
-| `cmd.migrate-scope` | `archeion migrate` changes only files in the Archeion folder: it never edits ADRs and never removes, retypes or redates a past event. |  | decided | target `0.4.0` |
-| `cmd.deprecation` | From 0.4.0, a command, flag or output that is going away or changing keeps working for one minor and prints a warning first. |  | decided | target `0.4.0` |
-| `cmd.cli-surface` | `docs/cli.md` lists the CLI surface the deprecation rule covers: commands, flags, exit codes, `check` problem lines, check ids, `check --json`, `migrate --json` and the format notice. It names `triage --json`, `web/rules.json` and the skill's wording as not covered. |  | decided | target `0.4.0` |
-| `cmd.format-0-notice` | On a format-0 registry, every command, `ship` included, prints a notice that starts with `format 0: run archeion migrate`; under `--json` the notice goes in the JSON, not as text on stdout. |  | decided | target `0.4.0` |
-| `cmd.format-newer-checks` | On a registry in the format before the CLI's own, a check that the newer format added is a notice, not a failure. |  | decided | target `0.4.0` |
-| `cmd.check-ids` | Every `archeion check` problem has a stable id, `<area>.<what>` in kebab case, kept when its message is reworded. |  | decided | target `0.4.0` |
-| `cmd.check-ids-text` | `archeion check`'s text output ends each problem with its id in brackets. |  | decided | target `0.4.0` |
-| `cmd.check-config-problems` | Under `archeion check`, a broken `archeion.json` or a newer format is one problem with a `config.*` or `format.*` id and exit code 1, not a stop before the checks. |  | decided | target `0.4.0` |
-| `cmd.check-json` | `archeion check --json` prints its problems, notices and any recorded commit as JSON on stdout, with no summary line and the same exit code as text output. |  | decided | target `0.4.0` |
-| `cmd.migrate-steps` | From format 0 to 1, `archeion migrate` writes `formatVersion`, closes a rule its last closing event decides and drops its `target`, repoints a ref when exactly one ADR file has its anchor, and writes `rules/README.md` again. |  | decided | target `0.4.0` |
-| `cmd.migrate-writes` | `archeion migrate` writes only the files it changes, as 2-space JSON with a trailing newline and the key order kept, and never touches `state.json`, `web/` or `.gitignore`. |  | decided | target `0.4.0` |
-| `cmd.migrate-exit` | `archeion migrate` exits 0 while to-do items are pending, and non-zero on a dirty tree, a newer format or an error. |  | decided | target `0.4.0` |
-| `cmd.migrate-current` | On a registry already in the CLI's format, `archeion migrate` says there's nothing to migrate and prints the remaining to-do. |  | decided | target `0.4.0` |
-| `cmd.migrate-recipes` | The skill has a recipe for each check id a migration can leave and one fallback for the rest; the agent proposes each fix and the maintainer confirms any ADR edit. |  | decided | target `0.4.0` |
-| `cmd.migrate-notices` | `archeion migrate` prints a notice that the package ships the schemas, when `rules/schema.json` exists, and a notice to bump `@sabbz/archeion` in `package.json` and the CI workflow's pin in one commit, then run `archeion skill`. |  | decided | target `0.4.0` |
-| `cmd.init-format-version` | `/archeion init` writes `formatVersion` in `archeion.json` and no `$schema`. |  | decided | target `0.4.0` |
+| `cmd.format-version-previous` | For one minor after a format change, every command also reads the format before it, with a notice that names `archeion migrate`. |  | active | since `0.4.0` |
+| `cmd.format-version-mismatch` | Every command fails on a format older than the ones it reads, saying to run `archeion migrate`, and on a newer one, saying to upgrade Archeion. |  | active | since `0.4.0` |
+| `cmd.migrate` | `archeion migrate` takes a registry from the format it finds to the CLI's own, one version at a time, and running it again changes nothing. |  | active | since `0.4.0` |
+| `cmd.migrate-todo` | What `archeion migrate` can't do in code is a to-do: the format-class problems `check` still finds after its steps, grouped by id, also with `--json`; change, environment and generated problems are only counted. It writes `formatVersion` even while items are pending. |  | active | since `0.4.0` |
+| `cmd.migrate-dry-run` | `archeion migrate --dry-run` writes nothing, checks the migrated registry in memory, and works on a dirty tree and in CI; without it, `migrate` needs no changes to tracked files, untracked files allowed. |  | active | since `0.4.0` |
+| `cmd.migrate-scope` | `archeion migrate` changes only files in the Archeion folder: it never edits ADRs and never removes, retypes or redates a past event. |  | active | since `0.4.0` |
+| `cmd.deprecation` | From 0.4.0, a command, flag or output that is going away or changing keeps working for one minor and prints a warning first. |  | active | since `0.4.0` |
+| `cmd.cli-surface` | `docs/cli.md` lists the CLI surface the deprecation rule covers: commands, flags, exit codes, `check` problem lines, check ids, `check --json`, `migrate --json` and the format notice. It names `triage --json`, `web/rules.json` and the skill's wording as not covered. |  | active | since `0.4.0` |
+| `cmd.format-0-notice` | On a format-0 registry, every command, `ship` included, prints a notice that starts with `format 0: run archeion migrate`; under `--json` the notice goes in the JSON, not as text on stdout. |  | active | since `0.4.0` |
+| `cmd.format-newer-checks` | On a registry in the format before the CLI's own, a check that the newer format added is a notice, not a failure. |  | active | since `0.4.0` |
+| `cmd.check-ids` | Every `archeion check` problem has a stable id, `<area>.<what>` in kebab case, kept when its message is reworded. |  | active | since `0.4.0` |
+| `cmd.check-ids-text` | `archeion check`'s text output ends each problem with its id in brackets. |  | active | since `0.4.0` |
+| `cmd.check-config-problems` | Under `archeion check`, a broken `archeion.json` or a newer format is one problem with a `config.*` or `format.*` id and exit code 1, not a stop before the checks. |  | active | since `0.4.0` |
+| `cmd.check-json` | `archeion check --json` prints its problems, notices and any recorded commit as JSON on stdout, with no summary line and the same exit code as text output. |  | active | since `0.4.0` |
+| `cmd.migrate-steps` | From format 0 to 1, `archeion migrate` writes `formatVersion`, closes a rule its last closing event decides and drops its `target`, repoints a ref when exactly one ADR file has its anchor, and writes `rules/README.md` again. |  | active | since `0.4.0` |
+| `cmd.migrate-writes` | `archeion migrate` writes only the files it changes, as 2-space JSON with a trailing newline and the key order kept, and never touches `state.json`, `web/` or `.gitignore`. |  | active | since `0.4.0` |
+| `cmd.migrate-exit` | `archeion migrate` exits 0 while to-do items are pending, and non-zero on a dirty tree, a newer format or an error. |  | active | since `0.4.0` |
+| `cmd.migrate-current` | On a registry already in the CLI's format, `archeion migrate` says there's nothing to migrate and prints the remaining to-do. |  | active | since `0.4.0` |
+| `cmd.migrate-recipes` | The skill has a recipe for each check id a migration can leave and one fallback for the rest; the agent proposes each fix and the maintainer confirms any ADR edit. |  | active | since `0.4.0` |
+| `cmd.migrate-notices` | `archeion migrate` prints a notice that the package ships the schemas, when `rules/schema.json` exists, and a notice to bump `@sabbz/archeion` in `package.json` and the CI workflow's pin in one commit, then run `archeion skill`. |  | active | since `0.4.0` |
+| `cmd.init-format-version` | `/archeion init` writes `formatVersion` in `archeion.json` and no `$schema`. |  | active | since `0.4.0` |
 
 ### `cmd.skill`
 
@@ -989,6 +990,7 @@ History:
 
 - 2026-12-07 · decided · [ADR 0011 · 2. A format version](../../docs/adr/0011-format-versions-spec-migrate.md#2-a-format-version) · A tester gets one minor to migrate instead of an upgrade that stops their CI.
 - 2026-12-08 · built · [#107](https://github.com/sabbz-dev/archeion/issues/107) · A format-0 registry is read with a notice that starts "format 0: run archeion migrate" in every command.
+- 2026-12-08 · shipped · [v0.4.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.4.0) · First released in 0.4.0.
 
 ### `cmd.format-version-mismatch`
 
@@ -999,6 +1001,7 @@ History:
 
 - 2026-12-07 · decided · [ADR 0011 · 2. A format version](../../docs/adr/0011-format-versions-spec-migrate.md#2-a-format-version) · An unknown key used to stop every command with no hint of what to do.
 - 2026-12-08 · built · [#107](https://github.com/sabbz-dev/archeion/issues/107) · A newer format stops every command with "upgrade @sabbz/archeion"; one older than the previous stops with "run archeion migrate".
+- 2026-12-08 · shipped · [v0.4.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.4.0) · First released in 0.4.0.
 
 ### `cmd.migrate`
 
@@ -1009,6 +1012,7 @@ History:
 
 - 2026-12-07 · decided · [ADR 0011 · 3. archeion migrate](../../docs/adr/0011-format-versions-spec-migrate.md#3-archeion-migrate) · 0.2.0 and 0.3.0 shipped format changes with upgrade notes and no migration, against the roadmap's own rule.
 - 2026-12-08 · built · [#110](https://github.com/sabbz-dev/archeion/issues/110) · src/migrate.ts moves a registry one format at a time through a list of steps per format, and a second run says the format is current.
+- 2026-12-08 · shipped · [v0.4.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.4.0) · First released in 0.4.0.
 
 ### `cmd.migrate-todo`
 
@@ -1020,6 +1024,7 @@ History:
 - 2026-12-07 · decided · [ADR 0011 · 3. archeion migrate](../../docs/adr/0011-format-versions-spec-migrate.md#3-archeion-migrate) · Some fixes need the host's ADR text, git history or a judgement; check failures keep the list without a file to commit or forget.
 - 2026-12-08 · amended · [ADR 0011 · Amended 2026-12-08: what migrate does](../../docs/adr/0011-format-versions-spec-migrate.md#amended-2026-12-08-what-migrate-does) · Pairing against an old state.json isn't part of migrating, and mixing it in would hide what the migration left. Before: What `archeion migrate` can't do in code it prints as a to-do list, also with `--json`, and each item is also an `archeion check` failure; it writes `formatVersion` even while items are pending.
 - 2026-12-08 · built · [#110](https://github.com/sabbz-dev/archeion/issues/110) · What migrate leaves is the format-class check problems on the migrated registry, as text grouped by id and as --json; formatVersion is written with items pending.
+- 2026-12-08 · shipped · [v0.4.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.4.0) · First released in 0.4.0.
 
 ### `cmd.migrate-dry-run`
 
@@ -1031,6 +1036,7 @@ History:
 - 2026-12-07 · decided · [ADR 0011 · 3. archeion migrate](../../docs/adr/0011-format-versions-spec-migrate.md#3-archeion-migrate) · A clean tree makes the migration one reviewable diff, and a dry run lets CI say a migration is due.
 - 2026-12-08 · amended · [ADR 0011 · Amended 2026-12-08: what migrate does](../../docs/adr/0011-format-versions-spec-migrate.md#amended-2026-12-08-what-migrate-does) · The dry run has to show the to-do the real run would leave, and untracked files don't touch the migration's diff. Before: `archeion migrate --dry-run` writes nothing and works on a dirty tree and in CI; without it, `migrate` needs a clean git tree.
 - 2026-12-08 · built · [#110](https://github.com/sabbz-dev/archeion/issues/110) · --dry-run checks the migrated registry in memory and writes nothing; a real run refuses tracked changes and allows untracked files.
+- 2026-12-08 · shipped · [v0.4.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.4.0) · First released in 0.4.0.
 
 ### `cmd.migrate-scope`
 
@@ -1042,6 +1048,7 @@ History:
 - 2026-12-07 · decided · [ADR 0011 · 3. archeion migrate](../../docs/adr/0011-format-versions-spec-migrate.md#3-archeion-migrate) · ADRs are the maintainer's, and past events are append-only, so the migration commit has to pass pairing.
 - 2026-12-08 · amended · [ADR 0011 · Amended 2026-12-08: what migrate does](../../docs/adr/0011-format-versions-spec-migrate.md#amended-2026-12-08-what-migrate-does) · Repointing a ref is needed for shared ADR numbers and renames, and kept events are matched on type and date, so a ref may change. Before: `archeion migrate` changes only files in the Archeion folder: it never edits ADRs and never rewrites past events.
 - 2026-12-08 · built · [#110](https://github.com/sabbz-dev/archeion/issues/110) · migrate writes archeion.json, the rules files it changed and rules/README.md; it repoints refs but never removes, retypes or redates an event, and never writes an ADR.
+- 2026-12-08 · shipped · [v0.4.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.4.0) · First released in 0.4.0.
 
 ### `cmd.deprecation`
 
@@ -1051,6 +1058,7 @@ History:
 History:
 
 - 2026-12-07 · decided · [ADR 0011 · 9. CLI deprecations](../../docs/adr/0011-format-versions-spec-migrate.md#9-cli-deprecations) · Testers' CI and scripts depend on the CLI, and a warning gives them a minor to adapt.
+- 2026-12-08 · shipped · [v0.4.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.4.0) · First released in 0.4.0.
 
 ### `cmd.cli-surface`
 
@@ -1062,6 +1070,7 @@ History:
 
 - 2026-12-08 · decided · [ADR 0011 · 9. CLI deprecations](../../docs/adr/0011-format-versions-spec-migrate.md#9-cli-deprecations) · Testers' scripts and CI need to know which parts of the CLI the one-minor warning protects.
 - 2026-12-08 · built · [#111](https://github.com/sabbz-dev/archeion/issues/111) · docs/cli.md written and linked from the README and the spec.
+- 2026-12-08 · shipped · [v0.4.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.4.0) · First released in 0.4.0.
 
 ### `cmd.format-0-notice`
 
@@ -1072,6 +1081,7 @@ History:
 
 - 2026-12-08 · decided · [ADR 0011 · Amended 2026-12-08: reading the format before](../../docs/adr/0011-format-versions-spec-migrate.md#amended-2026-12-08-reading-the-format-before) · The skill needs fixed text to test for, and JSON output must stay parseable.
 - 2026-12-08 · built · [#107](https://github.com/sabbz-dev/archeion/issues/107) · check and triage put the notice first in their notes and JSON; build, serve and ship print it on stderr.
+- 2026-12-08 · shipped · [v0.4.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.4.0) · First released in 0.4.0.
 
 ### `cmd.format-newer-checks`
 
@@ -1082,6 +1092,7 @@ History:
 
 - 2026-12-08 · decided · [ADR 0011 · Amended 2026-12-08: reading the format before](../../docs/adr/0011-format-versions-spec-migrate.md#amended-2026-12-08-reading-the-format-before) · Without it, the minor that still reads the old format would fail a tester's CI before they could migrate.
 - 2026-12-08 · built · [#107](https://github.com/sabbz-dev/archeion/issues/107) · Each format id records the format it arrived in, and checkRegistry turns a newer-format problem into a notice on an older registry.
+- 2026-12-08 · shipped · [v0.4.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.4.0) · First released in 0.4.0.
 
 ### `cmd.check-ids`
 
@@ -1092,6 +1103,7 @@ History:
 
 - 2026-12-08 · decided · [ADR 0011 · Amended 2026-12-08: check ids and JSON output](../../docs/adr/0011-format-versions-spec-migrate.md#amended-2026-12-08-check-ids-and-json-output) · Migrate's to-do, the spec and a tester's CI need something stable to point at; messages change.
 - 2026-12-08 · built · [#106](https://github.com/sabbz-dev/archeion/issues/106) · Every problem raised in check, pairing, the theme and the source folders takes an id from src/ids.ts.
+- 2026-12-08 · shipped · [v0.4.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.4.0) · First released in 0.4.0.
 
 ### `cmd.check-ids-text`
 
@@ -1102,6 +1114,7 @@ History:
 
 - 2026-12-08 · decided · [ADR 0011 · Amended 2026-12-08: check ids and JSON output](../../docs/adr/0011-format-versions-spec-migrate.md#amended-2026-12-08-check-ids-and-json-output) · A reader can search for the id in the spec without the JSON output.
 - 2026-12-08 · built · [#106](https://github.com/sabbz-dev/archeion/issues/106) · Text output and the GitHub Actions annotations end each problem with its id in brackets.
+- 2026-12-08 · shipped · [v0.4.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.4.0) · First released in 0.4.0.
 
 ### `cmd.check-config-problems`
 
@@ -1112,6 +1125,7 @@ History:
 
 - 2026-12-08 · decided · [ADR 0011 · Amended 2026-12-08: check ids and JSON output](../../docs/adr/0011-format-versions-spec-migrate.md#amended-2026-12-08-check-ids-and-json-output) · Otherwise the config and format ids would label nothing, and --json would print no JSON.
 - 2026-12-08 · built · [#106](https://github.com/sabbz-dev/archeion/issues/106) · Under check, a missing or broken archeion.json or an unsupported formatVersion is a config.* or format.* problem with exit 1.
+- 2026-12-08 · shipped · [v0.4.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.4.0) · First released in 0.4.0.
 
 ### `cmd.check-json`
 
@@ -1122,6 +1136,7 @@ History:
 
 - 2026-12-08 · decided · [ADR 0011 · Amended 2026-12-08: check ids and JSON output](../../docs/adr/0011-format-versions-spec-migrate.md#amended-2026-12-08-check-ids-and-json-output) · Migrate's to-do and a tester's CI read problems by id, which text output can't promise.
 - 2026-12-08 · built · [#106](https://github.com/sabbz-dev/archeion/issues/106) · check --json prints problems, notices and any recorded commit as one JSON object with version 1, and nothing else on stdout.
+- 2026-12-08 · shipped · [v0.4.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.4.0) · First released in 0.4.0.
 
 ### `cmd.migrate-steps`
 
@@ -1132,6 +1147,7 @@ History:
 
 - 2026-12-08 · decided · [ADR 0011 · Amended 2026-12-08: what migrate does](../../docs/adr/0011-format-versions-spec-migrate.md#amended-2026-12-08-what-migrate-does) · These fixes need no judgement, and they catch up with the checks 0.2.0 and 0.3.0 added.
 - 2026-12-08 · built · [#110](https://github.com/sabbz-dev/archeion/issues/110) · migrate writes formatVersion, closes rules in place and drops target, repoints shared-number and renamed-ADR refs, and rebuilds the README with renderReadme.
+- 2026-12-08 · shipped · [v0.4.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.4.0) · First released in 0.4.0.
 
 ### `cmd.migrate-writes`
 
@@ -1142,6 +1158,7 @@ History:
 
 - 2026-12-08 · decided · [ADR 0011 · Amended 2026-12-08: what migrate does](../../docs/adr/0011-format-versions-spec-migrate.md#amended-2026-12-08-what-migrate-does) · The migration has to be one small, reviewable diff.
 - 2026-12-08 · built · [#110](https://github.com/sabbz-dev/archeion/issues/110) · migrate writes only changed files as 2-space JSON with keys in order, and leaves state.json, web/, .gitignore, rules/schema.json and ADRs alone.
+- 2026-12-08 · shipped · [v0.4.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.4.0) · First released in 0.4.0.
 
 ### `cmd.migrate-exit`
 
@@ -1152,6 +1169,7 @@ History:
 
 - 2026-12-08 · decided · [ADR 0011 · Amended 2026-12-08: what migrate does](../../docs/adr/0011-format-versions-spec-migrate.md#amended-2026-12-08-what-migrate-does) · check already fails on the to-do, so migrate failing too would only stop a script that wants the list.
 - 2026-12-08 · built · [#110](https://github.com/sabbz-dev/archeion/issues/110) · migrate exits 0 with a to-do pending, and 1 on a dirty tree, a newer format or an unreadable file.
+- 2026-12-08 · shipped · [v0.4.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.4.0) · First released in 0.4.0.
 
 ### `cmd.migrate-current`
 
@@ -1162,6 +1180,7 @@ History:
 
 - 2026-12-08 · decided · [ADR 0011 · Amended 2026-12-08: what migrate does](../../docs/adr/0011-format-versions-spec-migrate.md#amended-2026-12-08-what-migrate-does) · The skill can then always run migrate --json, whatever format it finds.
 - 2026-12-08 · built · [#110](https://github.com/sabbz-dev/archeion/issues/110) · On format 1, migrate says "format 1, nothing to migrate" and lists the to-do.
+- 2026-12-08 · shipped · [v0.4.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.4.0) · First released in 0.4.0.
 
 ### `cmd.migrate-recipes`
 
@@ -1172,6 +1191,7 @@ History:
 
 - 2026-12-08 · decided · [ADR 0011 · Amended 2026-12-08: what migrate does](../../docs/adr/0011-format-versions-spec-migrate.md#amended-2026-12-08-what-migrate-does) · The to-do needs ADR text, history or judgement, and the ADRs are the maintainer's.
 - 2026-12-08 · built · [#110](https://github.com/sabbz-dev/archeion/issues/110) · SKILL.md's "Moving to a new format" has one recipe per id format 0 to 1 can leave, and a fallback.
+- 2026-12-08 · shipped · [v0.4.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.4.0) · First released in 0.4.0.
 
 ### `cmd.migrate-notices`
 
@@ -1182,6 +1202,7 @@ History:
 
 - 2026-12-08 · decided · [ADR 0011 · Amended 2026-12-08: what migrate does](../../docs/adr/0011-format-versions-spec-migrate.md#amended-2026-12-08-what-migrate-does) · A CI pinned to 0.3.x stops on a format-1 registry, and migrate can't edit files outside the Archeion folder.
 - 2026-12-08 · built · [#110](https://github.com/sabbz-dev/archeion/issues/110) · migrate prints the rules/schema.json notice and the notice to bump package.json and the CI's npx pin in one commit.
+- 2026-12-08 · shipped · [v0.4.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.4.0) · First released in 0.4.0.
 
 ### `cmd.init-format-version`
 
@@ -1192,6 +1213,7 @@ History:
 
 - 2026-12-08 · decided · [ADR 0011 · Amended 2026-12-08: what migrate does](../../docs/adr/0011-format-versions-spec-migrate.md#amended-2026-12-08-what-migrate-does) · A new registry starts in the current format; the schema URL isn't served until 0.6.0.
 - 2026-12-08 · built · [#107](https://github.com/sabbz-dev/archeion/issues/107) · The skill's init writes "formatVersion": 1.
+- 2026-12-08 · shipped · [v0.4.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.4.0) · First released in 0.4.0.
 
 ## Format
 
@@ -1252,14 +1274,14 @@ The registry format: rules, events, refs, concepts and keywords. Prefix `fmt`.
 | `fmt.format-version-guard` | Every command stops on an `archeion.json` whose `formatVersion` is 1 or more, saying the registry needs Archeion 0.4.0 or later; a missing or `0` `formatVersion` reads as before, and any other value is a type error. |  | superseded | since `0.3.0` |
 | `fmt.adr-templates` | A file in the ADR folder whose name after the number is `template`, in any case, isn’t an ADR: `0000-TEMPLATE.md`, `000-template.md` and `adr-000-template.md` are skipped. |  | active | since `0.2.1` |
 | `fmt.tag-refs` | A release tag ref is `vX.Y.Z` or `X.Y.Z`, as the repo names its tags. |  | active | since `0.3.0` |
-| `fmt.format-scope` | The registry format is `archeion.json`, the JSON in `rules/`, `state.json`, the `brand`, `dark` and `modes` sections of `theme.json`, and the `Rules:` lines and `adr` key that tie the registry to the host's ADRs; `tokens` in `theme.json` and generated files, `rules/README.md` and `web/`, are not part of it. |  | decided | target `0.4.0` |
-| `fmt.format-change` | A format change is any release that rejects a registry the release before it accepted, new checks and reader changes included. |  | decided | target `0.4.0` |
-| `fmt.format-version` | `archeion.json` carries `formatVersion`, an integer; format 1 is what 0.4.0 writes, and a registry without the key is format 0. |  | decided | target `0.4.0` |
-| `fmt.schemas` | The npm package ships a JSON Schema for each format file under `schema/v1/`, generated from the code's constants, with `$id` `https://sabbz.dev/archeion/schema/v1/<file>.json`; `archeion check` stays the validator. |  | decided | target `0.4.0` |
-| `fmt.removed-label` | A `withdrawn` rule whose last closing event came after it held, after its `shipped` event or a repo rule's `built` one, carries a derived label, removed, on the page, in `web/rules.json` and in the rules README; the label isn't stored and the status stays `withdrawn`. |  | decided | target `0.4.0` |
-| `fmt.git-history` | The format needs the repo's git history: refs to deleted ADRs, `state.json`'s commit and the append-only check read it, so a registry valid in a full clone can fail in a shallow one. |  | decided | target `0.4.0` |
-| `fmt.web-json-unstable` | `web/rules.json` is marked unstable until 1.0, in the spec and the README, and has no version field. |  | decided | target `0.4.0` |
-| `fmt.check-classes` | The spec gives every check id one class, format, change, generated or environment, and only a new failure in the format class is a format change. |  | decided | target `0.4.0` |
+| `fmt.format-scope` | The registry format is `archeion.json`, the JSON in `rules/`, `state.json`, the `brand`, `dark` and `modes` sections of `theme.json`, and the `Rules:` lines and `adr` key that tie the registry to the host's ADRs; `tokens` in `theme.json` and generated files, `rules/README.md` and `web/`, are not part of it. |  | active | since `0.4.0` |
+| `fmt.format-change` | A format change is any release that rejects a registry the release before it accepted, new checks and reader changes included. |  | active | since `0.4.0` |
+| `fmt.format-version` | `archeion.json` carries `formatVersion`, an integer; format 1 is what 0.4.0 writes, and a registry without the key is format 0. |  | active | since `0.4.0` |
+| `fmt.schemas` | The npm package ships a JSON Schema for each format file under `schema/v1/`, generated from the code's constants, with `$id` `https://sabbz.dev/archeion/schema/v1/<file>.json`; `archeion check` stays the validator. |  | active | since `0.4.0` |
+| `fmt.removed-label` | A `withdrawn` rule whose last closing event came after it held, after its `shipped` event or a repo rule's `built` one, carries a derived label, removed, on the page, in `web/rules.json` and in the rules README; the label isn't stored and the status stays `withdrawn`. |  | active | since `0.4.0` |
+| `fmt.git-history` | The format needs the repo's git history: refs to deleted ADRs, `state.json`'s commit and the append-only check read it, so a registry valid in a full clone can fail in a shallow one. |  | active | since `0.4.0` |
+| `fmt.web-json-unstable` | `web/rules.json` is marked unstable until 1.0, in the spec and the README, and has no version field. |  | active | since `0.4.0` |
+| `fmt.check-classes` | The spec gives every check id one class, format, change, generated or environment, and only a new failure in the format class is a format change. |  | active | since `0.4.0` |
 | `fmt.spec-ids` | A test fails when `docs/spec.md` doesn't list exactly the check ids the code defines. |  | decided, repo | in force since [#109](https://github.com/sabbz-dev/archeion/issues/109) |
 | `fmt.format-fixtures` | A test builds each format fixture as a git repo from committed steps and fails when `check` reports a new format-class id on one, unless `formatVersion` went up and `migrate` covers it. |  | active, repo | in force since [#112](https://github.com/sabbz-dev/archeion/issues/112) |
 
@@ -1915,6 +1937,7 @@ History:
 
 - 2026-12-07 · decided · [ADR 0011 · 1. What the format is](../../docs/adr/0011-format-versions-spec-migrate.md#1-what-the-format-is) · A tester's registry must survive every upgrade, so what counts as the registry has to be named.
 - 2026-12-08 · amended · [ADR 0011 · Amended 2026-12-08: what else the format holds](../../docs/adr/0011-format-versions-spec-migrate.md#amended-2026-12-08-what-else-the-format-holds) · theme.json is committed and checked, so a change to it could reject a registry; its tokens keys follow the design system's token names, which change. Before: The registry format is `archeion.json`, the JSON in `rules/`, `state.json`, and the `Rules:` lines and `adr` key that tie the registry to the host's ADRs; generated files, `rules/README.md` and `web/`, are not part of it.
+- 2026-12-08 · shipped · [v0.4.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.4.0) · First released in 0.4.0.
 
 ### `fmt.format-change`
 
@@ -1924,6 +1947,7 @@ History:
 History:
 
 - 2026-12-07 · decided · [ADR 0011 · 1. What the format is](../../docs/adr/0011-format-versions-spec-migrate.md#1-what-the-format-is) · Of 21 format changes since 0.1.0, none renamed a field; every break came from new checks or the reader reading more.
+- 2026-12-08 · shipped · [v0.4.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.4.0) · First released in 0.4.0.
 
 ### `fmt.format-version`
 
@@ -1934,6 +1958,7 @@ History:
 
 - 2026-12-07 · decided · [ADR 0011 · 2. A format version](../../docs/adr/0011-format-versions-spec-migrate.md#2-a-format-version) · Nothing in a registry said which format it was in, so no release could tell an old registry from a broken one.
 - 2026-12-08 · built · [#107](https://github.com/sabbz-dev/archeion/issues/107) · archeion.json reads formatVersion; a missing key is format 0 and 1 is the current format.
+- 2026-12-08 · shipped · [v0.4.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.4.0) · First released in 0.4.0.
 
 ### `fmt.schemas`
 
@@ -1944,6 +1969,7 @@ History:
 
 - 2026-12-07 · decided · [ADR 0011 · 4. JSON Schemas](../../docs/adr/0011-format-versions-spec-migrate.md#4-json-schemas) · isoloop's hand-written schema drifted and rejects valid refs; a schema generated from the code and tested against check can't.
 - 2026-12-08 · built · [#108](https://github.com/sabbz-dev/archeion/issues/108) · src/schema.ts builds schema/v1/ from check's constants; a test fails on drift and on any schema that rejects a registry check accepts.
+- 2026-12-08 · shipped · [v0.4.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.4.0) · First released in 0.4.0.
 
 ### `fmt.removed-label`
 
@@ -1956,6 +1982,7 @@ History:
 - 2026-12-07 · decided · [ADR 0011 · 6. No seventh status](../../docs/adr/0011-format-versions-spec-migrate.md#6-no-seventh-status) · Settles ADR 0003's open point before v1 freezes the status set, without a seventh status.
 - 2026-12-08 · built · [#109](https://github.com/sabbz-dev/archeion/issues/109) · build labels a withdrawn rule removed when its last closing event came after it shipped, in the README, web/rules.json and the page.
 - 2026-12-08 · amended · [ADR 0011 · Amended 2026-12-08: the spec and the removed label as built](../../docs/adr/0011-format-versions-spec-migrate.md#amended-2026-12-08-the-spec-and-the-removed-label-as-built) · A repo rule holds from its built event and never ships, so the label covers it too. Before: A `withdrawn` rule whose last closing event came after it shipped carries a derived label, removed, on the page, in `web/rules.json` and in the rules README; the label isn't stored and the status stays `withdrawn`.
+- 2026-12-08 · shipped · [v0.4.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.4.0) · First released in 0.4.0.
 
 ### `fmt.git-history`
 
@@ -1966,6 +1993,7 @@ History:
 
 - 2026-12-07 · decided · [ADR 0011 · 8. What the format leaves out](../../docs/adr/0011-format-versions-spec-migrate.md#8-what-the-format-leaves-out) · Several checks read history, not only files, and a tester has to know that before relying on the registry.
 - 2026-12-08 · built · [#109](https://github.com/sabbz-dev/archeion/issues/109) · docs/spec.md says the format needs the repo history and why a shallow clone can fail.
+- 2026-12-08 · shipped · [v0.4.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.4.0) · First released in 0.4.0.
 
 ### `fmt.web-json-unstable`
 
@@ -1976,6 +2004,7 @@ History:
 
 - 2026-12-08 · decided · [ADR 0011 · Amended 2026-12-08: what else the format holds](../../docs/adr/0011-format-versions-spec-migrate.md#amended-2026-12-08-what-else-the-format-holds) · Hosts read it, but none has asked for a promise yet; a version can come when one does.
 - 2026-12-08 · built · [#109](https://github.com/sabbz-dev/archeion/issues/109) · The spec and the README say web/rules.json is outside the format and may change in any minor until 1.0.
+- 2026-12-08 · shipped · [v0.4.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.4.0) · First released in 0.4.0.
 
 ### `fmt.check-classes`
 
@@ -1986,6 +2015,7 @@ History:
 
 - 2026-12-08 · decided · [ADR 0011 · Amended 2026-12-08: check ids and JSON output](../../docs/adr/0011-format-versions-spec-migrate.md#amended-2026-12-08-check-ids-and-json-output) · A new pairing, README or environment failure doesn't reject the stored registry, so it shouldn't force a format bump.
 - 2026-12-08 · built · [#109](https://github.com/sabbz-dev/archeion/issues/109) · docs/spec.md gives each check id its class and, for a format id, the format it arrived in.
+- 2026-12-08 · shipped · [v0.4.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.4.0) · First released in 0.4.0.
 
 ### `fmt.spec-ids`
 
@@ -3059,7 +3089,7 @@ Tokens, components, layout, type and charts behind the page. Prefix `ds`.
 | `ds.tab-divider` | `AR.Tabs` takes a `group` on each item and the line variant draws a hairline divider in `--ar-tabs-divider`, the border colour, before each new group; it's decorative like every border. |  | active | since `0.1.0` |
 | `ds.data-tip` | `data-tip`, wired once by the shell (`AR.tooltip.wireTips`), shows a control's or label's text in the shared tooltip on hover and on focus that shows, hides on scroll and lets a chart's own tooltip win; no element on the page keeps a native `title`. |  | active | since `0.1.0` |
 | `ds.hits` | `AR.hits(svg, selector, world)` gives a chart's marks targets of at least `--ar-hit-min` (24 pixels), passing hover and click to the nearest mark and marking it `data-hit-hover`; it measures the centres once per view of the chart, so a pointer move reads one box. |  | active | since `0.1.0` |
-| `ds.theme-unknown-token` | An unknown `tokens` key in `theme.json` is a notice, not an `archeion check` failure, and the page ignores it. |  | decided | target `0.4.0` |
+| `ds.theme-unknown-token` | An unknown `tokens` key in `theme.json` is a notice, not an `archeion check` failure, and the page ignores it. |  | active | since `0.4.0` |
 
 ### `ds.tokens`
 
@@ -3554,3 +3584,4 @@ History:
 
 - 2026-12-08 · decided · [ADR 0011 · Amended 2026-12-08: what else the format holds](../../docs/adr/0011-format-versions-spec-migrate.md#amended-2026-12-08-what-else-the-format-holds) · Token names follow the design system; a rename there shouldn't reject a registry.
 - 2026-12-08 · built · [#110](https://github.com/sabbz-dev/archeion/issues/110) · An unknown tokens key is a notice that ends [theme.unknown-token], and the page ignores it.
+- 2026-12-08 · shipped · [v0.4.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.4.0) · First released in 0.4.0.
