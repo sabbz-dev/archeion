@@ -1,6 +1,6 @@
 # ADR 0011: Format versions, the spec and migrate
 
-- **Status:** Accepted 2026-12-07 (#100); amended 2026-12-08 (proposed); amended 2026-12-08 (proposed); amended 2026-12-08 (proposed); amended 2026-12-08 (proposed); amended 2026-12-08 (#109)
+- **Status:** Accepted 2026-12-07 (#100); amended 2026-12-08 (proposed); amended 2026-12-08 (proposed); amended 2026-12-08 (proposed); amended 2026-12-08 (proposed); amended 2026-12-08 (#109); amended 2026-12-09 (proposed)
 - **Date:** 2026-12-07
 
 ## Context
@@ -219,6 +219,15 @@ Accepted 2026-12-08 (#109). Two points where #109 built decisions 5 and 6 differ
 - **The skill keeps its format section.** Decision 5 shrinks the skill's "The format" section to a summary and a link. An agent writes rules from that section, and an installed skill may not sit next to the spec, so it stays nearly whole and opens with a link to the spec. The README's section is a summary, as decided.
 
 Rules: `fmt.removed-label`, `layout.spec`
+
+### Amended 2026-12-09: no cost figure for testers
+
+Proposed 2026-12-09, waiting for review. Settled in the recruiting grill (Q174). Decision 10 tells testers, before `init`, what an agent run costs: $7 to $43 per repo. That range is a whole trial run, `init` plus every update step replayed after it, so it reads as the price of starting and misleads.
+
+- **No figure:** the README and anything sent to testers quote no cost. They say that `/archeion init` and the update steps run on your coding agent and use your own tokens. The README change is #117.
+- **Where the numbers stay:** the trial reports in `docs/trials/` keep their measured costs, as a record of those runs. Roadmap 0.5.0 measures where the tokens go and cuts them.
+
+Rules: `layout.trial-feedback`
 
 ## Consequences
 

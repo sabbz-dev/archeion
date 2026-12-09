@@ -213,7 +213,7 @@
   },
   {
     "id": "layout.trial-feedback",
-    "statement": "Trial feedback comes in through GitHub issues opened with the \"Trial report\" form, and the README's \"Trying Archeion\" section states what testers can count on: `migrate` on every format change, CLI warnings one minor ahead, no telemetry or network calls, the agent cost seen in the trials and best-effort support.",
+    "statement": "Trial feedback comes in through GitHub issues opened with the \"Trial report\" form, and the README's \"Trying Archeion\" section states what testers can count on: `migrate` on every format change, CLI warnings one minor ahead, no telemetry or network calls, that agent runs use your own tokens and best-effort support.",
     "status": "active",
     "repo": true,
     "code": [".github/ISSUE_TEMPLATE/trial-report.yml", "README.md"],
@@ -230,6 +230,13 @@
         "date": "2026-12-08",
         "ref": "#111",
         "why": "The Trial report issue form and the README's Trying Archeion section."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-09",
+        "ref": "adr/0011#amended-2026-12-09-no-cost-figure-for-testers",
+        "why": "The trial figure covered a whole run, init plus every update, and read as the price of starting.",
+        "prev": "Trial feedback comes in through GitHub issues opened with the \"Trial report\" form, and the README's \"Trying Archeion\" section states what testers can count on: `migrate` on every format change, CLI warnings one minor ahead, no telemetry or network calls, the agent cost seen in the trials and best-effort support."
       }
     ]
   }
