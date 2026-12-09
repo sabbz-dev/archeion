@@ -104,7 +104,7 @@ Archeion hasn't reached 1.0, and we're looking for repos to try it on. What you 
 - **Your registry survives upgrades.** Every format change ships with `archeion migrate`, which rewrites the registry files for you. Anything that needs a decision about your ADRs comes back as a list, for you or your agent to work through.
 - **CLI changes are warned first.** A command, flag or output that changes keeps working for one minor release and prints a warning. [The CLI surface](docs/cli.md) lists what this covers.
 - **Nothing leaves your machine.** Archeion sends no telemetry and makes no network calls. `serve` listens on localhost only.
-- **Agent runs cost money.** `/archeion init` and the update steps run on your coding agent. In the [0.3.0 trials](docs/trials/README.md) that came to $7 to $43 per repo.
+- **Agent runs use your tokens.** `/archeion init` and the update steps run on your coding agent and use your own tokens.
 - **Support is best effort,** with no set response time.
 
 To tell us how it went, open a [trial report](https://github.com/sabbz-dev/archeion/issues/new?template=trial-report.yml). It asks for the repo, your ADR style, the versions, what the agent cost and what went wrong. Your registry is only used as a test fixture if you say yes.
