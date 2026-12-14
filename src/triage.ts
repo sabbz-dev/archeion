@@ -291,7 +291,8 @@ function rulesNamed(ids: string[], rules: object[], links: RuleLinks): TriageRul
 /**
  * ADR 0012, decision 5: with a base, every ADR is unchanged, or changed (not added or
  * removed) with every change to its units and outside them `cosmetic`, its status
- * unchanged and no acceptance line touched.
+ * unchanged and no acceptance line touched. An ADR that changed with no change listed
+ * (a front-matter key, blank lines at a part's edge) blocks it too (Q196).
  */
 function earlyStopOf(base: Triage['base'], adrs: TriageAdr[]): boolean {
   return (
@@ -301,6 +302,7 @@ function earlyStopOf(base: Triage['base'], adrs: TriageAdr[]): boolean {
         a.change === null ||
         (a.change === 'changed' &&
           a.changes !== null &&
+          a.changes.units.length + a.changes.outside.length > 0 &&
           a.changes.units.every((c) => c.kind === 'cosmetic' && !c.acceptance) &&
           a.changes.outside.every(
             (c) => c.kind === 'cosmetic' && c.what !== 'status' && !c.acceptance,
