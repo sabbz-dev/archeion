@@ -1393,6 +1393,7 @@ History:
 History:
 
 - 2026-12-14 · decided · [ADR 0012 · 7. Updates in the session that edited the ADR](../../docs/adr/0012-cheaper-agent-runs.md#7-updates-in-the-session-that-edited-the-adr) · That session already holds the ADR, and `check` asks the PR for the rule changes.
+- 2026-12-14 · built · [#124](https://github.com/sabbz-dev/archeion/issues/124) · The skill's description invites the session that edits an ADR to update its rules in the same PR, and the update steps open with that case.
 
 ## Format
 
