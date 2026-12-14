@@ -812,12 +812,16 @@ export interface UnitChange {
   /** The ids on the unit's `Rules:` lines at the base and now. */
   rulesBefore: string[];
   rulesAfter: string[];
+  /** A `cosmetic` change that touches an acceptance line (ADR 0012, decision 5). */
+  acceptance?: true;
 }
 
 export interface OutsideChange {
   /** `status`, `date`, `preamble`, or `section <heading>`. */
   what: string;
   kind: ChangeKind;
+  /** A `cosmetic` change that touches an acceptance line (ADR 0012, decision 5). */
+  acceptance?: true;
 }
 
 export interface AdrChanges {
@@ -861,6 +865,20 @@ const clean = (t: string): string =>
     .filter((l) => !RULES_LINE.test(l))
     .map((l) => l.replace(ACCEPTANCE, ''))
     .join('\n');
+
+/** The acceptance lines of a text, as `clean` finds them. */
+const acceptanceLines = (t: string): string =>
+  t
+    .split('\n')
+    .map((l) => ACCEPTANCE.exec(l)?.[0].trim())
+    .filter((l) => l !== undefined)
+    .join('\n');
+
+/** `{ acceptance: true }` for a cosmetic change whose acceptance lines differ, else nothing. */
+const acceptanceMark = (kind: ChangeKind, before: string, after: string): { acceptance?: true } =>
+  kind === 'cosmetic' && acceptanceLines(before) !== acceptanceLines(after)
+    ? { acceptance: true }
+    : {};
 
 /** The kind of a change between two texts of one part, or `undefined` when they are the same. */
 function kindOf(before: string, after: string): ChangeKind | undefined {
@@ -968,6 +986,7 @@ export function diffAdr(
         name: (y ?? x).unit.name,
         rulesBefore: x.unit.rules,
         rulesAfter: y?.unit.rules ?? [],
+        ...acceptanceMark(kind, x.text, y?.text ?? ''),
       });
   }
   for (const [key, y] of b.units)
@@ -996,7 +1015,19 @@ export function diffAdr(
     const y = b.outside.get(what);
     if (before === undefined || after === undefined) continue;
     const kind = x === undefined ? 'added' : y === undefined ? 'removed' : kindOf(x, y);
-    if (kind && !((x ?? '') === '' && (y ?? '') === '')) outside.push({ what, kind });
+    if (kind && !((x ?? '') === '' && (y ?? '') === ''))
+      outside.push({ what, kind, ...acceptanceMark(kind, x ?? '', y ?? '') });
   }
   return { units, outside };
+}
+
+/**
+ * Each unit of an ADR by the key `diffAdr` matches it by (its anchor, or `item: <bold lead>`),
+ * with its own text: its lines, less the units nested in it.
+ */
+export function unitTexts(
+  md: string | undefined,
+  names: AdrNames = NO_NAMES,
+): Map<string, { unit: Unit; text: string }> {
+  return sideOf(md, names).units;
 }

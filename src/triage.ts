@@ -1,32 +1,39 @@
-// `archeion triage` (ADR 0009, decision 6): what the skill needs to bring the
-// registry in step with the ADRs, read without a model. For every ADR: its
-// units with their `Rules:` lines and the rules citing them, the mismatches
-// between the two, the items under its alternatives sections and the blocks
-// the reader couldn't place; and for each ADR changed since the base, what
-// each change did. The JSON is the skill's input, not part of the registry
-// format, and carries its own version.
+// `archeion triage` (ADR 0009, decision 6, amended by ADR 0012): what the skill
+// needs to bring the registry in step with the ADRs, read without a model. For
+// every ADR: its units with their `Rules:` lines and the rules citing them, the
+// mismatches between the two, the items under its alternatives sections and the
+// blocks the reader couldn't place. For each ADR changed since the base: what
+// each change did, with each changed unit's text at the base and now. Then the
+// rules those units name or are cited by, once each, and whether `/archeion
+// update` can stop early. `--changed` keeps only the ADRs changed since the
+// base. The JSON is the skill's input, not part of the registry format, and
+// carries its own version.
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import {
-  type AdrChanges,
   adrFileNumber,
   type AdrNames,
   diffAdr,
   type Marker,
+  type OutsideChange,
   readAdr,
   readBlocks,
   readRulesLines,
   RULES_LINE,
   type Status,
+  type Unit,
+  type UnitChange,
+  unitTexts,
 } from './adr.ts';
 import { type BlockHint, factHints, hintLines } from './hints.ts';
 import { fromRulesLines, homeRel, readText, type Workspace } from './config.ts';
 import { commitOf, type Git } from './git.ts';
-import { citedBy, ruleLinks, unitMismatches } from './links.ts';
+import { citedBy, type LinkedAdr, type RuleLinks, ruleLinks, unitMismatches } from './links.ts';
 import { findBase, readState, STATE_FILE } from './pairing.ts';
 import { adrDir, readRegistry, rulesOf } from './registry.ts';
 
-export const TRIAGE_VERSION = 1;
+/** 2 from 0.5.0: units' text, the citing rules, `earlyStop` and the acceptance mark (ADR 0012). */
+export const TRIAGE_VERSION = 2;
 
 export interface TriageUnit {
   name: string;
@@ -48,6 +55,19 @@ export interface TriageUnit {
   blocks: BlockHint[];
 }
 
+/** A change to a unit, with the unit's own text on each side: `null` on a side it isn't on. */
+export interface TriageUnitChange extends UnitChange {
+  textAtBase: string | null;
+  textNow: string | null;
+}
+
+export interface TriageChanges {
+  units: TriageUnitChange[];
+  outside: OutsideChange[];
+}
+
+type AdrChange = 'added' | 'changed' | 'removed';
+
 export interface TriageAdr {
   /** The path from the repo root. */
   file: string;
@@ -56,24 +76,62 @@ export interface TriageAdr {
   counted: boolean;
   status: Status | null;
   /** `added`, `changed` or `removed` since the base; `null` when unchanged or there is no base. */
-  change: 'added' | 'changed' | 'removed' | null;
+  change: AdrChange | null;
   units: TriageUnit[];
   /** The items and headings under its alternatives sections: candidates for rejected rules. */
   alternatives: { line: number; text: string }[];
   markers: Marker[];
   unparsed: { from: number; to: number; what: string }[];
   /** What each change did, when the ADR changed since the base. */
-  changes: AdrChanges | null;
+  changes: TriageChanges | null;
 }
 
-export interface Triage {
+/** A rule a changed unit names or is cited by, with its events' type, date and ref only. */
+export interface TriageRule {
+  id: string;
+  statement: string | null;
+  status: string | null;
+  events: { type: string | null; date: string | null; ref: string | null }[];
+}
+
+interface Common {
   version: typeof TRIAGE_VERSION;
   /** The base the changes are read against, or `null` when pairing has none yet. */
   base: { commit: string; name: string } | null;
   notes: string[];
+  /**
+   * The early-stop test of `/archeion update` (ADR 0012, decision 5): the base is set, and
+   * no ADR changed or every change is `cosmetic`, with no status and no acceptance line changed.
+   */
+  earlyStop: boolean;
+  /** The rules the changed units name on their `Rules:` lines or are cited by, once each. */
+  rules: TriageRule[];
+}
+
+export interface Triage extends Common {
   adrs: TriageAdr[];
   /** ADRs the reader found no units in: candidates for names under the `adr` key. */
   withoutUnits: string[];
+}
+
+/** A changed unit in `--changed`: its own mismatches, only when its ADR is counted. */
+export type ChangedUnit = Omit<TriageUnit, 'mismatches'> & { mismatches?: string[] };
+
+export interface ChangedAdr {
+  file: string;
+  number: string;
+  counted: boolean;
+  status: Status | null;
+  change: AdrChange;
+  /** The changed units as they are now, or as they were at the base once removed. */
+  units: ChangedUnit[];
+  changes: TriageChanges;
+  unparsed: { from: number; to: number; what: string }[];
+}
+
+/** `triage --changed` (ADR 0012, decision 3): only the ADRs changed since the base. */
+export interface TriageChanged extends Common {
+  adrs: ChangedAdr[];
 }
 
 export interface TriageInput {
@@ -88,68 +146,229 @@ export interface TriageInput {
   notes: string[];
 }
 
-/** The triage of a set of ADR files, without git or the file system. */
-export function triage(input: TriageInput): Triage {
-  const links = ruleLinks(input.rules);
-  const adrs: TriageAdr[] = [];
-  for (const f of input.files) {
-    const rel = f.path.slice(input.adrDir.length + 1);
-    const number = adrFileNumber(rel, input.names.files);
-    if (number === undefined) continue;
-    const linked = { number, file: rel };
-    const text = f.head ?? f.base ?? '';
-    const reading = readAdr(text, input.names);
-    const hints = factHints(
-      hintLines(text),
-      reading.units.map((u) => ({ start: u.line, end: u.end, kind: u.kind })),
-      blockStarts(text),
-      input.names.hints,
+/** The units of one text of an ADR, as triage lists them. */
+function unitsOf(
+  text: string,
+  units: Unit[],
+  linked: LinkedAdr,
+  links: RuleLinks,
+  names: AdrNames,
+): TriageUnit[] {
+  const hints = factHints(
+    hintLines(text),
+    units.map((u) => ({ start: u.line, end: u.end, kind: u.kind })),
+    blockStarts(text),
+    names.hints,
+  );
+  return units.map((u) => ({
+    name: u.name,
+    kind: u.kind,
+    line: u.line,
+    end: u.end,
+    anchor: u.anchor,
+    rules: u.rules,
+    bearsOn: u.bearsOn,
+    citedBy: citedBy(links, linked, u),
+    notes: u.notes,
+    mismatches: unitMismatches(links, linked, u).map((m) => m.message),
+    blocks: [...hints.values()]
+      .filter((h) => h.line >= u.line && h.line <= u.end)
+      .toSorted((a, b) => a.line - b.line),
+  }));
+}
+
+/** One ADR read: its full entry, and its changed units with the rule ids they bring in. */
+interface Read {
+  adr: TriageAdr;
+  changed: ChangedUnit[];
+  ruleIds: string[];
+}
+
+function readOne(
+  f: TriageInput['files'][number],
+  input: TriageInput,
+  links: RuleLinks,
+): Read | undefined {
+  const rel = f.path.slice(input.adrDir.length + 1);
+  const number = adrFileNumber(rel, input.names.files);
+  if (number === undefined) return undefined;
+  const linked = { number, file: rel };
+  const text = f.head ?? f.base ?? '';
+  const reading = readAdr(text, input.names);
+  const units = unitsOf(text, reading.units, linked, links, input.names);
+  const change: TriageAdr['change'] =
+    input.base === null || f.base === f.head
+      ? null
+      : f.base === undefined
+        ? 'added'
+        : f.head === undefined
+          ? 'removed'
+          : 'changed';
+  const counted = fromRulesLines(number, input.rulesLinesFrom) || readRulesLines(text).length > 0;
+  const changed: ChangedUnit[] = [];
+  const ruleIds: string[] = [];
+  let changes: TriageChanges | null = null;
+  if (change !== null) {
+    const diff = diffAdr(f.base, f.head, input.names);
+    const atBase = unitTexts(f.base, input.names);
+    const now = unitTexts(f.head, input.names);
+    // Units are found by their first line on each side.
+    const listedNow = new Map(units.map((u) => [u.line, u]));
+    const baseText = f.base ?? '';
+    const listedAtBase = new Map(
+      unitsOf(baseText, readAdr(baseText, input.names).units, linked, links, input.names).map(
+        (u) => [u.line, u],
+      ),
     );
-    const change: TriageAdr['change'] =
-      input.base === null || f.base === f.head
-        ? null
-        : f.base === undefined
-          ? 'added'
-          : f.head === undefined
-            ? 'removed'
-            : 'changed';
-    adrs.push({
+    const seen = new Set<TriageUnit>();
+    changes = {
+      units: diff.units.map((c) => {
+        const was = c.before === null ? undefined : atBase.get(c.before);
+        const is = c.after === null ? undefined : now.get(c.after);
+        const isListed = is && listedNow.get(is.unit.line);
+        const wasListed = was && listedAtBase.get(was.unit.line);
+        const listed = isListed ?? wasListed;
+        if (listed && !seen.has(listed)) {
+          seen.add(listed);
+          const { mismatches, ...rest } = listed;
+          changed.push(counted && isListed ? { ...rest, mismatches } : rest);
+        }
+        for (const side of [isListed, wasListed])
+          if (side) ruleIds.push(...side.rules, ...side.citedBy);
+        return { ...c, textAtBase: was?.text ?? null, textNow: is?.text ?? null };
+      }),
+      outside: diff.outside,
+    };
+  }
+  return {
+    adr: {
       file: f.path,
       number,
-      counted: fromRulesLines(number, input.rulesLinesFrom) || readRulesLines(text).length > 0,
+      counted,
       status: reading.status ?? null,
       change,
-      units: reading.units.map((u) => ({
-        name: u.name,
-        kind: u.kind,
-        line: u.line,
-        end: u.end,
-        anchor: u.anchor,
-        rules: u.rules,
-        bearsOn: u.bearsOn,
-        citedBy: citedBy(links, linked, u),
-        notes: u.notes,
-        mismatches: unitMismatches(links, linked, u).map((m) => m.message),
-        blocks: [...hints.values()]
-          .filter((h) => h.line >= u.line && h.line <= u.end)
-          .toSorted((a, b) => a.line - b.line),
-      })),
+      units,
       alternatives: alternativesOf(text, reading.sections),
       markers: reading.markers,
       unparsed: reading.unparsed,
-      changes: change === null ? null : diffAdr(f.base, f.head, input.names),
+      changes,
+    },
+    changed,
+    ruleIds,
+  };
+}
+
+const str = (o: object, k: string): string | null => {
+  const v: unknown = Reflect.get(o, k);
+  return typeof v === 'string' ? v : null;
+};
+
+/** The rules the ids name, once each in the order first named, as the triage lists them. */
+function rulesNamed(ids: string[], rules: object[], links: RuleLinks): TriageRule[] {
+  const byId = new Map<string, object>();
+  for (const r of rules) {
+    const id = str(r, 'id');
+    if (id !== null && !byId.has(id)) byId.set(id, r);
+  }
+  const out = new Map<string, TriageRule>();
+  for (const name of ids) {
+    const id = links.idOf.get(name);
+    const r = id === undefined ? undefined : byId.get(id);
+    if (id === undefined || r === undefined || out.has(id)) continue;
+    const events: unknown = Reflect.get(r, 'events');
+    out.set(id, {
+      id,
+      statement: str(r, 'statement'),
+      status: str(r, 'status'),
+      events: (Array.isArray(events) ? (events as unknown[]) : [])
+        .filter((e): e is object => typeof e === 'object' && e !== null)
+        .map((e) => ({ type: str(e, 'type'), date: str(e, 'date'), ref: str(e, 'ref') })),
     });
   }
-  adrs.sort((a, b) => Number(a.number) - Number(b.number) || a.file.localeCompare(b.file));
+  return [...out.values()];
+}
+
+/**
+ * ADR 0012, decision 5: with a base, every ADR is unchanged, or changed (not added or
+ * removed) with every change to its units and outside them `cosmetic`, its status
+ * unchanged and no acceptance line touched.
+ */
+function earlyStopOf(base: Triage['base'], adrs: TriageAdr[]): boolean {
+  return (
+    base !== null &&
+    adrs.every(
+      (a) =>
+        a.change === null ||
+        (a.change === 'changed' &&
+          a.changes !== null &&
+          a.changes.units.every((c) => c.kind === 'cosmetic' && !c.acceptance) &&
+          a.changes.outside.every(
+            (c) => c.kind === 'cosmetic' && c.what !== 'status' && !c.acceptance,
+          )),
+    )
+  );
+}
+
+function readAll(input: TriageInput): { read: Read[]; common: Common } {
+  const links = ruleLinks(input.rules);
+  const read = input.files
+    .map((f) => readOne(f, input, links))
+    .filter((r) => r !== undefined)
+    .toSorted(
+      (a, b) => Number(a.adr.number) - Number(b.adr.number) || a.adr.file.localeCompare(b.adr.file),
+    );
   return {
-    version: TRIAGE_VERSION,
-    base: input.base,
-    notes: input.notes,
+    read,
+    common: {
+      version: TRIAGE_VERSION,
+      base: input.base,
+      notes: input.notes,
+      earlyStop: earlyStopOf(
+        input.base,
+        read.map((r) => r.adr),
+      ),
+      rules: rulesNamed(
+        read.flatMap((r) => r.ruleIds),
+        input.rules,
+        links,
+      ),
+    },
+  };
+}
+
+/** The triage of a set of ADR files, without git or the file system. */
+export function triage(input: TriageInput): Triage {
+  const { read, common } = readAll(input);
+  const adrs = read.map((r) => r.adr);
+  return {
+    ...common,
     adrs,
     withoutUnits: adrs
       .filter((a) => a.change !== 'removed' && a.units.length === 0)
       .map((a) => a.file),
   };
+}
+
+/**
+ * `triage --changed` (ADR 0012, decision 3): for each ADR changed since the base, only its
+ * changed units, its changes and its `unparsed` blocks. With no base, no ADRs: the notes say why.
+ */
+export function triageChanged(input: TriageInput): TriageChanged {
+  const { read, common } = readAll(input);
+  const adrs: ChangedAdr[] = [];
+  for (const { adr: a, changed } of read)
+    if (a.change !== null && a.changes !== null)
+      adrs.push({
+        file: a.file,
+        number: a.number,
+        counted: a.counted,
+        status: a.status,
+        change: a.change,
+        units: changed,
+        changes: a.changes,
+        unparsed: a.unparsed,
+      });
+  return { ...common, adrs };
 }
 
 const HINTED_KINDS = new Set(['paragraph', 'item', 'table', 'code', 'quote']);
@@ -211,7 +430,7 @@ function rulesNow(root: string, notes: string[]): object[] {
  * `archeion triage`: the ADRs as they are in the working tree, so edits not yet
  * committed show, against the base pairing uses (or `--base`).
  */
-export function runTriage(ws: Workspace, git: Git, opts: { base?: string } = {}): Triage {
+export function triageInput(ws: Workspace, git: Git, opts: { base?: string } = {}): TriageInput {
   const dir = adrDir();
   const names = ws.config.adr;
   const notes: string[] = [];
@@ -241,7 +460,7 @@ export function runTriage(ws: Workspace, git: Git, opts: { base?: string } = {})
     const head = existsSync(abs) ? readText(abs) : undefined;
     return { path, base: base === null ? head : atBase(path), head };
   });
-  return triage({
+  return {
     adrDir: dir,
     names,
     rulesLinesFrom: ws.config.rulesLinesFrom,
@@ -249,38 +468,91 @@ export function runTriage(ws: Workspace, git: Git, opts: { base?: string } = {})
     files,
     base,
     notes,
-  });
+  };
 }
+
+/** `archeion triage` on the workspace: every ADR. */
+export const runTriage = (ws: Workspace, git: Git, opts: { base?: string } = {}): Triage =>
+  triage(triageInput(ws, git, opts));
 
 // --- The text output -----------------------------------------------------------------
 
+/**
+ * The opening of the line that says there is nothing for an agent to do (ADR 0012,
+ * decision 6). CLI surface: `docs/cli.md` lists it beside the format notice, so it
+ * changes only after a warning. What follows it on the line may change.
+ */
+export const NOTHING_TO_DO = 'nothing for an agent to do: run archeion check --record';
+
+/** The line, when the early-stop test holds and `check` passes; why, after the fixed text. */
+function nothingToDo(t: Common, adrs: { change: AdrChange | null }[]): string {
+  const since = t.base ? ` since ${t.base.name}` : '';
+  return adrs.some((a) => a.change !== null)
+    ? `${NOTHING_TO_DO} (every ADR change${since} is cosmetic)`
+    : `${NOTHING_TO_DO} (no ADR changed${since})`;
+}
+
+const changeLine = (what: string, c: { kind: string; acceptance?: true }): string =>
+  `  change: ${what} ${c.kind}${c.acceptance ? ' (acceptance line)' : ''}`;
+
+function changeLines(out: string[], changes: TriageChanges): void {
+  for (const c of changes.units) out.push(changeLine(c.name, c));
+  for (const c of changes.outside) out.push(changeLine(c.what, c));
+}
+
+function unitLines(out: string[], u: ChangedUnit): void {
+  const rules = u.rules.length > 0 ? u.rules.join(', ') : 'no Rules: line';
+  const cited = u.citedBy.length > 0 ? `; cited by ${u.citedBy.join(', ')}` : '';
+  out.push(`  ${u.name} (line ${u.line}): ${rules}${cited}`);
+  for (const m of u.mismatches ?? []) out.push(`    mismatch: ${m}`);
+}
+
+/** Options for the text output: `nothingToDo` when `check` passed and the early-stop test holds. */
+export interface FormatOptions {
+  nothingToDo?: boolean;
+}
+
 /** The triage for a person: changed ADRs in full, then the rest one line each. */
-export function formatTriage(t: Triage): string {
+export function formatTriage(t: Triage, opts: FormatOptions = {}): string {
   const out: string[] = [];
   const changed = t.adrs.filter((a) => a.change !== null);
   out.push(
     `archeion triage: ${t.adrs.length} ADR(s)${t.base ? `, ${changed.length} changed since ${t.base.name}` : ''}`,
   );
+  if (opts.nothingToDo && t.earlyStop) out.push(nothingToDo(t, t.adrs));
   for (const n of t.notes) out.push(`note    ${n}`);
   for (const a of t.adrs) {
     const full = a.change !== null || a.units.some((u) => u.mismatches.length > 0);
     const head = `${a.file}${a.change ? ` (${a.change})` : ''}${a.counted ? '' : ' [not counted]'}: ${a.units.length} unit(s)`;
     out.push('', head);
     if (!full) continue;
-    for (const u of a.units) {
-      const rules = u.rules.length > 0 ? u.rules.join(', ') : 'no Rules: line';
-      const cited = u.citedBy.length > 0 ? `; cited by ${u.citedBy.join(', ')}` : '';
-      out.push(`  ${u.name} (line ${u.line}): ${rules}${cited}`);
-      for (const m of u.mismatches) out.push(`    mismatch: ${m}`);
-    }
-    if (a.changes) {
-      for (const c of a.changes.units) out.push(`  change: ${c.name} ${c.kind}`);
-      for (const c of a.changes.outside) out.push(`  change: ${c.what} ${c.kind}`);
-    }
+    for (const u of a.units) unitLines(out, u);
+    if (a.changes) changeLines(out, a.changes);
     for (const x of a.alternatives) out.push(`  alternative (line ${x.line}): ${x.text}`);
     for (const x of a.unparsed) out.push(`  unparsed (lines ${x.from}-${x.to}): ${x.what}`);
   }
   if (t.withoutUnits.length > 0)
     out.push('', `ADRs with no units (${t.withoutUnits.length}): ${t.withoutUnits.join(', ')}`);
+  return `${out.join('\n')}\n`;
+}
+
+/** `triage --changed` for a person: each changed ADR's changed units, changes and unparsed blocks. */
+export function formatTriageChanged(t: TriageChanged, opts: FormatOptions = {}): string {
+  const out: string[] = [];
+  // With no base, only the notes, which say why (ADR 0012, decision 3).
+  if (t.base !== null) {
+    out.push(`archeion triage --changed: ${t.adrs.length} ADR(s) changed since ${t.base.name}`);
+    if (opts.nothingToDo && t.earlyStop) out.push(nothingToDo(t, t.adrs));
+  }
+  for (const n of t.notes) out.push(`note    ${n}`);
+  for (const a of t.adrs) {
+    out.push(
+      '',
+      `${a.file} (${a.change})${a.counted ? '' : ' [not counted]'}: ${a.units.length} changed unit(s)`,
+    );
+    for (const u of a.units) unitLines(out, u);
+    changeLines(out, a.changes);
+    for (const x of a.unparsed) out.push(`  unparsed (lines ${x.from}-${x.to}): ${x.what}`);
+  }
   return `${out.join('\n')}\n`;
 }

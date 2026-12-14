@@ -26,7 +26,7 @@ Below, `archeion <command>` means whichever of the two applies. The format and t
 | --- | --- |
 | `archeion build [--out <dir>] [--base <path>] [--specimen]` | Writes `rules/README.md` and the site (`web/index.html`, `web/rules.json`). Run it after every registry change. |
 | `archeion check [--base <rev>] [--no-rules] [--rules-moved] [--record] [--json]` | Validates the registry, and pairs ADR changes with rule changes since the commit in `state.json`. Run it before you show or commit anything; exit code 0 means it passed. `--record` writes `HEAD` and its date to `state.json` after a pass. Each problem ends with its id, such as `[ref.ambiguous]`; `--json` gives `{ version, problems: [{ id, file, message, rule? }], notices }`. |
-| `archeion triage [--base <rev>] [--json]` | What each ADR decides and what changed since the commit in `state.json`, read without a model: every unit with the ids on its `Rules:` line and the rules citing it, their mismatches, each of its blocks with whether it's likely a fact, the items under alternatives sections, the blocks it couldn't read, and each change since the base with its kind (`cosmetic`, `reworded`, `changed`, `added`, `removed`, `status`). It reads the working tree, so uncommitted edits show. Start `init` and `update` from `--json`. |
+| `archeion triage [--base <rev>] [--changed] [--json]` | What each ADR decides and what changed since the commit in `state.json`, read without a model: every unit with the ids on its `Rules:` line and the rules citing it, their mismatches, each of its blocks with whether it's likely a fact, the items under alternatives sections, the blocks it couldn't read, and each change since the base with its kind (`cosmetic`, `reworded`, `changed`, `added`, `removed`, `status`) and the unit's text at the base and now. It reads the working tree, so uncommitted edits show. `--changed` keeps only the ADRs changed since the base. Start `init` from `--json` and `update` from `--json --changed`. |
 | `archeion serve [--port <n>]` | The site on localhost, port 2724 or the next free one, rebuilt on change. |
 | `archeion ship <version> [--date YYYY-MM-DD] [--dry]` | Marks the rules targeting `<version>` as shipped. Try `--dry` first. |
 | `archeion migrate [--dry-run] [--json]` | Moves the registry to this CLI's format and lists what's left as `check` problems. It needs a clean tree; `--dry-run` writes nothing. See "Moving to a new format". |
@@ -101,15 +101,17 @@ jobs:
 
 ## update
 
-1. **Run `archeion triage --json`.** It compares each ADR with its version at the commit in `state.json` (or its recorded date when a squash merge removed it, and it says so) and lists each changed unit with its kind:
+1. **Run `archeion triage --json --changed`.** It compares each ADR with its version at the commit in `state.json` (or its recorded date when a squash merge removed it, and it says so). For each ADR changed since then it lists the changed `units`, and under `changes` each change with its kind and the unit's `textAtBase` and `textNow`. The top-level `rules` holds each rule those units name or are cited by, with its statement, status and events. Read what changed from there, not from `git show` or a script over the registry; for a new ADR, read the file. The kinds:
    - `added`: a new decision or amendment, usually new rules or new events;
    - `changed` (a value differs): usually an `amended` event, with `prev`;
    - `reworded` (same values): usually a `clarified` event, with `prev`, or nothing when the meaning is the same;
-   - `cosmetic`: nothing;
+   - `cosmetic`: nothing; but one marked `"acceptance": true` touched an acceptance line, so decide whether a rule's status or events follow from the acceptance;
    - `removed`, or a `status` change outside the units: the rules it decided are superseded, withdrawn or rejected;
    - changes outside the units (Context, Consequences): read them, but they rarely change a rule.
 
    The kinds guide you; only `cosmetic` and `status` are exact. Read each changed unit in full before you decide.
+
+   **When `earlyStop` is `true`, stop early:** run `archeion check --record` and commit only `state.json`. When that `check --record` fails, there is something to do: run the update in full.
 
    **When `state.json` is missing or has no commit,** find the base before changing anything: the last commit that changed the rules, `git log -1 --format=%H -- <folder>/rules`. Pass it as `--base` to `triage` and to `check --record`, and say so in the PR body.
 2. **For each changed unit, audit the registry.** Often the PR that changed the ADR already changed its rules, since `check` pairs them unit by unit. For each fact the change adds or changes:
