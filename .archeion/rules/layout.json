@@ -239,5 +239,19 @@
         "prev": "Trial feedback comes in through GitHub issues opened with the \"Trial report\" form, and the README's \"Trying Archeion\" section states what testers can count on: `migrate` on every format change, CLI warnings one minor ahead, no telemetry or network calls, the agent cost seen in the trials and best-effort support."
       }
     ]
+  },
+  {
+    "id": "layout.cost-counts",
+    "statement": "Cost targets for agent runs are numbers only where counting is exact (the size of `SKILL.md`, the size of `triage --changed` output, the result tokens an update no longer digs for, and calls per step). Run totals are reported beside them with their spread, a cut that changes what the agent writes needs quality scores, and figures are tokens, calls and runs, never money.",
+    "status": "decided",
+    "repo": true,
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-14",
+        "ref": "adr/0012#1-what-is-counted",
+        "why": "Two identical init runs differed by a factor of two in output tokens."
+      }
+    ]
   }
 ]

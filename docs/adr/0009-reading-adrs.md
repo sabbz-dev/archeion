@@ -1,6 +1,6 @@
 # ADR 0009: Reading ADRs
 
-- **Status:** Accepted 2026-12-02 (#67); clarified 2026-12-02 (#68); amended 2026-12-02 (#69); clarified 2026-12-02 (#71); amended 2026-12-02 (#73); clarified 2026-12-02 (#74); clarified 2026-12-03 (#75); amended 2026-12-06 (#89)
+- **Status:** Accepted 2026-12-02 (#67); clarified 2026-12-02 (#68); amended 2026-12-02 (#69); clarified 2026-12-02 (#71); amended 2026-12-02 (#73); clarified 2026-12-02 (#74); clarified 2026-12-03 (#75); amended 2026-12-06 (#89); amended 2026-12-14 (#121)
 - **Date:** 2026-12-02
 
 ## Context
@@ -194,6 +194,12 @@ Accepted 2026-12-06 (#89). Settled in the 0.3.0 grill (Q91, Q93 and Q96) from th
 Measured with the reader alone against the four repos' settled labels, as the trials count reader recall (a labelled unit is found when a reader unit starts inside it), with no `adr` key: i-dot-ai/consult 8 to 9 of 22, kumahq/kuma 9 to 26 of 78, IntersectMBO/UPLC-CAPE 20 to 39 of 57 (amendments 1 to 20 of 20) and celestiaorg/celestia-app 7 to 17 of 50. These repos are the ones the change was written from, so the numbers are an upper bound; the 0.3.0 re-run measures it on a fifth repo. In the survey's 939 files, it reads 7 more amendment units, all on dated updates, and 170 more decision units under the two design names. Archeion's 9 ADRs and isoloop's 27 read exactly as before, so their `check` doesn't change.
 
 Rules: `fmt.update-headings`, `fmt.dated-notes`, `fmt.decision-section`, `fmt.inline-notes`, `fmt.not-units`, `fmt.rules-lines-sections`
+
+### Amended 2026-12-14: triage for cheaper updates
+
+Accepted 2026-12-14 (#121). [ADR 0012](0012-cheaper-agent-runs.md) changes decision 6: what `triage --json` carries for a changed unit, a `--changed` flag, a line in the text output when there is nothing for an agent to do, and `"version": 2`. The details are there.
+
+Rules: (bears on) `cmd.triage`, `cmd.triage-json`
 
 ## Consequences
 

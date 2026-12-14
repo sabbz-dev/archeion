@@ -16,6 +16,7 @@ Where Archeion keeps its files in a repo, and how it finds them. Prefix `layout`
 | `layout.root-gitignore` | Archeion never edits the repo's root `.gitignore`. |  | active | since `0.3.0` |
 | `layout.spec` | `docs/spec.md` is the reference for format v1; the README's format section is a summary that links to it, the skill's keeps what an agent needs to write rules and links to it, and ADRs stay the history of why. |  | active | since `0.4.0` |
 | `layout.trial-feedback` | Trial feedback comes in through GitHub issues opened with the "Trial report" form, and the README's "Trying Archeion" section states what testers can count on: `migrate` on every format change, CLI warnings one minor ahead, no telemetry or network calls, that agent runs use your own tokens and best-effort support. |  | active, repo | in force since [#111](https://github.com/sabbz-dev/archeion/issues/111) |
+| `layout.cost-counts` | Cost targets for agent runs are numbers only where counting is exact (the size of `SKILL.md`, the size of `triage --changed` output, the result tokens an update no longer digs for, and calls per step). Run totals are reported beside them with their spread, a cut that changes what the agent writes needs quality scores, and figures are tokens, calls and runs, never money. |  | decided, repo |  |
 
 ### `layout.one-folder`
 
@@ -111,6 +112,14 @@ History:
 - 2026-12-08 · built · [#111](https://github.com/sabbz-dev/archeion/issues/111) · The Trial report issue form and the README's Trying Archeion section.
 - 2026-12-09 · amended · [ADR 0011 · Amended 2026-12-09: no cost figure for testers](../../docs/adr/0011-format-versions-spec-migrate.md#amended-2026-12-09-no-cost-figure-for-testers) · The trial figure covered a whole run, init plus every update, and read as the price of starting. Before: Trial feedback comes in through GitHub issues opened with the "Trial report" form, and the README's "Trying Archeion" section states what testers can count on: `migrate` on every format change, CLI warnings one minor ahead, no telemetry or network calls, the agent cost seen in the trials and best-effort support.
 
+### `layout.cost-counts`
+
+- **Why:** Two identical init runs differed by a factor of two in output tokens.
+
+History:
+
+- 2026-12-14 · decided · [ADR 0012 · 1. What is counted](../../docs/adr/0012-cheaper-agent-runs.md#1-what-is-counted) · Two identical init runs differed by a factor of two in output tokens.
+
 ## Commands
 
 The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
@@ -202,6 +211,12 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.migrate-recipes` | The skill has a recipe for each check id a migration can leave and one fallback for the rest; the agent proposes each fix and the maintainer confirms any ADR edit. |  | active | since `0.4.0` |
 | `cmd.migrate-notices` | `archeion migrate` prints a notice that the package ships the schemas, when `rules/schema.json` exists, and a notice to bump `@sabbz/archeion` in `package.json` and the CI workflow's pin in one commit, then run `archeion skill`. |  | active | since `0.4.0` |
 | `cmd.init-format-version` | `/archeion init` writes `formatVersion` in `archeion.json` and no `$schema`. |  | active | since `0.4.0` |
+| `cmd.triage-unit-text` | In `triage --json`, each changed unit carries its text at the base and now, besides the ids on its `Rules:` line and of the rules whose events cite it. |  | decided | target `0.5.0` |
+| `cmd.triage-citing-rules` | The rules those ids name are listed once per run, in a top-level list. Each has its id, statement and status, and each event's type, date and ref, without `why` or `prev`. |  | decided | target `0.5.0` |
+| `cmd.triage-changed` | `--changed` prints, for each ADR changed since the base, only its changed units, its changes outside units and its `unparsed`. A changed unit lists its own mismatches only when its ADR is counted. With no base it prints only the note. It works with or without `--json`. |  | decided | target `0.5.0` |
+| `cmd.update-early-stop` | `/archeion update` stops after `archeion check --record` when the triage JSON's `base` is set and either no ADR changed or every change, in the units and outside them, is `cosmetic`, with no Status change and no acceptance line changed. |  | decided | target `0.5.0` |
+| `cmd.triage-nothing-to-do` | When decision 5's test holds and `archeion check` passes, `archeion triage`'s text output has a line that opens with `nothing for an agent to do: run archeion check --record`. The opening text is CLI surface under the one-minor warning rule, listed in `docs/cli.md` beside the format notice. |  | decided | target `0.5.0` |
+| `cmd.update-in-session` | The skill's one-line description invites an agent that edits an ADR in a repo with an Archeion registry to update the rules in the same session and PR; `/archeion update` stays the catch-up. |  | decided | target `0.5.0` |
 
 ### `cmd.skill`
 
@@ -1215,6 +1230,54 @@ History:
 - 2026-12-08 · decided · [ADR 0011 · Amended 2026-12-08: what migrate does](../../docs/adr/0011-format-versions-spec-migrate.md#amended-2026-12-08-what-migrate-does) · A new registry starts in the current format; the schema URL isn't served until 0.6.0.
 - 2026-12-08 · built · [#107](https://github.com/sabbz-dev/archeion/issues/107) · The skill's init writes "formatVersion": 1.
 - 2026-12-08 · shipped · [v0.4.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.4.0) · First released in 0.4.0.
+
+### `cmd.triage-unit-text`
+
+- **Why:** An update reads what changed without `git show`.
+
+History:
+
+- 2026-12-14 · decided · [ADR 0012 · 2. Changed units carry their text and their rules](../../docs/adr/0012-cheaper-agent-runs.md#2-changed-units-carry-their-text-and-their-rules) · An update reads what changed without `git show`.
+
+### `cmd.triage-citing-rules`
+
+- **Why:** An update reads the rules it touches without a script over the registry.
+
+History:
+
+- 2026-12-14 · decided · [ADR 0012 · 2. Changed units carry their text and their rules](../../docs/adr/0012-cheaper-agent-runs.md#2-changed-units-carry-their-text-and-their-rules) · An update reads the rules it touches without a script over the registry.
+
+### `cmd.triage-changed`
+
+- **Why:** The full output is 133,821 characters at the median step.
+
+History:
+
+- 2026-12-14 · decided · [ADR 0012 · 3. triage --changed](../../docs/adr/0012-cheaper-agent-runs.md#3-triage---changed) · The full output is 133,821 characters at the median step.
+
+### `cmd.update-early-stop`
+
+- **Why:** An update with nothing to do needn't read the skill's audit steps.
+
+History:
+
+- 2026-12-14 · decided · [ADR 0012 · 5. Stop early when nothing changed](../../docs/adr/0012-cheaper-agent-runs.md#5-stop-early-when-nothing-changed) · An update with nothing to do needn't read the skill's audit steps.
+
+### `cmd.triage-nothing-to-do`
+
+- **Why:** A person or CI can skip starting an agent.
+
+History:
+
+- 2026-12-14 · decided · [ADR 0012 · 6. triage says when there is nothing to do](../../docs/adr/0012-cheaper-agent-runs.md#6-triage-says-when-there-is-nothing-to-do) · A person or CI can skip starting an agent.
+
+### `cmd.update-in-session`
+
+- **Why:** That session already holds the ADR, and `check` asks the PR for the rule changes.
+
+History:
+
+- 2026-12-14 · decided · [ADR 0012 · 7. Updates in the session that edited the ADR](../../docs/adr/0012-cheaper-agent-runs.md#7-updates-in-the-session-that-edited-the-adr) · That session already holds the ADR, and `check` asks the PR for the rule changes.
 
 ## Format
 

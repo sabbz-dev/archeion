@@ -2669,5 +2669,89 @@
         "why": "First released in 0.4.0."
       }
     ]
+  },
+  {
+    "id": "cmd.triage-unit-text",
+    "statement": "In `triage --json`, each changed unit carries its text at the base and now, besides the ids on its `Rules:` line and of the rules whose events cite it.",
+    "status": "decided",
+    "target": "0.5.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-14",
+        "ref": "adr/0012#2-changed-units-carry-their-text-and-their-rules",
+        "why": "An update reads what changed without `git show`."
+      }
+    ]
+  },
+  {
+    "id": "cmd.triage-citing-rules",
+    "statement": "The rules those ids name are listed once per run, in a top-level list. Each has its id, statement and status, and each event's type, date and ref, without `why` or `prev`.",
+    "status": "decided",
+    "target": "0.5.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-14",
+        "ref": "adr/0012#2-changed-units-carry-their-text-and-their-rules",
+        "why": "An update reads the rules it touches without a script over the registry."
+      }
+    ]
+  },
+  {
+    "id": "cmd.triage-changed",
+    "statement": "`--changed` prints, for each ADR changed since the base, only its changed units, its changes outside units and its `unparsed`. A changed unit lists its own mismatches only when its ADR is counted. With no base it prints only the note. It works with or without `--json`.",
+    "status": "decided",
+    "target": "0.5.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-14",
+        "ref": "adr/0012#3-triage---changed",
+        "why": "The full output is 133,821 characters at the median step."
+      }
+    ]
+  },
+  {
+    "id": "cmd.update-early-stop",
+    "statement": "`/archeion update` stops after `archeion check --record` when the triage JSON's `base` is set and either no ADR changed or every change, in the units and outside them, is `cosmetic`, with no Status change and no acceptance line changed.",
+    "status": "decided",
+    "target": "0.5.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-14",
+        "ref": "adr/0012#5-stop-early-when-nothing-changed",
+        "why": "An update with nothing to do needn't read the skill's audit steps."
+      }
+    ]
+  },
+  {
+    "id": "cmd.triage-nothing-to-do",
+    "statement": "When decision 5's test holds and `archeion check` passes, `archeion triage`'s text output has a line that opens with `nothing for an agent to do: run archeion check --record`. The opening text is CLI surface under the one-minor warning rule, listed in `docs/cli.md` beside the format notice.",
+    "status": "decided",
+    "target": "0.5.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-14",
+        "ref": "adr/0012#6-triage-says-when-there-is-nothing-to-do",
+        "why": "A person or CI can skip starting an agent."
+      }
+    ]
+  },
+  {
+    "id": "cmd.update-in-session",
+    "statement": "The skill's one-line description invites an agent that edits an ADR in a repo with an Archeion registry to update the rules in the same session and PR; `/archeion update` stays the catch-up.",
+    "status": "decided",
+    "target": "0.5.0",
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-14",
+        "ref": "adr/0012#7-updates-in-the-session-that-edited-the-adr",
+        "why": "That session already holds the ADR, and `check` asks the PR for the rule changes."
+      }
+    ]
   }
 ]
