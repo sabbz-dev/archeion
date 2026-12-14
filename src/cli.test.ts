@@ -151,7 +151,7 @@ describe('the command line', () => {
     expect(stdout).toContain('"message": "format 0: run archeion migrate');
     stdout = '';
     expect(await run(['triage', '--json'])).toBe(0);
-    expect(JSON.parse(stdout)).toHaveProperty('version', 1);
+    expect(JSON.parse(stdout)).toHaveProperty('version', 2);
     expect(stdout).toContain('"notes": [\n    "format 0: run archeion migrate');
     expect(warned).toEqual([]);
     expect(await run(['ship', '9.9.9', '--dry'])).toBe(0);
