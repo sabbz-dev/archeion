@@ -268,6 +268,9 @@ describe('archeion triage, version 2 (ADR 0012)', () => {
       input(one(ADR, ADR.replace(/### 2\. Give up[\s\S]*?## Alt/, '## Alt'))),
     );
     expect(removed.adrs[0]!.units.map((u) => [u.name, u.line])).toEqual([['decision 2', 13]]);
+    // Its mismatches were the base's: a removed unit carries none, though its ADR is counted.
+    expect(removed.adrs[0]!.counted).toBe(true);
+    expect(removed.adrs[0]!.units[0]).not.toHaveProperty('mismatches');
     const text = formatTriageChanged(t);
     expect(text).toContain('archeion triage --changed: 1 ADR(s) changed since abc1234');
     expect(text).toContain('docs/adr/0007-restarts.md (changed): 1 changed unit(s)');
@@ -338,6 +341,44 @@ describe('archeion triage, version 2 (ADR 0012)', () => {
     expect(verdict(undefined, '# ADR 0007: Restarts\n')).toBe(false);
     expect(verdict(ADR, undefined)).toBe(false);
     expect(triageChanged(input(one(ADR, ADR))).earlyStop).toBe(true);
+  });
+
+  it('lets an acceptance line outside the units block the stop (cmd.triage-early-stop-verdict)', () => {
+    const base = `${ADR}\n## Consequences\n\nProposed 2026-01-01, waiting for review.\n`;
+    const head = base.replace(
+      'Proposed 2026-01-01, waiting for review.',
+      'Accepted 2026-01-02 (#5).',
+    );
+    const t = triage(input(one(base, head)));
+    expect(t.adrs[0]!.changes!.units).toEqual([]);
+    expect(t.adrs[0]!.changes!.outside).toEqual([
+      { what: 'section Consequences', kind: 'cosmetic', acceptance: true },
+    ]);
+    expect(t.earlyStop).toBe(false);
+    expect(formatTriage(t, { nothingToDo: true })).not.toContain(
+      'nothing for an agent to do: run archeion check --record',
+    );
+  });
+
+  it('lists the rules of units on the base side, removed or in a removed ADR (cmd.triage-citing-rules)', () => {
+    const ruled = ADR.replace('Then stop.\n', 'Then stop.\n\nRules: `sup.stop`\n');
+    const gone = ruled.replace(/### 2\. Give up[\s\S]*?## Alt/, '## Alt');
+    const unit = triage(input(one(ruled, gone)));
+    expect(unit.adrs[0]!.changes!.units.map((c) => [c.name, c.kind])).toEqual([
+      ['decision 2', 'removed'],
+    ]);
+    expect(unit.rules.map((r) => r.id)).toEqual(['sup.stop']);
+    expect(triageChanged(input(one(ruled, undefined))).rules.map((r) => r.id)).toEqual([
+      'sup.restart-limit',
+      'sup.stop',
+    ]);
+  });
+
+  it('marks only cosmetic changes, not one that also changes a value (cmd.triage-acceptance-mark)', () => {
+    const [c] = triage(input(one(AMENDED, ACCEPTED.replace('`10`', '`12`')))).adrs[0]!.changes!
+      .units;
+    expect(c!.kind).toBe('changed');
+    expect(c).not.toHaveProperty('acceptance');
   });
 
   it('marks a cosmetic unit change that touches an acceptance line (cmd.triage-acceptance-mark)', () => {
@@ -434,7 +475,7 @@ const LINE = 'nothing for an agent to do: run archeion check --record';
 /** The demo registry in a git repo, recorded; returns a runner that captures stdout. */
 async function recorded(): Promise<{
   root: string;
-  out: (args: string[]) => Promise<string>;
+  out: (args: string[], code?: number) => Promise<string>;
   commit: (file: string, from: string, to: string) => void;
 }> {
   const root = mkdtempSync(join(tmpdir(), 'archeion-triage-'));
@@ -461,9 +502,9 @@ async function recorded(): Promise<{
   git(root, 'commit', '-q', '-m', 'record');
   return {
     root,
-    out: async (args) => {
+    out: async (args, code = 0) => {
       text = '';
-      expect(await run(args)).toBe(0);
+      expect(await run(args)).toBe(code);
       return text;
     },
     commit: (file, from, to) => {
@@ -503,6 +544,28 @@ describe('archeion triage on a repo, version 2 (ADR 0012)', () => {
       'Rules: `api.error-codes`, `api.nope`',
     );
     expect(JSON.parse(await out(['triage', '--json']))).toHaveProperty('earlyStop', true);
+    expect(await out(['triage'])).not.toContain(LINE);
+  });
+
+  it('prints no nothing-to-do line when pairing fails, though the rest of check passes (cmd.triage-nothing-to-do)', async () => {
+    const { root, out } = await recorded();
+    const file = join(root, '.archeion/rules/storage.json');
+    const rules: unknown = JSON.parse(readFileSync(file, 'utf8'));
+    const kept = Array.isArray(rules)
+      ? (rules as unknown[]).filter(
+          (r) => typeof r !== 'object' || r === null || Reflect.get(r, 'id') !== 'store.compaction',
+        )
+      : [];
+    expect(kept.length).toBeGreaterThan(0);
+    writeFileSync(file, `${JSON.stringify(kept, null, 2)}\n`);
+    expect(await run(['build'])).toBe(0);
+    git(root, 'commit', '-q', '-am', 'drop a rule');
+    // Only pairing fails: the rule's id is gone with no ADR change.
+    const checked: unknown = JSON.parse(await out(['check', '--json'], 1));
+    expect(checked).toMatchObject({ problems: [{ id: 'pairing.ids-removed' }] });
+    expect(checked).toHaveProperty('problems.length', 1);
+    const t = await out(['triage', '--json']);
+    expect(JSON.parse(t)).toHaveProperty('earlyStop', true);
     expect(await out(['triage'])).not.toContain(LINE);
   });
 
