@@ -244,7 +244,7 @@ describe("the skill's update steps (ADR 0012)", () => {
 
   it('stops early on earlyStop, and runs in full when check --record fails (cmd.update-early-stop, cmd.update-early-stop-fallback)', () => {
     expect(step1).toContain(
-      '**When `earlyStop` is `true`, stop early:** run `archeion check --record` and commit only `state.json`.',
+      '**When `earlyStop` is `true`, stop early:** run `archeion check --record`, commit only `state.json` and open one PR, as in step 3.',
     );
     expect(step1).toContain(
       'When that `check --record` fails, there is something to do: run the update in full.',

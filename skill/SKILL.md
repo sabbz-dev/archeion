@@ -111,7 +111,7 @@ jobs:
 
    The kinds guide you; only `cosmetic` and `status` are exact. Read each changed unit in full before you decide.
 
-   **When `earlyStop` is `true`, stop early:** run `archeion check --record` and commit only `state.json`. When that `check --record` fails, there is something to do: run the update in full.
+   **When `earlyStop` is `true`, stop early:** run `archeion check --record`, commit only `state.json` and open one PR, as in step 3. When that `check --record` fails, there is something to do: run the update in full.
 
    **When `state.json` is missing or has no commit,** find the base before changing anything: the last commit that changed the rules, `git log -1 --format=%H -- <folder>/rules`. Pass it as `--base` to `triage` and to `check --record`, and say so in the PR body.
 2. **For each changed unit, audit the registry.** Often the PR that changed the ADR already changed its rules, since `check` pairs them unit by unit. For each fact the change adds or changes:
