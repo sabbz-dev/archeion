@@ -4,15 +4,22 @@ import { parseArgs } from 'node:util';
 import { runBuild, workspaceTheme } from './build.ts';
 import { type CheckJson, runCheck } from './check.ts';
 import { contrastWarnings } from './theme.ts';
-import { CONFIG_FILE, ConfigError, formatNotes, openWorkspace, repoRootOf } from './config.ts';
-import { gitIn } from './git.ts';
+import {
+  CONFIG_FILE,
+  ConfigError,
+  formatNotes,
+  openWorkspace,
+  repoRootOf,
+  type Workspace,
+} from './config.ts';
+import { type Git, gitIn } from './git.ts';
 import { formatMigrate, MigrateRefused, migrateJson, runMigrate } from './migrate.ts';
 import { recordState, runPairing } from './pairing.ts';
 import { isVersion, type Problem } from './registry.ts';
 import { serve } from './serve.ts';
 import { runShip } from './ship.ts';
 import { installSkill, packageInfo, skillNotes } from './skill.ts';
-import { formatTriage, runTriage } from './triage.ts';
+import { formatTriage, formatTriageChanged, triage, triageChanged, triageInput } from './triage.ts';
 
 const USAGE = `usage: archeion <command> [options]
        archeion --version
@@ -37,7 +44,9 @@ options:
           --record       after a pass, write HEAD to state.json
           --json         the problems and notices as JSON, with "version": 1
   triage: --base <rev>   read changes against the merge base of <rev> and HEAD
-          --json         the skill's input, with "version": 1
+          --changed      only the ADRs changed since the base: their changed units,
+                         their changes and their unparsed blocks
+          --json         the skill's input, with "version": 2
   ship:   --date <YYYY-MM-DD>   --dry  list what would change, write nothing
   migrate: --dry-run     what it would change, written nowhere; works on a dirty tree
           --json         what it changed and the to-do, with "version": 1
@@ -58,7 +67,7 @@ const COMMANDS: Record<string, Spec> = {
     record: { type: 'boolean' },
     json: { type: 'boolean' },
   },
-  triage: { base: { type: 'string' }, json: { type: 'boolean' } },
+  triage: { base: { type: 'string' }, changed: { type: 'boolean' }, json: { type: 'boolean' } },
   ship: { date: { type: 'string' }, dry: { type: 'boolean' } },
   migrate: { 'dry-run': { type: 'boolean' }, json: { type: 'boolean' } },
   skill: { dir: { type: 'string' }, force: { type: 'boolean' } },
@@ -135,13 +144,21 @@ export async function main(argv: string[]): Promise<number> {
   if (command !== 'triage') for (const n of formatNotices) console.warn(`note: ${n}`);
 
   if (command === 'triage') {
-    const t = runTriage(
-      ws,
-      gitIn(ws.repoRoot),
-      typeof v['base'] === 'string' ? { base: v['base'] } : {},
+    const git = gitIn(ws.repoRoot);
+    const base = typeof v['base'] === 'string' ? { base: v['base'] } : {};
+    const input = triageInput(ws, git, base);
+    input.notes.unshift(...formatNotices);
+    const t = v['changed'] === true ? triageChanged(input) : triage(input);
+    if (v['json'] === true) {
+      process.stdout.write(`${JSON.stringify(t, null, 2)}\n`);
+      return 0;
+    }
+    // The text says when there is nothing for an agent to do: the early-stop test
+    // holds and `check` passes (ADR 0012, decision 6).
+    const opts = { nothingToDo: t.earlyStop && checkPasses(ws, git, base) };
+    process.stdout.write(
+      'withoutUnits' in t ? formatTriage(t, opts) : formatTriageChanged(t, opts),
     );
-    t.notes.unshift(...formatNotices);
-    process.stdout.write(v['json'] === true ? `${JSON.stringify(t, null, 2)}\n` : formatTriage(t));
     return 0;
   }
 
@@ -194,6 +211,11 @@ export async function main(argv: string[]): Promise<number> {
   await new Promise<void>((resolve) => process.once('SIGINT', () => resolve()));
   await served.close();
   return 0;
+}
+
+/** Whether `archeion check`, with the same base, would pass: no problems, notices aside. */
+function checkPasses(ws: Workspace, git: Git, opts: { base?: string }): boolean {
+  return runCheck(ws).problems.length === 0 && runPairing(ws, git, opts).problems.length === 0;
 }
 
 /** One problem as a line: GitHub's annotation in Actions, plain text otherwise. */

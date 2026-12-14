@@ -13,7 +13,7 @@ Every command except `skill` takes `--root <dir>`. Every command rejects a flag 
 | `serve` | `--port <n>`: the first port to try. The default is 2724. |
 | `build` | `--out <dir>`, `--base <path>`, `--specimen` |
 | `check` | `--base <rev>`, `--no-rules`, `--rules-moved`, `--record`, `--json` |
-| `triage` | `--base <rev>`, `--json` |
+| `triage` | `--base <rev>`, `--changed`, `--json` |
 | `ship <version>` | `--date <YYYY-MM-DD>`, `--dry` |
 | `migrate` | `--dry-run`, `--json` |
 | `skill` | `--dir <path>`, `--force` |
@@ -37,6 +37,7 @@ Every command except `skill` takes `--root <dir>`. Every command rejects a flag 
 - **`check --json`:** `{ "version": 1, "problems": [{ "id", "file", "message", "rule"? }], "notices": [{ "message" }], "recorded"?: "<sha>" }`, on stdout and nothing else.
 - **`migrate --json`:** `{ "version": 1, "from", "to", "applied": [{ "step", "file", "message", "rule"? }], "todo": [<check --json problems>], "otherProblems", "notices": [{ "message" }] }`.
 - **The format notice:** on a registry in the format before, a notice that starts with `format <n>: run archeion migrate`. Scripts may look for that text.
+- **The nothing-to-do line:** `triage`'s text output, with or without `--changed`, has a line that starts with `nothing for an agent to do: run archeion check --record` when `/archeion update` would stop early and `check` passes ([ADR 0012, decision 6](adr/0012-cheaper-agent-runs.md#6-triage-says-when-there-is-nothing-to-do)). A CI job may look for that text and skip starting an agent. What follows it on the line may change.
 
 The other text the commands print, such as `build`'s list of files and `ship`'s summary, is for people. Its wording may change in any release.
 
@@ -44,6 +45,6 @@ The other text the commands print, such as `build`'s list of files and `ship`'s 
 
 These may change in any minor release, with no warning:
 
-- **`triage --json`.** It's the skill's input, and the skill ships with the CLI of the same version.
+- **`triage --json`, with or without `--changed`.** It's the skill's input, and the skill ships with the CLI of the same version. The `--changed` flag itself is covered, like every flag in the table above.
 - **`web/rules.json`.** It's the data the page reads. A host may read it, knowing it may change before 1.0.
 - **The skill's own steps and wording** in `SKILL.md`. `archeion skill` installs the copy that matches the CLI.

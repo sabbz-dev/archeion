@@ -16,6 +16,8 @@ import {
   skillNotes,
   versionOf,
 } from './skill.ts';
+import { NO_NAMES } from './adr.ts';
+import { triageChanged } from './triage.ts';
 
 const REPO = 'https://github.com/sabbz-dev/archeion';
 const at = (version: string) => ({ version, repoUrl: REPO });
@@ -225,5 +227,45 @@ describe('the notice in archeion check', () => {
     expect(log.mock.calls.flat().join('\n')).toContain(
       `note    ${SHARED} is the skill from Archeion 0.0.1`,
     );
+  });
+});
+
+describe("the skill's update steps (ADR 0012)", () => {
+  const update = SOURCE.slice(
+    SOURCE.indexOf('## update'),
+    SOURCE.indexOf('## Moving to a new format'),
+  );
+  const step1 = update.slice(update.indexOf('1. '), update.indexOf('2. **'));
+
+  it('starts update from triage --json --changed, and init from the full output', () => {
+    expect(step1).toContain('**Run `archeion triage --json --changed`.**');
+    expect(SOURCE).toContain('Start `init` from `--json` and `update` from `--json --changed`.');
+  });
+
+  it('stops early on earlyStop, and runs in full when check --record fails (cmd.update-early-stop, cmd.update-early-stop-fallback)', () => {
+    expect(step1).toContain(
+      '**When `earlyStop` is `true`, stop early:** run `archeion check --record`, commit only `state.json` and open one PR, as in step 3.',
+    );
+    expect(step1).toContain(
+      'When that `check --record` fails, there is something to do: run the update in full.',
+    );
+  });
+
+  it('names only fields the version 2 JSON has', () => {
+    const ADR = '# ADR 0001: A\n\n## Decision\n\n### 1. A\n\nSay `1`.\n\nRules: `a.b`\n';
+    const t = triageChanged({
+      adrDir: 'docs/adr',
+      names: NO_NAMES,
+      rulesLinesFrom: '9999',
+      rules: [],
+      files: [{ path: 'docs/adr/0001-a.md', base: ADR, head: ADR.replace('`1`', '`2`') }],
+      base: { commit: 'abc1234', name: 'abc1234' },
+      notes: [],
+    });
+    const [change] = t.adrs[0]!.changes.units;
+    for (const k of ['earlyStop', 'rules', 'adrs', 'base']) expect(t).toHaveProperty(k);
+    for (const k of ['textAtBase', 'textNow']) expect(change).toHaveProperty(k);
+    for (const k of ['earlyStop', '`rules`', '`textAtBase`', '`textNow`', '"acceptance": true'])
+      expect(step1).toContain(k);
   });
 });
