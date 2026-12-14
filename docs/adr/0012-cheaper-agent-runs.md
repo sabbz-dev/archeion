@@ -1,6 +1,6 @@
 # ADR 0012: Cheaper agent runs
 
-- **Status:** Accepted 2026-12-14 (#121)
+- **Status:** Accepted 2026-12-14 (#121); amended 2026-12-14 (#123)
 - **Date:** 2026-12-14
 
 ## Context
@@ -144,6 +144,45 @@ Rules: (bears on) `layout.cost-counts`
 `SKILL.md` stays one file and is trimmed of repetition. In the `init`, `migrate` and parallel sections, only true duplicates are removed, since no `init` run will score those sections.
 
 Rules: (bears on) `cmd.skill-one-file`
+
+### Amended 2026-12-14: the target's values, and how the runs are made and scored
+
+Accepted 2026-12-14 (#123).
+
+**The decided `--changed` shape, measured.** On the 63 stored outputs, decision 3's shape has a median of 8,741 characters. It goes over 30,000 characters in 10 steps, where the simulated shape did in 13. It is largest at kuma's step 15, at 144,071 characters. At consult's step 5 it is still larger than the full output: 136,469 characters against 100,652. Three of the 10 steps are among the 31 replayed.
+
+**What the first `main` run showed.** Step by step, the `--changed` output is smaller than what the agent dug out in 25 of the 31 steps. The median difference per step, in result tokens, is −1,904 at PodOS (of 2,684 dug out), −7,965 at UPLC-CAPE (of 9,922), +210 at consult and +24,580 at kuma's step 15.
+
+**The values** (questions 189 and 194), each per repo, against the second `main` run:
+
+- `SKILL.md` ends at 25,718 bytes or fewer, its size before the cuts, with the new text included. It holds 894 bytes of strict duplicates and 721 of overlap, and 0.5.0 adds at least 1,030 bytes, so the skill does not get smaller and the fixed context stays where it is.
+- Tokens dug out plus `--changed` output tokens, per step: the median falls by at least 30% at PodOS and at UPLC-CAPE, and by more than the spread between the two `main` runs. consult and kuma are reported with no target.
+- Tool calls: the median falls by at least 2 calls a step at consult, PodOS and UPLC-CAPE, and by more than the spread.
+- The built `--changed` output is within 5% of the measured size at each step.
+- Right, wrong, extra and missing each move by no more than the spread between the two `main` runs. kuma is one step and is reported only.
+
+The fixed parts of these values are set now. The spread is known only once the second `main` run is made.
+
+**Scoring** (question 193):
+
+- The second `main` run and the cuts run are scored by the trial method's isolated checker, which is not told which side it reads. That is one checker run per repo and side, 8 agent runs beside the 93 replayed steps.
+- The first `main` run was scored by hand, carrying the 0.3.0 checker's verdicts. It is used for the values above and for the spread.
+- For the spread only, the second `main` run is also scored by hand in the same way, so that both `main` runs are scored alike.
+- The counts are the trial method's: right, wrong, extra and missing, by event. A count by expected outcome is reported beside them.
+- An expected outcome whose rules the setup had already closed is counted apart, not as missing: 26 at kuma's step 15 and 1 at UPLC-CAPE's step 4. A script applies this after the checker, on every side.
+
+**How the first `main` run departed from decision 8 and the trial method:**
+
+- each step ran in a fresh clone of its start commit;
+- the permission settings let the agent read its own temp folder and the folder where the harness moves large tool output, which the 0.3.0 trials refused;
+- the harness was build 2.1.346, where the 0.3.0-next.0 trials ran on 2.1.337;
+- update events were scored by hand, as above.
+
+**The later runs** use the same start commits and settings. The harness is held at build 2.1.346 by launching a stored copy, since turning its updates off did not hold it. Each side has its own offline package cache, and each step records the hash of the build it ran.
+
+**Beside the target.** Against the 0.3.0-next.0 trial run of the same 31 steps, the first `main` run used 20.4M tokens against 22.4M and made 446 tool calls against 480. By expected outcome it matched 324 against 371 and missed 74 against 32, with one run on each side and one side scored by hand. At kuma's step 15 it wrote no `amended` events where the earlier run wrote 25: the changes sat in front matter, outside every unit, and the skill does not say which ref an event takes there. That is left as it is until the cuts are measured.
+
+Rules: (bears on) `layout.cost-counts`, `layout.cost-baseline`, `layout.cost-quality-scores`, `cmd.triage-changed`, `cmd.skill-one-file`
 
 ## Consequences
 
