@@ -343,6 +343,25 @@ describe('archeion triage, version 2 (ADR 0012)', () => {
     expect(triageChanged(input(one(ADR, ADR))).earlyStop).toBe(true);
   });
 
+  it('blocks the stop for an ADR that changed with no change listed (Q196)', () => {
+    const line = 'nothing for an agent to do: run archeion check --record';
+    const fronted = `---\ntitle: Restarts\n---\n\n${ADR}`;
+    for (const [base, head] of [
+      // A front-matter key other than the status.
+      [fronted, fronted.replace('title: Restarts\n', 'title: Restarts\noutdated: true\n')],
+      // A blank line at the edge of a part outside the units.
+      [ADR, `${ADR}\n`],
+    ] as const) {
+      const t = triage(input(one(base, head)));
+      expect(t.adrs[0]).toMatchObject({ change: 'changed', changes: { units: [], outside: [] } });
+      expect(t.earlyStop).toBe(false);
+      expect(formatTriage(t, { nothingToDo: true })).not.toContain(line);
+      const c = triageChanged(input(one(base, head)));
+      expect(c.earlyStop).toBe(false);
+      expect(formatTriageChanged(c, { nothingToDo: true })).not.toContain(line);
+    }
+  });
+
   it('lets an acceptance line outside the units block the stop (cmd.triage-early-stop-verdict)', () => {
     const base = `${ADR}\n## Consequences\n\nProposed 2026-01-01, waiting for review.\n`;
     const head = base.replace(
