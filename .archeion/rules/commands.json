@@ -2686,7 +2686,7 @@
   },
   {
     "id": "cmd.triage-citing-rules",
-    "statement": "The rules those ids name are listed once per run, in a top-level list. Each has its id, statement and status, and each event's type, date and ref, without `why` or `prev`.",
+    "statement": "`archeion triage --json` lists, once each in a top-level list, the rules that its changed units name on their `Rules:` lines or that cite those units. Each has its id, statement and status, and each event's type, date and ref, without `why` or `prev`.",
     "status": "decided",
     "target": "0.5.0",
     "events": [
@@ -2700,9 +2700,10 @@
   },
   {
     "id": "cmd.triage-changed",
-    "statement": "`--changed` prints, for each ADR changed since the base, only its changed units, its changes outside units and its `unparsed`. A changed unit lists its own mismatches only when its ADR is counted. With no base it prints only the note. It works with or without `--json`.",
+    "statement": "`archeion triage --changed`, with or without `--json`, prints for each ADR changed since the base only its changed units, its changes outside the units and its `unparsed` blocks.",
     "status": "decided",
     "target": "0.5.0",
+    "related": ["cmd.triage-changed-mismatches", "cmd.triage-changed-no-base"],
     "events": [
       {
         "type": "decided",
@@ -2713,24 +2714,117 @@
     ]
   },
   {
-    "id": "cmd.update-early-stop",
-    "statement": "`/archeion update` stops after `archeion check --record` when the triage JSON's `base` is set and either no ADR changed or every change, in the units and outside them, is `cosmetic`, with no Status change and no acceptance line changed.",
+    "id": "cmd.triage-changed-mismatches",
+    "statement": "In `archeion triage --changed`, a changed unit lists its own mismatches between its `Rules:` line and the rules citing it, and only when `check` counts its ADR. The mismatches of unchanged units come from `archeion check`.",
     "status": "decided",
     "target": "0.5.0",
+    "related": ["cmd.triage-changed", "cmd.triage-changed-no-base"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-14",
+        "ref": "adr/0012#3-triage---changed",
+        "why": "`--changed` leaves out unchanged units, and `check` already reports their mismatches."
+      }
+    ]
+  },
+  {
+    "id": "cmd.triage-changed-no-base",
+    "statement": "With no base to compare against, `archeion triage --changed` prints only the note that says there is no base.",
+    "status": "decided",
+    "target": "0.5.0",
+    "related": ["cmd.triage-changed", "cmd.triage-changed-mismatches"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-14",
+        "ref": "adr/0012#3-triage---changed",
+        "why": "Without a base nothing is known to have changed."
+      }
+    ]
+  },
+  {
+    "id": "cmd.update-early-stop",
+    "statement": "`/archeion update` stops early when the triage JSON's `base` is set and either no ADR changed since it or every change, in the units and outside them, is `cosmetic`, with no Status changed and no acceptance line changed. Stopping early, it runs `archeion check --record` and commits only `state.json`.",
+    "status": "decided",
+    "target": "0.5.0",
+    "related": [
+      "cmd.update-early-stop-fallback",
+      "cmd.triage-early-stop-verdict",
+      "cmd.triage-acceptance-mark"
+    ],
     "events": [
       {
         "type": "decided",
         "date": "2026-12-14",
         "ref": "adr/0012#5-stop-early-when-nothing-changed",
-        "why": "An update with nothing to do needn't read the skill's audit steps."
+        "why": "An update with nothing to do skips the audit."
+      }
+    ]
+  },
+  {
+    "id": "cmd.update-early-stop-fallback",
+    "statement": "When the `archeion check --record` of `/archeion update`'s early stop fails, the update doesn't stop: it runs in full, as it does when the early-stop test fails.",
+    "status": "decided",
+    "target": "0.5.0",
+    "related": [
+      "cmd.update-early-stop",
+      "cmd.triage-early-stop-verdict",
+      "cmd.triage-acceptance-mark"
+    ],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-14",
+        "ref": "adr/0012#5-stop-early-when-nothing-changed",
+        "why": "A failing `check --record` means there is something to do."
+      }
+    ]
+  },
+  {
+    "id": "cmd.triage-early-stop-verdict",
+    "statement": "`archeion triage --json` carries the verdict of `/archeion update`'s early-stop test as one field, and the skill reads that field instead of repeating the test.",
+    "status": "decided",
+    "target": "0.5.0",
+    "related": [
+      "cmd.update-early-stop",
+      "cmd.update-early-stop-fallback",
+      "cmd.triage-acceptance-mark"
+    ],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-14",
+        "ref": "adr/0012#5-stop-early-when-nothing-changed",
+        "why": "One test, in the CLI, not a second copy in the skill."
+      }
+    ]
+  },
+  {
+    "id": "cmd.triage-acceptance-mark",
+    "statement": "`archeion triage --json` marks a `cosmetic` unit change that touches an acceptance line.",
+    "status": "decided",
+    "target": "0.5.0",
+    "related": [
+      "cmd.update-early-stop",
+      "cmd.update-early-stop-fallback",
+      "cmd.triage-early-stop-verdict"
+    ],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-14",
+        "ref": "adr/0012#5-stop-early-when-nothing-changed",
+        "why": "Whether a rule's status or events follow from an acceptance is the agent's judgement."
       }
     ]
   },
   {
     "id": "cmd.triage-nothing-to-do",
-    "statement": "When decision 5's test holds and `archeion check` passes, `archeion triage`'s text output has a line that opens with `nothing for an agent to do: run archeion check --record`. The opening text is CLI surface under the one-minor warning rule, listed in `docs/cli.md` beside the format notice.",
+    "statement": "`archeion triage`'s text output has a line that opens with `nothing for an agent to do: run archeion check --record` when the test for `/archeion update`'s early stop holds and `archeion check` passes.",
     "status": "decided",
     "target": "0.5.0",
+    "related": ["cmd.update-early-stop"],
     "events": [
       {
         "type": "decided",

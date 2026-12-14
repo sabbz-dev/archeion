@@ -54,7 +54,7 @@ A cut gets a numeric target only where counting is exact:
 
 Each run's total tokens are reported beside these, with their spread, and not as the target: one repeated `init` wrote twice the output tokens of its twin. A cut that changes what the agent writes needs quality scores against the 0.3.0 labels as well as counts. The target's values are set from decision 8's first `main` run, before any cut is built. Figures are tokens, calls and runs, never money.
 
-Rules: `layout.cost-counts`
+Rules: `layout.cost-counts`, `layout.cost-totals`, `layout.cost-quality-scores`, `layout.cost-units`, `layout.cost-baseline`
 
 ### 2. Changed units carry their text and their rules
 
@@ -71,7 +71,7 @@ Rules: (bears on) `cmd.triage`
 
 With no base it prints only the note that says so. The flag works with and without `--json`. `/archeion update` starts from `triage --json --changed`. `/archeion init` keeps the full output, since it reads every ADR.
 
-Rules: `cmd.triage-changed`
+Rules: `cmd.triage-changed`, `cmd.triage-changed-mismatches`, `cmd.triage-changed-no-base`
 Rules: (bears on) `cmd.skill-triage`
 
 ### 4. One JSON version for all of it
@@ -95,7 +95,7 @@ So a change outside the units that is `reworded` or `changed`, or a section adde
 
 "A Status changed" means any change to it, not a list of words. So a Proposed ADR becoming Accepted is not an early stop. That is stricter than [ADR 0009](0009-reading-adrs.md#clarified-2026-12-02-what-the-fixture-settled), where both changes are cosmetic. Whether a rule's status or events follow from an acceptance is the agent's judgement. So the JSON marks a cosmetic unit change that touches an acceptance line. It also carries the test's verdict as one field, so the skill reads the verdict rather than repeating the test.
 
-Rules: `cmd.update-early-stop`
+Rules: `cmd.update-early-stop`, `cmd.update-early-stop-fallback`, `cmd.triage-early-stop-verdict`, `cmd.triage-acceptance-mark`
 
 ### 6. `triage` says when there is nothing to do
 

@@ -16,7 +16,11 @@ Where Archeion keeps its files in a repo, and how it finds them. Prefix `layout`
 | `layout.root-gitignore` | Archeion never edits the repo's root `.gitignore`. |  | active | since `0.3.0` |
 | `layout.spec` | `docs/spec.md` is the reference for format v1; the README's format section is a summary that links to it, the skill's keeps what an agent needs to write rules and links to it, and ADRs stay the history of why. |  | active | since `0.4.0` |
 | `layout.trial-feedback` | Trial feedback comes in through GitHub issues opened with the "Trial report" form, and the README's "Trying Archeion" section states what testers can count on: `migrate` on every format change, CLI warnings one minor ahead, no telemetry or network calls, that agent runs use your own tokens and best-effort support. |  | active, repo | in force since [#111](https://github.com/sabbz-dev/archeion/issues/111) |
-| `layout.cost-counts` | Cost targets for agent runs are numbers only where counting is exact (the size of `SKILL.md`, the size of `triage --changed` output, the result tokens an update no longer digs for, and calls per step). Run totals are reported beside them with their spread, a cut that changes what the agent writes needs quality scores, and figures are tokens, calls and runs, never money. |  | decided, repo |  |
+| `layout.cost-counts` | A cut to what agent runs cost gets a numeric target only where counting is exact: the size of `SKILL.md`, the size of `archeion triage --changed` output, the result tokens an update no longer spends digging out units' text and the rules that cite them, and tool calls per step. |  | decided, repo |  |
+| `layout.cost-totals` | Each agent run's total tokens are reported beside the cost targets, with their spread, and are not a target. |  | decided, repo |  |
+| `layout.cost-quality-scores` | A cost cut that changes what the agent writes needs quality scores against the 0.3.0 trial labels as well as counts. |  | decided, repo |  |
+| `layout.cost-units` | Cost targets and the run totals reported beside them are given in tokens, calls and runs, never money. |  | decided, repo |  |
+| `layout.cost-baseline` | The cost targets' values are set from the first `main` run of the paid update replays, before any cut is built. |  | decided, repo |  |
 
 ### `layout.one-folder`
 
@@ -114,11 +118,48 @@ History:
 
 ### `layout.cost-counts`
 
+- **Related:** `layout.cost-totals`, `layout.cost-quality-scores`, `layout.cost-units`, `layout.cost-baseline`
 - **Why:** Two identical init runs differed by a factor of two in output tokens.
 
 History:
 
 - 2026-12-14 · decided · [ADR 0012 · 1. What is counted](../../docs/adr/0012-cheaper-agent-runs.md#1-what-is-counted) · Two identical init runs differed by a factor of two in output tokens.
+
+### `layout.cost-totals`
+
+- **Related:** `layout.cost-counts`, `layout.cost-quality-scores`, `layout.cost-units`, `layout.cost-baseline`
+- **Why:** A total moves more from noise than from a cut.
+
+History:
+
+- 2026-12-14 · decided · [ADR 0012 · 1. What is counted](../../docs/adr/0012-cheaper-agent-runs.md#1-what-is-counted) · A total moves more from noise than from a cut.
+
+### `layout.cost-quality-scores`
+
+- **Related:** `layout.cost-counts`, `layout.cost-totals`, `layout.cost-units`, `layout.cost-baseline`
+- **Why:** Counts alone can't show whether the agent wrote worse rules.
+
+History:
+
+- 2026-12-14 · decided · [ADR 0012 · 1. What is counted](../../docs/adr/0012-cheaper-agent-runs.md#1-what-is-counted) · Counts alone can't show whether the agent wrote worse rules.
+
+### `layout.cost-units`
+
+- **Related:** `layout.cost-counts`, `layout.cost-totals`, `layout.cost-quality-scores`, `layout.cost-baseline`
+- **Why:** A money figure reads as a price.
+
+History:
+
+- 2026-12-14 · decided · [ADR 0012 · 1. What is counted](../../docs/adr/0012-cheaper-agent-runs.md#1-what-is-counted) · A money figure reads as a price.
+
+### `layout.cost-baseline`
+
+- **Related:** `layout.cost-counts`, `layout.cost-totals`, `layout.cost-quality-scores`, `layout.cost-units`
+- **Why:** A baseline taken before the cuts can't be shaped by them.
+
+History:
+
+- 2026-12-14 · decided · [ADR 0012 · 1. What is counted](../../docs/adr/0012-cheaper-agent-runs.md#1-what-is-counted) · A baseline taken before the cuts can't be shaped by them.
 
 ## Commands
 
@@ -212,10 +253,15 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.migrate-notices` | `archeion migrate` prints a notice that the package ships the schemas, when `rules/schema.json` exists, and a notice to bump `@sabbz/archeion` in `package.json` and the CI workflow's pin in one commit, then run `archeion skill`. |  | active | since `0.4.0` |
 | `cmd.init-format-version` | `/archeion init` writes `formatVersion` in `archeion.json` and no `$schema`. |  | active | since `0.4.0` |
 | `cmd.triage-unit-text` | In `triage --json`, each changed unit carries its text at the base and now, besides the ids on its `Rules:` line and of the rules whose events cite it. |  | decided | target `0.5.0` |
-| `cmd.triage-citing-rules` | The rules those ids name are listed once per run, in a top-level list. Each has its id, statement and status, and each event's type, date and ref, without `why` or `prev`. |  | decided | target `0.5.0` |
-| `cmd.triage-changed` | `--changed` prints, for each ADR changed since the base, only its changed units, its changes outside units and its `unparsed`. A changed unit lists its own mismatches only when its ADR is counted. With no base it prints only the note. It works with or without `--json`. |  | decided | target `0.5.0` |
-| `cmd.update-early-stop` | `/archeion update` stops after `archeion check --record` when the triage JSON's `base` is set and either no ADR changed or every change, in the units and outside them, is `cosmetic`, with no Status change and no acceptance line changed. |  | decided | target `0.5.0` |
-| `cmd.triage-nothing-to-do` | When decision 5's test holds and `archeion check` passes, `archeion triage`'s text output has a line that opens with `nothing for an agent to do: run archeion check --record`. The opening text is CLI surface under the one-minor warning rule, listed in `docs/cli.md` beside the format notice. |  | decided | target `0.5.0` |
+| `cmd.triage-citing-rules` | `archeion triage --json` lists, once each in a top-level list, the rules that its changed units name on their `Rules:` lines or that cite those units. Each has its id, statement and status, and each event's type, date and ref, without `why` or `prev`. |  | decided | target `0.5.0` |
+| `cmd.triage-changed` | `archeion triage --changed`, with or without `--json`, prints for each ADR changed since the base only its changed units, its changes outside the units and its `unparsed` blocks. |  | decided | target `0.5.0` |
+| `cmd.triage-changed-mismatches` | In `archeion triage --changed`, a changed unit lists its own mismatches between its `Rules:` line and the rules citing it, and only when `check` counts its ADR. The mismatches of unchanged units come from `archeion check`. |  | decided | target `0.5.0` |
+| `cmd.triage-changed-no-base` | With no base to compare against, `archeion triage --changed` prints only the note that says there is no base. |  | decided | target `0.5.0` |
+| `cmd.update-early-stop` | `/archeion update` stops early when the triage JSON's `base` is set and either no ADR changed since it or every change, in the units and outside them, is `cosmetic`, with no Status changed and no acceptance line changed. Stopping early, it runs `archeion check --record` and commits only `state.json`. |  | decided | target `0.5.0` |
+| `cmd.update-early-stop-fallback` | When the `archeion check --record` of `/archeion update`'s early stop fails, the update doesn't stop: it runs in full, as it does when the early-stop test fails. |  | decided | target `0.5.0` |
+| `cmd.triage-early-stop-verdict` | `archeion triage --json` carries the verdict of `/archeion update`'s early-stop test as one field, and the skill reads that field instead of repeating the test. |  | decided | target `0.5.0` |
+| `cmd.triage-acceptance-mark` | `archeion triage --json` marks a `cosmetic` unit change that touches an acceptance line. |  | decided | target `0.5.0` |
+| `cmd.triage-nothing-to-do` | `archeion triage`'s text output has a line that opens with `nothing for an agent to do: run archeion check --record` when the test for `/archeion update`'s early stop holds and `archeion check` passes. |  | decided | target `0.5.0` |
 | `cmd.update-in-session` | The skill's one-line description invites an agent that edits an ADR in a repo with an Archeion registry to update the rules in the same session and PR; `/archeion update` stays the catch-up. |  | decided | target `0.5.0` |
 
 ### `cmd.skill`
@@ -1249,22 +1295,70 @@ History:
 
 ### `cmd.triage-changed`
 
+- **Related:** `cmd.triage-changed-mismatches`, `cmd.triage-changed-no-base`
 - **Why:** The full output is 133,821 characters at the median step.
 
 History:
 
 - 2026-12-14 · decided · [ADR 0012 · 3. triage --changed](../../docs/adr/0012-cheaper-agent-runs.md#3-triage---changed) · The full output is 133,821 characters at the median step.
 
-### `cmd.update-early-stop`
+### `cmd.triage-changed-mismatches`
 
-- **Why:** An update with nothing to do needn't read the skill's audit steps.
+- **Related:** `cmd.triage-changed`, `cmd.triage-changed-no-base`
+- **Why:** `--changed` leaves out unchanged units, and `check` already reports their mismatches.
 
 History:
 
-- 2026-12-14 · decided · [ADR 0012 · 5. Stop early when nothing changed](../../docs/adr/0012-cheaper-agent-runs.md#5-stop-early-when-nothing-changed) · An update with nothing to do needn't read the skill's audit steps.
+- 2026-12-14 · decided · [ADR 0012 · 3. triage --changed](../../docs/adr/0012-cheaper-agent-runs.md#3-triage---changed) · `--changed` leaves out unchanged units, and `check` already reports their mismatches.
+
+### `cmd.triage-changed-no-base`
+
+- **Related:** `cmd.triage-changed`, `cmd.triage-changed-mismatches`
+- **Why:** Without a base nothing is known to have changed.
+
+History:
+
+- 2026-12-14 · decided · [ADR 0012 · 3. triage --changed](../../docs/adr/0012-cheaper-agent-runs.md#3-triage---changed) · Without a base nothing is known to have changed.
+
+### `cmd.update-early-stop`
+
+- **Related:** `cmd.update-early-stop-fallback`, `cmd.triage-early-stop-verdict`, `cmd.triage-acceptance-mark`
+- **Why:** An update with nothing to do skips the audit.
+
+History:
+
+- 2026-12-14 · decided · [ADR 0012 · 5. Stop early when nothing changed](../../docs/adr/0012-cheaper-agent-runs.md#5-stop-early-when-nothing-changed) · An update with nothing to do skips the audit.
+
+### `cmd.update-early-stop-fallback`
+
+- **Related:** `cmd.update-early-stop`, `cmd.triage-early-stop-verdict`, `cmd.triage-acceptance-mark`
+- **Why:** A failing `check --record` means there is something to do.
+
+History:
+
+- 2026-12-14 · decided · [ADR 0012 · 5. Stop early when nothing changed](../../docs/adr/0012-cheaper-agent-runs.md#5-stop-early-when-nothing-changed) · A failing `check --record` means there is something to do.
+
+### `cmd.triage-early-stop-verdict`
+
+- **Related:** `cmd.update-early-stop`, `cmd.update-early-stop-fallback`, `cmd.triage-acceptance-mark`
+- **Why:** One test, in the CLI, not a second copy in the skill.
+
+History:
+
+- 2026-12-14 · decided · [ADR 0012 · 5. Stop early when nothing changed](../../docs/adr/0012-cheaper-agent-runs.md#5-stop-early-when-nothing-changed) · One test, in the CLI, not a second copy in the skill.
+
+### `cmd.triage-acceptance-mark`
+
+- **Related:** `cmd.update-early-stop`, `cmd.update-early-stop-fallback`, `cmd.triage-early-stop-verdict`
+- **Why:** Whether a rule's status or events follow from an acceptance is the agent's judgement.
+
+History:
+
+- 2026-12-14 · decided · [ADR 0012 · 5. Stop early when nothing changed](../../docs/adr/0012-cheaper-agent-runs.md#5-stop-early-when-nothing-changed) · Whether a rule's status or events follow from an acceptance is the agent's judgement.
 
 ### `cmd.triage-nothing-to-do`
 
+- **Related:** `cmd.update-early-stop`
 - **Why:** A person or CI can skip starting an agent.
 
 History:
