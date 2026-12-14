@@ -1646,7 +1646,7 @@
   },
   {
     "id": "cmd.triage",
-    "statement": "`archeion triage [--base <rev>] [--json]` lists every ADR, marking whether `check` counts it, with its units and inline notes, the ids on their `Rules:` lines and the rules whose events cite them, the mismatches between the two, and the items and sub-headings under its alternatives sections; then each unit changed since the base and its kind, the changes outside units, and the ADRs with no units.",
+    "statement": "`archeion triage [--base <rev>] [--changed] [--json]` lists every ADR, marking whether `check` counts it, with its units and inline notes, the ids on their `Rules:` lines and the rules whose events cite them, the mismatches between the two, and the items and sub-headings under its alternatives sections; then each unit changed since the base with its kind and its text at the base and now, the changes outside units, the rules the changed units name or are cited by, whether `/archeion update` can stop early, and the ADRs with no units. `--changed` keeps only the ADRs changed since the base.",
     "status": "active",
     "code": ["src/triage.ts", "src/links.ts"],
     "since": "0.2.0",
@@ -1683,6 +1683,19 @@
         "date": "2026-12-03",
         "ref": "v0.2.0",
         "why": "First released in 0.2.0."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-14",
+        "ref": "adr/0009#amended-2026-12-14-triage-for-cheaper-updates",
+        "why": "An update reads what changed and the rules it touches from one output, and stops early when nothing did (ADR 0012, decisions 2, 3 and 5).",
+        "prev": "`archeion triage [--base <rev>] [--json]` lists every ADR, marking whether `check` counts it, with its units and inline notes, the ids on their `Rules:` lines and the rules whose events cite them, the mismatches between the two, and the items and sub-headings under its alternatives sections; then each unit changed since the base and its kind, the changes outside units, and the ADRs with no units."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-14",
+        "ref": "#122",
+        "why": "triage lists unit text, citing rules and earlyStop, and takes --changed."
       }
     ]
   },
@@ -1758,7 +1771,7 @@
   },
   {
     "id": "cmd.triage-json",
-    "statement": "`archeion triage --json` carries `\"version\": 1` and is read only by the skill of the same version; it isn't part of the registry format.",
+    "statement": "`archeion triage --json` carries `\"version\": 2` and is read only by the skill of the same version; it isn't part of the registry format.",
     "status": "active",
     "code": ["src/triage.ts"],
     "since": "0.2.0",
@@ -1781,12 +1794,25 @@
         "date": "2026-12-03",
         "ref": "v0.2.0",
         "why": "First released in 0.2.0."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-14",
+        "ref": "adr/0012#4-one-json-version-for-all-of-it",
+        "why": "ADR 0012's decisions 2, 3 and 5 change the JSON's shape once, in one release.",
+        "prev": "`archeion triage --json` carries `\"version\": 1` and is read only by the skill of the same version; it isn't part of the registry format."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-14",
+        "ref": "#122",
+        "why": "TRIAGE_VERSION is 2."
       }
     ]
   },
   {
     "id": "cmd.skill-triage",
-    "statement": "`/archeion init` and `/archeion update` start from `archeion triage --json`, and every unit it lists gets rules or events, or appears in the PR body as an open point with the reason it has none.",
+    "statement": "`/archeion init` starts from `archeion triage --json` and `/archeion update` from `archeion triage --json --changed`; every unit it lists gets rules or events, or appears in the PR body as an open point with the reason it has none.",
     "status": "active",
     "code": ["skill/SKILL.md"],
     "since": "0.2.0",
@@ -1809,6 +1835,19 @@
         "date": "2026-12-03",
         "ref": "v0.2.0",
         "why": "First released in 0.2.0."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-14",
+        "ref": "adr/0012#3-triage---changed",
+        "why": "`init` reads every ADR; an update needs only what changed since the base.",
+        "prev": "`/archeion init` and `/archeion update` start from `archeion triage --json`, and every unit it lists gets rules or events, or appears in the PR body as an open point with the reason it has none."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-14",
+        "ref": "#122",
+        "why": "SKILL.md starts update from archeion triage --json --changed."
       }
     ]
   },
@@ -2293,7 +2332,7 @@
   },
   {
     "id": "cmd.cli-surface",
-    "statement": "`docs/cli.md` lists the CLI surface the deprecation rule covers: commands, flags, exit codes, `check` problem lines, check ids, `check --json`, `migrate --json` and the format notice. It names `triage --json`, `web/rules.json` and the skill's wording as not covered.",
+    "statement": "`docs/cli.md` lists the CLI surface the deprecation rule covers: commands, flags (`triage --changed` among them), exit codes, `check` problem lines, check ids, `check --json`, `migrate --json`, the format notice, and beside it the opening text `nothing for an agent to do: run archeion check --record` of `triage`'s nothing-to-do line. It names `triage --json`, with or without `--changed`, `web/rules.json` and the skill's wording as not covered.",
     "status": "active",
     "code": ["docs/cli.md"],
     "since": "0.4.0",
@@ -2316,6 +2355,26 @@
         "date": "2026-12-08",
         "ref": "v0.4.0",
         "why": "First released in 0.4.0."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-14",
+        "ref": "adr/0012#4-one-json-version-for-all-of-it",
+        "why": "`--changed` is a flag like any other; its JSON is the skill's input, as `triage --json` is.",
+        "prev": "`docs/cli.md` lists the CLI surface the deprecation rule covers: commands, flags, exit codes, `check` problem lines, check ids, `check --json`, `migrate --json` and the format notice. It names `triage --json`, `web/rules.json` and the skill's wording as not covered."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-14",
+        "ref": "adr/0012#6-triage-says-when-there-is-nothing-to-do",
+        "why": "CI may rely on the line's opening text to skip starting an agent.",
+        "prev": "`docs/cli.md` lists the CLI surface the deprecation rule covers: commands, flags (`triage --changed` among them), exit codes, `check` problem lines, check ids, `check --json`, `migrate --json` and the format notice. It names `triage --json`, with or without `--changed`, `web/rules.json` and the skill's wording as not covered."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-14",
+        "ref": "#122",
+        "why": "docs/cli.md lists triage --changed and the nothing-to-do line, and names triage --json with or without --changed as not covered."
       }
     ]
   },
@@ -2682,6 +2741,12 @@
         "date": "2026-12-14",
         "ref": "adr/0012#2-changed-units-carry-their-text-and-their-rules",
         "why": "An update reads what changed without `git show`."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-14",
+        "ref": "#122",
+        "why": "Each unit change in triage --json carries the unit's own text at the base and now, as textAtBase and textNow, null on a side the unit isn't on."
       }
     ]
   },
@@ -2697,6 +2762,12 @@
         "date": "2026-12-14",
         "ref": "adr/0012#2-changed-units-carry-their-text-and-their-rules",
         "why": "An update reads the rules it touches without a script over the registry."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-14",
+        "ref": "#122",
+        "why": "triage --json lists the rules the changed units name or are cited by, on both sides, once each in a top-level rules list, with each event's type, date and ref only."
       }
     ]
   },
@@ -2712,6 +2783,12 @@
         "date": "2026-12-14",
         "ref": "adr/0012#3-triage---changed",
         "why": "The full output is 133,821 characters at the median step."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-14",
+        "ref": "#122",
+        "why": "triage --changed, as text or JSON, keeps for each ADR changed since the base its changed units (as they were at the base once removed), its changes and its unparsed blocks."
       }
     ]
   },
@@ -2727,6 +2804,12 @@
         "date": "2026-12-14",
         "ref": "adr/0012#3-triage---changed",
         "why": "`--changed` leaves out unchanged units, and `check` already reports their mismatches."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-14",
+        "ref": "#122",
+        "why": "In --changed, a changed unit carries its own mismatches when its ADR is counted, and no mismatches field otherwise."
       }
     ]
   },
@@ -2742,6 +2825,12 @@
         "date": "2026-12-14",
         "ref": "adr/0012#3-triage---changed",
         "why": "Without a base nothing is known to have changed."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-14",
+        "ref": "#122",
+        "why": "With no base, triage --changed lists no ADRs, and its text output prints only the notes."
       }
     ]
   },
@@ -2761,6 +2850,12 @@
         "date": "2026-12-14",
         "ref": "adr/0012#5-stop-early-when-nothing-changed",
         "why": "An update with nothing to do skips the audit."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-14",
+        "ref": "#122",
+        "why": "The skill's update step 1 stops early on earlyStop: archeion check --record, then only state.json is committed."
       }
     ]
   },
@@ -2780,6 +2875,12 @@
         "date": "2026-12-14",
         "ref": "adr/0012#5-stop-early-when-nothing-changed",
         "why": "A failing `check --record` means there is something to do."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-14",
+        "ref": "#122",
+        "why": "The skill's update step 1 runs the update in full when the early stop's check --record fails."
       }
     ]
   },
@@ -2799,6 +2900,12 @@
         "date": "2026-12-14",
         "ref": "adr/0012#5-stop-early-when-nothing-changed",
         "why": "One test, in the CLI, not a second copy in the skill."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-14",
+        "ref": "#122",
+        "why": "triage --json carries earlyStop; the skill's update step reads it."
       }
     ]
   },
@@ -2818,6 +2925,12 @@
         "date": "2026-12-14",
         "ref": "adr/0012#5-stop-early-when-nothing-changed",
         "why": "Whether a rule's status or events follow from an acceptance is the agent's judgement."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-14",
+        "ref": "#122",
+        "why": "diffAdr marks a cosmetic change whose acceptance lines differ with \"acceptance\": true, and the text output says \"(acceptance line)\"."
       }
     ]
   },
@@ -2833,6 +2946,12 @@
         "date": "2026-12-14",
         "ref": "adr/0012#6-triage-says-when-there-is-nothing-to-do",
         "why": "A person or CI can skip starting an agent."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-14",
+        "ref": "#122",
+        "why": "triage's text output, with or without --changed, prints the line when earlyStop holds and check, with the same base, finds no problem."
       }
     ]
   },
