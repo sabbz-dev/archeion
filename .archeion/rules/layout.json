@@ -239,5 +239,105 @@
         "prev": "Trial feedback comes in through GitHub issues opened with the \"Trial report\" form, and the README's \"Trying Archeion\" section states what testers can count on: `migrate` on every format change, CLI warnings one minor ahead, no telemetry or network calls, the agent cost seen in the trials and best-effort support."
       }
     ]
+  },
+  {
+    "id": "layout.cost-counts",
+    "statement": "A cut to what agent runs cost gets a numeric target only where counting is exact: the size of `SKILL.md`, the size of `archeion triage --changed` output, the result tokens an update no longer spends digging out units' text and the rules that cite them, and tool calls per step.",
+    "status": "decided",
+    "repo": true,
+    "related": [
+      "layout.cost-totals",
+      "layout.cost-quality-scores",
+      "layout.cost-units",
+      "layout.cost-baseline"
+    ],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-14",
+        "ref": "adr/0012#1-what-is-counted",
+        "why": "Two identical init runs differed by a factor of two in output tokens."
+      }
+    ]
+  },
+  {
+    "id": "layout.cost-totals",
+    "statement": "Each agent run's total tokens are reported beside the cost targets, with their spread, and are not a target.",
+    "status": "decided",
+    "repo": true,
+    "related": [
+      "layout.cost-counts",
+      "layout.cost-quality-scores",
+      "layout.cost-units",
+      "layout.cost-baseline"
+    ],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-14",
+        "ref": "adr/0012#1-what-is-counted",
+        "why": "A total moves more from noise than from a cut."
+      }
+    ]
+  },
+  {
+    "id": "layout.cost-quality-scores",
+    "statement": "A cost cut that changes what the agent writes needs quality scores against the 0.3.0 trial labels as well as counts.",
+    "status": "decided",
+    "repo": true,
+    "related": [
+      "layout.cost-counts",
+      "layout.cost-totals",
+      "layout.cost-units",
+      "layout.cost-baseline"
+    ],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-14",
+        "ref": "adr/0012#1-what-is-counted",
+        "why": "Counts alone can't show whether the agent wrote worse rules."
+      }
+    ]
+  },
+  {
+    "id": "layout.cost-units",
+    "statement": "Cost targets and the run totals reported beside them are given in tokens, calls and runs, never money.",
+    "status": "decided",
+    "repo": true,
+    "related": [
+      "layout.cost-counts",
+      "layout.cost-totals",
+      "layout.cost-quality-scores",
+      "layout.cost-baseline"
+    ],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-14",
+        "ref": "adr/0012#1-what-is-counted",
+        "why": "A money figure reads as a price."
+      }
+    ]
+  },
+  {
+    "id": "layout.cost-baseline",
+    "statement": "The cost targets' values are set from the first `main` run of the paid update replays, before any cut is built.",
+    "status": "decided",
+    "repo": true,
+    "related": [
+      "layout.cost-counts",
+      "layout.cost-totals",
+      "layout.cost-quality-scores",
+      "layout.cost-units"
+    ],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-14",
+        "ref": "adr/0012#1-what-is-counted",
+        "why": "A baseline taken before the cuts can't be shaped by them."
+      }
+    ]
   }
 ]
