@@ -2966,6 +2966,12 @@
         "date": "2026-12-14",
         "ref": "adr/0012#7-updates-in-the-session-that-edited-the-adr",
         "why": "That session already holds the ADR, and `check` asks the PR for the rule changes."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-14",
+        "ref": "#124",
+        "why": "The skill's description invites the session that edits an ADR to update its rules in the same PR, and the update steps open with that case."
       }
     ]
   }
