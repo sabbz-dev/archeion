@@ -4,6 +4,8 @@ Where Archeion goes from its first release to 1.0. Each release has one theme an
 
 ## Releases
 
+As of 2026-12-14, 0.1.0 to 0.4.0 are released, and isoloop runs 0.4.0 ([isoloop#659](https://github.com/isoloop/isoloop/pull/659)). Inviting testers is next. For 0.5.0, we have measured where the tokens go; the cuts and their ADR are still to come.
+
 | Release | Theme | Done when |
 | --- | --- | --- |
 | **0.1.0** | Works for isoloop | Archeion lives in this repo with its history. `@sabbz/archeion` provides `serve`, `build`, `check`, `ship` and `skill`. The page is redesigned ([ADR 0008](adr/0008-the-page.md)): Board, Agenda, Hive, Map and Timeline tabs, a filter drawer, one rule panel and As of, themed by `.archeion/theme.json` to fit the host site. Every chart has a keyboard path and a table fallback, and the page stays responsive at 2,000 rules. isoloop installs the package and keeps its registry in `.archeion/`. The skill has been tried on isoloop. Released quietly, without an announcement. |
