@@ -239,16 +239,18 @@ describe("the skill's update steps (ADR 0012)", () => {
 
   it('starts update from triage --json --changed, and init from the full output', () => {
     expect(step1).toContain('**Run `archeion triage --json --changed`.**');
-    expect(SOURCE).toContain('Start `init` from `--json` and `update` from `--json --changed`.');
+    expect(SOURCE).toContain('2. **Run `archeion triage --json`.**');
+  });
+
+  it('reads long --changed output in parts', () => {
+    expect(step1).toContain('Read output over about 30,000 characters in parts.');
   });
 
   it('stops early on earlyStop, and runs in full when check --record fails (cmd.update-early-stop, cmd.update-early-stop-fallback)', () => {
     expect(step1).toContain(
       '**When `earlyStop` is `true`, stop early:** run `archeion check --record`, commit only `state.json` and open one PR, as in step 3.',
     );
-    expect(step1).toContain(
-      'When that `check --record` fails, there is something to do: run the update in full.',
-    );
+    expect(step1).toContain('If that `check --record` fails, run the update in full.');
   });
 
   it('names only fields the version 2 JSON has', () => {
@@ -267,5 +269,31 @@ describe("the skill's update steps (ADR 0012)", () => {
     for (const k of ['textAtBase', 'textNow']) expect(change).toHaveProperty(k);
     for (const k of ['earlyStop', '`rules`', '`textAtBase`', '`textNow`', '"acceptance": true'])
       expect(step1).toContain(k);
+  });
+});
+
+describe('updates in the session that edited the ADR (ADR 0012, cmd.update-in-session)', () => {
+  const description = /^description: (.*)$/m.exec(SOURCE)?.[1] ?? '';
+
+  it('invites that session in the one-line description', () => {
+    expect(description).toContain(
+      'After you edit an ADR in a repo with an Archeion registry, use it to update the rules in the same session and PR.',
+    );
+    expect(SOURCE.split('\n---\n')[0]).toMatch(/^---\nname: archeion\ndescription: [^\n]+$/);
+  });
+
+  it('puts the rule changes in the PR that edits the ADR, and keeps /archeion update as the catch-up', () => {
+    const update = SOURCE.slice(SOURCE.indexOf('## update'), SOURCE.indexOf('1. **Run'));
+    expect(update).toContain('**In the session that edits an ADR,**');
+    expect(update).toContain('the rule changes go in that PR, not a new one.');
+    expect(update).toContain(
+      '`/archeion update` catches up on edits made by hand or in another session.',
+    );
+  });
+});
+
+describe("the skill's size (ADR 0012, decision 9)", () => {
+  it('stays at 25,718 bytes or fewer, its size before 0.5.0, with LF line ends', () => {
+    expect(Buffer.byteLength(SOURCE, 'utf8')).toBeLessThanOrEqual(25_718);
   });
 });
