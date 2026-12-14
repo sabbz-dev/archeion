@@ -2672,9 +2672,10 @@
   },
   {
     "id": "cmd.triage-unit-text",
-    "statement": "In `triage --json`, each changed unit carries its text at the base and now, besides the ids on its `Rules:` line and of the rules whose events cite it.",
+    "statement": "In `archeion triage --json`, each changed unit carries its text at the base and now, besides the ids on its `Rules:` line and of the rules whose events cite it.",
     "status": "decided",
     "target": "0.5.0",
+    "related": ["cmd.triage-citing-rules"],
     "events": [
       {
         "type": "decided",
@@ -2689,6 +2690,7 @@
     "statement": "`archeion triage --json` lists, once each in a top-level list, the rules that its changed units name on their `Rules:` lines or that cite those units. Each has its id, statement and status, and each event's type, date and ref, without `why` or `prev`.",
     "status": "decided",
     "target": "0.5.0",
+    "related": ["cmd.triage-unit-text"],
     "events": [
       {
         "type": "decided",

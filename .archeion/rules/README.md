@@ -252,7 +252,7 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.migrate-recipes` | The skill has a recipe for each check id a migration can leave and one fallback for the rest; the agent proposes each fix and the maintainer confirms any ADR edit. |  | active | since `0.4.0` |
 | `cmd.migrate-notices` | `archeion migrate` prints a notice that the package ships the schemas, when `rules/schema.json` exists, and a notice to bump `@sabbz/archeion` in `package.json` and the CI workflow's pin in one commit, then run `archeion skill`. |  | active | since `0.4.0` |
 | `cmd.init-format-version` | `/archeion init` writes `formatVersion` in `archeion.json` and no `$schema`. |  | active | since `0.4.0` |
-| `cmd.triage-unit-text` | In `triage --json`, each changed unit carries its text at the base and now, besides the ids on its `Rules:` line and of the rules whose events cite it. |  | decided | target `0.5.0` |
+| `cmd.triage-unit-text` | In `archeion triage --json`, each changed unit carries its text at the base and now, besides the ids on its `Rules:` line and of the rules whose events cite it. |  | decided | target `0.5.0` |
 | `cmd.triage-citing-rules` | `archeion triage --json` lists, once each in a top-level list, the rules that its changed units name on their `Rules:` lines or that cite those units. Each has its id, statement and status, and each event's type, date and ref, without `why` or `prev`. |  | decided | target `0.5.0` |
 | `cmd.triage-changed` | `archeion triage --changed`, with or without `--json`, prints for each ADR changed since the base only its changed units, its changes outside the units and its `unparsed` blocks. |  | decided | target `0.5.0` |
 | `cmd.triage-changed-mismatches` | In `archeion triage --changed`, a changed unit lists its own mismatches between its `Rules:` line and the rules citing it, and only when `check` counts its ADR. The mismatches of unchanged units come from `archeion check`. |  | decided | target `0.5.0` |
@@ -1279,6 +1279,7 @@ History:
 
 ### `cmd.triage-unit-text`
 
+- **Related:** `cmd.triage-citing-rules`
 - **Why:** An update reads what changed without `git show`.
 
 History:
@@ -1287,6 +1288,7 @@ History:
 
 ### `cmd.triage-citing-rules`
 
+- **Related:** `cmd.triage-unit-text`
 - **Why:** An update reads the rules it touches without a script over the registry.
 
 History:
