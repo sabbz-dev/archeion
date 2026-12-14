@@ -285,7 +285,9 @@ describe('updates in the session that edited the ADR (ADR 0012, cmd.update-in-se
   it('puts the rule changes in the PR that edits the ADR, and keeps /archeion update as the catch-up', () => {
     const update = SOURCE.slice(SOURCE.indexOf('## update'), SOURCE.indexOf('1. **Run'));
     expect(update).toContain('**In the session that edits an ADR,**');
-    expect(update).toContain('the rule changes go in that PR, not a new one.');
+    expect(update).toContain(
+      "commit the edit first and run these steps on its PR's branch: everything goes in that PR, not a new one.",
+    );
     expect(update).toContain(
       '`/archeion update` catches up on edits made by hand or in another session.',
     );

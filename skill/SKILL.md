@@ -101,7 +101,7 @@ jobs:
 
 ## update
 
-**In the session that edits an ADR,** run these steps on its PR's branch and commit the edit before step 3: the rule changes go in that PR, not a new one. `/archeion update` catches up on edits made by hand or in another session.
+**In the session that edits an ADR,** commit the edit first and run these steps on its PR's branch: everything goes in that PR, not a new one. `/archeion update` catches up on edits made by hand or in another session.
 
 1. **Run `archeion triage --json --changed`.** It compares each ADR with its version at the commit in `state.json`. For each changed ADR it lists the changed `units`, and under `changes` each change with its kind, `textAtBase` and `textNow`. The top-level `rules` holds the rules those units name or are cited by, with statement, status and events. Read what changed there, not from `git show` or a script over the registry; for a new ADR, read the file. Read output over about 30,000 characters in parts. The kinds:
    - `added`: a new decision or amendment, usually new rules or new events;
