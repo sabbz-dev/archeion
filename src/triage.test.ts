@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { run } from './cli.ts';
-import { NO_NAMES } from './adr.ts';
+import { frontMatterRest, NO_NAMES } from './adr.ts';
 import {
   formatTriage,
   formatTriageChanged,
@@ -174,6 +174,8 @@ const ACCEPTED = AMENDED.replace(
   'Proposed 2026-11-20, waiting for review.',
   'Accepted 2026-11-21 (#12).',
 );
+/** The ADR with a spacing change in decision 2: a cosmetic unit change. */
+const spacedStop = (t: string): string => t.replace('Then stop.', 'Then  stop');
 const one = (base: string | undefined, head: string | undefined): Partial<TriageInput> => ({
   files: [{ path: 'docs/adr/0007-restarts.md', base, head }],
 });
@@ -341,6 +343,46 @@ describe('archeion triage, version 2 (ADR 0012)', () => {
     expect(verdict(undefined, '# ADR 0007: Restarts\n')).toBe(false);
     expect(verdict(ADR, undefined)).toBe(false);
     expect(triageChanged(input(one(ADR, ADR))).earlyStop).toBe(true);
+  });
+
+  it('blocks the stop when the front matter changed beside its status and date lines (Q198)', () => {
+    const line = 'nothing for an agent to do: run archeion check --record';
+    const fm = (keys: string) => `---\n${keys}---\n\n${ADR}`;
+    const based = fm('title: Restarts\nstatus: accepted\ndate: 2026-01-01\n');
+    const verdict = (base: string, head: string) => {
+      const t = triage(input(one(base, head)));
+      const c = triageChanged(input(one(base, head)));
+      expect(c.earlyStop).toBe(t.earlyStop);
+      expect(formatTriage(t, { nothingToDo: true }).includes(line)).toBe(t.earlyStop);
+      return t;
+    };
+    // Another key edited beside a listed cosmetic change: blocks.
+    const keyed = verdict(
+      based,
+      spacedStop(based.replace('title: Restarts\n', 'title: Restarts\noutdated: true\n')),
+    );
+    expect(keyed.adrs[0]!.changes).toEqual({
+      units: [expect.objectContaining({ name: 'decision 2', kind: 'cosmetic' })],
+      outside: [],
+    });
+    expect(keyed.earlyStop).toBe(false);
+    // The same cosmetic change with the front matter as it was: stops.
+    expect(verdict(based, spacedStop(based)).earlyStop).toBe(true);
+    // A date-only change is listed as cosmetic, and still stops.
+    const dated = verdict(based, based.replace('date: 2026-01-01', 'date: 2026-01-02'));
+    expect(dated.adrs[0]!.changes!.outside).toEqual([{ what: 'date', kind: 'cosmetic' }]);
+    expect(dated.earlyStop).toBe(true);
+    // A status-only change: the front matter compares equal, and the status rule decides.
+    const accepted = based.replace('status: accepted', 'status: proposed');
+    expect(frontMatterRest(accepted)).toBe(frontMatterRest(based));
+    const status = verdict(accepted, based);
+    expect(status.adrs[0]!.changes!.outside).toEqual([{ what: 'status', kind: 'cosmetic' }]);
+    expect(status.earlyStop).toBe(false);
+    // Front matter added or removed, beside a listed cosmetic change: blocks.
+    const titled = fm('title: Restarts\n');
+    expect(verdict(ADR, spacedStop(titled)).earlyStop).toBe(false);
+    expect(verdict(titled, spacedStop(ADR)).earlyStop).toBe(false);
+    expect(frontMatterRest(ADR)).toBeNull();
   });
 
   it('blocks the stop for an ADR that changed with no change listed (Q196)', () => {
