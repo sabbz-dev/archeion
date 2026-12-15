@@ -24,6 +24,7 @@ import {
   type Unit,
   type UnitChange,
   unitTexts,
+  frontMatterRest,
 } from './adr.ts';
 import { type BlockHint, factHints, hintLines } from './hints.ts';
 import { fromRulesLines, homeRel, readText, type Workspace } from './config.ts';
@@ -182,6 +183,8 @@ interface Read {
   adr: TriageAdr;
   changed: ChangedUnit[];
   ruleIds: string[];
+  /** Its front matter differs, status and date lines aside (Q198). Not in the output. */
+  frontMatter: boolean;
 }
 
 function readOne(
@@ -255,6 +258,9 @@ function readOne(
     },
     changed,
     ruleIds,
+    frontMatter:
+      change !== null &&
+      frontMatterRest(f.base, input.names) !== frontMatterRest(f.head, input.names),
   };
 }
 
@@ -292,15 +298,17 @@ function rulesNamed(ids: string[], rules: object[], links: RuleLinks): TriageRul
  * ADR 0012, decision 5: with a base, every ADR is unchanged, or changed (not added or
  * removed) with every change to its units and outside them `cosmetic`, its status
  * unchanged and no acceptance line touched. An ADR that changed with no change listed
- * (a front-matter key, blank lines at a part's edge) blocks it too (Q196).
+ * (a front-matter key, blank lines at a part's edge) blocks it too (Q196), and so does
+ * one whose front matter changed beside the status and date lines (Q198).
  */
-function earlyStopOf(base: Triage['base'], adrs: TriageAdr[]): boolean {
+function earlyStopOf(base: Triage['base'], reads: Read[]): boolean {
   return (
     base !== null &&
-    adrs.every(
-      (a) =>
+    reads.every(
+      ({ adr: a, frontMatter }) =>
         a.change === null ||
         (a.change === 'changed' &&
+          !frontMatter &&
           a.changes !== null &&
           a.changes.units.length + a.changes.outside.length > 0 &&
           a.changes.units.every((c) => c.kind === 'cosmetic' && !c.acceptance) &&
@@ -325,10 +333,7 @@ function readAll(input: TriageInput): { read: Read[]; common: Common } {
       version: TRIAGE_VERSION,
       base: input.base,
       notes: input.notes,
-      earlyStop: earlyStopOf(
-        input.base,
-        read.map((r) => r.adr),
-      ),
+      earlyStop: earlyStopOf(input.base, read),
       rules: rulesNamed(
         read.flatMap((r) => r.ruleIds),
         input.rules,

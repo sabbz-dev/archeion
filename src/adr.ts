@@ -1022,6 +1022,24 @@ export function diffAdr(
 }
 
 /**
+ * An ADR's front matter less its status line and its date lines, or `null` when it has
+ * none. The early-stop verdict compares it at the base and now (Q198), since `diffAdr`
+ * lists front matter only through the status and the date.
+ */
+export function frontMatterRest(md: string | undefined, names: AdrNames = NO_NAMES): string | null {
+  const text = md ?? '';
+  const lines = text.split(/\r?\n/);
+  const close = lines[0] === '---' ? lines.indexOf('---', 1) : -1;
+  if (close <= 0) return null;
+  const status = readAdr(text, names).status;
+  const statusLine = status?.form === 'front matter' ? status.line : 0;
+  return lines
+    .slice(1, close)
+    .filter((l, i) => i + 2 !== statusLine && !DATE_LINE.test(l))
+    .join('\n');
+}
+
+/**
  * Each unit of an ADR by the key `diffAdr` matches it by (its anchor, or `item: <bold lead>`),
  * with its own text: its lines, less the units nested in it.
  */
