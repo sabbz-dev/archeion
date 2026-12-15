@@ -1347,9 +1347,9 @@ History:
 
 - 2026-12-14 · decided · [ADR 0012 · 5. Stop early when nothing changed](../../docs/adr/0012-cheaper-agent-runs.md#5-stop-early-when-nothing-changed) · An update with nothing to do skips the audit.
 - 2026-12-14 · built · [#122](https://github.com/sabbz-dev/archeion/issues/122) · The skill's update step 1 stops early on earlyStop: archeion check --record, then only state.json is committed.
+- 2026-12-14 · built · [#122](https://github.com/sabbz-dev/archeion/issues/122) · The skill's update step 1 stops early on earlyStop: archeion check --record, commit only state.json and open one PR, as in step 3.
+- 2026-12-14 · built · [#125](https://github.com/sabbz-dev/archeion/issues/125) · earlyStop is false when an ADR changed with no change listed.
 - 2026-12-15 · amended · [ADR 0012 · Amended 2026-12-15: what the build changed](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-15-what-the-build-changed) · The early stop opens one PR, as the full update does (question 195); an ADR added or removed, changed with no change listed (question 196), or with its front matter changed (question 198), blocks it. Before: `/archeion update` stops early when the triage JSON's `base` is set and either no ADR changed since it or every change, in the units and outside them, is `cosmetic`, with no Status changed and no acceptance line changed. Stopping early, it runs `archeion check --record` and commits only `state.json`.
-- 2026-12-15 · built · [#122](https://github.com/sabbz-dev/archeion/issues/122) · The skill's update step 1 stops early on earlyStop: archeion check --record, commit only state.json and open one PR, as in step 3.
-- 2026-12-15 · built · [#125](https://github.com/sabbz-dev/archeion/issues/125) · earlyStop is false when an ADR changed with no change listed.
 - 2026-12-15 · built · [#126](https://github.com/sabbz-dev/archeion/issues/126) · earlyStop is false when a changed ADR's front matter differs, apart from its status and date lines.
 
 ### `cmd.update-early-stop-fallback`
