@@ -2731,7 +2731,7 @@
   },
   {
     "id": "cmd.triage-unit-text",
-    "statement": "In `archeion triage --json`, each changed unit carries its text at the base and now, besides the ids on its `Rules:` line and of the rules whose events cite it.",
+    "statement": "In `archeion triage --json`, each change to a unit carries the unit's text at the base and now, as `changes.units[].textAtBase` and `textNow`, `null` on a side the unit isn't on. The unit itself, in `units`, carries the ids on its `Rules:` line and of the rules whose events cite it.",
     "status": "decided",
     "target": "0.5.0",
     "related": ["cmd.triage-citing-rules"],
@@ -2747,6 +2747,13 @@
         "date": "2026-12-14",
         "ref": "#122",
         "why": "Each unit change in triage --json carries the unit's own text at the base and now, as textAtBase and textNow, null on a side the unit isn't on."
+      },
+      {
+        "type": "clarified",
+        "date": "2026-12-15",
+        "ref": "adr/0012#amended-2026-12-15-what-the-build-changed",
+        "why": "The text sits on the change, which holds both sides, so a removed unit's text has a place.",
+        "prev": "In `archeion triage --json`, each changed unit carries its text at the base and now, besides the ids on its `Rules:` line and of the rules whose events cite it."
       }
     ]
   },
@@ -2815,7 +2822,7 @@
   },
   {
     "id": "cmd.triage-changed-no-base",
-    "statement": "With no base to compare against, `archeion triage --changed` prints only the note that says there is no base.",
+    "statement": "With no base to compare against, `archeion triage --changed` lists no ADRs: its text output prints only the notes, and its JSON keeps `rules` and `adrs` empty.",
     "status": "decided",
     "target": "0.5.0",
     "related": ["cmd.triage-changed", "cmd.triage-changed-mismatches"],
@@ -2831,12 +2838,19 @@
         "date": "2026-12-14",
         "ref": "#122",
         "why": "With no base, triage --changed lists no ADRs, and its text output prints only the notes."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-15",
+        "ref": "adr/0012#amended-2026-12-15-what-the-build-changed",
+        "why": "Every note reaches the reader, the format notice included, and the JSON keeps one shape for the skill.",
+        "prev": "With no base to compare against, `archeion triage --changed` prints only the note that says there is no base."
       }
     ]
   },
   {
     "id": "cmd.update-early-stop",
-    "statement": "`/archeion update` stops early when the triage JSON's `base` is set and either no ADR changed since it or every change, in the units and outside them, is `cosmetic`, with no Status changed and no acceptance line changed. Stopping early, it runs `archeion check --record` and commits only `state.json`.",
+    "statement": "`/archeion update` stops early when the triage JSON's `base` is set, no ADR was added or removed since it, every ADR that changed lists at least one change and has its front matter, apart from its status and date lines, as it was at the base, and every change, in the units and outside them, is `cosmetic`, with no Status changed and no acceptance line changed. Stopping early, it runs `archeion check --record`, commits only `state.json` and opens one PR, as a full update does.",
     "status": "decided",
     "target": "0.5.0",
     "related": [
@@ -2856,6 +2870,31 @@
         "date": "2026-12-14",
         "ref": "#122",
         "why": "The skill's update step 1 stops early on earlyStop: archeion check --record, then only state.json is committed."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-15",
+        "ref": "adr/0012#amended-2026-12-15-what-the-build-changed",
+        "why": "The early stop opens one PR, as the full update does (question 195); an ADR added or removed, changed with no change listed (question 196), or with its front matter changed (question 198), blocks it.",
+        "prev": "`/archeion update` stops early when the triage JSON's `base` is set and either no ADR changed since it or every change, in the units and outside them, is `cosmetic`, with no Status changed and no acceptance line changed. Stopping early, it runs `archeion check --record` and commits only `state.json`."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-15",
+        "ref": "#122",
+        "why": "The skill's update step 1 stops early on earlyStop: archeion check --record, commit only state.json and open one PR, as in step 3."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-15",
+        "ref": "#125",
+        "why": "earlyStop is false when an ADR changed with no change listed."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-15",
+        "ref": "#126",
+        "why": "earlyStop is false when a changed ADR's front matter differs, apart from its status and date lines."
       }
     ]
   },
@@ -2911,7 +2950,7 @@
   },
   {
     "id": "cmd.triage-acceptance-mark",
-    "statement": "`archeion triage --json` marks a `cosmetic` unit change that touches an acceptance line.",
+    "statement": "`archeion triage --json` marks a `cosmetic` change, in a unit or outside the units, that touches an acceptance line.",
     "status": "decided",
     "target": "0.5.0",
     "related": [
@@ -2931,6 +2970,13 @@
         "date": "2026-12-14",
         "ref": "#122",
         "why": "diffAdr marks a cosmetic change whose acceptance lines differ with \"acceptance\": true, and the text output says \"(acceptance line)\"."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-15",
+        "ref": "adr/0012#amended-2026-12-15-what-the-build-changed",
+        "why": "Decision 5's test says no acceptance line changed, without limiting it to the units.",
+        "prev": "`archeion triage --json` marks a `cosmetic` unit change that touches an acceptance line."
       }
     ]
   },
