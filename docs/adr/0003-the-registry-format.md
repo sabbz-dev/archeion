@@ -241,11 +241,14 @@ The amendment of 2026-12-06 says a renamed ADR's ref is repointed, but `check` f
   When the number is left empty, `ref.adr-renamed` and `ref.adr-deleted` apply as before.
 - **A change-class check** (question 214). It judges a ref against the base, as pairing and the append-only check do. So when it fails a tree that 0.4.0 passes, that isn't a format change: there is no new format version, no `migrate` step and no ADR 0011 amendment. Both cases take the new id, so `ref.adr-renamed` and `ref.adr-deleted`, format-class checks since format 0, fail nothing they didn't fail before.
 - **`triage` reads refs the same way.** The rules it lists as citing a renumbered ADR are those whose refs meant that ADR at the base, not the rules of the ADR that had its number before.
-- **A shared number stays ambiguous.** When the file the ref meant still has the number and another file now shares it, `ref.ambiguous` fails as before. A link reads the working tree, so a ref has to name one file there.
+- **A shared number stays ambiguous.** When the file the ref meant still has the number and another file now shares it, `ref.ambiguous` fails as before.
 - **`build`, the page and `migrate` are unchanged.** `build` and the page read refs in the working tree. A tree with a taken number fails `check` until its refs are changed, and after that every reader agrees. `migrate` does nothing on a registry already in the current format. The update's work list carries the refs to change (question 229).
 - **The spec gains the id with the code.** When this is built, the spec's Refs section and its Checks table gain `ref.adr-number-reused` in the same PR as the code. The spec lists exactly the ids the code raises (`fmt.spec-ids`), and where it and `check` differ, `check` is right.
 
-**Where this departs from question 213's text.** For a deleted file, question 213 says the deleted-ADR rule applies, and question 229 lets the agent repoint or close. Closing alone is not enough here: after the next `check --record` the base has the new file under that number, and the unchanged bare ref would mean it. So the ref names the deleted file, and the rule is closed when its decision is gone.
+**Where this departs from question 213's text:**
+
+- **A deleted file's ref names the file.** For a deleted file, question 213 says the deleted-ADR rule applies, and question 229 lets the agent repoint or close. Closing alone is not enough here: after the next `check --record` the base has the new file under that number, and the unchanged bare ref would mean it. So the ref names the deleted file, and the rule is closed when its decision is gone. A ref by file name already resolves to a deleted file through git history.
+- **A shared number is not resolved at the base.** Read literally, question 213 makes an unchanged ref mean the base's file even when another file now shares its number. `ref.ambiguous` fails it as before instead, since links read the working tree and a ref has to name one file there.
 
 **Known limits:**
 
