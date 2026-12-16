@@ -353,6 +353,7 @@ Proposed 2026-12-16, waiting for review. #134 built the work list the amendment 
 - **The target placeholder falls back to `0.1.0`** when the clone has no release tags, as a shallow clone may, or when the repo names its tags another way, such as `@scope/pkg@1.2.0` or `pkg-v1.2.0`. The agent checks the placeholder against the package's version before using it.
 - **A renamed ADR's added file carries `concepts: []`** unless its text names other ADRs: the rules cite its old file. Its repoint items say what to do.
 - **A very long part is diffed as one block.** Past 4,000,000 pairs of lines, after the lines both sides share at the start and the end, the diff takes out every line of the middle and puts every line back, rather than pairing them.
+- **A file name with a double quote, a backslash or a control character** is still quoted by git, so its commits, renames and deletion are not read.
 
 Rules: `cmd.triage-work-alternatives`, `cmd.triage-work-commits`, `cmd.triage-work-cite`, `cmd.triage-changed-no-base`
 Rules: (bears on) `cmd.triage-changed`, `cmd.triage-citing-rules`, `cmd.triage-changed-one-item-a-line`, `cmd.triage-work-conventions`, `cmd.triage-work-named-adrs`, `cmd.triage-work-concepts`, `cmd.triage-work-suggested-event`, `cmd.triage-work-repoint`

@@ -3131,6 +3131,12 @@
         "date": "2026-12-16",
         "ref": "#134",
         "why": "commitsSince reads one git log since the base; items name their commits by a 12-character sha."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-16",
+        "ref": "#136",
+        "why": "git runs with core.quotepath off, so a non-ASCII ADR file name keeps its commits."
       }
     ]
   },

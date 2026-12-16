@@ -7,12 +7,16 @@ export interface Git {
   run(args: string[]): string | undefined;
 }
 
-/** A Git that runs the real `git` in `cwd`. */
+/**
+ * A Git that runs the real `git` in `cwd`. Paths come out as written, not
+ * octal-quoted, so a non-ASCII file name reads as the file it is; a name with
+ * a double quote, a backslash or a control character is still quoted.
+ */
 export function gitIn(cwd: string): Git {
   return {
     run(args) {
       try {
-        return execFileSync('git', args, {
+        return execFileSync('git', ['-c', 'core.quotepath=off', ...args], {
           cwd,
           encoding: 'utf8',
           stdio: ['ignore', 'pipe', 'ignore'],
