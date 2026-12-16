@@ -1,6 +1,6 @@
 # ADR 0003: The registry format
 
-- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#15); clarified 2026-11-29 (#19); amended 2026-12-02 (#69); amended 2026-12-04 (#84); amended 2026-12-06 (#88); amended 2026-12-06 (#90); amended 2026-12-07 (#94); amended 2026-12-07 (#99); clarified 2026-12-07 (#99); amended 2026-12-08 (#109); amended 2026-12-16 (proposed)
+- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#15); clarified 2026-11-29 (#19); amended 2026-12-02 (#69); amended 2026-12-04 (#84); amended 2026-12-06 (#88); amended 2026-12-06 (#90); amended 2026-12-07 (#94); amended 2026-12-07 (#99); clarified 2026-12-07 (#99); amended 2026-12-08 (#109); amended 2026-12-16 (#131, proposed); amended 2026-12-16 (#133, proposed)
 - **Date:** 2026-11-28
 - **From:** isoloop's [ADR 0026](https://github.com/isoloop/isoloop/blob/main/docs/adr/0026-rules-registry.md) (decisions 1–9 and its amendments of 2026-11-27 and 2026-11-28), where the format was grilled and accepted. Their history continues here; isoloop keeps only how it uses Archeion.
 
@@ -261,6 +261,29 @@ Alternatives considered:
 
 Rules: `fmt.adr-ref-at-base`
 Rules: (bears on) `fmt.adr-ref-deleted`, `fmt.adr-ref-numbers`, `cmd.triage-citing-rules`
+
+### Amended 2026-12-16: refs at the base, as built
+
+Proposed 2026-12-16, waiting for review. #133 built the amendment above (questions 213, 214 and 231). This amendment records where the build widens it or settles what it left open, and the build's known limits.
+
+- **"At the base" is wider.** When no file had the ref's number at the base, because its ADR was deleted before the base, the ref means the deleted file it reached through history then. When another file has taken the number since, `check` fails with `ref.adr-number-reused` and names that deleted file. The amendment above has no "since the base" in question 231's case, so a number deleted before the base and taken after it fails too. A number deleted and taken both before the base stays the known limit above.
+- **`check` and `triage` read the history for it.** Before this build, the history was read only when a ref named no ADR in the working tree. `check` and `triage` also read it when an unchanged bare ref's file at the base is gone from the working tree, or when no file had its number at the base; in that second case they read the base's own history too. `build`, `migrate` and `ship` keep the old trigger.
+- **"An event the base already had" is matched as `event.rewritten` matches** ([ADR 0007](0007-pairing-adr-changes-with-rule-changes.md), amended 2026-12-06): the rule by its id or an alias, and the event by its type and date, plus the ref string. A rule's event keeps its base meaning when the base rule has an unused event with the same type, date and ref; any other event resolves in the working tree. Two events that share a type and a date need no tie-break: each takes one base event with its ref.
+- **A number shared at the base** can't say which file the ref meant, so the working tree decides, as before.
+- **A retitled ADR** that keeps its number, and that git sees as a rename, is the same file, and its refs hold. When git reads it as deleted, the deleted message's hint to repoint names the file that has the number now, by file name, when that file has the ref's heading; otherwise the hint names no file.
+- **The messages.** The renamed message names the new file's ref and says to repoint the ref. It doesn't say to name the old file and close the rule if the ADR was deleted, as the handover for this build asked: history records that file as renamed, so a ref naming it fails `ref.adr-renamed`, and the hint couldn't be followed to a pass. The deleted message names the deleted file's ref, and says to repoint the ref if the ADR moved. Each names the commit that took the file from its path.
+- **A file renamed and then deleted.** When the file git saw the ADR renamed to is gone too, `check` follows the renames through history to the last file the ADR had, and the deleted message names that file: a ref to an earlier name would fail `ref.adr-renamed`.
+- **Only `triage` reads the links at the base.** `triage` lists a moved ref under the file it meant at the base and under the file git saw it renamed to, so the removed entry and the added entry both list it. `check`'s unit checks (`unit.mismatch`) read the working tree as before: they are format checks, and reading them at the base would fail trees that 0.4.0 passes. A renumbered ADR's unit checks can fail beside `ref.adr-number-reused` until its refs are changed.
+- **`check --base <rev>`** reads refs at the merge base of `<rev>` and HEAD, as pairing does, and `triage`'s nothing-to-do line runs `check` against the same base.
+- **The update's repoint items** (question 229) come from one list in the code: each unchanged bare ref whose file at the base was renamed to a file without its number, whether or not another file has the number now, and each one whose file was deleted when another file has the number now. This is wider than `cmd.triage-work-repoint` as ADR 0012's 2026-12-16 amendment words it ("left the number to another file"): a renamed ref whose old number is empty fails `ref.adr-renamed` and needs the same repoint (question 232). The rule's statement is amended in the PR that builds the item. A ref whose file was deleted and whose number is empty isn't on it: it holds after a closing event, as before, and the deleted-ADR item covers it. For a file renamed and then deleted, the new ref names the last file the ADR had. This narrows question 229 (a): a renumber git reads as a delete, with the number left empty, gets no repoint item.
+
+**Known limits:**
+
+- **Git can read a deletion as a rename.** When a commit deletes an ADR and adds a similar new one, git's rename detection can pair them. `check` then says to repoint the ref to the new file, or passes when the new file has the same number. Naming the old file and closing the rule doesn't help: a ref to the old file fails `ref.adr-renamed`. To recover, git has to see a deletion, for example by committing the deletion and the new file separately.
+- **A shallow clone whose history starts at the base** can't see an ADR deleted before the base. When another file takes its number after the base, the bare ref resolves to the new file with no failure and no notice, as before this build.
+
+Rules: `fmt.adr-ref-at-base`
+Rules: (bears on) `fmt.adr-ref-deleted`, `cmd.triage-citing-rules`, `cmd.triage-work-repoint`
 
 ## Consequences
 

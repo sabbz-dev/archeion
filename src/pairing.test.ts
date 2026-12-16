@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { run } from './cli.ts';
-import { idsIn, isRuleFile, pairProblems } from './pairing.ts';
+import { eventAt, idsIn, isRuleFile, pairProblems, unchangedEvents } from './pairing.ts';
 import { NO_NAMES } from './adr.ts';
 
 // --- The decision (ADR 0007, decisions 3 to 5) ------------------------------------
@@ -67,6 +67,8 @@ const cites = (status: string) =>
   JSON.stringify([
     { id: 'sup.restart-limit', status, events: [{ type: 'decided', ref: 'adr/7#1-restart' }] },
   ]);
+
+const ev = (type: string, date: string, ref: string, why = 'w') => ({ type, date, ref, why });
 
 describe('pairing ADR changes with rule changes', () => {
   const rulesFile = { base: sup(['sup.restart-limit']), head: sup(['sup.restart-limit']) };
@@ -351,6 +353,54 @@ describe('pairing ADR changes with rule changes', () => {
     expect(isRuleFile(`${RULES}/keywords.json`, RULES)).toBe(false);
     expect(isRuleFile(`${RULES}/README.md`, RULES)).toBe(false);
     expect(isRuleFile(`${RULES}/sub/api.json`, RULES)).toBe(false);
+  });
+
+  // ADR 0003, amended 2026-12-16: matched as event.rewritten matches, plus the ref string.
+  it('finds the events the base already had with the same ref, by rule id or alias', () => {
+    const base = [
+      {
+        id: 'a.one',
+        events: [
+          ev('decided', '2026-01-01', 'adr/0001#x'),
+          ev('amended', '2026-02-01', 'adr/0001#y'),
+        ],
+      },
+      { id: 'a.old', events: [ev('decided', '2026-01-05', 'adr/0002#x')] },
+      {
+        id: 'a.two',
+        events: [
+          ev('clarified', '2026-03-01', 'adr/0003#x'),
+          ev('clarified', '2026-03-01', 'adr/0003#y'),
+        ],
+      },
+    ];
+    const head = [
+      {
+        id: 'a.one',
+        events: [
+          ev('decided', '2026-01-01', 'adr/0001#x', 'a reworded why'),
+          ev('amended', '2026-02-01', 'adr/0005#y'),
+          ev('amended', '2026-04-01', 'adr/0001#y'),
+        ],
+      },
+      { id: 'a.new', aliases: ['a.old'], events: [ev('decided', '2026-01-05', 'adr/0002#x')] },
+      {
+        id: 'a.two',
+        events: [
+          ev('clarified', '2026-03-01', 'adr/0003#y'),
+          ev('clarified', '2026-03-01', 'adr/0003#x'),
+          ev('clarified', '2026-03-01', 'adr/0003#x'),
+        ],
+      },
+    ];
+    expect([...unchangedEvents(base, head)].toSorted()).toEqual(
+      [
+        eventAt('a.one', 0),
+        eventAt('a.new', 0),
+        eventAt('a.two', 0),
+        eventAt('a.two', 1),
+      ].toSorted(),
+    );
   });
 });
 

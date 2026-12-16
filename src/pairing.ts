@@ -91,7 +91,7 @@ interface RulesContext {
   cites: Map<string, AdrTarget[]>;
 }
 
-function rulesIn(text: string | undefined): Record<string, unknown>[] {
+export function rulesIn(text: string | undefined): Record<string, unknown>[] {
   if (text === undefined) return [];
   try {
     const data: unknown = JSON.parse(text);
@@ -259,14 +259,9 @@ function eventKey(e: unknown): string | undefined {
  * date. Rules are matched by id or alias; a rule gone from HEAD is decision 4's.
  */
 function rewrittenEvents(input: PairInput): Problem[] {
-  const head = new Map<string, { file: string; events: unknown[] }>();
-  for (const p of input.headRuleFiles)
-    for (const r of rulesIn(input.read(p).head)) {
-      const events: unknown[] = Array.isArray(r['events']) ? (r['events'] as unknown[]) : [];
-      const aliases: unknown[] = Array.isArray(r['aliases']) ? (r['aliases'] as unknown[]) : [];
-      for (const n of [r['id'], ...aliases])
-        if (typeof n === 'string') head.set(n, { file: p, events });
-    }
+  const head = byIdOrAlias(
+    input.headRuleFiles.flatMap((p) => rulesIn(input.read(p).head).map((r) => ({ file: p, r }))),
+  );
   const out: Problem[] = [];
   for (const p of input.baseRuleFiles)
     for (const r of rulesIn(input.read(p).base)) {
@@ -300,6 +295,71 @@ function rewrittenEvents(input: PairInput): Problem[] {
       });
     }
   return out;
+}
+
+/** HEAD's rules by id and by alias, each with its events, as rewrittenEvents matches a base rule. */
+function byIdOrAlias<T extends { r: Record<string, unknown> }>(
+  rules: T[],
+): Map<string, T & { events: unknown[] }> {
+  const out = new Map<string, T & { events: unknown[] }>();
+  for (const x of rules) {
+    const events: unknown[] = Array.isArray(x.r['events']) ? (x.r['events'] as unknown[]) : [];
+    const aliases: unknown[] = Array.isArray(x.r['aliases']) ? (x.r['aliases'] as unknown[]) : [];
+    for (const n of [x.r['id'], ...aliases])
+      if (typeof n === 'string') out.set(n, { ...x, events });
+  }
+  return out;
+}
+
+const isRule = (r: unknown): r is Record<string, unknown> =>
+  typeof r === 'object' && r !== null && !Array.isArray(r);
+
+/** The key of a rule's event, for unchangedEvents: the rule's id and the event's place. */
+export const eventAt = (rule: string, index: number): string => `${rule}\u0000${index}`;
+
+/**
+ * The events of HEAD's rules that the base already had with the same ref (ADR 0003,
+ * amended 2026-12-16), by eventAt. Matched as event.rewritten matches: the rule by
+ * its id or an alias, and the event by its type and date, plus the ref string. A
+ * HEAD event matches an unused base event of the rule, so two that share a type and
+ * a date need no tie-break; any other event is new or edited since the base.
+ */
+export function unchangedEvents(baseRules: unknown[], headRules: unknown[]): Set<string> {
+  const head = byIdOrAlias(headRules.filter(isRule).map((r) => ({ r })));
+  // Each HEAD rule's pool of base events, `<type> <date> <ref>`; a rule a HEAD rule
+  // took in by alias adds its events too.
+  const pools = new Map<Record<string, unknown>, string[]>();
+  for (const r of baseRules.filter(isRule)) {
+    const id = r['id'];
+    const now = typeof id === 'string' ? head.get(id) : undefined;
+    if (!now || !Array.isArray(r['events'])) continue;
+    const pool = pools.get(now.r) ?? [];
+    for (const e of r['events'] as unknown[]) {
+      const key = refKey(e);
+      if (key !== undefined) pool.push(key);
+    }
+    pools.set(now.r, pool);
+  }
+  const out = new Set<string>();
+  for (const [r, pool] of pools) {
+    const id = r['id'];
+    if (typeof id !== 'string' || !Array.isArray(r['events'])) continue;
+    (r['events'] as unknown[]).forEach((e, i) => {
+      const key = refKey(e);
+      const at = key === undefined ? -1 : pool.indexOf(key);
+      if (at < 0) return;
+      pool.splice(at, 1);
+      out.add(eventAt(id, i));
+    });
+  }
+  return out;
+}
+
+/** An event's type, date and ref, or `undefined` when it lacks one. */
+function refKey(e: unknown): string | undefined {
+  const key = eventKey(e);
+  const ref: unknown = typeof e === 'object' && e !== null ? Reflect.get(e, 'ref') : undefined;
+  return key !== undefined && typeof ref === 'string' ? `${key} ${ref}` : undefined;
 }
 
 // --- The base -------------------------------------------------------------------
@@ -389,6 +449,19 @@ export interface PairOptions {
 export interface PairResult {
   problems: Problem[];
   notes: string[];
+}
+
+/**
+ * The commit pairing compares against, or `undefined` when there is none: not a git
+ * repo, no commit yet, no commit in state.json, or a base that can't be found (the
+ * pairing reports those).
+ */
+export function baseCommit(ws: Workspace, git: Git, base?: string): string | undefined {
+  const stateFile = homeRel() === '.' ? STATE_FILE : `${homeRel()}/${STATE_FILE}`;
+  if (git.run(['rev-parse', '--is-inside-work-tree'])?.trim() !== 'true') return undefined;
+  if (!commitOf(git, 'HEAD')) return undefined;
+  const found = findBase(git, readState(ws.home), stateFile, base);
+  return found.kind === 'commit' ? found.commit : undefined;
 }
 
 /** The pairing for the workspace's repo (ADR 0007). */

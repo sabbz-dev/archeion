@@ -31,7 +31,8 @@ import { fromRulesLines, homeRel, readText, type Workspace } from './config.ts';
 import { commitOf, type Git } from './git.ts';
 import { citedBy, type LinkedAdr, type RuleLinks, ruleLinks, unitMismatches } from './links.ts';
 import { findBase, readState, STATE_FILE } from './pairing.ts';
-import { adrDir, readRegistry, rulesOf } from './registry.ts';
+import { movedKeys, readRefsAtBase } from './at-base.ts';
+import { adrDir, readAdrs, readRegistry, type Registry, rulesOf } from './registry.ts';
 
 /** 2 from 0.5.0: units' text, the citing rules, `earlyStop` and the acceptance mark (ADR 0012). */
 export const TRIAGE_VERSION = 2;
@@ -145,6 +146,11 @@ export interface TriageInput {
   files: { path: string; base: string | undefined; head: string | undefined }[];
   base: { commit: string; name: string } | null;
   notes: string[];
+  /**
+   * The link keys of unchanged bare refs whose file at the base left its path, by
+   * `eventAt` (ADR 0003, amended 2026-12-16); none when left out.
+   */
+  keysAt?: ReadonlyMap<string, string[]>;
 }
 
 /** The units of one text of an ADR, as triage lists them. */
@@ -320,7 +326,7 @@ function earlyStopOf(base: Triage['base'], reads: Read[]): boolean {
 }
 
 function readAll(input: TriageInput): { read: Read[]; common: Common } {
-  const links = ruleLinks(input.rules);
+  const links = ruleLinks(input.rules, input.keysAt);
   const read = input.files
     .map((f) => readOne(f, input, links))
     .filter((r) => r !== undefined)
@@ -423,13 +429,13 @@ function adrPathsNow(root: string, dir: string, names: AdrNames): string[] {
   return out.filter((p) => adrFileNumber(p, names.files) !== undefined).map((p) => `${dir}/${p}`);
 }
 
-/** The registry's rules, or none with a note while `init` hasn't written a readable registry yet. */
-function rulesNow(root: string, notes: string[]): object[] {
+/** The registry, or none with a note while `init` hasn't written a readable registry yet. */
+function registryNow(root: string, notes: string[]): Registry | undefined {
   try {
-    return rulesOf(readRegistry(root)).map(({ rule }) => rule);
+    return readRegistry(root);
   } catch (e) {
     notes.push(`no rules read: ${e instanceof Error ? e.message : String(e)}`);
-    return [];
+    return undefined;
   }
 }
 
@@ -467,14 +473,21 @@ export function triageInput(ws: Workspace, git: Git, opts: { base?: string } = {
     const head = existsSync(abs) ? readText(abs) : undefined;
     return { path, base: base === null ? head : atBase(path), head };
   });
+  const reg = registryNow(ws.repoRoot, notes);
+  // Bare refs the base already had name the ADR they meant then (ADR 0003, amended 2026-12-16).
+  const keysAt =
+    reg === undefined || base === null
+      ? new Map<string, string[]>()
+      : movedKeys(readRefsAtBase(git, base.commit, reg, readAdrs(ws.repoRoot)));
   return {
     adrDir: dir,
     names,
     rulesLinesFrom: ws.config.rulesLinesFrom,
-    rules: rulesNow(ws.repoRoot, notes),
+    rules: reg === undefined ? [] : rulesOf(reg).map(({ rule }) => rule),
     files,
     base,
     notes,
+    keysAt,
   };
 }
 

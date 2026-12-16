@@ -9,8 +9,9 @@ import { existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { adrStem, adrsNamed } from './adr.ts';
 import { gitIn } from './git.ts';
-import { readAdrHistory } from './history.ts';
+import { type Moved, numberReused, readRefsAtBase } from './at-base.ts';
 import { ruleLinks, unitMismatches } from './links.ts';
+import { baseCommit, eventAt } from './pairing.ts';
 import { renderReadme, workspaceTheme } from './build.ts';
 import { cfg, FORMAT_VERSION, fromRulesLines, readText, type Workspace } from './config.ts';
 import { CHECK_IDS, type CheckId, type IdInfo, waitsForFormat } from './ids.ts';
@@ -59,6 +60,8 @@ export interface CheckInput {
   version: string | undefined;
   /** Deleted ADR files from git history, for refs that name no ADR at HEAD; none when left out. */
   history?: AdrHistory;
+  /** Unchanged bare refs whose file at the base left its path, by `eventAt`; none when left out. */
+  moved?: ReadonlyMap<string, Moved>;
   /** The registry's format version (ADR 0011, decision 2); this version's when left out. */
   formatVersion?: number;
   /** The id table, for tests of a check from a later format; src/ids.ts when left out. */
@@ -466,9 +469,13 @@ export function checkRegistry(input: CheckInput): { problems: Problem[]; notices
           ruleOf(r),
         );
       if (ref.kind === 'adr') {
-        const msg = adrRefProblem(e['ref'], ref, adrs, history, () =>
-          events.slice(i).some((x) => isObj(x) && isOneOf(CLOSING, x['type'])),
-        );
+        // ADR 0003, amended 2026-12-16: an unchanged bare ref means the file it meant at the base.
+        const moved = isStr(r['id']) ? input.moved?.get(eventAt(r['id'], i)) : undefined;
+        const msg =
+          (moved && numberReused(moved, adrs)) ??
+          adrRefProblem(e['ref'], ref, adrs, history, () =>
+            events.slice(i).some((x) => isObj(x) && isOneOf(CLOSING, x['type'])),
+          );
         if (msg) at(msg.id, file, `${where}: ${msg.message}`, ruleOf(r));
       }
       if (ref.kind === 'source') {
@@ -634,8 +641,15 @@ export function checkRegistry(input: CheckInput): { problems: Problem[]; notices
   return { problems, notices };
 }
 
-/** `archeion check`: the registry, its ADR refs and the README; returns the problems and notices. */
-export function runCheck(ws: Workspace): { problems: Problem[]; notices: string[] } {
+/**
+ * `archeion check`: the registry, its ADR refs and the README; returns the problems and
+ * notices. Bare ADR refs the base already had resolve at the base pairing uses, or at
+ * the merge base of `base` and HEAD.
+ */
+export function runCheck(
+  ws: Workspace,
+  opts: { base?: string } = {},
+): { problems: Problem[]; notices: string[] } {
   const root = ws.repoRoot;
   const readmeAbs = join(root, readmePath());
   const themeFile = relative(root, join(ws.home, THEME_FILE)).split('\\').join('/');
@@ -646,10 +660,13 @@ export function runCheck(ws: Workspace): { problems: Problem[]; notices: string[
   }));
   const reg = readRegistry(root);
   const adrs = readAdrs(root);
+  const git = gitIn(root);
+  const atBase = readRefsAtBase(git, baseCommit(ws, git, opts.base), reg, adrs);
   const found = checkRegistry({
     reg,
     adrs,
-    history: readAdrHistory(gitIn(root), reg, adrs),
+    history: atBase.history,
+    moved: atBase.moved,
     sources: readSources(root),
     sourceProblems: sourceProblems(root),
     exists: (p) => existsSync(join(root, p)),

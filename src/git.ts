@@ -57,33 +57,32 @@ export function isShallow(git: Git): boolean {
 }
 
 /**
- * The files under `dir` deleted on HEAD's history, newest deletion first, each
- * with the commit that deleted it; first those deleted since HEAD, with none.
- * A rename shows as a deletion here; see renamedIn.
+ * The files under `dir` deleted on the history of `rev` (HEAD when left out),
+ * newest deletion first, each with the commit that deleted it; for HEAD, first
+ * those deleted since HEAD, with none. A rename shows as a deletion here; see renamedIn.
  */
-export function deletedUnder(git: Git, dir: string): { path: string; commit?: string }[] {
+export function deletedUnder(
+  git: Git,
+  dir: string,
+  rev?: string,
+): { path: string; commit?: string }[] {
   const out = git.run([
     'log',
     '--no-renames',
     '--diff-filter=D',
     '--name-only',
     '--format=%x01%H',
-    'HEAD',
+    rev ?? 'HEAD',
     '--',
     dir,
   ]);
   if (out === undefined) return [];
   const list: { path: string; commit?: string }[] = [];
   // Deleted in the working tree or the index, not yet committed: `build` runs before the commit.
-  const now = git.run([
-    'diff',
-    '--no-renames',
-    '--diff-filter=D',
-    '--name-only',
-    'HEAD',
-    '--',
-    dir,
-  ]);
+  const now =
+    rev === undefined
+      ? git.run(['diff', '--no-renames', '--diff-filter=D', '--name-only', 'HEAD', '--', dir])
+      : undefined;
   for (const path of now?.split('\n').filter(Boolean) ?? []) list.push({ path });
   for (const chunk of out.split('\x01').slice(1)) {
     const [commit = '', ...paths] = chunk.split('\n').filter(Boolean);
