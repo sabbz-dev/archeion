@@ -810,6 +810,10 @@ describe('the update work list (ADR 0012, amended 2026-12-16)', () => {
     expect(item(t, 'adr', 'docs/adr/0003-restarts.md')).toMatchObject({
       renamedTo: 'docs/adr/0007-restarts.md',
     });
+    expect(item(t, 'adr', 'docs/adr/0003-restarts.md')).not.toHaveProperty('suggested');
+    expect(
+      t.work.filter((w) => 'adr' in w && w.adr === 'docs/adr/0003-restarts.md' && 'suggested' in w),
+    ).toEqual([]);
     expect(item(t, 'adr', 'docs/adr/0007-restarts.md')).toMatchObject({
       renamedFrom: 'docs/adr/0003-restarts.md',
     });
@@ -1072,10 +1076,21 @@ describe('archeion triage on a repo, version 2 (ADR 0012)', () => {
         adr: 'docs/adr/0002-public-api.md',
         change: 'removed',
         renamedTo: 'docs/adr/0009-public-api.md',
-        suggested: 'withdrawn or superseded',
         commits: [sha],
       }),
     );
+    // A renamed ADR's items suggest nothing: the repoint items say what to do (question 233).
+    expect(
+      work.filter(
+        (w) =>
+          field(w, 'adr') === 'docs/adr/0002-public-api.md' && field(w, 'suggested') !== undefined,
+      ),
+    ).toEqual([]);
+    expect(
+      work.filter(
+        (w) => field(w, 'adr') === 'docs/adr/0002-public-api.md' && field(w, 'item') === 'unit',
+      ),
+    ).toHaveLength(2);
     expect(work).toContainEqual(
       expect.objectContaining({ item: 'adr', renamedFrom: 'docs/adr/0002-public-api.md' }),
     );

@@ -3306,7 +3306,7 @@
   },
   {
     "id": "cmd.triage-work-suggested-event",
-    "statement": "In `archeion triage --json --changed`, an item carries a suggested event for its change: `amended` for a `changed` unit, `clarified` or none for a `reworded` one, and `withdrawn` or `superseded` for a removed unit or a deleted ADR. Items for added units and ADRs, `cosmetic` changes, changes outside the units and front matter carry none.",
+    "statement": "In `archeion triage --json --changed`, an item carries a suggested event for its change: `amended` for a `changed` unit, `clarified` or none for a `reworded` one, and `withdrawn` or `superseded` for a removed unit or a deleted ADR. Items for added units and ADRs, an ADR git reads as renamed and its units, `cosmetic` changes, changes outside the units and front matter carry none.",
     "status": "decided",
     "target": "0.5.0",
     "code": ["src/work.ts", "src/triage.ts"],

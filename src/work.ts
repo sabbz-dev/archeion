@@ -321,12 +321,17 @@ export function workList(adrs: WorkAdr[], ctx: WorkContext): Work {
       ...(a.change === 'added' || a.alternatives.length > 0
         ? { alternatives: a.alternatives }
         : {}),
-      ...(a.change === 'removed' ? { suggested: SUGGESTED['removed']! } : { concepts }),
+      ...(a.change !== 'removed'
+        ? { concepts }
+        : renamedTo === undefined
+          ? { suggested: SUGGESTED['removed']! }
+          : {}),
       ...(Object.keys(cite).length > 0 ? { cite } : {}),
       commits,
     });
     for (const c of a.changes.units) {
-      const suggested = SUGGESTED[c.kind];
+      // A renamed ADR's items suggest nothing: its repoint items say what to do (question 233).
+      const suggested = renamedTo === undefined ? SUGGESTED[c.kind] : undefined;
       const body: Body =
         c.kind === 'added'
           ? { text: c.textNow ?? '' }
