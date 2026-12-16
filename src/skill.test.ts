@@ -231,6 +231,11 @@ describe('the notice in archeion check', () => {
   });
 });
 
+const decided = (id: string, ref: string) => ({
+  id,
+  events: [{ type: 'decided', date: '2026-11-03', ref, why: 'x' }],
+});
+
 describe("the skill's update steps (ADR 0012)", () => {
   const update = SOURCE.slice(
     SOURCE.indexOf('## update'),
@@ -278,17 +283,17 @@ describe("the skill's update steps (ADR 0012)", () => {
   it('names only work-list fields the built output has (cmd.skill-triage)', () => {
     const A = '# ADR 0001: A\n\n## Context\n\nOld.\n\n## Decision\n\n### 1. A\n\nSay `1`.\n';
     const B = '# ADR 0002: B\n\n## Decision\n\n### 1. B\n\nSay `b`.\n';
-    const decided = (id: string, ref: string) => ({
-      id,
-      events: [{ type: 'decided', date: '2026-11-03', ref, why: 'x' }],
-    });
     const t = triageChanged({
       adrDir: 'docs/adr',
       names: NO_NAMES,
       rulesLinesFrom: '9999',
       rules: [decided('a.one', 'adr/0001#1-a'), decided('b.one', 'adr/0002#1-b')],
       files: [
-        { path: 'docs/adr/0001-a.md', base: A, head: A.replace('Old.', 'New.').replace('`1`', '`2`') },
+        {
+          path: 'docs/adr/0001-a.md',
+          base: A,
+          head: A.replace('Old.', 'New.').replace('`1`', '`2`'),
+        },
         { path: 'docs/adr/0002-b.md', base: B, head: undefined },
         { path: 'docs/adr/0003-b.md', base: undefined, head: B },
       ],
