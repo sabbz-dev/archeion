@@ -1,6 +1,6 @@
 # ADR 0011: Format versions, the spec and migrate
 
-- **Status:** Accepted 2026-12-07 (#100); amended 2026-12-08 (proposed); amended 2026-12-08 (proposed); amended 2026-12-08 (proposed); amended 2026-12-08 (proposed); amended 2026-12-08 (#109); amended 2026-12-09 (proposed)
+- **Status:** Accepted 2026-12-07 (#100); amended 2026-12-08 (#105); amended 2026-12-08 (#105); amended 2026-12-08 (#105); amended 2026-12-08 (#105); amended 2026-12-08 (#109); amended 2026-12-09 (#118)
 - **Date:** 2026-12-07
 
 ## Context
@@ -126,7 +126,7 @@ Rules: (bears on) `cmd.migrate`
 
 ### Amended 2026-12-08: what else the format holds
 
-Proposed 2026-12-08, waiting for review. Settled in the 0.4.0 grill (Q130, Q131, Q133), after an Opus review. Decision 1 named neither `theme.json` nor the reserved name `rules/schema.json`, and decision 8 left `web/rules.json` open.
+Accepted 2026-12-08 (#105). Settled in the 0.4.0 grill (Q130, Q131, Q133), after an Opus review. Decision 1 named neither `theme.json` nor the reserved name `rules/schema.json`, and decision 8 left `web/rules.json` open.
 
 - **`theme.json`:** its `brand`, `dark` and `modes` sections are part of format 1, with a schema in `schema/v1/`. Its `tokens` keys are not. They name the design system's tokens, so a token rename would otherwise be a format change. An unknown `tokens` key becomes a notice instead of a `check` failure, and the page ignores it, as it already falls back today.
 - **`rules/schema.json`:** the name stays reserved in format 1, so a hand-written schema there is never read as a rules file.
@@ -145,7 +145,7 @@ Rules: (bears on) `ds.theme-valid`, `cmd.build`, `fmt.schemas`
 
 ### Amended 2026-12-08: reading the format before
 
-Proposed 2026-12-08, waiting for review. Settled in the 0.4.0 grill (Q132, Q145), after an Opus review. Decision 2 says a release reads the format before its own with a notice. It didn't say which checks run on it, or what the notice says.
+Accepted 2026-12-08 (#105). Settled in the 0.4.0 grill (Q132, Q145), after an Opus review. Decision 2 says a release reads the format before its own with a notice. It didn't say which checks run on it, or what the notice says.
 
 - **The notice:** on a format-0 registry (no `formatVersion`, or `0`), every command, `ship` included, prints a notice that starts with the fixed text `format 0: run archeion migrate`, so the skill can test for it. Under `--json` the notice goes in the JSON, never as text on stdout.
 - **Every check runs.** Format 1 is format 0 plus `formatVersion`, so nothing needs switching off. One failure is expected: decision 6's "removed" label changes `rules/README.md`, so `check`'s comparison of the README fails until `build` or `migrate` writes it again. The upgrade notes say so.
@@ -162,7 +162,7 @@ Rules: (bears on) `cmd.format-version-previous`
 
 ### Amended 2026-12-08: check ids and JSON output
 
-Proposed 2026-12-08, waiting for review. Settled in the 0.4.0 grill (Q135, Q140 to Q142, Q144), after an Opus review. A `check` problem is a file and a message, with nothing stable to point at. `migrate`'s to-do, the spec's list of checks and a tester's CI all need one.
+Accepted 2026-12-08 (#105). Settled in the 0.4.0 grill (Q135, Q140 to Q142, Q144), after an Opus review. A `check` problem is a file and a message, with nothing stable to point at. `migrate`'s to-do, the spec's list of checks and a tester's CI all need one.
 
 - **Every problem has an id,** `<area>.<what>` in kebab case. The areas are `config`, `format`, `concept`, `keyword`, `rule`, `event`, `ref`, `unit`, `source`, `state`, `pairing`, `theme` and `readme`, as in `rule.closed-status`. One id may cover several messages that share a fix. A message may be reworded, but its id stays. The ids are one list in one small module, and a test fails when `docs/spec.md` doesn't list exactly those ids.
 - **Text output** ends each problem with its id in brackets: `<file>: <message> [rule.closed-status]`.
@@ -188,7 +188,7 @@ Rules: (bears on) `cmd.deprecation`, `fmt.format-change`
 
 ### Amended 2026-12-08: what migrate does
 
-Proposed 2026-12-08, waiting for review. Settled in the 0.4.0 grill (Q131, Q134, Q143, Q146, Q147), after an Opus review. Decision 3 said what `migrate` promises, not what it does on a format-0 registry or how it runs.
+Accepted 2026-12-08 (#105). Settled in the 0.4.0 grill (Q131, Q134, Q143, Q146, Q147), after an Opus review. Decision 3 said what `migrate` promises, not what it does on a format-0 registry or how it runs.
 
 - **Automatic steps, format 0 to 1:**
   1. write `"formatVersion": 1` in `archeion.json`, after `$schema` or first;
@@ -222,7 +222,7 @@ Rules: `fmt.removed-label`, `layout.spec`
 
 ### Amended 2026-12-09: no cost figure for testers
 
-Proposed 2026-12-09, waiting for review. Settled in the recruiting grill (Q174). Decision 10 tells testers, before `init`, what an agent run costs: $7 to $43 per repo. That range is a whole trial run, `init` plus every update step replayed after it, so it reads as the price of starting and misleads.
+Accepted 2026-12-09 (#118). Settled in the recruiting grill (Q174). Decision 10 tells testers, before `init`, what an agent run costs: $7 to $43 per repo. That range is a whole trial run, `init` plus every update step replayed after it, so it reads as the price of starting and misleads.
 
 - **No figure:** the README and anything sent to testers quote no cost. They say that `/archeion init` and the update steps run on your coding agent and use your own tokens. The README change is #117.
 - **Where the numbers stay:** the trial reports in `docs/trials/` keep their measured costs, as a record of those runs. Roadmap 0.5.0 measures where the tokens go and cuts them.
