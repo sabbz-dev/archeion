@@ -1,0 +1,5 @@
+---
+'@sabbz/archeion': minor
+---
+
+`archeion triage --json --changed` now carries the update's work list (ADR 0012, amended 2026-12-16). `work` has an item for each changed ADR, changed unit, change outside the units, front-matter change and ref to repoint after a renumber. A changed unit's item carries a line diff of its text, in place of `textAtBase` and `textNow`, which `--changed` no longer prints; an added or removed unit's item carries its text. Items carry a suggested event, ranked candidate concepts, the refs to cite for a change outside the units, and the short shas of the commits since the base that touched the ADR. `rules` also holds every rule citing a removed ADR or one whose Status changed, with `target`, `related` and `supersededBy`; `candidates` holds a changed ADR's other citing rules; `conventions` lists the concepts and the target placeholder; `commits` lists each commit's date, subject, PR and files. The output prints one item a line. The full `archeion triage --json` is unchanged.
