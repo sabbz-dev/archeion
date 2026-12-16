@@ -3433,16 +3433,42 @@
   },
   {
     "id": "cmd.update-work-reads",
-    "statement": "`/archeion update` reads, beyond each `work` item, only an added ADR's file, another ADR the item names, the full record of a candidate rule and the code as its bound allows. A rule outside scope that it thinks touched becomes an open point in the PR body.",
+    "statement": "`/archeion update` reads, beyond each `work` item, only an added ADR's file, another ADR the item names, the full record of a candidate rule and the code as its bound allows.",
     "status": "decided",
     "target": "0.5.0",
-    "related": ["cmd.update-code-check-bound", "cmd.update-work-departures"],
+    "related": [
+      "cmd.update-code-check-bound",
+      "cmd.update-work-departures",
+      "cmd.update-work-out-of-scope"
+    ],
     "events": [
       {
         "type": "decided",
         "date": "2026-12-16",
         "ref": "adr/0012#amended-2026-12-16-the-update-work-list",
         "why": "After reading `--changed`, the cuts side made 82 calls, about 144k tokens, for what it left out (question 218)."
+      },
+      {
+        "type": "clarified",
+        "date": "2026-12-16",
+        "ref": "adr/0012#amended-2026-12-16-the-update-work-list",
+        "why": "The statement held two facts, what the update reads and what it does with a rule outside scope; the second is now its own rule.",
+        "prev": "`/archeion update` reads, beyond each `work` item, only an added ADR's file, another ADR the item names, the full record of a candidate rule and the code as its bound allows. A rule outside scope that it thinks touched becomes an open point in the PR body."
+      }
+    ]
+  },
+  {
+    "id": "cmd.update-work-out-of-scope",
+    "statement": "`/archeion update` lists a rule outside an item's scope that it thinks the change touched as an open point in the PR body, not as a search.",
+    "status": "decided",
+    "target": "0.5.0",
+    "related": ["cmd.update-work-reads"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-16",
+        "ref": "adr/0012#amended-2026-12-16-the-update-work-list",
+        "why": "The cuts side spent 37 calls and about 84k tokens on other registry rules; a line in the PR body costs none (question 218)."
       }
     ]
   },

@@ -300,7 +300,8 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.triage-work-cite` | In `archeion triage --json --changed`, the item for an ADR changed outside its units or in its front matter carries, for each rule citing the ADR, the ref an event for that change cites: the ref of the rule's `decided` event, or of its `proposed` event when it has none. |  | decided | target `0.5.0` |
 | `cmd.triage-work-repoint` | In `archeion triage --json --changed`, an event whose bare-number ADR ref meant a file git reads as renamed to another number, whether or not another file has taken the old number, or a file git reads as deleted whose number another file has taken, is an item with the rule, the event, the ref and its new ref: the renamed file's ref, or, for the deleted file, `adr/<deleted file name>#anchor` with a flag that says so. The item carries no suggested event. |  | decided | target `0.5.0` |
 | `cmd.update-repoint` | `/archeion update` changes each ref a repoint item names to the item's new ref. For a file git reads as deleted, it repoints the ref when the ADR moved; otherwise it writes the deleted file's ref and closes the rule when its decision is gone. |  | decided | target `0.5.0` |
-| `cmd.update-work-reads` | `/archeion update` reads, beyond each `work` item, only an added ADR's file, another ADR the item names, the full record of a candidate rule and the code as its bound allows. A rule outside scope that it thinks touched becomes an open point in the PR body. |  | decided | target `0.5.0` |
+| `cmd.update-work-reads` | `/archeion update` reads, beyond each `work` item, only an added ADR's file, another ADR the item names, the full record of a candidate rule and the code as its bound allows. |  | decided | target `0.5.0` |
+| `cmd.update-work-out-of-scope` | `/archeion update` lists a rule outside an item's scope that it thinks the change touched as an open point in the PR body, not as a search. |  | decided | target `0.5.0` |
 | `cmd.update-code-check-bound` | `/archeion update` checks facts against the code only for `changed` and `added` items: it reads the files their commits touched and makes one search for each value the item names, and reports a fact with no match as not verifiable. `reworded`, `cosmetic`, front-matter and status changes, removed units and deleted ADRs get no code check. |  | decided | target `0.5.0` |
 | `cmd.update-superseded-needs-successor` | `/archeion update` closes a rule as `superseded` only when the rule stating its replacement exists or is added in the same update, and names it in `supersededBy`; otherwise it closes the rule as `withdrawn`. |  | decided | target `0.5.0` |
 | `cmd.update-work-alternatives` | `/archeion update` makes each alternative of an added ADR or unit a `rejected` rule, by the existing test for writing one, or names it in the PR body. |  | decided | target `0.5.0` |
@@ -1618,12 +1619,22 @@ History:
 
 ### `cmd.update-work-reads`
 
-- **Related:** `cmd.update-code-check-bound`, `cmd.update-work-departures`
-- **Why:** After reading `--changed`, the cuts side made 82 calls, about 144k tokens, for what it left out (question 218).
+- **Related:** `cmd.update-code-check-bound`, `cmd.update-work-departures`, `cmd.update-work-out-of-scope`
+- **Why:** The statement held two facts, what the update reads and what it does with a rule outside scope; the second is now its own rule.
 
 History:
 
 - 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · After reading `--changed`, the cuts side made 82 calls, about 144k tokens, for what it left out (question 218).
+- 2026-12-16 · clarified · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · The statement held two facts, what the update reads and what it does with a rule outside scope; the second is now its own rule. Before: `/archeion update` reads, beyond each `work` item, only an added ADR's file, another ADR the item names, the full record of a candidate rule and the code as its bound allows. A rule outside scope that it thinks touched becomes an open point in the PR body.
+
+### `cmd.update-work-out-of-scope`
+
+- **Related:** `cmd.update-work-reads`
+- **Why:** The cuts side spent 37 calls and about 84k tokens on other registry rules; a line in the PR body costs none (question 218).
+
+History:
+
+- 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · The cuts side spent 37 calls and about 84k tokens on other registry rules; a line in the PR body costs none (question 218).
 
 ### `cmd.update-code-check-bound`
 
