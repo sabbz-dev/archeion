@@ -225,7 +225,7 @@ Rules: (bears on) `layout.spec`
 
 ### Amended 2026-12-16: a bare ADR number after a renumber
 
-Proposed 2026-12-16, waiting for review. Settled in the 0.5.0 grill (questions 213 and 214) from consult's step 5 in the 0.5.0 replays, where seven ADRs were renumbered and one number was taken again after a deletion. A ref such as `adr/0009#decision` is read against the working tree only, so once its number belongs to another file it points there:
+Proposed 2026-12-16, waiting for review. Settled in the 0.5.0 grill (questions 213, 214 and 231) from consult's step 5 in the 0.5.0 replays, where seven ADRs were renumbered and one number was taken again after a deletion. A ref such as `adr/0009#decision` is read against the working tree only, so once its number belongs to another file it points there:
 
 - 89 refs resolved to the wrong ADR, and `check` didn't fail;
 - 30 more failed with a message naming the wrong file;
@@ -236,7 +236,7 @@ The amendment of 2026-12-06 says a renamed ADR's ref is repointed, but `check` f
 - **An unchanged ref resolves at the base.** A ref that names an ADR by bare number, on an event the base already had, means the file that had that number at the base, as long as the ref is the same as at the base. "The same" means the ref string: a reworded `why` or `prev` doesn't count as an edit. A ref added or edited since the base resolves in the working tree, as before.
 - **A number another file has taken fails `check`.** When the file the ref meant has since left the number and another file has it now, `check` fails with `ref.adr-number-reused` and names the file the ref meant:
   - **Renamed:** when git saw that file renamed, the message names the new file, and the ref is repointed to it.
-  - **Deleted:** the ref is changed to name the deleted file, `adr/<file name>#anchor`. From then on it is a deleted ADR's ref, which holds only when the rule has a closing event at or after it.
+  - **Deleted** (question 231): the ref is changed to name the deleted file, `adr/<file name>#anchor`, and the rule is closed if its decision is gone. From then on it is a deleted ADR's ref, which holds only when the rule has a closing event at or after it. A ref by file name already resolves to a deleted file through git history. Closing alone is not enough: after the next `check --record` the base has the new file under that number, and the unchanged bare ref would mean it. This narrows question 229's "repoint or close" to "repoint, or name the deleted file and close", and question 213's "the deleted-ADR rule applies" to after the ref names the file.
 
   When the number is left empty, `ref.adr-renamed` and `ref.adr-deleted` apply as before.
 - **A change-class check** (question 214). It judges a ref against the base, as pairing and the append-only check do. So when it fails a tree that 0.4.0 passes, that isn't a format change: there is no new format version, no `migrate` step and no ADR 0011 amendment. Both cases take the new id, so `ref.adr-renamed` and `ref.adr-deleted`, format-class checks since format 0, fail nothing they didn't fail before.
@@ -245,10 +245,7 @@ The amendment of 2026-12-06 says a renamed ADR's ref is repointed, but `check` f
 - **`build`, the page and `migrate` are unchanged.** `build` and the page read refs in the working tree. A tree with a taken number fails `check` until its refs are changed, and after that every reader agrees. `migrate` does nothing on a registry already in the current format. The update's work list carries the refs to change (question 229).
 - **The spec gains the id with the code.** When this is built, the spec's Refs section and its Checks table gain `ref.adr-number-reused` in the same PR as the code. The spec lists exactly the ids the code raises (`fmt.spec-ids`), and where it and `check` differ, `check` is right. This is not a format change, so the 2026-12-08 amendment's "same PR as the ADR" doesn't apply.
 
-**Where this departs from question 213's text:**
-
-- **A deleted file's ref names the file.** For a deleted file, question 213 says the deleted-ADR rule applies, and question 229 lets the agent repoint or close. Closing alone is not enough here: after the next `check --record` the base has the new file under that number, and the unchanged bare ref would mean it. So the ref names the deleted file, and the rule is closed when its decision is gone. A ref by file name already resolves to a deleted file through git history.
-- **A shared number is not resolved at the base.** Read literally, question 213 makes an unchanged ref mean the base's file even when another file now shares its number. `ref.ambiguous` fails it as before instead, since links read the working tree and a ref has to name one file there.
+**Where this departs from question 213's text:** a shared number is not resolved at the base. Read literally, question 213 makes an unchanged ref mean the base's file even when another file now shares its number. `ref.ambiguous` fails it as before instead, since links read the working tree and a ref has to name one file there.
 
 **Known limits:**
 
