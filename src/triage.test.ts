@@ -721,6 +721,12 @@ describe('the update work list (ADR 0012, amended 2026-12-16)', () => {
     expect(item(t, 'adr')).toMatchObject({
       cite: { 'sup.restart-limit': 'adr/0007#1-restart', 'sup.stop': 'adr/7#2-give-up' },
     });
+    // An added or removed ADR's status and date are outside changes, but it has no refs to cite.
+    expect(item(triageChanged(input(one(undefined, ADR))), 'outside', 'status')).toMatchObject({
+      kind: 'cosmetic',
+    });
+    expect(item(triageChanged(input(one(undefined, ADR))), 'adr')).not.toHaveProperty('cite');
+    expect(item(triageChanged(input(one(ADR, undefined))), 'adr')).not.toHaveProperty('cite');
     // With only unit changes, no refs to cite.
     expect(
       item(triageChanged(input(one(ADR, ADR.replace('`3`', '`5`')))), 'adr'),

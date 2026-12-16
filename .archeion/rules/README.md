@@ -287,7 +287,7 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.triage-nothing-to-do` | `archeion triage`'s text output has a line that opens with `nothing for an agent to do: run archeion check --record` when the test for `/archeion update`'s early stop holds and `archeion check` passes. |  | decided | target `0.5.0` |
 | `cmd.update-in-session` | The skill's one-line description invites an agent that edits an ADR in a repo with an Archeion registry to update the rules in the same session and PR; `/archeion update` stays the catch-up. |  | decided | target `0.5.0` |
 | `cmd.triage-changed-one-item-a-line` | `archeion triage --json --changed` prints its top-level keys one a line, and each element of `rules`, `candidates`, `adrs` and `work`, and each `commits` entry, on a line of its own with no indentation. The full `archeion triage --json` keeps its two-space indentation. |  | decided | target `0.5.0` |
-| `cmd.triage-work-commits` | In `archeion triage --json --changed`, `commits` lists each commit since the base that changed a listed ADR file, with its date, its subject, the PR its subject names as `(#N)` and the files it touched, read from local `git` only. Each item names its commits by short sha. |  | decided | target `0.5.0` |
+| `cmd.triage-work-commits` | In `archeion triage --json --changed`, `commits` lists each commit since the base that changed a listed ADR file, with its date, its subject, the PR its subject names as `(#N)` and the files it touched, read from local `git` only. Each item but a repoint item names its commits by short sha. |  | decided | target `0.5.0` |
 | `cmd.triage-work-conventions` | `archeion triage --json --changed` carries the registry's conventions once, at the top: each concept with its id, prefix, name and description, and the target placeholder, the next minor after the latest release tag. |  | decided | target `0.5.0` |
 | `cmd.triage-work-outside-text` | In `archeion triage --json --changed`, the item for a change outside the units, or for a change to the front matter, carries a line diff of that part, or its text when the part was added or removed. |  | decided | target `0.5.0` |
 | `cmd.triage-work-candidates` | In `archeion triage --json --changed`, a top-level `candidates` list holds a changed ADR's citing rules that are not in `rules`, with id, statement and status only. |  | decided | target `0.5.0` |
@@ -1470,11 +1470,12 @@ History:
 
 - **Code:** `src/work.ts`, `src/triage.ts`
 - **Related:** `cmd.triage-changed`, `cmd.update-code-check-bound`
-- **Why:** An event's PR and the code check's files come from one list, not from digging (question 228).
+- **Why:** A repoint item's ref is the registry's, not an ADR's, so it has no commits.
 
 History:
 
 - 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · An event's PR and the code check's files come from one list, not from digging (question 228).
+- 2026-12-16 · clarified · [ADR 0012 · Amended 2026-12-16: what the work-list build changed](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-what-the-work-list-build-changed) · A repoint item's ref is the registry's, not an ADR's, so it has no commits. Before: In `archeion triage --json --changed`, `commits` lists each commit since the base that changed a listed ADR file, with its date, its subject, the PR its subject names as `(#N)` and the files it touched, read from local `git` only. Each item names its commits by short sha.
 - 2026-12-16 · built · [#134](https://github.com/sabbz-dev/archeion/issues/134) · commitsSince reads one git log since the base; items name their commits by a 12-character sha.
 
 ### `cmd.triage-work-conventions`

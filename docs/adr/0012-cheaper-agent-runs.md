@@ -1,6 +1,6 @@
 # ADR 0012: Cheaper agent runs
 
-- **Status:** Accepted 2026-12-14 (#121); amended 2026-12-14 (#123); amended 2026-12-15 (#128); amended 2026-12-16 (proposed); amended 2026-12-16, the build (proposed)
+- **Status:** Accepted 2026-12-14 (#121); amended 2026-12-14 (#123); amended 2026-12-15 (#128); amended 2026-12-16 (#132, proposed); amended 2026-12-16 (#134, proposed)
 - **Date:** 2026-12-14
 
 ## Context
@@ -217,7 +217,7 @@ Rules: (bears on) `cmd.triage-early-stop-verdict`, `cmd.triage-citing-rules`, `c
 
 ### Amended 2026-12-16: the update work list
 
-Proposed 2026-12-16, waiting for review. The cuts that #122 to #126 built were measured in the paid replays and missed the values of the 2026-12-14 amendment. The maintainer then held 0.5.0 for a work list, and the 0.5.0 grill settled its design (questions 199 to 231; question 204 is parked for a later format grill, and question 208 waits for the runs). This amendment records the cuts' results, that design, the check of its size made before any code, and how the work list will be measured. Nothing in it is built yet. A later amendment records the work-list runs and where the build departs from this text.
+Proposed 2026-12-16, waiting for review. The cuts that #122 to #126 built were measured in the paid replays and missed the values of the 2026-12-14 amendment. The maintainer then held 0.5.0 for a work list, and the 0.5.0 grill settled its design (questions 199 to 232; question 204 is parked for a later format grill, and question 208 waits for the runs). This amendment records the cuts' results, that design, the check of its size made before any code, and how the work list will be measured. Nothing in it is built yet. A later amendment records the work-list runs and where the build departs from this text.
 
 **The cuts, measured** (decision 8's runs; per repo, the median step against the second `main` run):
 
@@ -325,6 +325,7 @@ Proposed 2026-12-16, waiting for review. #134 built the work list the amendment 
 
 - **Alternatives sit on the ADR's item.** The amendment gives the alternatives of an added ADR or unit. Alternatives sit in an ADR's alternatives sections, not in its units, so an added ADR's item carries all of them, and a changed ADR's item the ones it gained since the base, matched by their text. A unit's item carries none.
 - **An added ADR's status is not a Status change.** Scope puts every rule citing an ADR in full when its Status changed, and the reader lists an added ADR's status as a change outside the units. The build applies that test to a changed ADR only. An added ADR's item keeps, in `rules`, the rules its units name or are cited by, as before the work list.
+- **Refs to cite are for changed ADRs only.** An added or removed ADR's status and date are listed as `cosmetic` changes outside the units, so they get `outside` items, but its item carries no `cite`: the rule says "an ADR changed outside its units", and the rules citing an added ADR reach it only through its number or a rename. At consult's step 5 the first build gave a renumbered ADR's added file a `cite` with its old number's refs and an empty `rules`.
 - **Each ADR's item points to its scope.** It carries `rules` and `candidates`, the ids of its scope in those two top-level lists, and its `change`. A rule in one ADR's full scope and in another's short form is listed once, in `rules`, and both items point to it there.
 - **How an added ADR names another:** by "ADR" and a number (`ADR 7`, `ADR-0007`, `ADR #7`), or by a Markdown link to its file, read through the repo's file patterns. A number on its own is not read as an ADR.
 - **How concepts are ranked:** by how many of the rules each concept holds, ties in the registry's concept order. A changed ADR's items rank the concepts of every rule citing it; an added ADR's rank those of the ADRs it names.
@@ -336,20 +337,21 @@ Proposed 2026-12-16, waiting for review. #134 built the work list the amendment 
 - **A repoint item's new ref names the file** (`adr/<file name>#anchor`), for a renamed file as for a deleted one, as `repoints()` gives it: the renamed file's number may be taken or shared. The item gives the event's index, type and date, and `deleted` as `true` or `false`. It names no commits: the ref is the registry's, not the ADR's, so the rule that each item names its commits holds for the other items only.
 - **The line diff is built in,** with no new dependency, in the format the prototype measured: hunks with no context lines, each opening with a unified diff's `@@` line, and no file header lines. It pairs the lines of a longest common subsequence, so on some texts its hunks differ from the prototype's.
 
-**The built output, measured** (question 230). Run from #134 on the 63 stored steps, with no agent run, `triage --json --changed` goes over 30,000 characters in 9 of them, within the limit of 10: kuma's steps 1, 11, 14 and 15, celestia-app's 4 and 9, UPLC-CAPE's 4 in both runs, and consult's 5. The nearest under is kuma's step 10, at 27,900. The prototype had 9 over as well. The output sums to 1,411,139 characters, median 15,912, and has 123 lines over 2,000 characters, the longest 19,381.
+**The built output, measured** (question 230). Run from #134 on the 63 stored steps, with no agent run, `triage --json --changed` goes over 30,000 characters in 9 of them, within the limit of 10: kuma's steps 1, 11, 14 and 15, celestia-app's 4 and 9, UPLC-CAPE's 4 in both runs, and consult's 5. The nearest under is kuma's step 10, at 27,900. The prototype had 9 over as well. The output sums to 1,393,842 characters against 1,350,064 on the prototype, median 15,636, and has 119 lines over 2,000 characters, the longest 19,381. Consult's step 5 is 160,237 characters against 150,739 on the prototype. Most of that is the repoint items: with the event's type and date, the `item` key, `deleted` on every item and file-name refs, they carry 14,534 characters more there.
 
-- **Repoint items:** 124. 119 are at consult's step 5, 103 for renamed files and 16 for deleted ones, as the prototype counted. The other 5 are at kuma's step 2: refs to an ADR deleted before the base whose number an added ADR took, which the prototype, reading only the files at the base, didn't count.
+- **Repoint items:** 124. 119 are at consult's step 5, 103 for renamed files and 16 for deleted ones, as the prototype counted. The other 5 are at kuma's step 2: refs to an ADR deleted before the base whose number an added ADR took, which the prototype, reading only the files at the base, didn't count. At kuma's step 2 the ADR was deleted before the base, so no deleted-ADR item carries a closing suggestion for those 5 rules; the stored registry had already withdrawn all 5, so only their refs change.
 - **The prototype undercounted celestia-app.** It read an ADR's number only at the start of its file name, and celestia-app names its ADRs `adr-<n>-<name>.md`, so it found no rules citing them. Built, celestia-app's step 4 is 35,955 characters against 30,781 on the prototype, and its step 3 is 17,815 against 6,848.
 
 **Known limits:**
 
-- **The skill still names `textAtBase` and `textNow`** in its update step, which `--changed` no longer has, until the skill rewrite (build step 7). Nothing is released between the two.
+- **The skill still names `textAtBase` and `textNow`** in its update step, which `--changed` no longer has, until the skill's update section is rewritten for the work list. The published 0.4.0 has neither `--changed` nor those names.
+- **A renumbered ADR is listed as removed and added,** so its units' text is printed on both items and not diffed.
 - **A rename is read against the working tree,** so a renamed file not yet added to git shows as removed and added, with no `renamedFrom` or `renamedTo`.
 - **An ADR named another way,** by its title or by a number without "ADR", is not in an added ADR's `names`.
 - **A very long part is diffed as one block.** Past 4,000,000 pairs of lines, after the lines both sides share at the start and the end, the diff takes out every line of the middle and puts every line back, rather than pairing them.
 
-Rules: `cmd.triage-work-alternatives`
-Rules: (bears on) `cmd.triage-changed`, `cmd.triage-citing-rules`, `cmd.triage-changed-no-base`, `cmd.triage-changed-one-item-a-line`, `cmd.triage-work-commits`, `cmd.triage-work-conventions`, `cmd.triage-work-named-adrs`, `cmd.triage-work-concepts`, `cmd.triage-work-suggested-event`, `cmd.triage-work-repoint`
+Rules: `cmd.triage-work-alternatives`, `cmd.triage-work-commits`
+Rules: (bears on) `cmd.triage-changed`, `cmd.triage-citing-rules`, `cmd.triage-changed-no-base`, `cmd.triage-changed-one-item-a-line`, `cmd.triage-work-cite`, `cmd.triage-work-conventions`, `cmd.triage-work-named-adrs`, `cmd.triage-work-concepts`, `cmd.triage-work-suggested-event`, `cmd.triage-work-repoint`
 
 ## Consequences
 

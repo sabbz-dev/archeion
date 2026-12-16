@@ -3094,7 +3094,7 @@
   },
   {
     "id": "cmd.triage-work-commits",
-    "statement": "In `archeion triage --json --changed`, `commits` lists each commit since the base that changed a listed ADR file, with its date, its subject, the PR its subject names as `(#N)` and the files it touched, read from local `git` only. Each item names its commits by short sha.",
+    "statement": "In `archeion triage --json --changed`, `commits` lists each commit since the base that changed a listed ADR file, with its date, its subject, the PR its subject names as `(#N)` and the files it touched, read from local `git` only. Each item but a repoint item names its commits by short sha.",
     "status": "decided",
     "target": "0.5.0",
     "code": ["src/work.ts", "src/triage.ts"],
@@ -3105,6 +3105,13 @@
         "date": "2026-12-16",
         "ref": "adr/0012#amended-2026-12-16-the-update-work-list",
         "why": "An event's PR and the code check's files come from one list, not from digging (question 228)."
+      },
+      {
+        "type": "clarified",
+        "date": "2026-12-16",
+        "ref": "adr/0012#amended-2026-12-16-what-the-work-list-build-changed",
+        "why": "A repoint item's ref is the registry's, not an ADR's, so it has no commits.",
+        "prev": "In `archeion triage --json --changed`, `commits` lists each commit since the base that changed a listed ADR file, with its date, its subject, the PR its subject names as `(#N)` and the files it touched, read from local `git` only. Each item names its commits by short sha."
       },
       {
         "type": "built",

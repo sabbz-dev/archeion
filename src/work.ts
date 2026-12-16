@@ -82,7 +82,7 @@ export interface AdrItem {
   /** Ranked candidate concepts for a new rule (question 223). */
   concepts?: string[];
   suggested?: Suggested;
-  /** For a change outside the units or in the front matter: each citing rule's `decided` ref (question 199). */
+  /** A changed ADR changed outside its units or in its front matter: each citing rule's `decided` ref (question 199). */
   cite?: Record<string, string>;
   commits: string[];
 }
@@ -299,7 +299,8 @@ export function workList(adrs: WorkAdr[], ctx: WorkContext): Work {
         : ranked(scope.cites);
     const fm = a.change === 'changed' ? a.frontMatter : null;
     const cite: Record<string, string> = {};
-    if (a.changes.outside.length > 0 || fm !== null)
+    // Only a changed ADR's events cite it as it stands; an added or removed ADR has none to add.
+    if (a.change === 'changed' && (a.changes.outside.length > 0 || fm !== null))
       for (const id of scope.cites) {
         const ref = decidedRef(id);
         if (ref !== undefined) cite[id] = ref;
