@@ -233,7 +233,7 @@ export function numberReused(
   if (!fix.deleted)
     return {
       id: 'ref.adr-number-reused',
-      message: `${at}: at the base it meant ${m.meant}, which ${later}was renamed to ${m.movedTo!} in ${when}, and ${now}: repoint the ref, as ${fix.to}; if the ADR was deleted instead, name the old file, as ${old}, and close the rule`,
+      message: `${at}: at the base it meant ${m.meant}, which ${later}was renamed to ${m.movedTo!} in ${when}, and ${now}: repoint the ref, as ${fix.to}`,
     };
   const like = m.holders.filter((f) => adrs.get(f)?.anchors.has(m.anchor));
   return {

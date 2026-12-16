@@ -112,7 +112,7 @@ describe('bare ADR numbers read at the base', () => {
     const found = await refProblems(base);
     expect(found.map((p) => p.id)).toEqual(['ref.adr-number-reused', 'ref.adr-number-reused']);
     expect(found[0]!.message).toBe(
-      `api.versioned-paths, event 1: ref "adr/0002#1-versioned-paths": at the base it meant 0002-public-api.md, which was renamed to 0005-public-api.md in ${moved.slice(0, 7)}, and ADR 0002 is now 0002-other.md: repoint the ref, as adr/0005-public-api#1-versioned-paths; if the ADR was deleted instead, name the old file, as adr/0002-public-api#1-versioned-paths, and close the rule`,
+      `api.versioned-paths, event 1: ref "adr/0002#1-versioned-paths": at the base it meant 0002-public-api.md, which was renamed to 0005-public-api.md in ${moved.slice(0, 7)}, and ADR 0002 is now 0002-other.md: repoint the ref, as adr/0005-public-api#1-versioned-paths`,
     );
     // The way out: a ref edited since the base resolves in the working tree.
     editRefs(root, (ref) => ref.replace('adr/0002#', 'adr/0005#'));
@@ -187,6 +187,40 @@ describe('bare ADR numbers read at the base', () => {
     const text = found.map((p) => p.message).join('\n');
     expect(text).toContain('repoint the ref, as adr/0002-store-events#1-an-append-only-log');
     expect(text).toContain('repoint the ref, as adr/0001-public-api#1-versioned-paths');
+  });
+
+  it('leaves a number two files shared at the base to the working tree', async () => {
+    const { root } = await repo();
+    writeFileSync(
+      join(root, 'docs/adr/0002-old.md'),
+      '# ADR 0002: Cache layers\n\n## Decision\n\n### 9. Warm caches\n\nEach node warms its cache from a snapshot taken at midnight.\n',
+    );
+    commit(root, 'an old ADR 2');
+    rmSync(join(root, 'docs/adr/0002-old.md'));
+    writeFileSync(join(root, OTHER), OTHER_TEXT);
+    const base = commit(root, 'replace the old ADR 2 with another');
+    const found = await refProblems(base);
+    expect(found.length).toBeGreaterThan(0);
+    expect(found.every((p) => p.id === 'ref.ambiguous')).toBe(true);
+  });
+
+  it('gives no repoint item to a retitle, or to a deleted ADR whose number is empty', async () => {
+    const { root, base } = await repo();
+    git(root, 'mv', ADR_2, 'docs/adr/0002-http-api.md');
+    rmSync(join(root, ADR_1));
+    commit(root, 'retitle ADR 2, delete ADR 1');
+    openWorkspace(root);
+    const adrs = readAdrs(root);
+    const at = readRefsAtBase(gitIn(root), base, readRegistry(root), adrs);
+    expect([...at.moved.values()].map((m) => m.rule).toSorted()).toEqual([
+      'api.error-codes',
+      'api.versioned-paths',
+      'store.append-only',
+      'store.flush-batch',
+      'store.flush-batch',
+      'store.no-database',
+    ]);
+    expect(repoints(at, adrs)).toEqual([]);
   });
 
   it('keeps a shared number ambiguous', async () => {
