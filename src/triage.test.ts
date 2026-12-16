@@ -326,10 +326,12 @@ describe('archeion triage, version 2 (ADR 0012)', () => {
       input({
         base: null,
         notes: ['format 0: run archeion migrate', 'no changes listed: no commit yet'],
+        work: facts(),
       }),
     );
     expect(t).toMatchObject({
       base: null,
+      conventions: facts().conventions,
       earlyStop: false,
       rules: [],
       candidates: [],
@@ -870,13 +872,24 @@ describe('the update work list (ADR 0012, amended 2026-12-16)', () => {
         { type: 'built', date: '2026-11-02', ref: '#3', why: 'y' },
       ],
     };
+    // Proposed under one ref, then decided under another: the decided ref wins.
+    const both = {
+      id: 'sup.both',
+      events: [
+        { type: 'proposed', date: '2026-11-01', ref: 'adr/0007#2-give-up', why: 'x' },
+        { type: 'decided', date: '2026-11-04', ref: 'adr/0007#1-restart', why: 'y' },
+      ],
+    };
     const head = ADR.replace('**Status:** Accepted', '**Status:** Accepted 2026-12-16 (#5).');
-    const t = triageChanged(input({ rules: [...input().rules, proposed], ...one(ADR, head) }));
+    const t = triageChanged(
+      input({ rules: [...input().rules, proposed, both], ...one(ADR, head) }),
+    );
     expect(item(t, 'adr')).toMatchObject({
       cite: {
         'sup.restart-limit': 'adr/0007#1-restart',
         'sup.stop': 'adr/7#2-give-up',
         'sup.draft': 'adr/0007#2-give-up',
+        'sup.both': 'adr/0007#1-restart',
       },
     });
   });
