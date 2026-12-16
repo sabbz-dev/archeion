@@ -20,6 +20,7 @@ import { serve } from './serve.ts';
 import { runShip } from './ship.ts';
 import { installSkill, packageInfo, skillNotes } from './skill.ts';
 import { formatTriage, formatTriageChanged, triage, triageChanged, triageInput } from './triage.ts';
+import { printOneItemALine } from './work.ts';
 
 const USAGE = `usage: archeion <command> [options]
        archeion --version
@@ -151,7 +152,8 @@ export async function main(argv: string[]): Promise<number> {
     input.notes.unshift(...formatNotices);
     const t = v['changed'] === true ? triageChanged(input) : triage(input);
     if (v['json'] === true) {
-      process.stdout.write(`${JSON.stringify(t, null, 2)}\n`);
+      // `--changed` one item a line (question 230); the full output `init` reads, two-space.
+      process.stdout.write('work' in t ? printOneItemALine(t) : `${JSON.stringify(t, null, 2)}\n`);
       return 0;
     }
     // The text says when there is nothing for an agent to do: the early-stop test

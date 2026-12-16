@@ -1049,3 +1049,16 @@ export function unitTexts(
 ): Map<string, { unit: Unit; text: string }> {
   return sideOf(md, names).units;
 }
+
+/**
+ * Each part of an ADR outside its units, by the name `diffAdr` lists its change under
+ * (`preamble` or `section <heading>`), its status as written and its date lines: the text the work
+ * list's items for changes outside the units diff (ADR 0012, amended 2026-12-16).
+ */
+export function outsideTexts(
+  md: string | undefined,
+  names: AdrNames = NO_NAMES,
+): { parts: Map<string, string>; status: string; date: string } {
+  const side = sideOf(md, names);
+  return { parts: side.outside, status: side.status, date: side.date };
+}

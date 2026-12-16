@@ -6,13 +6,14 @@
 // each change did, with each changed unit's text at the base and now. Then the
 // rules those units name or are cited by, once each, and whether `/archeion
 // update` can stop early. `--changed` keeps only the ADRs changed since the
-// base. The JSON is the skill's input, not part of the registry format, and
-// carries its own version.
+// base, and with `--json` adds the update's work list (work.ts). The JSON is the
+// skill's input, not part of the registry format, and carries its own version.
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   adrFileNumber,
   type AdrNames,
+  type AdrChanges,
   diffAdr,
   type Marker,
   type OutsideChange,
@@ -31,10 +32,22 @@ import { fromRulesLines, homeRel, readText, type Workspace } from './config.ts';
 import { commitOf, type Git } from './git.ts';
 import { citedBy, type LinkedAdr, type RuleLinks, ruleLinks, unitMismatches } from './links.ts';
 import { findBase, readState, STATE_FILE } from './pairing.ts';
-import { movedKeys, readRefsAtBase } from './at-base.ts';
-import { adrDir, readAdrs, readRegistry, type Registry, rulesOf } from './registry.ts';
+import { movedKeys, readRefsAtBase, repoints } from './at-base.ts';
+import { adrDir, conceptsOf, readAdrs, readRegistry, type Registry, rulesOf } from './registry.ts';
+import {
+  type Commit,
+  commitsSince,
+  type Conventions,
+  NO_FACTS,
+  renamesSince,
+  targetPlaceholder,
+  type WorkAdr,
+  type WorkFacts,
+  type WorkItem,
+  workList,
+} from './work.ts';
 
-/** 2 from 0.5.0: units' text, the citing rules, `earlyStop` and the acceptance mark (ADR 0012). */
+/** 2 from 0.5.0: units' text, the citing rules, `earlyStop`, the acceptance mark and `work` (ADR 0012). */
 export const TRIAGE_VERSION = 2;
 
 export interface TriageUnit {
@@ -127,13 +140,32 @@ export interface ChangedAdr {
   change: AdrChange;
   /** The changed units as they are now, or as they were at the base once removed. */
   units: ChangedUnit[];
-  changes: TriageChanges;
+  /** What each change did; the units' text is on their items in `work` (question 219). */
+  changes: AdrChanges;
   unparsed: { from: number; to: number; what: string }[];
 }
 
-/** `triage --changed` (ADR 0012, decision 3): only the ADRs changed since the base. */
-export interface TriageChanged extends Common {
+/** A rule in `--changed`, with the fields `TriageRule` leaves out that an update needs (question 219). */
+export interface ChangedRule extends TriageRule {
+  target?: string;
+  related?: string[];
+  supersededBy?: string;
+}
+
+/**
+ * `triage --changed` (ADR 0012, decision 3, amended 2026-12-16): only the ADRs changed
+ * since the base, and the update's work list with what its items point to.
+ */
+export interface TriageChanged extends Omit<Common, 'rules'> {
+  /** The rules in full scope (question 215): the rules the changed units name or are cited by first. */
+  rules: ChangedRule[];
+  /** The other rules citing a changed ADR, with id, statement and status only. */
+  candidates: { id: string; statement: string | null; status: string | null }[];
+  conventions: Conventions;
+  /** The commits since the base that touched a changed ADR file, by short sha. */
+  commits: Record<string, Commit>;
   adrs: ChangedAdr[];
+  work: WorkItem[];
 }
 
 export interface TriageInput {
@@ -151,6 +183,8 @@ export interface TriageInput {
    * `eventAt` (ADR 0003, amended 2026-12-16); none when left out.
    */
   keysAt?: ReadonlyMap<string, string[]>;
+  /** What the work list reads from the registry's concepts and local git; none when left out. */
+  work?: WorkFacts;
 }
 
 /** The units of one text of an ADR, as triage lists them. */
@@ -191,6 +225,9 @@ interface Read {
   ruleIds: string[];
   /** Its front matter differs, status and date lines aside (Q198). Not in the output. */
   frontMatter: boolean;
+  /** Its text at the base and now, for the work list. */
+  base: string | undefined;
+  head: string | undefined;
 }
 
 function readOne(
@@ -267,6 +304,8 @@ function readOne(
     frontMatter:
       change !== null &&
       frontMatterRest(f.base, input.names) !== frontMatterRest(f.head, input.names),
+    base: f.base,
+    head: f.head,
   };
 }
 
@@ -275,14 +314,22 @@ const str = (o: object, k: string): string | null => {
   return typeof v === 'string' ? v : null;
 };
 
-/** The rules the ids name, once each in the order first named, as the triage lists them. */
-function rulesNamed(ids: string[], rules: object[], links: RuleLinks): TriageRule[] {
+/**
+ * The rules the ids name, once each in the order first named, as the triage lists them;
+ * with `fields`, also their `target`, `related` and `supersededBy` (`--changed`).
+ */
+function rulesNamed(
+  ids: string[],
+  rules: object[],
+  links: RuleLinks,
+  fields = false,
+): ChangedRule[] {
   const byId = new Map<string, object>();
   for (const r of rules) {
     const id = str(r, 'id');
     if (id !== null && !byId.has(id)) byId.set(id, r);
   }
-  const out = new Map<string, TriageRule>();
+  const out = new Map<string, ChangedRule>();
   for (const name of ids) {
     const id = links.idOf.get(name);
     const r = id === undefined ? undefined : byId.get(id);
@@ -295,9 +342,25 @@ function rulesNamed(ids: string[], rules: object[], links: RuleLinks): TriageRul
       events: (Array.isArray(events) ? (events as unknown[]) : [])
         .filter((e): e is object => typeof e === 'object' && e !== null)
         .map((e) => ({ type: str(e, 'type'), date: str(e, 'date'), ref: str(e, 'ref') })),
+      ...(fields ? ruleFields(r) : {}),
     });
   }
   return [...out.values()];
+}
+
+/** A rule's `target`, `related` and `supersededBy`, when it has them (question 219). */
+function ruleFields(r: object): Pick<ChangedRule, 'target' | 'related' | 'supersededBy'> {
+  const target = str(r, 'target');
+  const related: unknown = Reflect.get(r, 'related');
+  const supersededBy = str(r, 'supersededBy');
+  const ids = Array.isArray(related)
+    ? (related as unknown[]).filter((x): x is string => typeof x === 'string')
+    : [];
+  return {
+    ...(target === null ? {} : { target }),
+    ...(ids.length > 0 ? { related: ids } : {}),
+    ...(supersededBy === null ? {} : { supersededBy }),
+  };
 }
 
 /**
@@ -325,7 +388,7 @@ function earlyStopOf(base: Triage['base'], reads: Read[]): boolean {
   );
 }
 
-function readAll(input: TriageInput): { read: Read[]; common: Common } {
+function readAll(input: TriageInput): { read: Read[]; common: Common; links: RuleLinks } {
   const links = ruleLinks(input.rules, input.keysAt);
   const read = input.files
     .map((f) => readOne(f, input, links))
@@ -335,6 +398,7 @@ function readAll(input: TriageInput): { read: Read[]; common: Common } {
     );
   return {
     read,
+    links,
     common: {
       version: TRIAGE_VERSION,
       base: input.base,
@@ -363,25 +427,79 @@ export function triage(input: TriageInput): Triage {
 }
 
 /**
- * `triage --changed` (ADR 0012, decision 3): for each ADR changed since the base, only its
- * changed units, its changes and its `unparsed` blocks. With no base, no ADRs: the notes say why.
+ * `triage --changed` (ADR 0012, decision 3, amended 2026-12-16): for each ADR changed since
+ * the base, only its changed units, its changes and its `unparsed` blocks, then the work
+ * list and what its items point to. With no base, no ADRs and no items: the notes say why.
  */
 export function triageChanged(input: TriageInput): TriageChanged {
-  const { read, common } = readAll(input);
+  const { read, common, links } = readAll(input);
+  const facts = input.work ?? NO_FACTS;
   const adrs: ChangedAdr[] = [];
-  for (const { adr: a, changed } of read)
-    if (a.change !== null && a.changes !== null)
-      adrs.push({
-        file: a.file,
-        number: a.number,
-        counted: a.counted,
-        status: a.status,
-        change: a.change,
-        units: changed,
-        changes: a.changes,
-        unparsed: a.unparsed,
-      });
-  return { ...common, adrs };
+  const toWork: WorkAdr[] = [];
+  for (const r of read) {
+    const a = r.adr;
+    if (a.change === null || a.changes === null) continue;
+    adrs.push({
+      file: a.file,
+      number: a.number,
+      counted: a.counted,
+      status: a.status,
+      change: a.change,
+      units: r.changed,
+      changes: {
+        units: a.changes.units.map(({ textAtBase: _b, textNow: _n, ...c }) => c),
+        outside: a.changes.outside,
+      },
+      unparsed: a.unparsed,
+    });
+    toWork.push({
+      file: a.file,
+      number: a.number,
+      change: a.change,
+      changes: a.changes,
+      ruleIds: r.ruleIds,
+      frontMatter: r.frontMatter
+        ? {
+            base: frontMatterRest(r.base, input.names),
+            now: frontMatterRest(r.head, input.names),
+          }
+        : null,
+      base: r.base,
+      head: r.head,
+      alternatives: newAlternatives(a, r.base, input.names),
+    });
+  }
+  const work = workList(toWork, {
+    adrDir: input.adrDir,
+    names: input.names,
+    rules: input.rules,
+    links,
+    facts,
+    filesNow: input.files.filter((f) => f.head !== undefined).map((f) => f.path),
+  });
+  const { rules: _listed, ...rest } = common;
+  const compact = rulesNamed(work.compact, input.rules, links);
+  return {
+    ...rest,
+    rules: rulesNamed(work.full, input.rules, links, true),
+    candidates: compact.map((r) => ({ id: r.id, statement: r.statement, status: r.status })),
+    conventions: facts.conventions,
+    commits: work.commits,
+    adrs,
+    work: work.items,
+  };
+}
+
+/** An added ADR's alternatives, or those a changed ADR gained since the base; none once removed. */
+function newAlternatives(
+  a: TriageAdr,
+  base: string | undefined,
+  names: AdrNames,
+): { line: number; text: string }[] {
+  if (a.change === 'added') return a.alternatives;
+  if (a.change !== 'changed' || base === undefined) return [];
+  const before = new Set(alternativesOf(base, readAdr(base, names).sections).map((x) => x.text));
+  return a.alternatives.filter((x) => !before.has(x.text));
 }
 
 const HINTED_KINDS = new Set(['paragraph', 'item', 'table', 'code', 'quote']);
@@ -475,19 +593,35 @@ export function triageInput(ws: Workspace, git: Git, opts: { base?: string } = {
   });
   const reg = registryNow(ws.repoRoot, notes);
   // Bare refs the base already had name the ADR they meant then (ADR 0003, amended 2026-12-16).
-  const keysAt =
-    reg === undefined || base === null
-      ? new Map<string, string[]>()
-      : movedKeys(readRefsAtBase(git, base.commit, reg, readAdrs(ws.repoRoot)));
+  const adrsNow = readAdrs(ws.repoRoot);
+  const at =
+    reg === undefined || base === null ? undefined : readRefsAtBase(git, base.commit, reg, adrsNow);
+  const ruled = reg === undefined ? [] : rulesOf(reg);
   return {
     adrDir: dir,
     names,
     rulesLinesFrom: ws.config.rulesLinesFrom,
-    rules: reg === undefined ? [] : rulesOf(reg).map(({ rule }) => rule),
+    rules: ruled.map(({ rule }) => rule),
     files,
     base,
     notes,
-    keysAt,
+    keysAt: at === undefined ? new Map<string, string[]>() : movedKeys(at),
+    work: {
+      ...(base === null
+        ? { commits: new Map(), byFile: new Map(), renames: new Map() }
+        : { ...commitsSince(git, base.commit), renames: renamesSince(git, base.commit, dir) }),
+      conventions: {
+        target: inRepo ? targetPlaceholder(git) : NO_FACTS.conventions.target,
+        concepts: (reg === undefined ? [] : conceptsOf(reg)).map((c) => ({
+          id: c.id,
+          prefix: c.prefix,
+          name: c.name,
+          description: c.description,
+        })),
+      },
+      conceptOf: new Map(ruled.map(({ concept, rule }) => [rule.id, concept])),
+      repoints: at === undefined ? [] : repoints(at, adrsNow),
+    },
   };
 }
 
@@ -515,7 +649,7 @@ function nothingToDo(t: Common, adrs: { change: AdrChange | null }[]): string {
 const changeLine = (what: string, c: { kind: string; acceptance?: true }): string =>
   `  change: ${what} ${c.kind}${c.acceptance ? ' (acceptance line)' : ''}`;
 
-function changeLines(out: string[], changes: TriageChanges): void {
+function changeLines(out: string[], changes: AdrChanges): void {
   for (const c of changes.units) out.push(changeLine(c.name, c));
   for (const c of changes.outside) out.push(changeLine(c.what, c));
 }

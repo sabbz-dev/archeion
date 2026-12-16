@@ -12,6 +12,7 @@ import {
   triageChanged,
   type TriageInput,
 } from './triage.ts';
+import { printOneItemALine, type WorkFacts, type WorkItem } from './work.ts';
 
 const ADR = [
   '# ADR 0007: Restarts',
@@ -248,7 +249,18 @@ describe('archeion triage, version 2 (ADR 0012)', () => {
         ],
       }),
     );
-    expect(Object.keys(t)).toEqual(['version', 'base', 'notes', 'earlyStop', 'rules', 'adrs']);
+    expect(Object.keys(t)).toEqual([
+      'version',
+      'base',
+      'notes',
+      'earlyStop',
+      'rules',
+      'candidates',
+      'conventions',
+      'commits',
+      'adrs',
+      'work',
+    ]);
     expect(t.version).toBe(2);
     expect(t.adrs).toHaveLength(1);
     const [a] = t.adrs;
@@ -310,7 +322,15 @@ describe('archeion triage, version 2 (ADR 0012)', () => {
         notes: ['format 0: run archeion migrate', 'no changes listed: no commit yet'],
       }),
     );
-    expect(t).toMatchObject({ base: null, earlyStop: false, rules: [], adrs: [] });
+    expect(t).toMatchObject({
+      base: null,
+      earlyStop: false,
+      rules: [],
+      candidates: [],
+      commits: {},
+      adrs: [],
+      work: [],
+    });
     expect(formatTriageChanged(t)).toBe(
       'note    format 0: run archeion migrate\nnote    no changes listed: no commit yet\n',
     );
@@ -480,6 +500,359 @@ describe('archeion triage, version 2 (ADR 0012)', () => {
 const git = (cwd: string, ...args: string[]) =>
   execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
 
+/** Work-list facts beside the ADRs: concepts, commits, renames and repoints (work.ts). */
+function facts(over: Partial<WorkFacts> = {}): WorkFacts {
+  return {
+    commits: new Map([
+      ['aaaaaaaaaaaa', { date: '2026-12-01', subject: 'restarts (#4)', pr: '#4', files: ['x'] }],
+      ['bbbbbbbbbbbb', { date: '2026-12-02', subject: 'other', pr: null, files: ['y'] }],
+    ]),
+    byFile: new Map([['docs/adr/0007-restarts.md', ['aaaaaaaaaaaa']]]),
+    renames: new Map(),
+    conventions: {
+      target: '0.4.0',
+      concepts: [
+        { id: 'ops', prefix: 'ops', name: 'Operations', description: 'How it runs.' },
+        { id: 'supervision', prefix: 'sup', name: 'Supervision', description: 'Restarts.' },
+      ],
+    },
+    conceptOf: new Map([
+      ['sup.restart-limit', 'supervision'],
+      ['sup.stop', 'supervision'],
+      ['ops.alert', 'ops'],
+    ]),
+    repoints: [],
+    ...over,
+  };
+}
+
+const item = (t: { work: WorkItem[] }, kind: string, name?: string): WorkItem | undefined =>
+  t.work.find(
+    (w) =>
+      w.item === kind &&
+      (name === undefined ||
+        ('unit' in w && w.unit === name) ||
+        ('what' in w && w.what === name) ||
+        ('adr' in w && w.adr === name)),
+  );
+
+describe('the update work list (ADR 0012, amended 2026-12-16)', () => {
+  const KINDS = [
+    '# ADR 0007: Restarts',
+    '',
+    '- **Status:** Accepted',
+    '',
+    '## Decision',
+    '',
+    '### 1. Restart',
+    '',
+    'Restart up to `3` times.',
+    '',
+    '### 2. Give up',
+    '',
+    'Then stop.',
+    '',
+    '### 3. Log',
+    '',
+    'Log each restart.',
+    '',
+    '### 4. Alert',
+    '',
+    'Alert on call.',
+    '',
+  ].join('\n');
+  const KINDS_NOW = KINDS.replace('`3`', '`5`')
+    .replace('Then stop.', 'Then stop, loudly.')
+    .replace('Log each', 'Log  each')
+    .replace('### 4. Alert\n\nAlert on call.\n', '### 5. Page\n\nPage the owner.\n');
+  const kindRules = [
+    rule('sup.restart-limit', 'adr/0007#1-restart'),
+    rule('sup.stop', 'adr/7#2-give-up'),
+    rule('ops.alert', 'adr/0007#4-alert'),
+  ];
+
+  it('gives each changed unit an item: a line diff, or the text of a unit added or removed (cmd.triage-unit-text)', () => {
+    const t = triageChanged(input({ rules: kindRules, ...one(KINDS, KINDS_NOW), work: facts() }));
+    expect(t.work.map((w) => [w.item, 'unit' in w ? w.unit : 'adr' in w ? w.adr : w.rule])).toEqual(
+      [
+        ['adr', 'docs/adr/0007-restarts.md'],
+        ['unit', 'decision 1'],
+        ['unit', 'decision 2'],
+        ['unit', 'decision 3'],
+        ['unit', 'decision 4'],
+        ['unit', 'decision 5'],
+      ],
+    );
+    expect(item(t, 'unit', 'decision 1')).toMatchObject({
+      kind: 'changed',
+      diff: '@@ -3 +3 @@\n-Restart up to `3` times.\n+Restart up to `5` times.',
+    });
+    expect(item(t, 'unit', 'decision 4')).toMatchObject({
+      kind: 'removed',
+      text: holding('Alert on call.'),
+    });
+    expect(item(t, 'unit', 'decision 5')).toMatchObject({
+      kind: 'added',
+      text: holding('Page the owner.'),
+    });
+    expect(item(t, 'unit', 'decision 5')).not.toHaveProperty('diff');
+  });
+
+  it('suggests an event by the kind of change, and none for added, cosmetic, outside or front-matter changes (cmd.triage-work-suggested-event)', () => {
+    const t = triageChanged(input({ rules: kindRules, ...one(KINDS, KINDS_NOW), work: facts() }));
+    const suggested = t.work
+      .filter((w) => w.item === 'unit')
+      .map((w) => [w.kind, 'suggested' in w ? w.suggested : undefined]);
+    expect(suggested).toEqual([
+      ['changed', 'amended'],
+      ['reworded', 'clarified or none'],
+      ['cosmetic', undefined],
+      ['removed', 'withdrawn or superseded'],
+      ['added', undefined],
+    ]);
+    const gone = triageChanged(input({ rules: kindRules, ...one(KINDS, undefined) }));
+    expect(item(gone, 'adr')).toMatchObject({ suggested: 'withdrawn or superseded' });
+    const outside = triageChanged(
+      input(one(ADR, ADR.replace('a crash loop.', 'a crash loop that never ends.'))),
+    );
+    expect(item(outside, 'outside')).not.toHaveProperty('suggested');
+  });
+
+  it('ranks candidate concepts on added and changed ADRs and units only (cmd.triage-work-concepts)', () => {
+    const t = triageChanged(input({ rules: kindRules, ...one(KINDS, KINDS_NOW), work: facts() }));
+    expect(item(t, 'adr')).toMatchObject({ concepts: ['supervision', 'ops'] });
+    const concepts = t.work
+      .filter((w) => w.item === 'unit')
+      .map((w) => [w.kind, 'concepts' in w ? w.concepts : undefined]);
+    expect(concepts).toEqual([
+      ['changed', ['supervision', 'ops']],
+      ['reworded', undefined],
+      ['cosmetic', undefined],
+      ['removed', undefined],
+      ['added', ['supervision', 'ops']],
+    ]);
+    // Equal counts follow the registry's concept order.
+    const tie = triageChanged(
+      input({
+        rules: [rule('sup.stop', 'adr/7#2-give-up'), rule('ops.alert', 'adr/0007#4-alert')],
+        ...one(KINDS, KINDS_NOW),
+        work: facts(),
+      }),
+    );
+    expect(item(tie, 'adr')).toMatchObject({ concepts: ['ops', 'supervision'] });
+  });
+
+  it('scopes a changed ADR to its changed units, with its other citing rules as candidates (cmd.triage-work-candidates)', () => {
+    const t = triageChanged(input(one(ADR, ADR.replace('`3`', '`5`'))));
+    expect(t.rules.map((r) => r.id)).toEqual(['sup.restart-limit']);
+    expect(t.candidates).toEqual([{ id: 'sup.stop', statement: null, status: null }]);
+    expect(item(t, 'adr')).toMatchObject({
+      rules: ['sup.restart-limit'],
+      candidates: ['sup.stop'],
+    });
+    // The full triage keeps its list as it was.
+    expect(triage(input(one(ADR, ADR.replace('`3`', '`5`')))).rules.map((r) => r.id)).toEqual([
+      'sup.restart-limit',
+    ]);
+  });
+
+  it('puts every rule citing an ADR in full scope when it is removed or its Status changed (cmd.triage-citing-rules)', () => {
+    // `sup.alt` cites a heading that is not a unit.
+    const rules = [...input().rules, rule('sup.alt', 'adr/0007#alternatives-considered')];
+    const status = triageChanged(
+      input({ rules, ...one(ADR, ADR.replace('**Status:** Accepted', '**Status:** Superseded')) }),
+    );
+    expect(status.rules.map((r) => r.id)).toEqual(['sup.restart-limit', 'sup.stop', 'sup.alt']);
+    expect(status.candidates).toEqual([]);
+    expect(item(status, 'adr')).toMatchObject({
+      rules: ['sup.restart-limit', 'sup.stop', 'sup.alt'],
+      candidates: [],
+    });
+    const removed = triageChanged(input({ rules, ...one(ADR, undefined) }));
+    expect(removed.rules.map((r) => r.id)).toEqual(['sup.restart-limit', 'sup.stop', 'sup.alt']);
+    // An added ADR's status is part of it being added: only the rules its units list come.
+    const added = triageChanged(input({ rules, ...one(undefined, ADR) }));
+    expect(added.rules.map((r) => r.id)).toEqual(['sup.restart-limit', 'sup.stop']);
+    expect(item(added, 'adr')).toMatchObject({
+      rules: ['sup.restart-limit', 'sup.stop'],
+      candidates: [],
+    });
+  });
+
+  it("carries the rules' target, related and supersededBy in --changed only (cmd.triage-work-rule-fields)", () => {
+    const rules = [
+      {
+        ...rule('sup.restart-limit', 'adr/0007#1-restart'),
+        statement: 'Up to 3.',
+        status: 'superseded',
+        target: '0.5.0',
+        related: ['sup.stop'],
+        supersededBy: 'sup.restart-budget',
+      },
+      rule('sup.stop', 'adr/7#2-give-up'),
+    ];
+    const over = { rules, ...one(ADR, ADR.replace('`3`', '`5`')) };
+    expect(triageChanged(input(over)).rules[0]).toEqual({
+      id: 'sup.restart-limit',
+      statement: 'Up to 3.',
+      status: 'superseded',
+      events: [{ type: 'decided', date: '2026-11-03', ref: 'adr/0007#1-restart' }],
+      target: '0.5.0',
+      related: ['sup.stop'],
+      supersededBy: 'sup.restart-budget',
+    });
+    expect(triage(input(over)).rules[0]).not.toHaveProperty('target');
+  });
+
+  it("gives a change outside the units its diff or text, and the ADR's item each citing rule's decided ref (cmd.triage-work-outside-text, cmd.triage-work-cite)", () => {
+    const head = ADR.replace('a crash loop.', 'a crash loop that never ends.').replace(
+      '<div>raw HTML</div>',
+      '<div>raw HTML</div>\n\n## Consequences\n\nMore load.',
+    );
+    const t = triageChanged(input(one(ADR, head)));
+    expect(item(t, 'outside', 'section Alternatives considered')).toMatchObject({
+      kind: 'reworded',
+      diff: '@@ -4 +4 @@\n-- **No limit:** a crash loop.\n+- **No limit:** a crash loop that never ends.',
+    });
+    expect(item(t, 'outside', 'section Consequences')).toMatchObject({
+      kind: 'added',
+      text: '## Consequences\n\nMore load.',
+    });
+    expect(item(t, 'adr')).toMatchObject({
+      cite: { 'sup.restart-limit': 'adr/0007#1-restart', 'sup.stop': 'adr/7#2-give-up' },
+    });
+    // With only unit changes, no refs to cite.
+    expect(
+      item(triageChanged(input(one(ADR, ADR.replace('`3`', '`5`')))), 'adr'),
+    ).not.toHaveProperty('cite');
+  });
+
+  it('gives a front-matter change an item with its diff, and a ref to cite (cmd.triage-work-outside-text)', () => {
+    const base = `---\ntags: [restarts]\n---\n${ADR}`;
+    const t = triageChanged(input(one(base, base.replace('[restarts]', '[restarts, ops]'))));
+    expect(t.adrs[0]!.changes).toEqual({ units: [], outside: [] });
+    expect(item(t, 'frontMatter')).toMatchObject({
+      diff: '@@ -1 +1 @@\n-tags: [restarts]\n+tags: [restarts, ops]',
+    });
+    expect(item(t, 'frontMatter')).not.toHaveProperty('suggested');
+    expect(item(t, 'adr')).toHaveProperty('cite.sup\\.stop', 'adr/7#2-give-up');
+    const added = triageChanged(input(one(ADR, `---\noutdated: yes\n---\n${ADR}`)));
+    expect(item(added, 'frontMatter')).toMatchObject({ text: 'outdated: yes' });
+  });
+
+  it('names the ADRs an added ADR names by number, with their concepts, and its alternatives (cmd.triage-work-named-adrs, cmd.triage-work-alternatives)', () => {
+    const next = [
+      '# ADR 0009: Next',
+      '',
+      'Builds on ADR 7, and on [the old one](./0003-old.md).',
+      '',
+      '## Decision',
+      '',
+      '### 1. More',
+      '',
+      'More.',
+      '',
+      '## Alternatives considered',
+      '',
+      '- **Fewer:** less.',
+      '',
+    ].join('\n');
+    const OLD = '# ADR 0003: Old\n\n## Decision\n\n### 1. Old\n\nOld.\n';
+    const t = triageChanged(
+      input({
+        files: [
+          { path: 'docs/adr/0003-old.md', base: OLD, head: OLD },
+          { path: 'docs/adr/0007-restarts.md', base: ADR, head: ADR },
+          { path: 'docs/adr/0009-next.md', base: undefined, head: next },
+        ],
+        work: facts(),
+      }),
+    );
+    expect(item(t, 'adr', 'docs/adr/0009-next.md')).toMatchObject({
+      change: 'added',
+      names: [
+        { adr: 'docs/adr/0007-restarts.md', concepts: ['supervision'] },
+        { adr: 'docs/adr/0003-old.md', concepts: [] },
+      ],
+      alternatives: [{ line: 13, text: holding('Fewer') }],
+      concepts: ['supervision'],
+    });
+    // A changed ADR lists only the alternatives it gained.
+    const gained = triageChanged(
+      input(one(ADR, ADR.replace('- **No limit:**', '- **Sidecars:** more.\n- **No limit:**'))),
+    );
+    expect(item(gained, 'adr')).toMatchObject({
+      alternatives: [{ text: holding('Sidecars') }],
+    });
+    expect(
+      item(triageChanged(input(one(ADR, ADR.replace('`3`', '`5`')))), 'adr'),
+    ).not.toHaveProperty('alternatives');
+  });
+
+  it('names the file git read an ADR as renamed from or to (cmd.triage-work-renames)', () => {
+    const t = triageChanged(
+      input({
+        files: [
+          { path: 'docs/adr/0003-restarts.md', base: ADR, head: undefined },
+          { path: 'docs/adr/0007-restarts.md', base: undefined, head: ADR },
+        ],
+        work: facts({
+          renames: new Map([['docs/adr/0003-restarts.md', 'docs/adr/0007-restarts.md']]),
+        }),
+      }),
+    );
+    expect(item(t, 'adr', 'docs/adr/0003-restarts.md')).toMatchObject({
+      renamedTo: 'docs/adr/0007-restarts.md',
+    });
+    expect(item(t, 'adr', 'docs/adr/0007-restarts.md')).toMatchObject({
+      renamedFrom: 'docs/adr/0003-restarts.md',
+    });
+  });
+
+  it('lists the conventions and the commits once, and items name their commits by short sha (cmd.triage-work-conventions, cmd.triage-work-commits)', () => {
+    const t = triageChanged(input({ ...one(ADR, ADR.replace('`3`', '`5`')), work: facts() }));
+    expect(t.conventions).toEqual(facts().conventions);
+    expect(t.commits).toEqual({
+      aaaaaaaaaaaa: { date: '2026-12-01', subject: 'restarts (#4)', pr: '#4', files: ['x'] },
+    });
+    expect(t.work.map((w) => ('commits' in w ? w.commits : undefined))).toEqual([
+      ['aaaaaaaaaaaa'],
+      ['aaaaaaaaaaaa'],
+    ]);
+  });
+
+  it('lists each ref to repoint as an item, with no suggested event (cmd.triage-work-repoint)', () => {
+    const repoint = {
+      rule: 'sup.stop',
+      event: { index: 0, type: 'decided', date: '2026-11-03' },
+      ref: 'adr/7#2-give-up',
+      to: 'adr/0003-old#2-give-up',
+      deleted: true,
+    };
+    const t = triageChanged(
+      input({ ...one(ADR, ADR.replace('`3`', '`5`')), work: facts({ repoints: [repoint] }) }),
+    );
+    expect(t.work.at(-1)).toEqual({ item: 'repoint', ...repoint });
+  });
+
+  it('prints one item a line, and parses back to the same object (cmd.triage-changed-one-item-a-line)', () => {
+    const t = triageChanged(input({ rules: kindRules, ...one(KINDS, KINDS_NOW), work: facts() }));
+    const text = printOneItemALine(t);
+    expect(JSON.parse(text)).toEqual(JSON.parse(JSON.stringify(t)));
+    const lines = text.split('\n');
+    expect(lines[0]).toBe('{');
+    expect(lines[1]).toBe('"version":2,');
+    expect(lines.filter((l) => l.startsWith('{"item":'))).toHaveLength(t.work.length);
+    expect(lines.filter((l) => l.startsWith('{"id":'))).toHaveLength(t.rules.length);
+    expect(lines.filter((l) => l.startsWith('{"file":'))).toHaveLength(t.adrs.length);
+    expect(lines).toContain(
+      '"aaaaaaaaaaaa":{"date":"2026-12-01","subject":"restarts (#4)","pr":"#4","files":["x"]}',
+    );
+    expect(text).not.toMatch(/^ /m);
+    expect(printOneItemALine(triageChanged(input({ base: null })))).toContain('\n"work":[]\n}\n');
+  });
+});
+
 describe('archeion triage on a repo', () => {
   const cwd = process.cwd();
   afterEach(() => {
@@ -576,6 +949,10 @@ async function recorded(): Promise<{
   };
 }
 
+/** A field of a parsed JSON object, or `undefined`. */
+const field = (o: unknown, k: string): unknown =>
+  typeof o === 'object' && o !== null ? Reflect.get(o, k) : undefined;
+
 /** A matcher for a string holding `part`. */
 const holding = (part: string): unknown => expect.stringContaining(part);
 
@@ -642,21 +1019,78 @@ describe('archeion triage on a repo, version 2 (ADR 0012)', () => {
           file: 'docs/adr/0002-public-api.md',
           change: 'changed',
           units: [{ name: 'decision 1', rules: ['api.versioned-paths'] }],
-          changes: {
-            units: [
-              {
-                name: 'decision 1',
-                kind: 'changed',
-                textAtBase: holding('`/v1/`'),
-                textNow: holding('`/v2/`'),
-              },
-            ],
-            outside: [],
-          },
+          changes: { units: [{ name: 'decision 1', kind: 'changed' }], outside: [] },
         },
       ],
       rules: [{ id: 'api.versioned-paths' }],
+      candidates: [{ id: 'api.error-codes' }],
+      work: [
+        { item: 'adr', adr: 'docs/adr/0002-public-api.md' },
+        {
+          item: 'unit',
+          unit: 'decision 1',
+          diff: holding('+Every endpoint lives under `/v2/`.'),
+          suggested: 'amended',
+        },
+      ],
     });
+    // The text sits on the item, not on the change (cmd.triage-unit-text).
+    expect(JSON.stringify(field(t, 'adrs'))).not.toContain('textAtBase');
     expect(await out(['triage'])).not.toContain(LINE);
+  });
+
+  it('reads the commits, the target, renames and refs to repoint from local git, and prints one item a line (cmd.triage-work-commits, cmd.triage-work-repoint)', async () => {
+    const { root, out } = await recorded();
+    git(root, 'tag', 'v0.3.0');
+    // A renumber that leaves the old number empty still gets repoint items (question 232).
+    git(root, 'mv', 'docs/adr/0002-public-api.md', 'docs/adr/0009-public-api.md');
+    git(root, 'commit', '-q', '-m', 'docs: renumber the API ADR (#12)');
+    const sha = git(root, 'rev-parse', 'HEAD').trim().slice(0, 12);
+    const text = await out(['triage', '--json', '--changed']);
+    const t: unknown = JSON.parse(text);
+    expect(t).toMatchObject({
+      conventions: { target: '0.4.0', concepts: [{ id: 'storage' }, { id: 'api' }] },
+      commits: {
+        [sha]: {
+          subject: 'docs: renumber the API ADR (#12)',
+          pr: '#12',
+          files: ['docs/adr/0002-public-api.md', 'docs/adr/0009-public-api.md'],
+        },
+      },
+    });
+    const listed = field(t, 'work');
+    const work = Array.isArray(listed) ? (listed as unknown[]) : [];
+    expect(work).toContainEqual(
+      expect.objectContaining({
+        item: 'adr',
+        adr: 'docs/adr/0002-public-api.md',
+        change: 'removed',
+        renamedTo: 'docs/adr/0009-public-api.md',
+        suggested: 'withdrawn or superseded',
+        commits: [sha],
+      }),
+    );
+    expect(work).toContainEqual(
+      expect.objectContaining({ item: 'adr', renamedFrom: 'docs/adr/0002-public-api.md' }),
+    );
+    expect(work.filter((w) => field(w, 'item') === 'repoint')).toEqual([
+      {
+        item: 'repoint',
+        rule: 'api.versioned-paths',
+        event: { index: 0, type: 'decided', date: holding('-') },
+        ref: 'adr/0002#1-versioned-paths',
+        to: 'adr/0009-public-api#1-versioned-paths',
+        deleted: false,
+      },
+      expect.objectContaining({
+        rule: 'api.error-codes',
+        to: 'adr/0009-public-api#2-errors-carry-a-code',
+      }),
+    ]);
+    // One item a line, no indentation; the full output keeps two spaces (question 230).
+    const lines = text.split('\n');
+    expect(lines.filter((l) => l.startsWith('{"item":'))).toHaveLength(work.length);
+    expect(text).not.toMatch(/^ /m);
+    expect(await out(['triage', '--json'])).toMatch(/^\{\n {2}"version": 2,\n/);
   });
 });
