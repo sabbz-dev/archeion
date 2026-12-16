@@ -433,8 +433,43 @@ describe('an ADR moved to a file that is not an ADR', () => {
     expect(work.filter((w) => w['item'] === 'repoint')).toEqual([]);
     // A closing event clears it, as for any deleted ADR.
     withdrawApi(root);
+    expect(await run(['build'])).toBe(0);
+    commit(root, 'close the API rules');
+    expect(await check()).toBe(0);
+  });
+
+  it('follows two renumbers before the archive, and the page links the first file', async () => {
+    const { root, base } = await recorded();
+    git(root, 'mv', ADR_2, 'docs/adr/0003-public-api.md');
+    commit(root, 'renumber ADR 2 to 3');
+    git(root, 'mv', 'docs/adr/0003-public-api.md', 'docs/adr/0004-public-api.md');
+    const second = commit(root, 'renumber it to 4');
+    // While the last file is there, the ref is repointed to it, naming that rename.
     expect(await check()).toBe(1);
-    expect(ids().filter((id) => id.startsWith('ref.'))).toEqual([]);
+    expect(out.join('\n')).toContain(
+      `ref "adr/0002#1-versioned-paths": 0002-public-api.md was later 0003-public-api.md and was renamed to 0004-public-api.md in ${second.slice(0, 7)}: repoint the ref, as adr/0004-public-api#1-versioned-paths`,
+    );
+    mkdirSync(join(root, 'docs/adr/archive'));
+    git(root, 'mv', 'docs/adr/0004-public-api.md', 'docs/adr/archive/0004-public-api.md');
+    const moved = commit(root, 'archive it');
+    expect(await check()).toBe(1);
+    expect(ids().filter((id) => id.startsWith('ref.'))).toEqual([
+      'ref.adr-deleted',
+      'ref.adr-deleted',
+    ]);
+    expect(out.join('\n')).toContain(
+      `ref "adr/0002#2-errors-carry-a-code": 0002-public-api.md was later 0004-public-api.md and was deleted in ${moved.slice(0, 7)}.`,
+    );
+    withdrawApi(root);
+    expect(await run(['build'])).toBe(0);
+    commit(root, 'close the API rules');
+    expect(await check()).toBe(0);
+    // The page links the ref to the file it names, at the last commit that had it.
+    const data: unknown = JSON.parse(readFileSync(join(root, '.archeion/web/rules.json'), 'utf8'));
+    const refs: unknown = isRaw(data) ? data['refs'] : undefined;
+    expect(isRaw(refs) ? refs['adr/0002#1-versioned-paths'] : undefined).toMatchObject({
+      url: `https://github.com/example/demo/blob/${base}/docs/adr/0002-public-api.md#1-versioned-paths`,
+    });
   });
 
   it('reads a move from a file that is not an ADR as an addition, with no renamedFrom', async () => {

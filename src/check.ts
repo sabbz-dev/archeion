@@ -181,7 +181,7 @@ function adrRefProblem(
     const to = adrs.get(last.movedTo);
     return say(
       'ref.adr-renamed',
-      `${at}: ${gone.file} was renamed to ${gone.movedTo!} in ${whenOf(gone)}: repoint the ref${to ? `, as ${fileRef(to, ref.anchor)}` : ''}`,
+      `${at}: ${gone.file}${last === gone ? '' : ` was later ${last.file} and`} was renamed to ${last.movedTo} in ${whenOf(last)}: repoint the ref${to ? `, as ${fileRef(to, ref.anchor)}` : ''}`,
     );
   }
   if (!gone.anchors.has(ref.anchor))
