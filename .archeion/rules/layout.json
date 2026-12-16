@@ -336,7 +336,7 @@
   },
   {
     "id": "layout.cost-baseline",
-    "statement": "The work list's cost measures are judged against the second `main` run of the paid update replays: a fall counts when both work-list runs beat the larger of 10% and the repo's gap between the two `main` runs, taken with and without the first `main` run's PodOS steps 4 and 5.",
+    "statement": "The work list's cost measures are judged against the second `main` run of the paid update replays: a fall counts when both work-list runs beat the larger of 10% and the repo's gap between the two `main` runs, the gap being the larger of the figures with and without the first `main` run's PodOS steps 4 and 5.",
     "status": "decided",
     "repo": true,
     "related": [
@@ -363,7 +363,7 @@
   },
   {
     "id": "layout.cost-judged-once",
-    "statement": "In the paid update replays, an event with the same unit, type, ref and text on two sides or in two runs is judged once by the checker, and its verdict reused. An event that holds two stored verdicts is judged once more, and that verdict is used everywhere.",
+    "statement": "In the paid update replays, an event with the same unit, type, ref and text on two sides or in two runs is judged once by the checker, and its verdict reused.",
     "status": "decided",
     "repo": true,
     "related": ["layout.cost-quality-scores"],
@@ -372,7 +372,22 @@
         "type": "decided",
         "date": "2026-12-16",
         "ref": "adr/0012#amended-2026-12-16-the-update-work-list",
-        "why": "Identical events get one verdict (question 211), and an event already judged twice gets one more, used everywhere, which changes question 193."
+        "why": "Two runs that wrote the same event get the same verdict (question 211)."
+      }
+    ]
+  },
+  {
+    "id": "layout.cost-rejudge-two-verdicts",
+    "statement": "In the paid update replays, an event that already holds two stored verdicts is judged once more, and that verdict is used everywhere.",
+    "status": "decided",
+    "repo": true,
+    "related": ["layout.cost-judged-once"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-16",
+        "ref": "adr/0012#amended-2026-12-16-the-update-work-list",
+        "why": "An event judged one way by hand and another by the checker gets one verdict, which changes question 193."
       }
     ]
   }

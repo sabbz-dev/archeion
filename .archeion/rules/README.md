@@ -20,8 +20,9 @@ Where Archeion keeps its files in a repo, and how it finds them. Prefix `layout`
 | `layout.cost-totals` | Each agent run's total tokens are reported beside the cost targets, with their spread, and are not a target. |  | decided, repo |  |
 | `layout.cost-quality-scores` | A cost cut that changes what the agent writes needs quality scores against the 0.3.0 trial labels as well as counts. The work list fails on quality only when a repo's scores worsen by more than both its gap between the two `main` runs and the difference between its hand and checker scores. |  | decided, repo |  |
 | `layout.cost-units` | Cost targets and the run totals reported beside them are given in tokens, calls and runs, never money. |  | decided, repo |  |
-| `layout.cost-baseline` | The work list's cost measures are judged against the second `main` run of the paid update replays: a fall counts when both work-list runs beat the larger of 10% and the repo's gap between the two `main` runs, taken with and without the first `main` run's PodOS steps 4 and 5. |  | decided, repo |  |
-| `layout.cost-judged-once` | In the paid update replays, an event with the same unit, type, ref and text on two sides or in two runs is judged once by the checker, and its verdict reused. An event that holds two stored verdicts is judged once more, and that verdict is used everywhere. |  | decided, repo |  |
+| `layout.cost-baseline` | The work list's cost measures are judged against the second `main` run of the paid update replays: a fall counts when both work-list runs beat the larger of 10% and the repo's gap between the two `main` runs, the gap being the larger of the figures with and without the first `main` run's PodOS steps 4 and 5. |  | decided, repo |  |
+| `layout.cost-judged-once` | In the paid update replays, an event with the same unit, type, ref and text on two sides or in two runs is judged once by the checker, and its verdict reused. |  | decided, repo |  |
+| `layout.cost-rejudge-two-verdicts` | In the paid update replays, an event that already holds two stored verdicts is judged once more, and that verdict is used everywhere. |  | decided, repo |  |
 
 ### `layout.one-folder`
 
@@ -168,11 +169,20 @@ History:
 ### `layout.cost-judged-once`
 
 - **Related:** `layout.cost-quality-scores`
-- **Why:** Identical events get one verdict (question 211), and an event already judged twice gets one more, used everywhere, which changes question 193.
+- **Why:** Two runs that wrote the same event get the same verdict (question 211).
 
 History:
 
-- 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · Identical events get one verdict (question 211), and an event already judged twice gets one more, used everywhere, which changes question 193.
+- 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · Two runs that wrote the same event get the same verdict (question 211).
+
+### `layout.cost-rejudge-two-verdicts`
+
+- **Related:** `layout.cost-judged-once`
+- **Why:** An event judged one way by hand and another by the checker gets one verdict, which changes question 193.
+
+History:
+
+- 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · An event judged one way by hand and another by the checker gets one verdict, which changes question 193.
 
 ## Commands
 
@@ -266,7 +276,7 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.migrate-notices` | `archeion migrate` prints a notice that the package ships the schemas, when `rules/schema.json` exists, and a notice to bump `@sabbz/archeion` in `package.json` and the CI workflow's pin in one commit, then run `archeion skill`. |  | active | since `0.4.0` |
 | `cmd.init-format-version` | `/archeion init` writes `formatVersion` in `archeion.json` and no `$schema`. |  | active | since `0.4.0` |
 | `cmd.triage-unit-text` | In `archeion triage --json`, each change to a unit carries the unit's text at the base and now, as `changes.units[].textAtBase` and `textNow`, `null` on a side the unit isn't on. The unit itself, in `units`, carries the ids on its `Rules:` line and of the rules whose events cite it. With `--changed`, the change carries no text: the unit's item in `work` carries a line diff of the two, or the text of a unit added or removed. |  | decided | target `0.5.0` |
-| `cmd.triage-citing-rules` | `archeion triage --json` lists, once each in a top-level list, the rules that its changed units name on their `Rules:` lines or that cite those units. Each has its id, statement and status, and each event's type, date and ref, without `why` or `prev`. With `--changed`, the list also holds every rule citing any heading of an ADR removed, renumbered or with its Status changed, and each rule in it carries `target`, `related` and `supersededBy` when it has them; a changed ADR's other citing rules are listed in `candidates`, with id, statement and status only. |  | decided | target `0.5.0` |
+| `cmd.triage-citing-rules` | `archeion triage --json` lists, once each in a top-level list, the rules that its changed units name on their `Rules:` lines or that cite those units. Each has its id, statement and status, and each event's type, date and ref, without `why` or `prev`. With `--changed`, the list also holds every rule citing any heading of an ADR removed, renumbered or with its Status changed. |  | decided | target `0.5.0` |
 | `cmd.triage-changed` | `archeion triage --changed`, with or without `--json`, prints for each ADR changed since the base only its changed units, its changes outside the units and its `unparsed` blocks. With `--json` it also prints `work`, a list with an item for each changed ADR, changed unit, change outside the units, front-matter change and ref to repoint, and the `candidates`, `commits` and `conventions` those items point to. |  | decided | target `0.5.0` |
 | `cmd.triage-changed-mismatches` | In `archeion triage --changed`, a changed unit lists its own mismatches between its `Rules:` line and the rules citing it, and only when `check` counts its ADR. The mismatches of unchanged units come from `archeion check`. |  | decided | target `0.5.0` |
 | `cmd.triage-changed-no-base` | With no base to compare against, `archeion triage --changed` lists no ADRs: its text output prints only the notes, and its JSON keeps `rules` and `adrs` empty. |  | decided | target `0.5.0` |
@@ -280,7 +290,11 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.triage-work-commits` | In `archeion triage --json --changed`, `commits` lists each commit since the base that changed a listed ADR file, with its date, its subject, the PR its subject names as `(#N)` and the files it touched, read from local `git` only. Each item names its commits by short sha. |  | decided | target `0.5.0` |
 | `cmd.triage-work-conventions` | `archeion triage --json --changed` carries the registry's conventions once, at the top: each concept with its id, prefix, name and description, and the target placeholder, the next minor after the latest release tag. |  | decided | target `0.5.0` |
 | `cmd.triage-work-outside-text` | In `archeion triage --json --changed`, the item for a change outside the units, or for a change to the front matter, carries a line diff of that part, or its text when the part was added or removed. |  | decided | target `0.5.0` |
-| `cmd.triage-work-adr-item` | In `archeion triage --json --changed`, the item for an added ADR or unit carries its alternatives. An added ADR's item also names the ADRs its text names by number, each with the concepts holding their rules, and the file git read it as renamed from; a removed ADR's item names the file git read it as renamed to. |  | decided | target `0.5.0` |
+| `cmd.triage-work-candidates` | In `archeion triage --json --changed`, a top-level `candidates` list holds a changed ADR's citing rules that are not in `rules`, with id, statement and status only. |  | decided | target `0.5.0` |
+| `cmd.triage-work-rule-fields` | In `archeion triage --json --changed`, each rule in `rules` also carries `target`, `related` and `supersededBy` when it has them. |  | decided | target `0.5.0` |
+| `cmd.triage-work-alternatives` | In `archeion triage --json --changed`, the item for an added ADR or unit carries its alternatives. |  | decided | target `0.5.0` |
+| `cmd.triage-work-named-adrs` | In `archeion triage --json --changed`, an added ADR's item names the ADRs its text names by number, each with the concepts holding their rules. |  | decided | target `0.5.0` |
+| `cmd.triage-work-renames` | In `archeion triage --json --changed`, an added ADR's item names the file git read it as renamed from, and a removed ADR's item the file git read it as renamed to. |  | decided | target `0.5.0` |
 | `cmd.triage-work-concepts` | In `archeion triage --json --changed`, the item for an added or changed ADR or unit carries ranked candidate concepts, drawn from the rules that cite the ADR or, for an added ADR, the rules of the ADRs it names. |  | decided | target `0.5.0` |
 | `cmd.triage-work-suggested-event` | In `archeion triage --json --changed`, an item carries a suggested event for its change: `amended` for a `changed` unit, `clarified` or none for a `reworded` one, and `withdrawn` or `superseded` for a removed unit or a deleted ADR. Items for changes outside the units and for front matter carry none. |  | decided | target `0.5.0` |
 | `cmd.triage-work-cite` | In `archeion triage --json --changed`, the item for an ADR changed outside its units or in its front matter carries, for each rule citing the ADR, the ref an event for that change cites: the ref of the rule's `decided` event. |  | decided | target `0.5.0` |
@@ -289,7 +303,9 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.update-work-reads` | `/archeion update` reads, beyond each `work` item, only an added ADR's file, another ADR the item names, the full record of a candidate rule and the code as its bound allows. A rule outside scope that it thinks touched becomes an open point in the PR body. |  | decided | target `0.5.0` |
 | `cmd.update-code-check-bound` | `/archeion update` checks facts against the code only for `changed` and `added` items: it reads the files their commits touched and makes one search for each value the item names, and reports a fact with no match as not verifiable. `reworded`, `cosmetic`, front-matter and status changes, removed units and deleted ADRs get no code check. |  | decided | target `0.5.0` |
 | `cmd.update-superseded-needs-successor` | `/archeion update` closes a rule as `superseded` only when the rule stating its replacement exists or is added in the same update, and names it in `supersededBy`; otherwise it closes the rule as `withdrawn`. |  | decided | target `0.5.0` |
-| `cmd.update-work-accounted` | `/archeion update`'s PR body names each alternative of an added ADR or unit not made a `rejected` rule, each likely-fact block of an added unit with no rule, and the reason whenever the agent takes none of an item's concepts or another event than its suggested one. |  | decided | target `0.5.0` |
+| `cmd.update-work-alternatives` | `/archeion update` makes each alternative of an added ADR or unit a `rejected` rule, by the existing test for writing one, or names it in the PR body. |  | decided | target `0.5.0` |
+| `cmd.update-work-fact-blocks` | `/archeion update` gives each likely-fact block of an added unit a rule, or names it in the PR body. |  | decided | target `0.5.0` |
+| `cmd.update-work-departures` | `/archeion update`'s PR body says why whenever the agent takes none of an item's concepts, or another event than its suggested one. |  | decided | target `0.5.0` |
 
 ### `cmd.skill`
 
@@ -1469,18 +1485,54 @@ History:
 
 - 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · The agent dug about 13k tokens for the text of outside changes, and 22 kuma ADRs were listed with nothing under them (questions 219 and 226).
 
-### `cmd.triage-work-adr-item`
+### `cmd.triage-work-candidates`
 
-- **Related:** `cmd.triage-changed`, `cmd.triage-work-concepts`
-- **Why:** The agent wrote `rejected` events in 11 steps from alternatives it read in the file, and dug about 5k tokens for renames (questions 215 and 219).
+- **Related:** `cmd.triage-citing-rules`, `cmd.update-work-reads`
+- **Why:** Other registry rules took 37 calls and about 84k tokens of digging after `--changed` (question 215).
 
 History:
 
-- 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · The agent wrote `rejected` events in 11 steps from alternatives it read in the file, and dug about 5k tokens for renames (questions 215 and 219).
+- 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · Other registry rules took 37 calls and about 84k tokens of digging after `--changed` (question 215).
+
+### `cmd.triage-work-rule-fields`
+
+- **Related:** `cmd.triage-citing-rules`
+- **Why:** The rules list as built leaves these three fields out (question 219).
+
+History:
+
+- 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · The rules list as built leaves these three fields out (question 219).
+
+### `cmd.triage-work-alternatives`
+
+- **Related:** `cmd.update-work-alternatives`
+- **Why:** The agent wrote `rejected` events in 11 steps from alternatives it read in the file (question 219).
+
+History:
+
+- 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · The agent wrote `rejected` events in 11 steps from alternatives it read in the file (question 219).
+
+### `cmd.triage-work-named-adrs`
+
+- **Related:** `cmd.triage-work-concepts`
+- **Why:** 7 of the 79 rules changed without being listed cite only other ADRs (question 215).
+
+History:
+
+- 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · 7 of the 79 rules changed without being listed cite only other ADRs (question 215).
+
+### `cmd.triage-work-renames`
+
+- **Related:** `cmd.triage-work-repoint`
+- **Why:** The agent dug about 5k tokens for renames (question 219).
+
+History:
+
+- 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · The agent dug about 5k tokens for renames (question 219).
 
 ### `cmd.triage-work-concepts`
 
-- **Related:** `cmd.triage-work-adr-item`, `cmd.update-work-accounted`
+- **Related:** `cmd.triage-work-named-adrs`, `cmd.update-work-departures`
 - **Why:** The registry shows where an ADR's rules already sit; the agent picks a concept, or says why none fits (question 223).
 
 History:
@@ -1489,7 +1541,7 @@ History:
 
 ### `cmd.triage-work-suggested-event`
 
-- **Related:** `cmd.update-superseded-needs-successor`, `cmd.update-work-accounted`
+- **Related:** `cmd.update-superseded-needs-successor`, `cmd.update-work-departures`
 - **Why:** Across the two `main` runs, the same rule got a different event type in 6 of 31 steps (question 220).
 
 History:
@@ -1525,7 +1577,7 @@ History:
 
 ### `cmd.update-work-reads`
 
-- **Related:** `cmd.update-code-check-bound`, `cmd.update-work-accounted`
+- **Related:** `cmd.update-code-check-bound`, `cmd.update-work-departures`
 - **Why:** After reading `--changed`, the cuts side made 82 calls, about 144k tokens, for what it left out (question 218).
 
 History:
@@ -1550,14 +1602,32 @@ History:
 
 - 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · 5 of the 9 rules typed differently across the two `main` runs were `withdrawn` against `superseded`, and `supersededBy` gives an exact test (question 220).
 
-### `cmd.update-work-accounted`
+### `cmd.update-work-alternatives`
 
-- **Related:** `cmd.update-work-reads`, `cmd.triage-work-concepts`, `cmd.triage-work-suggested-event`
-- **Why:** The number of new rules differed between runs of the same version in 13 of 31 steps (questions 202, 222 and 223).
+- **Related:** `cmd.triage-work-alternatives`
+- **Why:** The first `main` run declined 2 rejected options; now each alternative gets a rule or a line (question 202).
 
 History:
 
-- 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · The number of new rules differed between runs of the same version in 13 of 31 steps (questions 202, 222 and 223).
+- 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · The first `main` run declined 2 rejected options; now each alternative gets a rule or a line (question 202).
+
+### `cmd.update-work-fact-blocks`
+
+- **Related:** `cmd.update-work-alternatives`
+- **Why:** The number of new rules differed between runs of the same version in 13 of 31 steps (question 222).
+
+History:
+
+- 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · The number of new rules differed between runs of the same version in 13 of 31 steps (question 222).
+
+### `cmd.update-work-departures`
+
+- **Related:** `cmd.triage-work-concepts`, `cmd.triage-work-suggested-event`
+- **Why:** The agent may depart from the suggested event or the concepts, with the reason in the PR body (questions 220 and 223).
+
+History:
+
+- 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · The agent may depart from the suggested event or the concepts, with the reason in the PR body (questions 220 and 223).
 
 ## Format
 
