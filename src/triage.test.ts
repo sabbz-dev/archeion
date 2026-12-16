@@ -1151,6 +1151,33 @@ describe('archeion triage on a repo, version 2 (ADR 0012)', () => {
     expect(await out(['triage'])).not.toContain(LINE);
   });
 
+  it('still lists the conventions when there is no base, in a repo with no commit (cmd.triage-changed-no-base)', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'archeion-triage-'));
+    cpSync(join(import.meta.dirname, '../fixtures/demo'), root, { recursive: true });
+    git(root, 'init', '-q', '-b', 'main');
+    process.chdir(root);
+    let text = '';
+    vi.spyOn(process.stdout, 'write').mockImplementation((s) => {
+      text += String(s);
+      return true;
+    });
+    vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    expect(await run(['build'])).toBe(0);
+    text = '';
+    expect(await run(['triage', '--json', '--changed'])).toBe(0);
+    const t: unknown = JSON.parse(text);
+    expect(t).toMatchObject({
+      base: null,
+      conventions: { target: '0.1.0', concepts: [{ id: 'storage' }, { id: 'api' }] },
+      rules: [],
+      candidates: [],
+      commits: {},
+      adrs: [],
+      work: [],
+    });
+  });
+
   it('reads the commits, the target, renames and refs to repoint from local git, and prints one item a line (cmd.triage-work-commits, cmd.triage-work-repoint)', async () => {
     const { root, out } = await recorded();
     git(root, 'tag', 'v0.3.0');
