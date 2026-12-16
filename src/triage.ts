@@ -28,8 +28,8 @@ import {
   frontMatterRest,
 } from './adr.ts';
 import { type BlockHint, factHints, hintLines } from './hints.ts';
-import { fromRulesLines, homeRel, readText, type Workspace } from './config.ts';
-import { commitOf, type Git } from './git.ts';
+import { fromRulesLines, homeRel, readText, toLf, type Workspace } from './config.ts';
+import { commitOf, type Git, showAt } from './git.ts';
 import { citedBy, type LinkedAdr, type RuleLinks, ruleLinks, unitMismatches } from './links.ts';
 import { findBase, readState, STATE_FILE } from './pairing.ts';
 import { movedKeys, readRefsAtBase, repoints } from './at-base.ts';
@@ -578,8 +578,11 @@ export function triageInput(ws: Workspace, git: Git, opts: { base?: string } = {
     } else if (found.kind === 'skip') notes.push(`no changes listed: ${found.note}`);
     else notes.push(`no changes listed: ${found.problem.message}`);
   }
-  const atBase = (p: string) =>
-    base === null ? undefined : git.run(['show', `${base.commit}:${p}`]);
+  // LF, as the working tree is read, so an ADR committed with CRLF isn't changed.
+  const atBase = (p: string) => {
+    const text = base === null ? undefined : showAt(git, base.commit, p);
+    return text === undefined ? undefined : toLf(text);
+  };
   const paths = new Set(adrPathsNow(ws.repoRoot, dir, names));
   if (base !== null)
     for (const p of git

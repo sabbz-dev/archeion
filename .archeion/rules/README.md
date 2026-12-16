@@ -1477,6 +1477,7 @@ History:
 - 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · An event's PR and the code check's files come from one list, not from digging (question 228).
 - 2026-12-16 · clarified · [ADR 0012 · Amended 2026-12-16: what the work-list build changed](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-what-the-work-list-build-changed) · A repoint item's ref is the registry's, not an ADR's, so it has no commits. Before: In `archeion triage --json --changed`, `commits` lists each commit since the base that changed a listed ADR file, with its date, its subject, the PR its subject names as `(#N)` and the files it touched, read from local `git` only. Each item names its commits by short sha.
 - 2026-12-16 · built · [#134](https://github.com/sabbz-dev/archeion/issues/134) · commitsSince reads one git log since the base; items name their commits by a 12-character sha.
+- 2026-12-16 · built · [#136](https://github.com/sabbz-dev/archeion/issues/136) · git runs with core.quotepath off, so a non-ASCII ADR file name keeps its commits.
 
 ### `cmd.triage-work-conventions`
 
