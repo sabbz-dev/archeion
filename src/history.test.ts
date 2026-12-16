@@ -6,6 +6,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { run } from './cli.ts';
+import { openWorkspace } from './config.ts';
+import { adrFileIn } from './registry.ts';
 
 const FIXTURE = join(import.meta.dirname, '../fixtures/demo');
 const API = '.archeion/rules/api.json';
@@ -398,6 +400,58 @@ describe('an ADR moved to a file that is not an ADR', () => {
     expect(work.some((w) => w['adr'] === ARCHIVED)).toBe(false);
   });
 
+  /** `triage --json --changed --base <base>`'s work items. */
+  async function workSince(base: string): Promise<Raw[]> {
+    out = [];
+    expect(await run(['triage', '--json', '--changed', '--base', base])).toBe(0);
+    const parsed: unknown = JSON.parse(out.join(''));
+    return raws(isRaw(parsed) ? parsed['work'] : undefined);
+  }
+
+  it('reads an ADR renumbered and later archived as deleted, through its renames', async () => {
+    const { root, base } = await recorded();
+    git(root, 'mv', ADR_2, 'docs/adr/0003-public-api.md');
+    commit(root, 'renumber ADR 2');
+    mkdirSync(join(root, 'docs/adr/archive'));
+    git(root, 'mv', 'docs/adr/0003-public-api.md', 'docs/adr/archive/0003-public-api.md');
+    const moved = commit(root, 'archive it');
+    expect(await check()).toBe(1);
+    expect(ids().filter((id) => id.startsWith('ref.'))).toEqual([
+      'ref.adr-deleted',
+      'ref.adr-deleted',
+    ]);
+    expect(out.join('\n')).toContain(
+      `ref "adr/0002#1-versioned-paths": 0002-public-api.md was later 0003-public-api.md and was deleted in ${moved.slice(0, 7)}.`,
+    );
+    // Triage agrees: base to HEAD, the ADR was removed.
+    const work = await workSince(base);
+    expect(work.find((w) => w['item'] === 'adr')).toMatchObject({
+      adr: ADR_2,
+      change: 'removed',
+      suggested: 'withdrawn or superseded',
+    });
+    expect(work.filter((w) => w['item'] === 'repoint')).toEqual([]);
+    // A closing event clears it, as for any deleted ADR.
+    withdrawApi(root);
+    expect(await check()).toBe(1);
+    expect(ids().filter((id) => id.startsWith('ref.'))).toEqual([]);
+  });
+
+  it('reads a move from a file that is not an ADR as an addition, with no renamedFrom', async () => {
+    const { root } = await recorded();
+    mkdirSync(join(root, 'docs/adr/archive'));
+    writeFileSync(
+      join(root, 'docs/adr/archive/0003-extra.md'),
+      '# ADR 0003: Extra\n\n- **Status:** Accepted\n- **Date:** 2026-04-01\n\n## Decision\n\n### 1. One extra\n\nThere is one extra.\n',
+    );
+    const base = commit(root, 'an archived file');
+    git(root, 'mv', 'docs/adr/archive/0003-extra.md', 'docs/adr/0003-extra.md');
+    commit(root, 'bring it back');
+    const adr = (await workSince(base)).find((w) => w['item'] === 'adr');
+    expect(adr).toMatchObject({ adr: 'docs/adr/0003-extra.md', change: 'added' });
+    expect(adr).not.toHaveProperty('renamedFrom');
+  });
+
   it('still reads a move to `<n>-<name>/README.md` as a rename of the same ADR', async () => {
     const { root, base } = await recorded();
     mkdirSync(join(root, 'docs/adr/0002-public-api'));
@@ -413,5 +467,34 @@ describe('an ADR moved to a file that is not an ADR', () => {
     // The number is kept, so the refs hold.
     expect(await check()).toBe(1);
     expect(ids().filter((id) => id.startsWith('ref.'))).toEqual([]);
+  });
+});
+
+describe('adrFileIn', () => {
+  const cwd = process.cwd();
+  afterEach(() => process.chdir(cwd));
+
+  it('takes an ADR file as readAdrs finds it: `.md`, at most one folder down', () => {
+    const root = mkdtempSync(join(tmpdir(), 'archeion-adr-file-in-'));
+    git(root, 'init', '-q', '-b', 'main');
+    mkdirSync(join(root, '.archeion'));
+    writeFileSync(
+      join(root, '.archeion/archeion.json'),
+      JSON.stringify({
+        formatVersion: 1,
+        adrDir: 'docs/adr',
+        adr: { files: ['*/<n>-*.md', '*/*/<n>-*.md', '<n>-*.txt'] },
+      }),
+    );
+    openWorkspace(root);
+    expect(adrFileIn('docs/adr/0002-api.md')).toBe('0002-api.md');
+    expect(adrFileIn('docs/adr/0002-api/README.md')).toBe('0002-api/README.md');
+    expect(adrFileIn('docs/adr/old/0002-api.md')).toBe('old/0002-api.md');
+    // A pattern matches, but readAdrs looks no deeper than one folder, and reads `.md` only.
+    expect(adrFileIn('docs/adr/old/2020/0002-api.md')).toBeUndefined();
+    expect(adrFileIn('docs/adr/0002-api.txt')).toBeUndefined();
+    // Outside the folder, or not numbered.
+    expect(adrFileIn('docs/0002-api.md')).toBeUndefined();
+    expect(adrFileIn('docs/adr/README.md')).toBeUndefined();
   });
 });

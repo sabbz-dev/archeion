@@ -1417,7 +1417,7 @@
   },
   {
     "id": "fmt.adr-ref-deleted",
-    "statement": "An ADR ref to a file gone from the ADR folder resolves through the repo's history, at the last commit that had the file, when the rule has a `withdrawn`, `superseded` or `removed` event at or after the event citing it; otherwise `check` fails. A ref to a file the history shows renamed to another ADR file is repointed; a file moved to one that isn't an ADR file counts as deleted. On a shallow clone `check` says to fetch the full history.",
+    "statement": "An ADR ref to a file gone from the ADR folder resolves through the repo's history, at the last commit that had the file, when the rule has a `withdrawn`, `superseded` or `removed` event at or after the event citing it; otherwise `check` fails. A ref to a file whose renames in the history lead to an ADR file in the ADR folder is repointed; a file whose renames end in a deletion, or in a file that isn't an ADR file, counts as deleted. On a shallow clone `check` says to fetch the full history.",
     "status": "active",
     "code": ["src/history.ts", "src/git.ts", "src/check.ts"],
     "since": "0.3.0",
@@ -1452,7 +1452,7 @@
         "type": "built",
         "date": "2026-12-16",
         "ref": "#137",
-        "why": "goneAdrs sets movedTo only when the new file is an ADR file, by the test readAdrs uses."
+        "why": "goneAdrs sets movedTo only when the new file is an ADR file, by the test readAdrs uses; check follows the renames to the last file."
       }
     ]
   },

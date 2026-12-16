@@ -198,7 +198,7 @@ A ref is something a reader can open.
 - **Numbers compare as numbers:** `adr/7#x` and `adr/0007#x` name the same ADR.
 - **Shared numbers:** when two ADR files share a number, a bare number is ambiguous and fails. Name the file instead.
 - **Sources:** `<kind>` is a key of `sources` in `archeion.json`. `<name>` is the file's leading number, or its name without `.md`.
-- **Deleted ADRs:** a ref to an ADR that is gone from the working tree resolves through git history, at the last commit that had the file. It holds only when the rule has a `withdrawn`, `superseded` or `removed` event at or after the event citing it. When git saw the file renamed to another ADR file, the ref must be repointed to the new file. A file moved to one that isn't an ADR file, such as `archive/0002-public-api.md`, counts as deleted.
+- **Deleted ADRs:** a ref to an ADR that is gone from the working tree resolves through git history, at the last commit that had the file. It holds only when the rule has a `withdrawn`, `superseded` or `removed` event at or after the event citing it. When git saw the file renamed to another ADR file, through any later renames, and the last one is still there, the ref must be repointed to it. A file moved to one that isn't an ADR file, such as `archive/0002-public-api.md`, or renamed and later deleted, counts as deleted.
 - **A number taken by another file:** against a base, a bare-number ref that is the same as at the base means the file that had the number then, or, when no file had it then, the deleted file the ref reached through history then. When that file left the number and another has it, `check` fails: repoint the ref to the renamed file, or name the deleted file (`adr/<file name>#anchor`).
 
 ## Closing events and their order

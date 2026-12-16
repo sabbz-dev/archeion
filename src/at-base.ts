@@ -14,6 +14,7 @@ import {
   type Adr,
   adrFileIn,
   type AdrHistory,
+  lastFileOf,
   adrDir,
   type GoneAdr,
   parseRef,
@@ -156,13 +157,7 @@ export function readRefsAtBase(
     const meant = p.meant ?? gone!.file;
     // A file git saw renamed, and the new file gone too: follow it to the last file the
     // ADR had, which a ref names without failing ref.adr-renamed.
-    const seen = new Set([meant]);
-    while (gone?.movedTo !== undefined && !adrs.has(gone.movedTo) && !seen.has(gone.movedTo)) {
-      const next = history.gone.get(gone.movedTo);
-      if (next === undefined) break;
-      seen.add(next.file);
-      gone = next;
-    }
+    if (gone !== undefined) gone = lastFileOf(gone, history.gone, (rel) => adrs.has(rel));
     const last = gone !== undefined && gone.file !== meant ? gone.file : undefined;
     const movedTo =
       gone?.movedTo !== undefined && adrs.has(gone.movedTo) ? gone.movedTo : undefined;
