@@ -1,6 +1,6 @@
 # ADR 0012: Cheaper agent runs
 
-- **Status:** Accepted 2026-12-14 (#121); amended 2026-12-14 (#123); amended 2026-12-15 (#128); amended 2026-12-16 (#132, proposed); amended 2026-12-16 (#134, proposed)
+- **Status:** Accepted 2026-12-14 (#121); amended 2026-12-14 (#123); amended 2026-12-15 (#128); amended 2026-12-16 (#132, proposed); amended 2026-12-16 (#134, proposed); amended 2026-12-16 (#135, proposed)
 - **Date:** 2026-12-14
 
 ## Context
