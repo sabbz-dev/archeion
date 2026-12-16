@@ -2871,7 +2871,7 @@
   },
   {
     "id": "cmd.triage-changed-no-base",
-    "statement": "With no base to compare against, `archeion triage --changed` lists no ADRs: its text output prints only the notes, and its JSON keeps `rules` and `adrs` empty.",
+    "statement": "With no base to compare against, `archeion triage --changed` lists no ADRs: its text output prints only the notes, and its JSON keeps `rules`, `candidates`, `adrs`, `commits` and `work` empty and still lists `conventions`.",
     "status": "decided",
     "target": "0.5.0",
     "related": ["cmd.triage-changed", "cmd.triage-changed-mismatches"],
@@ -2894,6 +2894,19 @@
         "ref": "adr/0012#amended-2026-12-15-what-the-build-changed",
         "why": "Every note reaches the reader, the format notice included, and the JSON keeps one shape for the skill.",
         "prev": "With no base to compare against, `archeion triage --changed` prints only the note that says there is no base."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-16",
+        "ref": "adr/0012#amended-2026-12-16-what-the-work-list-build-changed",
+        "why": "The work list's lists are empty too with no base, and the conventions come from the registry, which needs none.",
+        "prev": "With no base to compare against, `archeion triage --changed` lists no ADRs: its text output prints only the notes, and its JSON keeps `rules` and `adrs` empty."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-16",
+        "ref": "#134",
+        "why": "With no base, triage --json --changed keeps candidates, commits and work empty and lists conventions."
       }
     ]
   },
@@ -3367,7 +3380,7 @@
   },
   {
     "id": "cmd.triage-work-cite",
-    "statement": "In `archeion triage --json --changed`, the item for an ADR changed outside its units or in its front matter carries, for each rule citing the ADR, the ref an event for that change cites: the ref of the rule's `decided` event.",
+    "statement": "In `archeion triage --json --changed`, the item for an ADR changed outside its units or in its front matter carries, for each rule citing the ADR, the ref an event for that change cites: the ref of the rule's `decided` event, or of its `proposed` event when it has none.",
     "status": "decided",
     "target": "0.5.0",
     "code": ["src/work.ts", "src/triage.ts"],
@@ -3384,6 +3397,19 @@
         "date": "2026-12-16",
         "ref": "#134",
         "why": "The ADR's item carries cite, each citing rule's decided ref, when it changed outside its units or in its front matter."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-16",
+        "ref": "adr/0012#amended-2026-12-16-what-the-work-list-build-changed",
+        "why": "A rule that was only proposed has no decided event, so it got no ref; this happens whenever a Proposed ADR is accepted (question 234).",
+        "prev": "In `archeion triage --json --changed`, the item for an ADR changed outside its units or in its front matter carries, for each rule citing the ADR, the ref an event for that change cites: the ref of the rule's `decided` event."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-16",
+        "ref": "#135",
+        "why": "citeRef falls back to the proposed event's ref."
       }
     ]
   },

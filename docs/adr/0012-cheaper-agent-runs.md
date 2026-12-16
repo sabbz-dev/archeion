@@ -1,6 +1,6 @@
 # ADR 0012: Cheaper agent runs
 
-- **Status:** Accepted 2026-12-14 (#121); amended 2026-12-14 (#123); amended 2026-12-15 (#128); amended 2026-12-16 (#132, proposed); amended 2026-12-16 (#134, proposed)
+- **Status:** Accepted 2026-12-14 (#121); amended 2026-12-14 (#123); amended 2026-12-15 (#128); amended 2026-12-16 (#132, proposed); amended 2026-12-16 (#134, proposed); amended 2026-12-16 (#135, proposed)
 - **Date:** 2026-12-14
 
 ## Context
@@ -325,6 +325,7 @@ Proposed 2026-12-16, waiting for review. #134 built the work list the amendment 
 
 - **Alternatives sit on the ADR's item.** The amendment gives the alternatives of an added ADR or unit. Alternatives sit in an ADR's alternatives sections, not in its units, so an added ADR's item carries all of them, and a changed ADR's item the ones it gained since the base, matched by their text. A unit's item carries none.
 - **An added ADR's status is not a Status change.** Scope puts every rule citing an ADR in full when its Status changed, and the reader lists an added ADR's status as a change outside the units. The build applies that test to a changed ADR only. An added ADR's item keeps, in `rules`, the rules its units name or are cited by, as before the work list.
+- **A rule with no `decided` event cites its `proposed` one** (question 234). The ref to cite is the rule's `decided` event's; a rule that was only `proposed`, as when a Proposed ADR is accepted, had none. It now gets the ref of its `proposed` event. Built in #135 and measured on the 63 stored steps: still 9 over 30,000 characters, with celestia-app's step 4 at 39,743 characters against 35,955 and the sum at 1,402,125 against 1,393,006.
 - **Refs to cite are for changed ADRs only.** An added or removed ADR's status and date are listed as `cosmetic` changes outside the units, so they get `outside` items, but its item carries no `cite`: the rule says "an ADR changed outside its units", and the rules citing an added ADR reach it only through its number or a rename. At consult's step 5 the first build gave a renumbered ADR's added file a `cite` with its old number's refs and an empty `rules`.
 - **Each ADR's item points to its scope.** It carries `rules` and `candidates`, the ids of its scope in those two top-level lists, and its `change`. A rule in one ADR's full scope and in another's short form is listed once, in `rules`, and both items point to it there.
 - **How an added ADR names another:** by "ADR" and a number (`ADR 7`, `ADR-0007`, `ADR #7`), or by a Markdown link to its file, read through the repo's file patterns. A number on its own is not read as an ADR.
@@ -349,12 +350,14 @@ Proposed 2026-12-16, waiting for review. #134 built the work list the amendment 
 - **A renumbered ADR is listed as removed and added,** so its units' text is printed on both items and not diffed.
 - **A rename is read against the working tree,** so a renamed file not yet added to git shows as removed and added, with no `renamedFrom` or `renamedTo`.
 - **An ADR named another way,** by its title or by a number without "ADR", is not in an added ADR's `names`.
+- **The target placeholder falls back to `0.1.0`** when the clone has no release tags, as a shallow clone may, or when the repo names its tags another way, such as `@scope/pkg@1.2.0` or `pkg-v1.2.0`. The agent checks the placeholder against the package's version before using it.
+- **A renamed ADR's added file carries `concepts: []`** unless its text names other ADRs: the rules cite its old file. Its repoint items say what to do.
 - **A very long part is diffed as one block.** Past 4,000,000 pairs of lines, after the lines both sides share at the start and the end, the diff takes out every line of the middle and puts every line back, rather than pairing them.
 - **A file name with a double quote, a backslash or a control character** is still quoted by git, so its commits, renames and deletion are not read.
 - **A file name the disk and git hold in different Unicode forms** (composed and decomposed, as can happen on macOS) is compared as written, with no normalisation, so the file can show as removed and added. This is not tested, and neither is git's `core.precomposeunicode` setting.
 
-Rules: `cmd.triage-work-alternatives`, `cmd.triage-work-commits`
-Rules: (bears on) `cmd.triage-changed`, `cmd.triage-citing-rules`, `cmd.triage-changed-no-base`, `cmd.triage-changed-one-item-a-line`, `cmd.triage-work-cite`, `cmd.triage-work-conventions`, `cmd.triage-work-named-adrs`, `cmd.triage-work-concepts`, `cmd.triage-work-suggested-event`, `cmd.triage-work-repoint`
+Rules: `cmd.triage-work-alternatives`, `cmd.triage-work-commits`, `cmd.triage-work-cite`, `cmd.triage-changed-no-base`
+Rules: (bears on) `cmd.triage-changed`, `cmd.triage-citing-rules`, `cmd.triage-changed-one-item-a-line`, `cmd.triage-work-conventions`, `cmd.triage-work-named-adrs`, `cmd.triage-work-concepts`, `cmd.triage-work-suggested-event`, `cmd.triage-work-repoint`
 
 ## Consequences
 

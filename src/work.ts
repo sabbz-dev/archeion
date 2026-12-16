@@ -82,7 +82,7 @@ export interface AdrItem {
   /** Ranked candidate concepts for a new rule (question 223). */
   concepts?: string[];
   suggested?: Suggested;
-  /** A changed ADR changed outside its units or in its front matter: each citing rule's `decided` ref (question 199). */
+  /** A changed ADR changed outside its units or in its front matter: each citing rule's `decided` ref, or its `proposed` one (questions 199 and 234). */
   cite?: Record<string, string>;
   commits: string[];
 }
@@ -275,16 +275,19 @@ export function workList(adrs: WorkAdr[], ctx: WorkContext): Work {
     for (const s of shas) used.add(s);
     return shas;
   };
-  const decidedRef = (id: string): string | undefined => {
+  /** The ref of the rule's `decided` event, or of its `proposed` event when it has none (question 234). */
+  const citeRef = (id: string): string | undefined => {
     const events: unknown = Reflect.get(byId.get(id) ?? {}, 'events');
     if (!Array.isArray(events)) return undefined;
-    for (const e of events as unknown[]) {
-      if (typeof e !== 'object' || e === null) continue;
-      const type: unknown = Reflect.get(e, 'type');
-      const ref: unknown = Reflect.get(e, 'ref');
-      if (type === 'decided' && typeof ref === 'string') return ref;
-    }
-    return undefined;
+    const refOf = (type: string): string | undefined => {
+      for (const e of events as unknown[]) {
+        if (typeof e !== 'object' || e === null) continue;
+        const ref: unknown = Reflect.get(e, 'ref');
+        if (Reflect.get(e, 'type') === type && typeof ref === 'string') return ref;
+      }
+      return undefined;
+    };
+    return refOf('decided') ?? refOf('proposed');
   };
 
   const items: WorkItem[] = [];
@@ -302,7 +305,7 @@ export function workList(adrs: WorkAdr[], ctx: WorkContext): Work {
     // Only a changed ADR's events cite it as it stands; an added or removed ADR has none to add.
     if (a.change === 'changed' && (a.changes.outside.length > 0 || fm !== null))
       for (const id of scope.cites) {
-        const ref = decidedRef(id);
+        const ref = citeRef(id);
         if (ref !== undefined) cite[id] = ref;
       }
     const renamedFrom = a.change === 'added' ? inverse.get(a.file) : undefined;
