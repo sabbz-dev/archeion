@@ -243,7 +243,7 @@ The amendment of 2026-12-06 says a renamed ADR's ref is repointed, but `check` f
 - **`triage` reads refs the same way.** The rules it lists as citing a renumbered ADR are those whose refs meant that ADR at the base, not the rules of the ADR that had its number before.
 - **A shared number stays ambiguous.** When the file the ref meant still has the number and another file now shares it, `ref.ambiguous` fails as before.
 - **`build`, the page and `migrate` are unchanged.** `build` and the page read refs in the working tree. A tree with a taken number fails `check` until its refs are changed, and after that every reader agrees. `migrate` does nothing on a registry already in the current format. The update's work list carries the refs to change (question 229).
-- **The spec gains the id with the code.** When this is built, the spec's Refs section and its Checks table gain `ref.adr-number-reused` in the same PR as the code. The spec lists exactly the ids the code raises (`fmt.spec-ids`), and where it and `check` differ, `check` is right.
+- **The spec gains the id with the code.** When this is built, the spec's Refs section and its Checks table gain `ref.adr-number-reused` in the same PR as the code. The spec lists exactly the ids the code raises (`fmt.spec-ids`), and where it and `check` differ, `check` is right. This is not a format change, so the 2026-12-08 amendment's "same PR as the ADR" doesn't apply.
 
 **Where this departs from question 213's text:**
 
@@ -252,7 +252,7 @@ The amendment of 2026-12-06 says a renamed ADR's ref is repointed, but `check` f
 
 **Known limits:**
 
-- With no base, or for a renumber older than the base, nothing changes. Once `check --record` moves the base past a renumber, its wrong refs can't be found.
+- With no base, or for a renumber the base already holds (one recorded before this check existed), nothing changes: those wrong refs can't be found.
 - Git's rename detection is a heuristic. A renumbered file with large edits reads as deleted, so the message for a deleted file also says to repoint the ref if the ADR moved.
 
 Alternatives considered:
