@@ -21,9 +21,10 @@ export const rulesDir = (): string => (homeRel() === '.' ? 'rules' : `${homeRel(
 /** The ADR folder, from the config. */
 export const adrDir = (): string => cfg().adrDir;
 /**
- * A repo path's name in the ADR folder when it's an ADR file as readAdrs finds them: a
- * numbered `.md` file in the folder, or one folder down. `undefined` otherwise, so a
- * rename to any other file reads as a deletion (ADR 0003, amended 2026-12-16, Q235).
+ * A repo path's name in the ADR folder when it's an ADR file as readAdrs finds them:
+ * named as `fmt.adr-files` says, in the folder or as `<n>-<name>/README.md` one down.
+ * `undefined` otherwise, so a rename to any other file reads as a deletion (ADR 0003,
+ * amended 2026-12-16, Q235).
  */
 export function adrFileIn(path: string, dir: string = adrDir()): string | undefined {
   if (!path.startsWith(`${dir}/`)) return undefined;

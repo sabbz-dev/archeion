@@ -3351,7 +3351,7 @@
         "why": "Unit and ADR items carry suggested as amended, clarified or none, or withdrawn or superseded."
       },
       {
-        "type": "clarified",
+        "type": "amended",
         "date": "2026-12-16",
         "ref": "adr/0003#amended-2026-12-16-an-adr-moved-to-a-file-that-is-not-an-adr",
         "why": "An ADR moved to a file that isn't an ADR reads as deleted, so it carries the closing suggestion (question 235).",
@@ -3415,7 +3415,7 @@
         "why": "Repoint items come from repoints(), after the ADR items."
       },
       {
-        "type": "clarified",
+        "type": "amended",
         "date": "2026-12-16",
         "ref": "adr/0003#amended-2026-12-16-an-adr-moved-to-a-file-that-is-not-an-adr",
         "why": "A file moved to one that isn't an ADR file reads as deleted, so its ref gets a deleted-file item only when its number was taken (question 235).",
