@@ -287,18 +287,18 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.triage-nothing-to-do` | `archeion triage`'s text output has a line that opens with `nothing for an agent to do: run archeion check --record` when the test for `/archeion update`'s early stop holds and `archeion check` passes. |  | decided | target `0.5.0` |
 | `cmd.update-in-session` | The skill's one-line description invites an agent that edits an ADR in a repo with an Archeion registry to update the rules in the same session and PR; `/archeion update` stays the catch-up. |  | decided | target `0.5.0` |
 | `cmd.triage-changed-one-item-a-line` | `archeion triage --json --changed` prints its top-level keys one a line, and each element of `rules`, `candidates`, `adrs` and `work`, and each `commits` entry, on a line of its own with no indentation. The full `archeion triage --json` keeps its two-space indentation. |  | decided | target `0.5.0` |
-| `cmd.triage-work-commits` | In `archeion triage --json --changed`, `commits` lists each commit since the base that changed a listed ADR file, with its date, its subject, the PR its subject names as `(#N)` and the files it touched, read from local `git` only. Each item names its commits by short sha. |  | decided | target `0.5.0` |
+| `cmd.triage-work-commits` | In `archeion triage --json --changed`, `commits` lists each commit since the base that changed a listed ADR file, with its date, its subject, the PR its subject names as `(#N)` and the files it touched, read from local `git` only. Each item but a repoint item names its commits by short sha. |  | decided | target `0.5.0` |
 | `cmd.triage-work-conventions` | `archeion triage --json --changed` carries the registry's conventions once, at the top: each concept with its id, prefix, name and description, and the target placeholder, the next minor after the latest release tag. |  | decided | target `0.5.0` |
 | `cmd.triage-work-outside-text` | In `archeion triage --json --changed`, the item for a change outside the units, or for a change to the front matter, carries a line diff of that part, or its text when the part was added or removed. |  | decided | target `0.5.0` |
 | `cmd.triage-work-candidates` | In `archeion triage --json --changed`, a top-level `candidates` list holds a changed ADR's citing rules that are not in `rules`, with id, statement and status only. |  | decided | target `0.5.0` |
 | `cmd.triage-work-rule-fields` | In `archeion triage --json --changed`, each rule in `rules` also carries `target`, `related` and `supersededBy` when it has them. |  | decided | target `0.5.0` |
-| `cmd.triage-work-alternatives` | In `archeion triage --json --changed`, the item for an added ADR or unit carries its alternatives. |  | decided | target `0.5.0` |
+| `cmd.triage-work-alternatives` | In `archeion triage --json --changed`, the item for an added ADR carries its alternatives, and the item for a changed ADR the alternatives it gained since the base. |  | decided | target `0.5.0` |
 | `cmd.triage-work-named-adrs` | In `archeion triage --json --changed`, an added ADR's item names the ADRs its text names by number, each with the concepts holding their rules. |  | decided | target `0.5.0` |
 | `cmd.triage-work-renames` | In `archeion triage --json --changed`, an added ADR's item names the file git read it as renamed from, and a removed ADR's item the file git read it as renamed to. |  | decided | target `0.5.0` |
 | `cmd.triage-work-concepts` | In `archeion triage --json --changed`, the item for an added or changed ADR or unit carries ranked candidate concepts, drawn from the rules that cite the ADR or, for an added ADR, the rules of the ADRs it names. |  | decided | target `0.5.0` |
-| `cmd.triage-work-suggested-event` | In `archeion triage --json --changed`, an item carries a suggested event for its change: `amended` for a `changed` unit, `clarified` or none for a `reworded` one, and `withdrawn` or `superseded` for a removed unit or a deleted ADR. Items for added units and ADRs, changes outside the units and front matter carry none. |  | decided | target `0.5.0` |
+| `cmd.triage-work-suggested-event` | In `archeion triage --json --changed`, an item carries a suggested event for its change: `amended` for a `changed` unit, `clarified` or none for a `reworded` one, and `withdrawn` or `superseded` for a removed unit or a deleted ADR. Items for added units and ADRs, an ADR git reads as renamed and its units, `cosmetic` changes, changes outside the units and front matter carry none. |  | decided | target `0.5.0` |
 | `cmd.triage-work-cite` | In `archeion triage --json --changed`, the item for an ADR changed outside its units or in its front matter carries, for each rule citing the ADR, the ref an event for that change cites: the ref of the rule's `decided` event. |  | decided | target `0.5.0` |
-| `cmd.triage-work-repoint` | In `archeion triage --json --changed`, an event whose bare-number ADR ref meant a file that has since left the number to another file is an item with the rule, the event, the ref and its new ref: the renamed file's ref, or, when git reads the file as deleted, `adr/<deleted file name>#anchor` with a flag that says so. The item carries no suggested event. |  | decided | target `0.5.0` |
+| `cmd.triage-work-repoint` | In `archeion triage --json --changed`, an event whose bare-number ADR ref meant a file git reads as renamed to another number, whether or not another file has taken the old number, or a file git reads as deleted whose number another file has taken, is an item with the rule, the event, the ref and its new ref: the renamed file's ref, or, for the deleted file, `adr/<deleted file name>#anchor` with a flag that says so. The item carries no suggested event. |  | decided | target `0.5.0` |
 | `cmd.update-repoint` | `/archeion update` changes each ref a repoint item names to the item's new ref. For a file git reads as deleted, it repoints the ref when the ADR moved; otherwise it writes the deleted file's ref and closes the rule when its decision is gone. |  | decided | target `0.5.0` |
 | `cmd.update-work-reads` | `/archeion update` reads, beyond each `work` item, only an added ADR's file, another ADR the item names, the full record of a candidate rule and the code as its bound allows. A rule outside scope that it thinks touched becomes an open point in the PR body. |  | decided | target `0.5.0` |
 | `cmd.update-code-check-bound` | `/archeion update` checks facts against the code only for `changed` and `added` items: it reads the files their commits touched and makes one search for each value the item names, and reports a fact with no match as not verifiable. `reworded`, `cosmetic`, front-matter and status changes, removed units and deleted ADRs get no code check. |  | decided | target `0.5.0` |
@@ -1332,6 +1332,7 @@ History:
 
 ### `cmd.triage-unit-text`
 
+- **Code:** `src/triage.ts`, `src/work.ts`, `src/line-diff.ts`
 - **Related:** `cmd.triage-citing-rules`
 - **Why:** A line diff in place of both texts saves 42,764 bytes at consult and 39,806 at kuma, measured on the replayed steps (question 219).
 
@@ -1341,9 +1342,11 @@ History:
 - 2026-12-14 · built · [#122](https://github.com/sabbz-dev/archeion/issues/122) · Each unit change in triage --json carries the unit's own text at the base and now, as textAtBase and textNow, null on a side the unit isn't on.
 - 2026-12-15 · clarified · [ADR 0012 · Amended 2026-12-15: what the build changed](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-15-what-the-build-changed) · The text sits on the change, which holds both sides, so a removed unit's text has a place. Before: In `archeion triage --json`, each changed unit carries its text at the base and now, besides the ids on its `Rules:` line and of the rules whose events cite it.
 - 2026-12-16 · amended · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · A line diff in place of both texts saves 42,764 bytes at consult and 39,806 at kuma, measured on the replayed steps (question 219). Before: In `archeion triage --json`, each change to a unit carries the unit's text at the base and now, as `changes.units[].textAtBase` and `textNow`, `null` on a side the unit isn't on. The unit itself, in `units`, carries the ids on its `Rules:` line and of the rules whose events cite it.
+- 2026-12-16 · built · [#134](https://github.com/sabbz-dev/archeion/issues/134) · In --changed, a unit change carries no text; its work item carries a line diff, or the text of a unit added or removed.
 
 ### `cmd.triage-citing-rules`
 
+- **Code:** `src/triage.ts`, `src/work.ts`
 - **Related:** `cmd.triage-unit-text`
 - **Why:** 79 rules were changed in the replays without `--changed` listing them; scope by what happened to the ADR covers 72 of them (question 215).
 
@@ -1352,9 +1355,11 @@ History:
 - 2026-12-14 · decided · [ADR 0012 · 2. Changed units carry their text and their rules](../../docs/adr/0012-cheaper-agent-runs.md#2-changed-units-carry-their-text-and-their-rules) · An update reads the rules it touches without a script over the registry.
 - 2026-12-14 · built · [#122](https://github.com/sabbz-dev/archeion/issues/122) · triage --json lists the rules the changed units name or are cited by, on both sides, once each in a top-level rules list, with each event's type, date and ref only.
 - 2026-12-16 · amended · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · 79 rules were changed in the replays without `--changed` listing them; scope by what happened to the ADR covers 72 of them (question 215). Before: `archeion triage --json` lists, once each in a top-level list, the rules that its changed units name on their `Rules:` lines or that cite those units. Each has its id, statement and status, and each event's type, date and ref, without `why` or `prev`.
+- 2026-12-16 · built · [#134](https://github.com/sabbz-dev/archeion/issues/134) · In --changed, rules holds every rule citing a removed ADR or one whose Status changed, as well as the listed rules.
 
 ### `cmd.triage-changed`
 
+- **Code:** `src/triage.ts`, `src/work.ts`
 - **Related:** `cmd.triage-changed-mismatches`, `cmd.triage-changed-no-base`
 - **Why:** The update walks one list of what to do, instead of digging out what `--changed` left out (questions 212, 226 and 229).
 
@@ -1363,6 +1368,7 @@ History:
 - 2026-12-14 · decided · [ADR 0012 · 3. triage --changed](../../docs/adr/0012-cheaper-agent-runs.md#3-triage---changed) · The full output is 133,821 characters at the median step.
 - 2026-12-14 · built · [#122](https://github.com/sabbz-dev/archeion/issues/122) · triage --changed, as text or JSON, keeps for each ADR changed since the base its changed units (as they were at the base once removed), its changes and its unparsed blocks.
 - 2026-12-16 · amended · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · The update walks one list of what to do, instead of digging out what `--changed` left out (questions 212, 226 and 229). Before: `archeion triage --changed`, with or without `--json`, prints for each ADR changed since the base only its changed units, its changes outside the units and its `unparsed` blocks.
+- 2026-12-16 · built · [#134](https://github.com/sabbz-dev/archeion/issues/134) · triage --json --changed prints work, with candidates, conventions and commits listed once.
 
 ### `cmd.triage-changed-mismatches`
 
@@ -1451,120 +1457,150 @@ History:
 
 ### `cmd.triage-changed-one-item-a-line`
 
+- **Code:** `src/work.ts`, `src/cli.ts`
 - **Related:** `cmd.triage-changed`
 - **Why:** On a prototype of the work list, 9 of the 63 stored steps go over 30,000 characters printed this way, against 17 with two-space indentation (question 230).
 
 History:
 
 - 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · On a prototype of the work list, 9 of the 63 stored steps go over 30,000 characters printed this way, against 17 with two-space indentation (question 230).
+- 2026-12-16 · built · [#134](https://github.com/sabbz-dev/archeion/issues/134) · printOneItemALine prints --json --changed one item a line; the full --json keeps JSON.stringify's two spaces.
 
 ### `cmd.triage-work-commits`
 
+- **Code:** `src/work.ts`, `src/triage.ts`
 - **Related:** `cmd.triage-changed`, `cmd.update-code-check-bound`
-- **Why:** An event's PR and the code check's files come from one list, not from digging (question 228).
+- **Why:** A repoint item's ref is the registry's, not an ADR's, so it has no commits.
 
 History:
 
 - 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · An event's PR and the code check's files come from one list, not from digging (question 228).
+- 2026-12-16 · clarified · [ADR 0012 · Amended 2026-12-16: what the work-list build changed](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-what-the-work-list-build-changed) · A repoint item's ref is the registry's, not an ADR's, so it has no commits. Before: In `archeion triage --json --changed`, `commits` lists each commit since the base that changed a listed ADR file, with its date, its subject, the PR its subject names as `(#N)` and the files it touched, read from local `git` only. Each item names its commits by short sha.
+- 2026-12-16 · built · [#134](https://github.com/sabbz-dev/archeion/issues/134) · commitsSince reads one git log since the base; items name their commits by a 12-character sha.
 
 ### `cmd.triage-work-conventions`
 
+- **Code:** `src/work.ts`, `src/triage.ts`
 - **Related:** `cmd.triage-changed`, `cmd.triage-work-concepts`
 - **Why:** The agent spent 8 calls and 4,566 tokens finding concepts and prefixes (question 219).
 
 History:
 
 - 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · The agent spent 8 calls and 4,566 tokens finding concepts and prefixes (question 219).
+- 2026-12-16 · built · [#134](https://github.com/sabbz-dev/archeion/issues/134) · conventions holds each concept's id, prefix, name and description, and the next minor after the latest version tag.
 
 ### `cmd.triage-work-outside-text`
 
+- **Code:** `src/work.ts`, `src/line-diff.ts`, `src/adr.ts`
 - **Related:** `cmd.triage-changed`, `cmd.triage-unit-text`
 - **Why:** The agent dug about 13k tokens for the text of outside changes, and 22 kuma ADRs were listed with nothing under them (questions 219 and 226).
 
 History:
 
 - 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · The agent dug about 13k tokens for the text of outside changes, and 22 kuma ADRs were listed with nothing under them (questions 219 and 226).
+- 2026-12-16 · built · [#134](https://github.com/sabbz-dev/archeion/issues/134) · Outside and front-matter items carry a line diff of the part, or its text on one side.
 
 ### `cmd.triage-work-candidates`
 
+- **Code:** `src/work.ts`, `src/triage.ts`
 - **Related:** `cmd.triage-citing-rules`, `cmd.update-work-reads`
 - **Why:** Other registry rules took 37 calls and about 84k tokens of digging after `--changed` (question 215).
 
 History:
 
 - 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · Other registry rules took 37 calls and about 84k tokens of digging after `--changed` (question 215).
+- 2026-12-16 · built · [#134](https://github.com/sabbz-dev/archeion/issues/134) · candidates holds a changed ADR's other citing rules, with id, statement and status.
 
 ### `cmd.triage-work-rule-fields`
 
+- **Code:** `src/triage.ts`
 - **Related:** `cmd.triage-citing-rules`
 - **Why:** The rules list as built leaves these three fields out (question 219).
 
 History:
 
 - 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · The rules list as built leaves these three fields out (question 219).
+- 2026-12-16 · built · [#134](https://github.com/sabbz-dev/archeion/issues/134) · In --changed, each rule carries target, related and supersededBy when it has them.
 
 ### `cmd.triage-work-alternatives`
 
+- **Code:** `src/work.ts`, `src/triage.ts`
 - **Related:** `cmd.update-work-alternatives`
-- **Why:** The agent wrote `rejected` events in 11 steps from alternatives it read in the file (question 219).
+- **Why:** Alternatives sit in an ADR's alternatives sections, not in its units, so an added unit's alternatives are those its ADR gained.
 
 History:
 
 - 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · The agent wrote `rejected` events in 11 steps from alternatives it read in the file (question 219).
+- 2026-12-16 · clarified · [ADR 0012 · Amended 2026-12-16: what the work-list build changed](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-what-the-work-list-build-changed) · Alternatives sit in an ADR's alternatives sections, not in its units, so an added unit's alternatives are those its ADR gained. Before: In `archeion triage --json --changed`, the item for an added ADR or unit carries its alternatives.
+- 2026-12-16 · built · [#134](https://github.com/sabbz-dev/archeion/issues/134) · An added ADR's item carries its alternatives, and a changed ADR's item those it gained.
 
 ### `cmd.triage-work-named-adrs`
 
+- **Code:** `src/work.ts`, `src/triage.ts`
 - **Related:** `cmd.triage-work-concepts`
 - **Why:** 7 of the 79 rules changed without being listed cite only other ADRs (question 215).
 
 History:
 
 - 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · 7 of the 79 rules changed without being listed cite only other ADRs (question 215).
+- 2026-12-16 · built · [#134](https://github.com/sabbz-dev/archeion/issues/134) · An added ADR's item names the ADRs its text names as ADR <n> or links to, with the concepts of their rules.
 
 ### `cmd.triage-work-renames`
 
+- **Code:** `src/work.ts`, `src/triage.ts`
 - **Related:** `cmd.triage-work-repoint`
 - **Why:** The agent dug about 5k tokens for renames (question 219).
 
 History:
 
 - 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · The agent dug about 5k tokens for renames (question 219).
+- 2026-12-16 · built · [#134](https://github.com/sabbz-dev/archeion/issues/134) · git diff -M against the base gives renamedFrom and renamedTo.
 
 ### `cmd.triage-work-concepts`
 
+- **Code:** `src/work.ts`, `src/triage.ts`
 - **Related:** `cmd.triage-work-named-adrs`, `cmd.update-work-departures`
 - **Why:** The registry shows where an ADR's rules already sit; the agent picks a concept, or says why none fits (question 223).
 
 History:
 
 - 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · The registry shows where an ADR's rules already sit; the agent picks a concept, or says why none fits (question 223).
+- 2026-12-16 · built · [#134](https://github.com/sabbz-dev/archeion/issues/134) · Concepts are ranked by how many citing rules they hold, ties in the registry's concept order.
 
 ### `cmd.triage-work-suggested-event`
 
+- **Code:** `src/work.ts`, `src/triage.ts`
 - **Related:** `cmd.update-superseded-needs-successor`, `cmd.update-work-departures`
-- **Why:** Across the two `main` runs, the same rule got a different event type in 6 of 31 steps (question 220).
+- **Why:** The amendment says a `cosmetic` change needs no event; the statement left it out.
 
 History:
 
 - 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · Across the two `main` runs, the same rule got a different event type in 6 of 31 steps (question 220).
+- 2026-12-16 · clarified · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · The amendment says a `cosmetic` change needs no event; the statement left it out. Before: In `archeion triage --json --changed`, an item carries a suggested event for its change: `amended` for a `changed` unit, `clarified` or none for a `reworded` one, and `withdrawn` or `superseded` for a removed unit or a deleted ADR. Items for added units and ADRs, changes outside the units and front matter carry none.
+- 2026-12-16 · built · [#134](https://github.com/sabbz-dev/archeion/issues/134) · Unit and ADR items carry suggested as amended, clarified or none, or withdrawn or superseded.
 
 ### `cmd.triage-work-cite`
 
+- **Code:** `src/work.ts`, `src/triage.ts`
 - **Related:** `cmd.triage-work-outside-text`
 - **Why:** At kuma's step 15 the first `main` run wrote no `amended` events where the earlier run wrote 25, since the changes sat outside every unit (question 199).
 
 History:
 
 - 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · At kuma's step 15 the first `main` run wrote no `amended` events where the earlier run wrote 25, since the changes sat outside every unit (question 199).
+- 2026-12-16 · built · [#134](https://github.com/sabbz-dev/archeion/issues/134) · The ADR's item carries cite, each citing rule's decided ref, when it changed outside its units or in its front matter.
 
 ### `cmd.triage-work-repoint`
 
+- **Code:** `src/work.ts`, `src/triage.ts`, `src/at-base.ts`
 - **Related:** `cmd.update-repoint`
-- **Why:** At consult's step 5, after a renumber, 89 refs pointed at the wrong ADR with no failure from `check`, and 30 more failed (questions 229 and 231).
+- **Why:** A renumber that leaves the old number empty needs the same edit, and `repoints()` already lists it, so it saves a `check` round (question 232).
 
 History:
 
 - 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · At consult's step 5, after a renumber, 89 refs pointed at the wrong ADR with no failure from `check`, and 30 more failed (questions 229 and 231).
+- 2026-12-16 · amended · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · A renumber that leaves the old number empty needs the same edit, and `repoints()` already lists it, so it saves a `check` round (question 232). Before: In `archeion triage --json --changed`, an event whose bare-number ADR ref meant a file that has since left the number to another file is an item with the rule, the event, the ref and its new ref: the renamed file's ref, or, when git reads the file as deleted, `adr/<deleted file name>#anchor` with a flag that says so. The item carries no suggested event.
+- 2026-12-16 · built · [#134](https://github.com/sabbz-dev/archeion/issues/134) · Repoint items come from repoints(), after the ADR items.
 
 ### `cmd.update-repoint`
 

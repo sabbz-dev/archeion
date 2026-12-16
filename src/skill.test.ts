@@ -265,10 +265,11 @@ describe("the skill's update steps (ADR 0012)", () => {
       notes: [],
     });
     const [change] = t.adrs[0]!.changes.units;
-    for (const k of ['earlyStop', 'rules', 'adrs', 'base']) expect(t).toHaveProperty(k);
-    for (const k of ['textAtBase', 'textNow']) expect(change).toHaveProperty(k);
-    for (const k of ['earlyStop', '`rules`', '`textAtBase`', '`textNow`', '"acceptance": true'])
-      expect(step1).toContain(k);
+    for (const k of ['earlyStop', 'rules', 'adrs', 'base', 'work']) expect(t).toHaveProperty(k);
+    // The unit's text is on its item in `work`, as a line diff (question 219 (a)).
+    for (const k of ['textAtBase', 'textNow']) expect(change).not.toHaveProperty(k);
+    expect(t.work[1]).toHaveProperty('diff');
+    for (const k of ['earlyStop', '`rules`', '"acceptance": true']) expect(step1).toContain(k);
   });
 });
 
