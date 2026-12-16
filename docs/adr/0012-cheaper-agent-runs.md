@@ -1,6 +1,6 @@
 # ADR 0012: Cheaper agent runs
 
-- **Status:** Accepted 2026-12-14 (#121); amended 2026-12-14 (#123); amended 2026-12-15 (proposed)
+- **Status:** Accepted 2026-12-14 (#121); amended 2026-12-14 (#123); amended 2026-12-15 (#128)
 - **Date:** 2026-12-14
 
 ## Context
@@ -186,7 +186,7 @@ Rules: (bears on) `layout.cost-counts`, `layout.cost-baseline`, `layout.cost-qua
 
 ### Amended 2026-12-15: what the build changed
 
-Proposed 2026-12-15, waiting for review. #122 built decisions 2 to 6, #124 decision 7's wording, #125 the answer to question 196, #126 the answer to question 198 and #127 the answer to question 197. This amendment records where they depart from the decisions' text, the answers to questions 195 to 198, the size of the built output and its known limits.
+Accepted 2026-12-16 (#128). #122 built decisions 2 to 6, #124 decision 7's wording, #125 the answer to question 196, #126 the answer to question 198 and #127 the answer to question 197. This amendment records where they depart from the decisions' text, the answers to questions 195 to 198, the size of the built output and its known limits.
 
 **Where #122, #124, #125 and #126 depart from decisions 2 to 7, or settle what they left open:**
 
@@ -194,7 +194,7 @@ Proposed 2026-12-15, waiting for review. #122 built decisions 2 to 6, #124 decis
 - **Acceptance lines outside the units are marked too.** A `cosmetic` change outside the units that touches an acceptance line carries the same mark as one in a unit, and it blocks the early stop. Decision 5's test says "no acceptance line changed" and doesn't limit it to the units.
 - **With no base, `--changed` keeps its notes and its shape.** Decision 3 says it prints only the note that says there is no base. It prints every note, the format notice included. Its JSON keeps the envelope, with `earlyStop` false and `rules` and `adrs` empty.
 - **An ADR added or removed blocks the early stop.** Decision 5's test reads the changes. When an ADR is new or gone, only its Status and its date are compared, not its other parts outside the units. A unit added or removed, or any Status change, already blocks the stop. So only an ADR with no units and no Status, added or removed, would pass the test, with no change listed or a `cosmetic` date change.
-- **An ADR that changed with no change listed blocks the early stop** (question 196). The reader doesn't list an edit to a front-matter key other than the status and the date, or blank lines added at the start or end of a part outside the units. The test would hold on an empty list, so such an ADR blocks the stop. A spacing change inside a unit is listed, as `cosmetic`. At kuma's step 15, 22 of the 28 changed ADRs read this way, with only a front-matter `outdated` key changed.
+- **An ADR that changed with no change listed blocks the early stop** (question 196). The reader doesn't list an edit to a front-matter key other than the status and the date, or blank lines added at the start or end of a part outside the units. The test would hold on an empty list, so such an ADR blocks the stop. A spacing change inside a unit is listed, as `cosmetic`. At kuma's step 15, 22 of the 28 changed ADRs read this way: their only edit was a front-matter `outdated` key. In 20 of them the ADR had no front matter at the base and gained one that holds only that key.
 - **A front-matter edit blocks the early stop** (question 198). In the front matter the reader compares only the status and the date. So an ADR with another front-matter key changed and a listed change that is only `cosmetic` would pass the test: the list is not empty, and everything on it is `cosmetic`. The verdict therefore compares each changed ADR's front-matter text at the base and now, and blocks the stop when it differs. It leaves out the status line, since any Status change already blocks the stop under decision 5, and the date lines, whose change the reader already lists as `cosmetic`. Front matter added or removed counts as a difference, even when it holds only a status or a date: an ADR that gains front matter with only `date:` blocks the stop.
 - **The `rules` list reads the working tree.** Its statements and events come from the registry as it is in the working tree, as the ADRs' text is. An update in the session that edited the ADR (decision 7) keeps its rule edits there, not yet committed.
 
