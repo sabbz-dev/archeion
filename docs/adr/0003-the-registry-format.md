@@ -1,6 +1,6 @@
 # ADR 0003: The registry format
 
-- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#15); clarified 2026-11-29 (#19); amended 2026-12-02 (#69); amended 2026-12-04 (#84); amended 2026-12-06 (#88); amended 2026-12-06 (#90); amended 2026-12-07 (#94); amended 2026-12-07 (#99); clarified 2026-12-07 (#99); amended 2026-12-08 (#109)
+- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#15); clarified 2026-11-29 (#19); amended 2026-12-02 (#69); amended 2026-12-04 (#84); amended 2026-12-06 (#88); amended 2026-12-06 (#90); amended 2026-12-07 (#94); amended 2026-12-07 (#99); clarified 2026-12-07 (#99); amended 2026-12-08 (#109); amended 2026-12-16 (proposed)
 - **Date:** 2026-11-28
 - **From:** isoloop's [ADR 0026](https://github.com/isoloop/isoloop/blob/main/docs/adr/0026-rules-registry.md) (decisions 1–9 and its amendments of 2026-11-27 and 2026-11-28), where the format was grilled and accepted. Their history continues here; isoloop keeps only how it uses Archeion.
 
@@ -222,6 +222,45 @@ Accepted 2026-12-08 (#109). [ADR 0011](0011-format-versions-spec-migrate.md#5-th
 
 Rules: `layout.docs`
 Rules: (bears on) `layout.spec`
+
+### Amended 2026-12-16: a bare ADR number after a renumber
+
+Proposed 2026-12-16, waiting for review. Settled in the 0.5.0 grill (questions 213, 214 and 231) from consult's step 5 in the 0.5.0 replays, where seven ADRs were renumbered and one number was taken again after a deletion. A ref such as `adr/0009#decision` is read against the working tree only, so once its number belongs to another file it points there:
+
+- 89 refs resolved to the wrong ADR, and `check` didn't fail;
+- 30 more failed with a message naming the wrong file;
+- `triage` listed each renumbered ADR with the rules of the ADR that had its number before.
+
+The amendment of 2026-12-06 says a renamed ADR's ref is repointed, but `check` finds the rename only when the old number is left empty. After `check --record` the base moves, and the wrong refs can no longer be found.
+
+- **An unchanged ref resolves at the base.** A ref that names an ADR by bare number, on an event the base already had, means the file that had that number at the base, as long as the ref is the same as at the base. "The same" means the ref string: a reworded `why` or `prev` doesn't count as an edit. A ref added or edited since the base resolves in the working tree, as before.
+- **A number another file has taken fails `check`.** When the file the ref meant has since left the number and another file has it now, `check` fails with `ref.adr-number-reused` and names the file the ref meant:
+  - **Renamed:** when git saw that file renamed, the message names the new file, and the ref is repointed to it.
+  - **Deleted** (question 231): the ref is changed to name the deleted file, `adr/<file name>#anchor`, and the rule is closed if its decision is gone. From then on it is a deleted ADR's ref, which holds only when the rule has a closing event at or after it. A ref by file name already resolves to a deleted file through git history. Closing alone is not enough: after the next `check --record` the base has the new file under that number, and the unchanged bare ref would mean it. This narrows question 229's "repoint or close" to "repoint, or name the deleted file and close", and question 213's "the deleted-ADR rule applies" to after the ref names the file.
+
+  When the number is left empty, `ref.adr-renamed` and `ref.adr-deleted` apply as before.
+- **A change-class check** (question 214). It judges a ref against the base, as pairing and the append-only check do. So when it fails a tree that 0.4.0 passes, that isn't a format change: there is no new format version, no `migrate` step and no ADR 0011 amendment. Both cases take the new id, so `ref.adr-renamed` and `ref.adr-deleted`, format-class checks since format 0, fail nothing they didn't fail before.
+- **`triage` reads refs the same way.** The rules it lists as citing a renumbered ADR are those whose refs meant that ADR at the base, not the rules of the ADR that had its number before.
+- **A shared number stays ambiguous.** When the file the ref meant still has the number and another file now shares it, `ref.ambiguous` fails as before.
+- **`build`, the page and `migrate` are unchanged.** `build` and the page read refs in the working tree. A tree with a taken number fails `check` until its refs are changed, and after that every reader agrees. `migrate` does nothing on a registry already in the current format. The update's work list carries the refs to change (question 229).
+- **The spec gains the id with the code.** When this is built, the spec's Refs section and its Checks table gain `ref.adr-number-reused` in the same PR as the code. The spec lists exactly the ids the code raises (`fmt.spec-ids`), and where it and `check` differ, `check` is right. This is not a format change, so the 2026-12-08 amendment's "same PR as the ADR" doesn't apply.
+
+**Where this departs from question 213's text:** a shared number is not resolved at the base. Read literally, question 213 makes an unchanged ref mean the base's file even when another file now shares its number. `ref.ambiguous` fails it as before instead, since links read the working tree and a ref has to name one file there.
+
+**Known limits:**
+
+- With no base, or for a renumber the base already holds (one recorded before this check existed), nothing changes: those wrong refs can't be found.
+- Git's rename detection is a heuristic. A renumbered file with large edits reads as deleted, so the message for a deleted file also says to repoint the ref if the ADR moved.
+
+Alternatives considered:
+
+- **A bare number whose file changed is ambiguous** (question 213 (b)): `triage` would drop those refs from both sides' lists, which are right today, and the agent would work out each ref by hand.
+- **Today's behaviour, as a known limit** (question 213 (c)): no code, but the wrong refs become permanent at the next record, and a work list built on `triage` names the wrong rules for a renumbered ADR.
+- **A fix inside format 1 under the existing ids** (question 214 (a)): `ref.adr-renamed` and `ref.adr-deleted` would cover a taken number too, which needs a sentence in the format-change definition, an ADR 0011 amendment and a `migrate` step.
+- **Format 2** (question 214 (b)): a new `formatVersion`, a `migrate` step from 1 to 2, format 1 read for one minor, and new fixtures, for a check that fails no registry at rest.
+
+Rules: `fmt.adr-ref-at-base`
+Rules: (bears on) `fmt.adr-ref-deleted`, `fmt.adr-ref-numbers`, `cmd.triage-citing-rules`
 
 ## Consequences
 

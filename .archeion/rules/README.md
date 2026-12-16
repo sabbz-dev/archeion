@@ -1679,6 +1679,7 @@ The registry format: rules, events, refs, concepts and keywords. Prefix `fmt`.
 | `fmt.adr-ref-numbers` | An ADR ref keeps the number as the file writes it, and numbers compare as numbers: `adr/20`, `adr/020` and `adr/0020` find the same ADR. A bare number that several ADR files share is ambiguous; a ref then names the file. |  | active | since `0.2.0` |
 | `fmt.adr-ref-files` | An ADR ref may name the file instead of the number, as its path in the ADR folder without `.md` or the folder of a `<number>-<name>/README.md` (`adr/095-mesh-backend#anchor`), and finds that file only; a bare number that several ADR files share is ambiguous, and `check` fails on it, naming the files and showing the ref with the name of the file that has the heading. |  | active | since `0.2.1` |
 | `fmt.adr-ref-deleted` | An ADR ref to a file gone from the ADR folder resolves through the repo's history, at the last commit that had the file, when the rule has a `withdrawn`, `superseded` or `removed` event at or after the event citing it; otherwise `check` fails. A ref to a file the history shows renamed is repointed, and on a shallow clone `check` says to fetch the full history. |  | active | since `0.3.0` |
+| `fmt.adr-ref-at-base` | An ADR ref by bare number, on an event the base already had and with the ref the same as at the base, means the file that had the number at the base, in `check` and `triage`. When that file has since left the number and another file has it now, `check` fails with `ref.adr-number-reused`, a change-class check, naming the file the ref meant: a renamed file to repoint to, or a deleted one for the ref to name. |  | decided | target `0.5.0` |
 | `fmt.adr-ref-deleted-links` | The page links a ref to a deleted ADR to the file at the last commit that had it, labelled `ADR N (deleted)`; the rules README shows the label with no link. |  | active | since `0.3.0` |
 | `fmt.closing-refs` | A `withdrawn` or `removed` event may cite a PR or issue, such as the PR that deleted the ADR or removed the feature, as well as an ADR or a source document. |  | active | since `0.3.0` |
 | `fmt.closed-status` | When a rule's last status-setting event (`removed`, `withdrawn`, `superseded` or `rejected`, against `reopened`, `proposed` or `decided`) closes it, its status is closed: `withdrawn`, `superseded` or `rejected`, with `removed` leading to `withdrawn`. |  | active | since `0.3.0` |
@@ -2231,6 +2232,15 @@ History:
 - 2026-12-06 · decided · [ADR 0003 · Amended 2026-12-06: deleted ADRs, closing refs and corrections](../../docs/adr/0003-the-registry-format.md#amended-2026-12-06-deleted-adrs-closing-refs-and-corrections) · Agents rewrote past events or copied deleted ADRs into the Archeion folder when an ADR was deleted; past events now keep their refs as written.
 - 2026-12-06 · built · [#90](https://github.com/sabbz-dev/archeion/issues/90) · check reads deleted ADR files from the history when a ref names no ADR at HEAD, and needs a closing event at or after the ref.
 - 2026-12-07 · shipped · [v0.3.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.3.0) · First released in 0.3.0.
+
+### `fmt.adr-ref-at-base`
+
+- **Related:** `fmt.adr-ref-deleted`, `fmt.adr-ref-numbers`, `fmt.refs`
+- **Why:** After a renumber at consult's step 5, 89 refs pointed at the ADR that took their number, and `check` didn't fail.
+
+History:
+
+- 2026-12-16 · decided · [ADR 0003 · Amended 2026-12-16: a bare ADR number after a renumber](../../docs/adr/0003-the-registry-format.md#amended-2026-12-16-a-bare-adr-number-after-a-renumber) · After a renumber at consult's step 5, 89 refs pointed at the ADR that took their number, and `check` didn't fail.
 
 ### `fmt.adr-ref-deleted-links`
 
