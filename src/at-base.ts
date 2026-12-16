@@ -12,6 +12,7 @@ import { goneAdrs, readAdrHistory } from './history.ts';
 import { eventAt, isRuleFile, rulesIn, unchangedEvents } from './pairing.ts';
 import {
   type Adr,
+  adrFileIn,
   type AdrHistory,
   adrDir,
   type GoneAdr,
@@ -76,15 +77,7 @@ const rulesOfRegistry = (reg: Registry): Record<string, unknown>[] =>
 function adrFilesAt(git: Git, rev: string): string[] {
   const dir = adrDir();
   const out = git.run(['ls-tree', '-r', '--name-only', rev, '--', dir]);
-  return (out?.split('\n') ?? [])
-    .filter((p) => p.startsWith(`${dir}/`))
-    .map((p) => p.slice(dir.length + 1))
-    .filter(
-      (rel) =>
-        rel.endsWith('.md') &&
-        rel.split('/').length <= 2 &&
-        adrFileNumber(rel, cfg().adr.files) !== undefined,
-    );
+  return (out?.split('\n') ?? []).flatMap((p) => adrFileIn(p, dir) ?? []);
 }
 
 const numberOf = (rel: string) => adrFileNumber(rel, cfg().adr.files) ?? '';

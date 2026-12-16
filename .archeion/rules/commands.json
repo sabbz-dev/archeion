@@ -3268,7 +3268,7 @@
   },
   {
     "id": "cmd.triage-work-renames",
-    "statement": "In `archeion triage --json --changed`, an added ADR's item names the file git read it as renamed from, and a removed ADR's item the file git read it as renamed to.",
+    "statement": "In `archeion triage --json --changed`, an added ADR's item names the ADR file git read it as renamed from, and a removed ADR's item the ADR file git read it as renamed to; a rename from or to a file that isn't an ADR file reads as an addition or a deletion.",
     "status": "decided",
     "target": "0.5.0",
     "code": ["src/work.ts", "src/triage.ts"],
@@ -3285,6 +3285,19 @@
         "date": "2026-12-16",
         "ref": "#134",
         "why": "git diff -M against the base gives renamedFrom and renamedTo."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-16",
+        "ref": "adr/0003#amended-2026-12-16-an-adr-moved-to-a-file-that-is-not-an-adr",
+        "why": "A removed ADR's item named a file that isn't an ADR as `renamedTo`, so it carried no suggested event and no instruction (question 235).",
+        "prev": "In `archeion triage --json --changed`, an added ADR's item names the file git read it as renamed from, and a removed ADR's item the file git read it as renamed to."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-16",
+        "ref": "#137",
+        "why": "renamesSince keeps a rename only when both files are ADR files."
       }
     ]
   },

@@ -6,6 +6,7 @@ import { adrsNamed } from './adr.ts';
 import { commitOf, deletedUnder, type Git, isShallow, renamedIn, showAt } from './git.ts';
 import {
   type Adr,
+  adrFileIn,
   type AdrHistory,
   adrDir,
   type GoneAdr,
@@ -69,11 +70,9 @@ export function goneAdrs(
   const gone = new Map<string, GoneAdr>();
   const renames = new Map<string, Map<string, string>>();
   for (const { path, commit } of deletedUnder(git, dir, rev)) {
-    if (!path.startsWith(`${dir}/`)) continue;
-    const rel = path.slice(dir.length + 1);
     // As readAdrs: files in the folder, and `<n>-<name>/README.md` one down.
-    if (!rel.endsWith('.md') || rel.split('/').length > 2) continue;
-    if (present(rel) || gone.has(rel)) continue;
+    const rel = adrFileIn(path, dir);
+    if (rel === undefined || present(rel) || gone.has(rel)) continue;
     const pinned = commitOf(git, commit === undefined ? 'HEAD' : `${commit}^`);
     if (!pinned) continue;
     const text = showAt(git, pinned, path);
@@ -85,12 +84,14 @@ export function goneAdrs(
       moved = renamedIn(git, commit, dir);
       renames.set(key, moved);
     }
-    const to = moved.get(path);
+    // A rename to a file that isn't an ADR file reads as a deletion (question 235).
+    const raw = moved.get(path);
+    const to = raw === undefined ? undefined : adrFileIn(raw, dir);
     gone.set(rel, {
       ...adr,
       pinned,
       ...(commit === undefined ? {} : { deletedIn: commit }),
-      ...(to?.startsWith(`${dir}/`) ? { movedTo: to.slice(dir.length + 1) } : {}),
+      ...(to === undefined ? {} : { movedTo: to }),
     });
   }
   return gone;

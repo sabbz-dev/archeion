@@ -97,7 +97,8 @@ export function deletedUnder(
 
 /**
  * The files under `dir` that `commit` renamed (with none, the changes since
- * HEAD), by old path, from git's rename detection.
+ * HEAD), by old path, from git's rename detection. Every rename git reports: the
+ * caller decides which ends count (goneAdrs keeps only a rename to an ADR file).
  */
 export function renamedIn(git: Git, commit: string | undefined, dir: string): Map<string, string> {
   const revs = commit === undefined ? ['HEAD'] : [`${commit}^`, commit];

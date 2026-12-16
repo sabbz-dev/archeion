@@ -294,7 +294,7 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.triage-work-rule-fields` | In `archeion triage --json --changed`, each rule in `rules` also carries `target`, `related` and `supersededBy` when it has them. |  | decided | target `0.5.0` |
 | `cmd.triage-work-alternatives` | In `archeion triage --json --changed`, the item for an added ADR carries its alternatives, and the item for a changed ADR the alternatives it gained since the base. |  | decided | target `0.5.0` |
 | `cmd.triage-work-named-adrs` | In `archeion triage --json --changed`, an added ADR's item names the ADRs its text names by number, each with the concepts holding their rules. |  | decided | target `0.5.0` |
-| `cmd.triage-work-renames` | In `archeion triage --json --changed`, an added ADR's item names the file git read it as renamed from, and a removed ADR's item the file git read it as renamed to. |  | decided | target `0.5.0` |
+| `cmd.triage-work-renames` | In `archeion triage --json --changed`, an added ADR's item names the ADR file git read it as renamed from, and a removed ADR's item the ADR file git read it as renamed to; a rename from or to a file that isn't an ADR file reads as an addition or a deletion. |  | decided | target `0.5.0` |
 | `cmd.triage-work-concepts` | In `archeion triage --json --changed`, the item for an added or changed ADR or unit carries ranked candidate concepts, drawn from the rules that cite the ADR or, for an added ADR, the rules of the ADRs it names. |  | decided | target `0.5.0` |
 | `cmd.triage-work-suggested-event` | In `archeion triage --json --changed`, an item carries a suggested event for its change: `amended` for a `changed` unit, `clarified` or none for a `reworded` one, and `withdrawn` or `superseded` for a removed unit or a deleted ADR. Items for added units and ADRs, an ADR git reads as renamed and its units, `cosmetic` changes, changes outside the units and front matter carry none. |  | decided | target `0.5.0` |
 | `cmd.triage-work-cite` | In `archeion triage --json --changed`, the item for an ADR changed outside its units or in its front matter carries, for each rule citing the ADR, the ref an event for that change cites: the ref of the rule's `decided` event. |  | decided | target `0.5.0` |
@@ -1550,12 +1550,14 @@ History:
 
 - **Code:** `src/work.ts`, `src/triage.ts`
 - **Related:** `cmd.triage-work-repoint`
-- **Why:** The agent dug about 5k tokens for renames (question 219).
+- **Why:** A removed ADR's item named a file that isn't an ADR as `renamedTo`, so it carried no suggested event and no instruction (question 235).
 
 History:
 
 - 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · The agent dug about 5k tokens for renames (question 219).
 - 2026-12-16 · built · [#134](https://github.com/sabbz-dev/archeion/issues/134) · git diff -M against the base gives renamedFrom and renamedTo.
+- 2026-12-16 · amended · [ADR 0003 · Amended 2026-12-16: an ADR moved to a file that is not an ADR](../../docs/adr/0003-the-registry-format.md#amended-2026-12-16-an-adr-moved-to-a-file-that-is-not-an-adr) · A removed ADR's item named a file that isn't an ADR as `renamedTo`, so it carried no suggested event and no instruction (question 235). Before: In `archeion triage --json --changed`, an added ADR's item names the file git read it as renamed from, and a removed ADR's item the file git read it as renamed to.
+- 2026-12-16 · built · [#137](https://github.com/sabbz-dev/archeion/issues/137) · renamesSince keeps a rename only when both files are ADR files.
 
 ### `cmd.triage-work-concepts`
 
@@ -1715,7 +1717,7 @@ The registry format: rules, events, refs, concepts and keywords. Prefix `fmt`.
 | `fmt.adr-files` | An ADR is a file in the ADR folder named `<number>-<name>.md`, `adr-<number>-<name>.md` in any case, or `<number>-<name>/README.md`, or matching a pattern under `adr.files`; its number is the digits in that name. Two files may share a number: Archeion tells ADRs apart by file. |  | active | since `0.2.0` |
 | `fmt.adr-ref-numbers` | An ADR ref keeps the number as the file writes it, and numbers compare as numbers: `adr/20`, `adr/020` and `adr/0020` find the same ADR. A bare number that several ADR files share is ambiguous; a ref then names the file. |  | active | since `0.2.0` |
 | `fmt.adr-ref-files` | An ADR ref may name the file instead of the number, as its path in the ADR folder without `.md` or the folder of a `<number>-<name>/README.md` (`adr/095-mesh-backend#anchor`), and finds that file only; a bare number that several ADR files share is ambiguous, and `check` fails on it, naming the files and showing the ref with the name of the file that has the heading. |  | active | since `0.2.1` |
-| `fmt.adr-ref-deleted` | An ADR ref to a file gone from the ADR folder resolves through the repo's history, at the last commit that had the file, when the rule has a `withdrawn`, `superseded` or `removed` event at or after the event citing it; otherwise `check` fails. A ref to a file the history shows renamed is repointed, and on a shallow clone `check` says to fetch the full history. |  | active | since `0.3.0` |
+| `fmt.adr-ref-deleted` | An ADR ref to a file gone from the ADR folder resolves through the repo's history, at the last commit that had the file, when the rule has a `withdrawn`, `superseded` or `removed` event at or after the event citing it; otherwise `check` fails. A ref to a file the history shows renamed to another ADR file is repointed; a file moved to one that isn't an ADR file counts as deleted. On a shallow clone `check` says to fetch the full history. |  | active | since `0.3.0` |
 | `fmt.adr-ref-at-base` | An ADR ref by bare number, on an event the base already had and with the ref the same as at the base, means the file that had the number at the base, in `check` and `triage`; when no file had the number then, it means the deleted file the ref reached through history then. When that file has since left the number and another file has it now, `check` fails with `ref.adr-number-reused`, a change-class check, naming the file the ref meant: a renamed file to repoint to, or a deleted one for the ref to name. |  | decided | target `0.5.0` |
 | `fmt.adr-ref-deleted-links` | The page links a ref to a deleted ADR to the file at the last commit that had it, labelled `ADR N (deleted)`; the rules README shows the label with no link. |  | active | since `0.3.0` |
 | `fmt.closing-refs` | A `withdrawn` or `removed` event may cite a PR or issue, such as the PR that deleted the ADR or removed the feature, as well as an ADR or a source document. |  | active | since `0.3.0` |
@@ -2262,13 +2264,15 @@ History:
 
 - **Code:** `src/history.ts`, `src/git.ts`, `src/check.ts`
 - **Related:** `fmt.refs`, `fmt.adr-ref-files`, `fmt.adr-ref-deleted-links`, `fmt.closing-refs`
-- **Why:** Agents rewrote past events or copied deleted ADRs into the Archeion folder when an ADR was deleted; past events now keep their refs as written.
+- **Why:** An ADR moved to a file that isn't an ADR failed `ref.adr-renamed`, which no ref could clear (question 235).
 
 History:
 
 - 2026-12-06 · decided · [ADR 0003 · Amended 2026-12-06: deleted ADRs, closing refs and corrections](../../docs/adr/0003-the-registry-format.md#amended-2026-12-06-deleted-adrs-closing-refs-and-corrections) · Agents rewrote past events or copied deleted ADRs into the Archeion folder when an ADR was deleted; past events now keep their refs as written.
 - 2026-12-06 · built · [#90](https://github.com/sabbz-dev/archeion/issues/90) · check reads deleted ADR files from the history when a ref names no ADR at HEAD, and needs a closing event at or after the ref.
 - 2026-12-07 · shipped · [v0.3.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.3.0) · First released in 0.3.0.
+- 2026-12-16 · amended · [ADR 0003 · Amended 2026-12-16: an ADR moved to a file that is not an ADR](../../docs/adr/0003-the-registry-format.md#amended-2026-12-16-an-adr-moved-to-a-file-that-is-not-an-adr) · An ADR moved to a file that isn't an ADR failed `ref.adr-renamed`, which no ref could clear (question 235). Before: An ADR ref to a file gone from the ADR folder resolves through the repo's history, at the last commit that had the file, when the rule has a `withdrawn`, `superseded` or `removed` event at or after the event citing it; otherwise `check` fails. A ref to a file the history shows renamed is repointed, and on a shallow clone `check` says to fetch the full history.
+- 2026-12-16 · built · [#137](https://github.com/sabbz-dev/archeion/issues/137) · goneAdrs sets movedTo only when the new file is an ADR file, by the test readAdrs uses.
 
 ### `fmt.adr-ref-at-base`
 

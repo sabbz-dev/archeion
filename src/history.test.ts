@@ -1,7 +1,7 @@
 // Refs to deleted ADRs, resolved through git history (ADR 0003, amended
 // 2026-12-06), on real git repos built from the demo fixture.
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -297,5 +297,114 @@ describe('a repeated close on a rule whose ADR is deleted', () => {
     commit(root, 'drop the repeated removed event');
     expect(await run(['check', '--base', base])).toBe(1);
     expect(text()).toContain('events are append-only, but "removed 2026-03-02"');
+  });
+});
+
+// Question 235: an ADR moved to a file that isn't an ADR, such as `archive/`, reads as
+// deleted (ADR 0003, amended 2026-12-16): no rename, so `ref.adr-deleted` applies and a
+// closing event clears it, and `triage` suggests closing.
+describe('an ADR moved to a file that is not an ADR', () => {
+  const cwd = process.cwd();
+  const ARCHIVED = 'docs/adr/archive/0002-public-api.md';
+  let out: string[] = [];
+  afterEach(() => {
+    process.chdir(cwd);
+    vi.restoreAllMocks();
+    vi.unstubAllEnvs();
+  });
+  /** The demo as a git repo, built and recorded, with output captured. */
+  async function recorded(): Promise<{ root: string; base: string }> {
+    const root = await repo();
+    out = [];
+    vi.stubEnv('GITHUB_ACTIONS', '');
+    const keep = (...a: unknown[]) => void out.push(a.join(' '));
+    vi.spyOn(console, 'log').mockImplementation(keep);
+    vi.spyOn(console, 'error').mockImplementation(keep);
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
+    vi.spyOn(process.stdout, 'write').mockImplementation((s) => {
+      out.push(String(s));
+      return true;
+    });
+    expect(await run(['check', '--record'])).toBe(0);
+    return { root, base: commit(root, 'record') };
+  }
+  const archive = (root: string) => {
+    mkdirSync(join(root, 'docs/adr/archive'));
+    git(root, 'mv', ADR_2, ARCHIVED);
+  };
+  const ids = (): string[] =>
+    [...out.join('\n').matchAll(/\[([a-z.-]+)\]$/gm)].map((m) => m[1] ?? '');
+  async function check(...args: string[]): Promise<number> {
+    out = [];
+    return run(['check', ...args]);
+  }
+
+  it('fails ref.adr-deleted, not ref.adr-renamed, while the move is staged', async () => {
+    const { root } = await recorded();
+    archive(root);
+    expect(await check()).toBe(1);
+    expect(ids()).toEqual(['ref.adr-deleted', 'ref.adr-deleted']);
+    expect(out.join('\n')).toContain(
+      'ref "adr/0002#1-versioned-paths": 0002-public-api.md was deleted in the working tree.',
+    );
+    // A closing event clears it.
+    withdrawApi(root);
+    expect(await run(['build'])).toBe(0);
+    expect(await check()).toBe(0);
+  });
+
+  it('fails ref.adr-deleted once committed, and passes once the rules are closed', async () => {
+    const { root, base } = await recorded();
+    archive(root);
+    const moved = commit(root, 'archive ADR 2');
+    expect(await check()).toBe(1);
+    expect(out.join('\n')).toContain(
+      `ref "adr/0002#2-errors-carry-a-code": 0002-public-api.md was deleted in ${moved.slice(0, 7)}.`,
+    );
+    expect(ids().filter((id) => id.startsWith('ref.'))).toEqual([
+      'ref.adr-deleted',
+      'ref.adr-deleted',
+    ]);
+    withdrawApi(root);
+    expect(await run(['build'])).toBe(0);
+    commit(root, 'close the API rules');
+    expect(await check()).toBe(0);
+    expect(await check('--base', base)).toBe(0);
+  });
+
+  it('lists the ADR as removed in triage, with its suggestion to close and no repoint items', async () => {
+    const { root, base } = await recorded();
+    archive(root);
+    commit(root, 'archive ADR 2');
+    out = [];
+    expect(await run(['triage', '--json', '--changed', '--base', base])).toBe(0);
+    const parsed: unknown = JSON.parse(out.join(''));
+    const work = raws(isRaw(parsed) ? parsed['work'] : undefined);
+    const adr = work.find((w) => w['item'] === 'adr');
+    expect(adr).toMatchObject({
+      adr: ADR_2,
+      change: 'removed',
+      suggested: 'withdrawn or superseded',
+    });
+    expect(adr).not.toHaveProperty('renamedTo');
+    expect(
+      work.filter((w) => w['item'] === 'unit').map((w) => [w['kind'], w['suggested']]),
+    ).toEqual([
+      ['removed', 'withdrawn or superseded'],
+      ['removed', 'withdrawn or superseded'],
+    ]);
+    expect(work.filter((w) => w['item'] === 'repoint')).toEqual([]);
+    expect(work.some((w) => w['adr'] === ARCHIVED)).toBe(false);
+  });
+
+  it('still reads a move to `<n>-<name>/README.md` as a rename of the same ADR', async () => {
+    const { root } = await recorded();
+    mkdirSync(join(root, 'docs/adr/0002-public-api'));
+    git(root, 'mv', ADR_2, 'docs/adr/0002-public-api/README.md');
+    commit(root, 'move ADR 2 into a folder');
+    // The refs hold; pairing reads the move as a removal and an addition, as for a retitle.
+    expect(await check()).toBe(1);
+    expect(ids().filter((id) => id.startsWith('ref.'))).toEqual([]);
   });
 });

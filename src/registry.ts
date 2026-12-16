@@ -20,6 +20,17 @@ import type { CheckId } from './ids.ts';
 export const rulesDir = (): string => (homeRel() === '.' ? 'rules' : `${homeRel()}/rules`);
 /** The ADR folder, from the config. */
 export const adrDir = (): string => cfg().adrDir;
+/**
+ * A repo path's name in the ADR folder when it's an ADR file as readAdrs finds them: a
+ * numbered `.md` file in the folder, or one folder down. `undefined` otherwise, so a
+ * rename to any other file reads as a deletion (ADR 0003, amended 2026-12-16, Q235).
+ */
+export function adrFileIn(path: string, dir: string = adrDir()): string | undefined {
+  if (!path.startsWith(`${dir}/`)) return undefined;
+  const rel = path.slice(dir.length + 1);
+  if (!rel.endsWith('.md') || rel.split('/').length > 2) return undefined;
+  return adrFileNumber(rel, cfg().adr.files) === undefined ? undefined : rel;
+}
 export const readmePath = (): string => `${rulesDir()}/README.md`;
 export const conceptsFile = (): string => `${rulesDir()}/concepts.json`;
 export const keywordsFile = (): string => `${rulesDir()}/keywords.json`;

@@ -351,6 +351,7 @@ Proposed 2026-12-16, waiting for review. #134 built the work list the amendment 
 - **An ADR named another way,** by its title or by a number without "ADR", is not in an added ADR's `names`.
 - **A very long part is diffed as one block.** Past 4,000,000 pairs of lines, after the lines both sides share at the start and the end, the diff takes out every line of the middle and puts every line back, rather than pairing them.
 - **A file name with a double quote, a backslash or a control character** is still quoted by git, so its commits, renames and deletion are not read.
+- **A file name the disk and git hold in different Unicode forms** (composed and decomposed, as can happen on macOS) is compared as written, with no normalisation, so the file can show as removed and added. This is not tested, and neither is git's `core.precomposeunicode` setting.
 
 Rules: `cmd.triage-work-alternatives`, `cmd.triage-work-commits`
 Rules: (bears on) `cmd.triage-changed`, `cmd.triage-citing-rules`, `cmd.triage-changed-no-base`, `cmd.triage-changed-one-item-a-line`, `cmd.triage-work-cite`, `cmd.triage-work-conventions`, `cmd.triage-work-named-adrs`, `cmd.triage-work-concepts`, `cmd.triage-work-suggested-event`, `cmd.triage-work-repoint`
