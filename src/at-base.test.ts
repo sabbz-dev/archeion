@@ -157,6 +157,26 @@ describe('bare ADR numbers read at the base', () => {
     );
   });
 
+  it('names the last file an ADR had when it was renamed and then deleted', async () => {
+    const { root, base } = await repo();
+    git(root, 'mv', ADR_2, 'docs/adr/0005-public-api.md');
+    writeFileSync(join(root, OTHER), OTHER_TEXT);
+    commit(root, 'renumber ADR 2 to 5, and a new ADR 2');
+    rmSync(join(root, 'docs/adr/0005-public-api.md'));
+    const del = commit(root, 'delete ADR 5');
+    const found = await refProblems(base);
+    expect(found.map((p) => p.id)).toEqual(['ref.adr-number-reused', 'ref.adr-number-reused']);
+    expect(found[0]!.message).toBe(
+      `api.versioned-paths, event 1: ref "adr/0002#1-versioned-paths": at the base it meant 0002-public-api.md, which was later 0005-public-api.md and was deleted in ${del.slice(0, 7)}, and ADR 0002 is now 0002-other.md: name the deleted file, as adr/0005-public-api#1-versioned-paths, and close the rule if its decision is gone; if the ADR moved, repoint the ref to its new file instead`,
+    );
+    // Following the message passes: the ref names the last file, on a closed rule.
+    withdrawApi(root);
+    editRefs(root, (ref) => ref.replace('adr/0002#', 'adr/0005-public-api#'));
+    expect(await refProblems(base)).toEqual([]);
+    const at = readRefsAtBase(gitIn(root), base, readRegistry(root), readAdrs(root));
+    expect(at.moved.size).toBe(0);
+  });
+
   it('fails each side of two swapped numbers with the file it meant', async () => {
     const { root, base } = await repo();
     git(root, 'mv', ADR_1, 'docs/adr/0002-store-events.md');

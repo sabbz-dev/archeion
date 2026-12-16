@@ -34,6 +34,8 @@ export interface Moved {
   anchor: string;
   /** The file the ref meant at the base, relative to the ADR folder. */
   meant: string;
+  /** The last file the ADR had, when git saw it renamed and then deleted. */
+  last?: string;
   /** The file git saw it renamed to, when that file is in the working tree. */
   movedTo?: string;
   /** The commit that took it from its path; none when the working tree did. */
@@ -112,7 +114,9 @@ export function readRefsAtBase(
   if (unchanged.size === 0) return none();
 
   const atBase = adrFilesAt(git, base);
-  type Pending = Omit<Moved, 'meant' | 'holders' | 'movedTo' | 'leftIn'> & { meant?: string };
+  type Pending = Omit<Moved, 'meant' | 'last' | 'holders' | 'movedTo' | 'leftIn'> & {
+    meant?: string;
+  };
   const pending: Pending[] = [];
   for (const r of headRules) {
     const id = r['id'];
@@ -140,12 +144,8 @@ export function readRefsAtBase(
   }
   if (pending.length === 0) return none();
 
-  const history = readAdrHistory(
-    git,
-    reg,
-    adrs,
-    pending.some((p) => p.meant !== undefined),
-  );
+  // Read whenever a ref resolves at the base: a renamed file is followed through it.
+  const history = readAdrHistory(git, reg, adrs, true);
   const inBase = new Set(atBase);
   const baseGone: Map<string, GoneAdr> = pending.some((p) => p.meant === undefined)
     ? goneAdrs(git, (rel) => inBase.has(rel), base)
@@ -161,6 +161,16 @@ export function readRefsAtBase(
       gone = then[0];
     }
     const meant = p.meant ?? gone!.file;
+    // A file git saw renamed, and the new file gone too: follow it to the last file the
+    // ADR had, which a ref names without failing ref.adr-renamed.
+    const seen = new Set([meant]);
+    while (gone?.movedTo !== undefined && !adrs.has(gone.movedTo) && !seen.has(gone.movedTo)) {
+      const next = history.gone.get(gone.movedTo);
+      if (next === undefined) break;
+      seen.add(next.file);
+      gone = next;
+    }
+    const last = gone !== undefined && gone.file !== meant ? gone.file : undefined;
     const movedTo =
       gone?.movedTo !== undefined && adrs.has(gone.movedTo) ? gone.movedTo : undefined;
     const holders = [...adrs.values()]
@@ -169,6 +179,7 @@ export function readRefsAtBase(
     moved.set(eventAt(p.rule, p.index), {
       ...p,
       meant,
+      ...(last === undefined ? {} : { last }),
       ...(movedTo === undefined ? {} : { movedTo }),
       ...(gone?.deletedIn === undefined ? {} : { leftIn: gone.deletedIn }),
       holders,
@@ -193,7 +204,7 @@ export function repointOf(m: Moved, adrs: ReadonlyMap<string, Adr>): Repoint | u
     rule: m.rule,
     event: { index: m.index, type: m.type, date: m.date },
     ref: m.ref,
-    to: fileRef(to?.file ?? m.meant, m.anchor),
+    to: fileRef(to?.file ?? m.last ?? m.meant, m.anchor),
     deleted: to === undefined,
   };
 }
@@ -217,22 +228,23 @@ export function numberReused(
   const at = `ref "${m.ref}"`;
   const when = m.leftIn === undefined ? 'the working tree' : m.leftIn.slice(0, 7);
   const now = `ADR ${m.number} is now ${m.holders.join(' and ')}`;
-  const old = fileRef(m.meant, m.anchor);
+  const old = fileRef(m.last ?? m.meant, m.anchor);
+  const later = m.last === undefined ? '' : `was later ${m.last} and `;
   if (!fix.deleted)
     return {
       id: 'ref.adr-number-reused',
-      message: `${at}: at the base it meant ${m.meant}, which was renamed to ${m.movedTo!} in ${when}, and ${now}: repoint the ref, as ${fix.to}; if the ADR was deleted instead, name the old file, as ${old}, and close the rule`,
+      message: `${at}: at the base it meant ${m.meant}, which ${later}was renamed to ${m.movedTo!} in ${when}, and ${now}: repoint the ref, as ${fix.to}; if the ADR was deleted instead, name the old file, as ${old}, and close the rule`,
     };
   const like = m.holders.filter((f) => adrs.get(f)?.anchors.has(m.anchor));
   return {
     id: 'ref.adr-number-reused',
-    message: `${at}: at the base it meant ${m.meant}, which was deleted in ${when}, and ${now}: name the deleted file, as ${old}, and close the rule if its decision is gone; if the ADR moved, repoint the ref to its new file instead${like.length > 0 ? `, such as ${like.map((f) => fileRef(f, m.anchor)).join(' or ')}` : ''}`,
+    message: `${at}: at the base it meant ${m.meant}, which ${later}was deleted in ${when}, and ${now}: name the deleted file, as ${old}, and close the rule if its decision is gone; if the ADR moved, repoint the ref to its new file instead${like.length > 0 ? `, such as ${like.map((f) => fileRef(f, m.anchor)).join(' or ')}` : ''}`,
   };
 }
 
 /**
  * The link keys of each moved ref, by `eventAt` (see links.ts): the file it meant
- * at the base, and the file git saw it renamed to. For `triage`, so it lists such a
+ * at the base, the last file it had, and the file git saw it renamed to. For `triage`, so it lists such a
  * ref with the ADR it meant, not with the one that has its number now.
  */
 export function movedKeys(at: RefsAtBase): Map<string, string[]> {
@@ -240,9 +252,11 @@ export function movedKeys(at: RefsAtBase): Map<string, string[]> {
   for (const [k, m] of at.moved)
     out.set(
       k,
-      [m.meant, ...(m.movedTo === undefined ? [] : [m.movedTo])].map(
-        (f) => `${adrStem(f)}#${m.anchor}`,
-      ),
+      [
+        m.meant,
+        ...(m.last === undefined ? [] : [m.last]),
+        ...(m.movedTo === undefined ? [] : [m.movedTo]),
+      ].map((f) => `${adrStem(f)}#${m.anchor}`),
     );
   return out;
 }
