@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -1156,26 +1156,31 @@ describe('archeion triage on a repo, version 2 (ADR 0012)', () => {
     cpSync(join(import.meta.dirname, '../fixtures/demo'), root, { recursive: true });
     git(root, 'init', '-q', '-b', 'main');
     process.chdir(root);
-    let text = '';
-    vi.spyOn(process.stdout, 'write').mockImplementation((s) => {
-      text += String(s);
-      return true;
-    });
-    vi.spyOn(console, 'log').mockImplementation(() => undefined);
-    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    expect(await run(['build'])).toBe(0);
-    text = '';
-    expect(await run(['triage', '--json', '--changed'])).toBe(0);
-    const t: unknown = JSON.parse(text);
-    expect(t).toMatchObject({
-      base: null,
-      conventions: { target: '0.1.0', concepts: [{ id: 'storage' }, { id: 'api' }] },
-      rules: [],
-      candidates: [],
-      commits: {},
-      adrs: [],
-      work: [],
-    });
+    try {
+      let text = '';
+      vi.spyOn(process.stdout, 'write').mockImplementation((s) => {
+        text += String(s);
+        return true;
+      });
+      vi.spyOn(console, 'log').mockImplementation(() => undefined);
+      vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      expect(await run(['build'])).toBe(0);
+      text = '';
+      expect(await run(['triage', '--json', '--changed'])).toBe(0);
+      const t: unknown = JSON.parse(text);
+      expect(t).toMatchObject({
+        base: null,
+        conventions: { target: '0.1.0', concepts: [{ id: 'storage' }, { id: 'api' }] },
+        rules: [],
+        candidates: [],
+        adrs: [],
+        work: [],
+      });
+      expect(field(t, 'commits')).toEqual({});
+    } finally {
+      process.chdir(cwd);
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 
   it('reads the commits, the target, renames and refs to repoint from local git, and prints one item a line (cmd.triage-work-commits, cmd.triage-work-repoint)', async () => {
