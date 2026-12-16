@@ -37,20 +37,43 @@ export function citesMissingAdr(reg: Registry, adrs: Map<string, Adr>): boolean 
 /**
  * The ADR files deleted on HEAD's history and not back at HEAD, each read at
  * the last commit that had it; newest deletion wins. Nothing when no ref needs
- * it or this isn't a git repo.
+ * it or this isn't a git repo. `need` reads it even when every ref names an ADR
+ * at HEAD: `check` and `triage` pass it when a ref resolves at the base (ADR 0003,
+ * amended 2026-12-16), and `build`, `migrate` and `ship` keep the trigger above.
  */
-export function readAdrHistory(git: Git, reg: Registry, adrs: Map<string, Adr>): AdrHistory {
-  if (!citesMissingAdr(reg, adrs)) return NO_HISTORY;
+export function readAdrHistory(
+  git: Git,
+  reg: Registry,
+  adrs: Map<string, Adr>,
+  need = false,
+): AdrHistory {
+  if (!need && !citesMissingAdr(reg, adrs)) return NO_HISTORY;
   if (git.run(['rev-parse', '--is-inside-work-tree'])?.trim() !== 'true') return NO_HISTORY;
+  return {
+    state: isShallow(git) ? 'shallow' : 'full',
+    gone: goneAdrs(git, (rel) => adrs.has(rel)),
+  };
+}
+
+/**
+ * The ADR files deleted on the history of `rev` (HEAD and the working tree when left
+ * out) and not there at `rev` (`present`), each read at the last commit that had it,
+ * with where git saw it renamed; newest deletion wins.
+ */
+export function goneAdrs(
+  git: Git,
+  present: (rel: string) => boolean,
+  rev?: string,
+): Map<string, GoneAdr> {
   const dir = adrDir();
   const gone = new Map<string, GoneAdr>();
   const renames = new Map<string, Map<string, string>>();
-  for (const { path, commit } of deletedUnder(git, dir)) {
+  for (const { path, commit } of deletedUnder(git, dir, rev)) {
     if (!path.startsWith(`${dir}/`)) continue;
     const rel = path.slice(dir.length + 1);
     // As readAdrs: files in the folder, and `<n>-<name>/README.md` one down.
     if (!rel.endsWith('.md') || rel.split('/').length > 2) continue;
-    if (adrs.has(rel) || gone.has(rel)) continue;
+    if (present(rel) || gone.has(rel)) continue;
     const pinned = commitOf(git, commit === undefined ? 'HEAD' : `${commit}^`);
     if (!pinned) continue;
     const text = showAt(git, pinned, path);
@@ -70,5 +93,5 @@ export function readAdrHistory(git: Git, reg: Registry, adrs: Map<string, Adr>):
       ...(to?.startsWith(`${dir}/`) ? { movedTo: to.slice(dir.length + 1) } : {}),
     });
   }
-  return { state: isShallow(git) ? 'shallow' : 'full', gone };
+  return gone;
 }

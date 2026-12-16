@@ -130,6 +130,10 @@ export const CHECK_IDS = {
     since: 0,
     what: 'a ref to a deleted ADR on a rule with no closing event after it',
   },
+  'ref.adr-number-reused': {
+    class: 'change',
+    what: 'an unchanged bare-number ref whose ADR left the number, and another file has it now',
+  },
   'ref.shallow-history': {
     class: 'environment',
     what: "a ref names no ADR, and a shallow clone can't look up deleted ones",

@@ -2,6 +2,7 @@
 // heading unit's `Rules:` line names exactly the rules whose events cite it.
 // `archeion check` fails on a mismatch; `archeion triage` lists them.
 import { adrStem, type Unit } from './adr.ts';
+import { eventAt } from './pairing.ts';
 import { parseRef } from './registry.ts';
 
 export interface RuleLinks {
@@ -16,8 +17,16 @@ export interface RuleLinks {
 
 const isStr = (v: unknown): v is string => typeof v === 'string';
 
-/** The links from a list of rules as parsed JSON, which may be malformed. */
-export function ruleLinks(rules: Iterable<object>): RuleLinks {
+/**
+ * The links from a list of rules as parsed JSON, which may be malformed. `keysAt`
+ * gives some events' keys in place of their own, by `eventAt(rule, index)`: `triage`
+ * passes the file each unchanged bare ref meant at the base (ADR 0003, amended
+ * 2026-12-16); `check` passes none, so its unit checks read the working tree.
+ */
+export function ruleLinks(
+  rules: Iterable<object>,
+  keysAt: ReadonlyMap<string, string[]> = new Map(),
+): RuleLinks {
   const idOf = new Map<string, string>();
   const citing = new Map<string, Set<string>>();
   for (const r of rules) {
@@ -28,14 +37,15 @@ export function ruleLinks(rules: Iterable<object>): RuleLinks {
     if (Array.isArray(aliases)) for (const a of aliases as unknown[]) if (isStr(a)) idOf.set(a, id);
     const events: unknown = Reflect.get(r, 'events');
     if (!Array.isArray(events)) continue;
-    for (const e of events as unknown[]) {
+    (events as unknown[]).forEach((e, i) => {
       const raw: unknown = typeof e === 'object' && e !== null ? Reflect.get(e, 'ref') : undefined;
       const ref = isStr(raw) ? parseRef(raw) : undefined;
-      if (ref?.kind !== 'adr') continue;
-      const key =
-        ref.file === undefined ? citeKey(ref.number, ref.anchor) : `${ref.file}#${ref.anchor}`;
-      citing.set(key, (citing.get(key) ?? new Set()).add(id));
-    }
+      if (ref?.kind !== 'adr') return;
+      const keys = keysAt.get(eventAt(id, i)) ?? [
+        ref.file === undefined ? citeKey(ref.number, ref.anchor) : `${ref.file}#${ref.anchor}`,
+      ];
+      for (const key of keys) citing.set(key, (citing.get(key) ?? new Set()).add(id));
+    });
   }
   return { idOf, citing };
 }

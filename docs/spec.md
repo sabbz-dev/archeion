@@ -199,6 +199,7 @@ A ref is something a reader can open.
 - **Shared numbers:** when two ADR files share a number, a bare number is ambiguous and fails. Name the file instead.
 - **Sources:** `<kind>` is a key of `sources` in `archeion.json`. `<name>` is the file's leading number, or its name without `.md`.
 - **Deleted ADRs:** a ref to an ADR that is gone from the working tree resolves through git history, at the last commit that had the file. It holds only when the rule has a `withdrawn`, `superseded` or `removed` event at or after the event citing it. When git saw the file renamed, the ref must be repointed to the new file.
+- **A number taken by another file:** against a base, a bare-number ref that is the same as at the base means the file that had the number then. When that file left the number and another has it, `check` fails: repoint the ref to the renamed file, or name the deleted file (`adr/<file name>#anchor`).
 
 ## Closing events and their order
 
@@ -347,6 +348,7 @@ Under `check`, a broken `archeion.json` or a newer format is one problem with a 
 | `ref.ambiguous` | format | 0 | a bare ADR number is shared by several files |
 | `ref.adr-renamed` | format | 0 | a ref names an ADR file git saw renamed |
 | `ref.adr-deleted` | format | 0 | a ref to a deleted ADR on a rule with no closing event after it |
+| `ref.adr-number-reused` | change | | an unchanged bare-number ref whose ADR left the number, and another file has it now |
 | `ref.shallow-history` | environment | | a ref names no ADR, and a shallow clone can't look up deleted ones |
 | `ref.source` | format | 0 | a source ref names an unknown kind, document or heading |
 | `unit.rules-line-missing` | format | 0 | a counted unit has no `Rules:` line |

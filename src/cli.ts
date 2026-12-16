@@ -215,7 +215,9 @@ export async function main(argv: string[]): Promise<number> {
 
 /** Whether `archeion check`, with the same base, would pass: no problems, notices aside. */
 function checkPasses(ws: Workspace, git: Git, opts: { base?: string }): boolean {
-  return runCheck(ws).problems.length === 0 && runPairing(ws, git, opts).problems.length === 0;
+  return (
+    runCheck(ws, opts).problems.length === 0 && runPairing(ws, git, opts).problems.length === 0
+  );
 }
 
 /** One problem as a line: GitHub's annotation in Actions, plain text otherwise. */
@@ -278,7 +280,7 @@ function runCheckCommand(
     noRules: v['no-rules'] === true,
     rulesMoved: v['rules-moved'] === true,
   });
-  const checked = runCheck(ws);
+  const checked = runCheck(ws, typeof v['base'] === 'string' ? { base: v['base'] } : {});
   const problems = [...checked.problems, ...pairing.problems];
   const look = workspaceTheme(ws);
   const notes = [
