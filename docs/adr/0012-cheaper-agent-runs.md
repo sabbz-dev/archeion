@@ -1,6 +1,6 @@
 # ADR 0012: Cheaper agent runs
 
-- **Status:** Accepted 2026-12-14 (#121); amended 2026-12-14 (#123)
+- **Status:** Accepted 2026-12-14 (#121); amended 2026-12-14 (#123); amended 2026-12-15 (proposed)
 - **Date:** 2026-12-14
 
 ## Context
@@ -183,6 +183,37 @@ The fixed parts of these values are set now. The spread is known only once the s
 **Beside the target.** Against the 0.3.0-next.0 trial run of the same 31 steps, the first `main` run used 20.4M tokens against 22.4M and made 446 tool calls against 480. By expected outcome it matched 324 against 371 and missed 74 against 32, with one run on each side and one side scored by hand. At kuma's step 15 it wrote no `amended` events where the earlier run wrote 25: the changes sat in front matter, outside every unit, and the skill does not say which ref an event takes there. That is left as it is until the cuts are measured.
 
 Rules: (bears on) `layout.cost-counts`, `layout.cost-baseline`, `layout.cost-quality-scores`, `cmd.triage-changed`, `cmd.skill-one-file`
+
+### Amended 2026-12-15: what the build changed
+
+Proposed 2026-12-15, waiting for review. #122 built decisions 2 to 6, #124 decision 7's wording, #125 the answer to question 196, #126 the answer to question 198 and #127 the answer to question 197. This amendment records where they depart from the decisions' text, the answers to questions 195 to 198, the size of the built output and its known limits.
+
+**Where #122, #124, #125 and #126 depart from decisions 2 to 7, or settle what they left open:**
+
+- **The unit text is on the change.** A unit's text at the base and its text now sit on its change, as `changes.units[].textAtBase` and `textNow`, and are `null` on a side the unit isn't on. They are not on the unit objects in `units`. A change holds both sides, so a removed unit's text has a place. The unit objects carry the ids on the unit's `Rules:` line and the ids of the rules that cite it, as decision 2 says.
+- **Acceptance lines outside the units are marked too.** A `cosmetic` change outside the units that touches an acceptance line carries the same mark as one in a unit, and it blocks the early stop. Decision 5's test says "no acceptance line changed" and doesn't limit it to the units.
+- **With no base, `--changed` keeps its notes and its shape.** Decision 3 says it prints only the note that says there is no base. It prints every note, the format notice included. Its JSON keeps the envelope, with `earlyStop` false and `rules` and `adrs` empty.
+- **An ADR added or removed blocks the early stop.** Decision 5's test reads the changes. When an ADR is new or gone, only its Status and its date are compared, not its other parts outside the units. A unit added or removed, or any Status change, already blocks the stop. So only an ADR with no units and no Status, added or removed, would pass the test, with no change listed or a `cosmetic` date change.
+- **An ADR that changed with no change listed blocks the early stop** (question 196). The reader doesn't list an edit to a front-matter key other than the status and the date, or blank lines added at the start or end of a part outside the units. The test would hold on an empty list, so such an ADR blocks the stop. A spacing change inside a unit is listed, as `cosmetic`. At kuma's step 15, 22 of the 28 changed ADRs read this way, with only a front-matter `outdated` key changed.
+- **A front-matter edit blocks the early stop** (question 198). In the front matter the reader compares only the status and the date. So an ADR with another front-matter key changed and a listed change that is only `cosmetic` would pass the test: the list is not empty, and everything on it is `cosmetic`. The verdict therefore compares each changed ADR's front-matter text at the base and now, and blocks the stop when it differs. It leaves out the status line, since any Status change already blocks the stop under decision 5, and the date lines, whose change the reader already lists as `cosmetic`. Front matter added or removed counts as a difference, even when it holds only a status or a date: an ADR that gains front matter with only `date:` blocks the stop.
+- **The `rules` list reads the working tree.** Its statements and events come from the registry as it is in the working tree, as the ADRs' text is. An update in the session that edited the ADR (decision 7) keeps its rule edits there, not yet committed.
+
+**The early stop opens one PR** (question 195). Stopping early, `/archeion update` runs `archeion check --record`, commits only `state.json` and opens one PR, as the full update does, so the record also lands where the default branch is protected.
+
+**The built output, measured.** On the 63 stored steps, the built `--changed` JSON is 1.001 to 1.027 times the decided shape's size at each step, within the 5% the amendment above set. Its median is 8,779 characters, against 8,741 for the decided shape. It goes over 30,000 characters in 10 of the 63 steps, the same 10 as the decided shape. None of the 63 stops early. With #127, `SKILL.md` is 25,680 bytes, within the 25,718 the amendment above set.
+
+**Known limits:**
+
+- **An ADR can be listed as changed with nothing under it.** When the reader lists none of an ADR's edits, `--changed` still lists the ADR, with no units and no changes. The skill says to read what changed from the output, so the agent may not look at the file. These are the 22 ADRs at kuma's step 15 named above.
+- **Blank lines at the edges of a part outside the units go uncompared.** The reader trims each part outside the units, so blank lines added or removed at its start or end aren't listed. Beside a listed change that is only `cosmetic`, they don't block the early stop. Alone, they leave the list empty, which blocks it (question 196).
+- **A nested `date:` line in front matter reads as the date.** The reader takes any front-matter line that starts with `date:`, indented or after a list marker, as the ADR's date, and the front-matter comparison leaves it out with the date lines. A change to such a line, under another key or in a list, is listed as a `cosmetic` date change, and alone or beside other cosmetic changes it doesn't block the early stop. None of the stored trial repos has such a line.
+- **A format notice doesn't suppress the nothing-to-do line.** On a registry in the format before, `triage` prints the line, and the notice `format <n>: run archeion migrate` follows on the next line. A CI job that looks only for the fixed text would skip the agent while a migrate is due.
+- **Under `--base`, the stop names plain `check --record`.** `triage --base <rev>` sets `base`, so the verdict can hold, and both the skill's early stop and the nothing-to-do line say `archeion check --record` with no `--base`. That run pairs against `state.json`, not `<rev>`, or skips pairing when `state.json` has no commit. When it fails, the update runs in full (decision 5).
+
+**The in-session update asks, then commits the edit.** Decision 7 says the update steps get wording for the session that edited the ADR, and not what it is. #124 added one paragraph before step 1, and #127 made it ask first (question 197). The agent asks once; with a yes it commits the edit on a branch, runs the steps there, and puts everything in the PR with the edit, never a second one. Without a yes it leaves it, and `/archeion update` catches up. The edit has to be committed: `triage` reads the working tree, but `check --record` records `HEAD` and pairs only committed changes, so an early stop on an uncommitted edit would record the commit before it.
+
+Rules: `cmd.triage-unit-text`, `cmd.triage-acceptance-mark`, `cmd.triage-changed-no-base`, `cmd.update-early-stop`
+Rules: (bears on) `cmd.triage-early-stop-verdict`, `cmd.triage-citing-rules`, `cmd.triage-nothing-to-do`, `cmd.update-in-session`
 
 ## Consequences
 

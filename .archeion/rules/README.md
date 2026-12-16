@@ -252,15 +252,15 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.migrate-recipes` | The skill has a recipe for each check id a migration can leave and one fallback for the rest; the agent proposes each fix and the maintainer confirms any ADR edit. |  | active | since `0.4.0` |
 | `cmd.migrate-notices` | `archeion migrate` prints a notice that the package ships the schemas, when `rules/schema.json` exists, and a notice to bump `@sabbz/archeion` in `package.json` and the CI workflow's pin in one commit, then run `archeion skill`. |  | active | since `0.4.0` |
 | `cmd.init-format-version` | `/archeion init` writes `formatVersion` in `archeion.json` and no `$schema`. |  | active | since `0.4.0` |
-| `cmd.triage-unit-text` | In `archeion triage --json`, each changed unit carries its text at the base and now, besides the ids on its `Rules:` line and of the rules whose events cite it. |  | decided | target `0.5.0` |
+| `cmd.triage-unit-text` | In `archeion triage --json`, each change to a unit carries the unit's text at the base and now, as `changes.units[].textAtBase` and `textNow`, `null` on a side the unit isn't on. The unit itself, in `units`, carries the ids on its `Rules:` line and of the rules whose events cite it. |  | decided | target `0.5.0` |
 | `cmd.triage-citing-rules` | `archeion triage --json` lists, once each in a top-level list, the rules that its changed units name on their `Rules:` lines or that cite those units. Each has its id, statement and status, and each event's type, date and ref, without `why` or `prev`. |  | decided | target `0.5.0` |
 | `cmd.triage-changed` | `archeion triage --changed`, with or without `--json`, prints for each ADR changed since the base only its changed units, its changes outside the units and its `unparsed` blocks. |  | decided | target `0.5.0` |
 | `cmd.triage-changed-mismatches` | In `archeion triage --changed`, a changed unit lists its own mismatches between its `Rules:` line and the rules citing it, and only when `check` counts its ADR. The mismatches of unchanged units come from `archeion check`. |  | decided | target `0.5.0` |
-| `cmd.triage-changed-no-base` | With no base to compare against, `archeion triage --changed` prints only the note that says there is no base. |  | decided | target `0.5.0` |
-| `cmd.update-early-stop` | `/archeion update` stops early when the triage JSON's `base` is set and either no ADR changed since it or every change, in the units and outside them, is `cosmetic`, with no Status changed and no acceptance line changed. Stopping early, it runs `archeion check --record` and commits only `state.json`. |  | decided | target `0.5.0` |
+| `cmd.triage-changed-no-base` | With no base to compare against, `archeion triage --changed` lists no ADRs: its text output prints only the notes, and its JSON keeps `rules` and `adrs` empty. |  | decided | target `0.5.0` |
+| `cmd.update-early-stop` | `/archeion update` stops early when the triage JSON's `base` is set, no ADR was added or removed since it, every ADR that changed lists at least one change and has its front matter, apart from its status and date lines, as it was at the base, and every change, in the units and outside them, is `cosmetic`, with no Status changed and no acceptance line changed. Stopping early, it runs `archeion check --record`, commits only `state.json` and opens one PR, as a full update does. |  | decided | target `0.5.0` |
 | `cmd.update-early-stop-fallback` | When the `archeion check --record` of `/archeion update`'s early stop fails, the update doesn't stop: it runs in full, as it does when the early-stop test fails. |  | decided | target `0.5.0` |
 | `cmd.triage-early-stop-verdict` | `archeion triage --json` carries the verdict of `/archeion update`'s early-stop test as one field, and the skill reads that field instead of repeating the test. |  | decided | target `0.5.0` |
-| `cmd.triage-acceptance-mark` | `archeion triage --json` marks a `cosmetic` unit change that touches an acceptance line. |  | decided | target `0.5.0` |
+| `cmd.triage-acceptance-mark` | `archeion triage --json` marks a `cosmetic` change, in a unit or outside the units, that touches an acceptance line. |  | decided | target `0.5.0` |
 | `cmd.triage-nothing-to-do` | `archeion triage`'s text output has a line that opens with `nothing for an agent to do: run archeion check --record` when the test for `/archeion update`'s early stop holds and `archeion check` passes. |  | decided | target `0.5.0` |
 | `cmd.update-in-session` | The skill's one-line description invites an agent that edits an ADR in a repo with an Archeion registry to update the rules in the same session and PR; `/archeion update` stays the catch-up. |  | decided | target `0.5.0` |
 
@@ -1289,12 +1289,13 @@ History:
 ### `cmd.triage-unit-text`
 
 - **Related:** `cmd.triage-citing-rules`
-- **Why:** An update reads what changed without `git show`.
+- **Why:** The text sits on the change, which holds both sides, so a removed unit's text has a place.
 
 History:
 
 - 2026-12-14 · decided · [ADR 0012 · 2. Changed units carry their text and their rules](../../docs/adr/0012-cheaper-agent-runs.md#2-changed-units-carry-their-text-and-their-rules) · An update reads what changed without `git show`.
 - 2026-12-14 · built · [#122](https://github.com/sabbz-dev/archeion/issues/122) · Each unit change in triage --json carries the unit's own text at the base and now, as textAtBase and textNow, null on a side the unit isn't on.
+- 2026-12-15 · clarified · [ADR 0012 · Amended 2026-12-15: what the build changed](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-15-what-the-build-changed) · The text sits on the change, which holds both sides, so a removed unit's text has a place. Before: In `archeion triage --json`, each changed unit carries its text at the base and now, besides the ids on its `Rules:` line and of the rules whose events cite it.
 
 ### `cmd.triage-citing-rules`
 
@@ -1329,22 +1330,27 @@ History:
 ### `cmd.triage-changed-no-base`
 
 - **Related:** `cmd.triage-changed`, `cmd.triage-changed-mismatches`
-- **Why:** Without a base nothing is known to have changed.
+- **Why:** Every note reaches the reader, the format notice included, and the JSON keeps one shape for the skill.
 
 History:
 
 - 2026-12-14 · decided · [ADR 0012 · 3. triage --changed](../../docs/adr/0012-cheaper-agent-runs.md#3-triage---changed) · Without a base nothing is known to have changed.
 - 2026-12-14 · built · [#122](https://github.com/sabbz-dev/archeion/issues/122) · With no base, triage --changed lists no ADRs, and its text output prints only the notes.
+- 2026-12-15 · amended · [ADR 0012 · Amended 2026-12-15: what the build changed](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-15-what-the-build-changed) · Every note reaches the reader, the format notice included, and the JSON keeps one shape for the skill. Before: With no base to compare against, `archeion triage --changed` prints only the note that says there is no base.
 
 ### `cmd.update-early-stop`
 
 - **Related:** `cmd.update-early-stop-fallback`, `cmd.triage-early-stop-verdict`, `cmd.triage-acceptance-mark`
-- **Why:** An update with nothing to do skips the audit.
+- **Why:** The early stop opens one PR, as the full update does (question 195); an ADR added or removed, changed with no change listed (question 196), or with its front matter changed (question 198), blocks it.
 
 History:
 
 - 2026-12-14 · decided · [ADR 0012 · 5. Stop early when nothing changed](../../docs/adr/0012-cheaper-agent-runs.md#5-stop-early-when-nothing-changed) · An update with nothing to do skips the audit.
 - 2026-12-14 · built · [#122](https://github.com/sabbz-dev/archeion/issues/122) · The skill's update step 1 stops early on earlyStop: archeion check --record, then only state.json is committed.
+- 2026-12-14 · built · [#122](https://github.com/sabbz-dev/archeion/issues/122) · The skill's update step 1 stops early on earlyStop: archeion check --record, commit only state.json and open one PR, as in step 3.
+- 2026-12-14 · built · [#125](https://github.com/sabbz-dev/archeion/issues/125) · earlyStop is false when an ADR changed with no change listed.
+- 2026-12-15 · amended · [ADR 0012 · Amended 2026-12-15: what the build changed](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-15-what-the-build-changed) · The early stop opens one PR, as the full update does (question 195); an ADR added or removed, changed with no change listed (question 196), or with its front matter changed (question 198), blocks it. Before: `/archeion update` stops early when the triage JSON's `base` is set and either no ADR changed since it or every change, in the units and outside them, is `cosmetic`, with no Status changed and no acceptance line changed. Stopping early, it runs `archeion check --record` and commits only `state.json`.
+- 2026-12-15 · built · [#126](https://github.com/sabbz-dev/archeion/issues/126) · earlyStop is false when a changed ADR's front matter differs, apart from its status and date lines.
 
 ### `cmd.update-early-stop-fallback`
 
@@ -1369,12 +1375,13 @@ History:
 ### `cmd.triage-acceptance-mark`
 
 - **Related:** `cmd.update-early-stop`, `cmd.update-early-stop-fallback`, `cmd.triage-early-stop-verdict`
-- **Why:** Whether a rule's status or events follow from an acceptance is the agent's judgement.
+- **Why:** Decision 5's test says no acceptance line changed, without limiting it to the units.
 
 History:
 
 - 2026-12-14 · decided · [ADR 0012 · 5. Stop early when nothing changed](../../docs/adr/0012-cheaper-agent-runs.md#5-stop-early-when-nothing-changed) · Whether a rule's status or events follow from an acceptance is the agent's judgement.
 - 2026-12-14 · built · [#122](https://github.com/sabbz-dev/archeion/issues/122) · diffAdr marks a cosmetic change whose acceptance lines differ with "acceptance": true, and the text output says "(acceptance line)".
+- 2026-12-15 · amended · [ADR 0012 · Amended 2026-12-15: what the build changed](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-15-what-the-build-changed) · Decision 5's test says no acceptance line changed, without limiting it to the units. Before: `archeion triage --json` marks a `cosmetic` unit change that touches an acceptance line.
 
 ### `cmd.triage-nothing-to-do`
 
