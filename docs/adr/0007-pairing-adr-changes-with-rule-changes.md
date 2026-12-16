@@ -1,6 +1,6 @@
 # ADR 0007: Pairing ADR changes with rule changes
 
-- **Status:** Accepted 2026-11-29 (#14); amended 2026-11-29 (#19); amended 2026-12-02 (#67); clarified 2026-12-06 (#90); amended 2026-12-06 (#90); clarified 2026-12-07 (#94)
+- **Status:** Accepted 2026-11-29 (#14); amended 2026-11-29 (#19); amended 2026-12-02 (#67); clarified 2026-12-06 (#90); amended 2026-12-06 (#90); clarified 2026-12-07 (#94); amended 2026-12-16 (#138, proposed)
 - **Date:** 2026-11-29
 - **From:** isoloop's Rules workflow (`scripts/rules-pairing/pr.ts`, isoloop ADR 0026 decision 11), which did this for one repo.
 
@@ -131,6 +131,16 @@ Accepted 2026-12-07 (#94). Settled in the 0.3.0 grill (Q106). In the re-run of t
 - After the pairing, `check` prints a notice naming the base it paired against (its commit, and how it was found when that wasn't `state.json`'s commit) and how many files under the ADR folder changed since. With no base, decision 7's notice now ends "no base: nothing compared". Neither notice fails the check.
 
 Rules: `cmd.pair-base-note`
+
+### Amended 2026-12-16: a renamed ADR in pairing
+
+Proposed 2026-12-16, waiting for review. Settled in the 0.5.0 grill (question 236). [ADR 0003's amendment of 2026-12-16](0003-the-registry-format.md#amended-2026-12-16-refs-at-the-base-as-built) says that a retitled ADR git sees as a rename is the same file, and its refs hold. Pairing doesn't follow the rename. In the 63 stored steps of the 0.5.0 replays, git sees no rename between two ADR files with the same number, so this is recorded as a known limit, with no code change.
+
+**Known limits:**
+
+- **A renamed ADR is paired as removed and added.** Pairing compares a file with the same path at the base, so a retitle or a move to `<n>-<name>/README.md` fails `pairing.unpaired` for each decision, though its refs hold. Each rule citing it needs an event, or the run needs `--no-rules`.
+
+Rules: (bears on) `cmd.pair-per-unit`
 
 ## Consequences
 
