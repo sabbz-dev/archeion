@@ -108,20 +108,20 @@ jobs:
    **When `earlyStop` is `true`, stop early:** run `archeion check --record`, commit only `state.json` and open one PR, as in step 3. If that `check --record` fails, run the update in full.
 
    **When `state.json` is missing or has no commit,** find the base before changing anything: the last commit that changed the rules, `git log -1 --format=%H -- <folder>/rules`. Pass it as `--base` to `triage` and `check --record`, and say so in the PR body.
-2. **Walk `work` in order.** Often the ADR's PR already changed its rules, since `check` pairs them unit by unit. Beyond each item read only: a new ADR's file, another ADR the item names, the full record of a candidate, and the code as bounded below. For each fact the item adds or changes:
+2. **Walk `work` in order.** Often the ADR's PR already changed its rules: `check` pairs them unit by unit. Beyond each item read only: a new ADR's file, another ADR the item names, a candidate's full record, and the code as bounded below. For each fact the item adds or changes:
    - no rule yet: add a **new rule** in one of its `concepts`;
    - the rule's events don't cover it: add the `suggested` event; a change outside the units has none: choose one, citing its ADR item's `cite` ref;
    - the change is in force (merged code, or for a repo rule the merged PR that put it in force) and the rule has no `built` event for it: add `built` citing that PR;
    - otherwise nothing.
 
-   `superseded` needs the replacing rule, existing or added now, as `supersededBy`; otherwise `withdrawn`. A repoint item's `ref` becomes its `to`; when `deleted` is `true`, repoint it if the ADR moved, otherwise write `to` and close the rule. An item with `renamedFrom` moved: its units add no rules; follow its repoint items. Check `conventions.target` against the package's version before using it.
+   `superseded` needs the replacing rule, existing or added now, as `supersededBy`; otherwise `withdrawn`. A repoint item's `ref` becomes its `to`; when `deleted` is `true`, repoint it if the ADR moved, otherwise write `to` and close the rule. An item with `renamedFrom` or `renamedTo` moved: add and close no rules; follow its repoint items. Check `conventions.target` against the package's version before using it.
 
    **Check the code only for `changed` and `added` items:** the files their commits touched, and one search per value they name. A fact must be true **today**: the rule follows the code and the mismatch goes in the PR body; a value with no match is not verifiable. Never delete a rule. **Events are append-only:** never retype, redate or delete a past event, or `check` fails. Only an event recorded wrong (the wrong type or date for what happened then) is put right, with a `corrected` event whose `"corrects"` names it, such as `"corrects": "decided 2026-11-27"`. A deleted ADR or a changed decision is never a correction.
 
    **When an ADR file is deleted,** leave past events citing it as they are: `check` reads it from git history. Close its rules citing the PR that deleted it. **A closing event sets a closed status:** after `removed` or `withdrawn` the status is `withdrawn`, after `superseded` it is `superseded` (a `rejected` rule stays `rejected`); only `reopened` makes an open status right again. Never copy ADRs into the Archeion folder.
 
    Each item gets rules or events, or a line in the PR body. The PR body also names: each rule outside scope you think touched; each alternative not made a `rejected` rule; each likely-fact block of a new unit with no rule; and why, when you take none of the `concepts` or another event than `suggested`.
-3. **Run `archeion build`, commit the rule changes on the PR branch, then run `archeion check --record`.** It pairs the committed changes and moves `state.json` to that commit once everything passes; commit `state.json` and open one PR (with no remote, as in init step 10). When the audit changed nothing, the PR holds only `state.json`, and its body says the registry was already in step.
+3. **Run `archeion build`, commit the rule changes on the PR branch, then run `archeion check --record`.** It pairs the committed changes and moves `state.json` to that commit once everything passes; commit `state.json` and open one PR (with no remote, as in init step 10). When the audit changed nothing, the PR holds only `state.json`, and its body says the registry was in step.
 
 ## Moving to a new format
 

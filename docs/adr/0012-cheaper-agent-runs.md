@@ -330,7 +330,7 @@ Proposed 2026-12-16, waiting for review. #134 built the work list the amendment 
 - **Each ADR's item points to its scope.** It carries `rules` and `candidates`, the ids of its scope in those two top-level lists, and its `change`. A rule in one ADR's full scope and in another's short form is listed once, in `rules`, and both items point to it there.
 - **How an added ADR names another:** by "ADR" and a number (`ADR 7`, `ADR-0007`, `ADR #7`), or by a Markdown link to its file, read through the repo's file patterns. A number on its own is not read as an ADR.
 - **How concepts are ranked:** by how many of the rules each concept holds, ties in the registry's concept order. A changed ADR's items rank the concepts of every rule citing it; an added ADR's rank those of the ADRs it names.
-- **A renamed ADR's items carry no suggestion** (question 233). The file git reads as renamed is listed as removed, with `renamedTo`; its item and its units suggest nothing, and its repoint items say what to do.
+- **A renamed ADR's items carry no suggestion** (question 233). The file git reads as renamed is listed as removed, with `renamedTo`; its item and its units suggest nothing, and its repoint items say what to do. The update adds no rules for either file and closes none: the ADR moved, and its repoint items change the refs.
 - **A suggested event is one string:** `amended`, `clarified or none`, or `withdrawn or superseded`. A `cosmetic` unit change gets an item, with its diff and no suggestion.
 - **Front-matter items are for changed ADRs only.** An added ADR's front matter is in the file the agent reads, and a removed ADR's goes with it. A date change outside the units carries the diff of the date lines.
 - **The commits.** One `git log` since the base gives each commit and the files it touched, a rename read as a delete and an add. A merge commit lists no files, so no item names it. The PR is the last `(#N)` in the subject, so "Merge pull request #12" gives none. A short sha has 12 characters. An edit not yet committed has no commit.
@@ -346,7 +346,6 @@ Proposed 2026-12-16, waiting for review. #134 built the work list the amendment 
 
 **Known limits:**
 
-- **The skill still names `textAtBase` and `textNow`** in its update step, which `--changed` no longer has, until the skill's update section is rewritten for the work list. The published 0.4.0 has neither `--changed` nor those names.
 - **A renumbered ADR is listed as removed and added,** so its units' text is printed on both items and not diffed.
 - **A rename is read against the working tree,** so a renamed file not yet added to git shows as removed and added, with no `renamedFrom` or `renamedTo`.
 - **An ADR named another way,** by its title or by a number without "ADR", is not in an added ADR's `names`.
@@ -355,7 +354,7 @@ Proposed 2026-12-16, waiting for review. #134 built the work list the amendment 
 - **A very long part is diffed as one block.** Past 4,000,000 pairs of lines, after the lines both sides share at the start and the end, the diff takes out every line of the middle and puts every line back, rather than pairing them.
 - **A file name with a double quote, a backslash or a control character** is still quoted by git, so its commits, renames and deletion are not read.
 
-Rules: `cmd.triage-work-alternatives`, `cmd.triage-work-commits`, `cmd.triage-work-cite`, `cmd.triage-changed-no-base`
+Rules: `cmd.triage-work-alternatives`, `cmd.triage-work-commits`, `cmd.triage-work-cite`, `cmd.triage-changed-no-base`, `cmd.update-renamed-adr`, `cmd.update-target-check`
 Rules: (bears on) `cmd.triage-changed`, `cmd.triage-citing-rules`, `cmd.triage-changed-one-item-a-line`, `cmd.triage-work-conventions`, `cmd.triage-work-named-adrs`, `cmd.triage-work-concepts`, `cmd.triage-work-suggested-event`, `cmd.triage-work-repoint`
 
 ## Consequences

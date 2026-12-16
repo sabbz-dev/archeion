@@ -3477,7 +3477,7 @@
   },
   {
     "id": "cmd.update-work-out-of-scope",
-    "statement": "`/archeion update` lists a rule outside an item's scope that it thinks the change touched as an open point in the PR body, not as a search.",
+    "statement": "`/archeion update` names in the PR body, as an open point, each rule outside an item's scope that it thinks the change touched, and does not search for it.",
     "status": "decided",
     "target": "0.5.0",
     "related": ["cmd.update-work-reads"],
@@ -3598,6 +3598,48 @@
         "date": "2026-12-16",
         "ref": "#140",
         "why": "SKILL.md's update step 2 says in the PR body why, when the agent takes none of the `concepts` or another event than `suggested`."
+      }
+    ]
+  },
+  {
+    "id": "cmd.update-renamed-adr",
+    "statement": "`/archeion update` adds no rules and closes none for an ADR git reads as renamed; it follows the ADR's repoint items.",
+    "status": "decided",
+    "target": "0.5.0",
+    "related": ["cmd.triage-work-renames", "cmd.update-repoint"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-16",
+        "ref": "adr/0012#amended-2026-12-16-what-the-work-list-build-changed",
+        "why": "A renamed ADR's items carry no suggestion, and the deleted-ADR step would otherwise close its rules (question 233)."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-16",
+        "ref": "#140",
+        "why": "SKILL.md's update step 2: an item with `renamedFrom` or `renamedTo` adds and closes no rules."
+      }
+    ]
+  },
+  {
+    "id": "cmd.update-target-check",
+    "statement": "`/archeion update` checks the target placeholder against the package's version before using it.",
+    "status": "decided",
+    "target": "0.5.0",
+    "related": ["cmd.triage-work-conventions"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-16",
+        "ref": "adr/0012#amended-2026-12-16-what-the-work-list-build-changed",
+        "why": "The placeholder falls back to `0.1.0` in a clone with no release tags, or with tags named another way."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-16",
+        "ref": "#140",
+        "why": "SKILL.md's update step 2 checks `conventions.target` against the package's version."
       }
     ]
   }

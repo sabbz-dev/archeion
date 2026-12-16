@@ -333,6 +333,7 @@ describe("the skill's update steps (ADR 0012)", () => {
       'to',
       'deleted',
       'renamedFrom',
+      'renamedTo',
       'conventions.target',
     ];
     for (const k of named) {
