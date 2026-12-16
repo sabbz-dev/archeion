@@ -38,7 +38,8 @@ options:
   serve:  --port <n>    the first port to try
   build:  --out <dir>   where the site goes   --base <path>  the path it's served under
           --specimen    also write the design system's specimen page
-  check:  --base <rev>   pair against the merge base of <rev> and HEAD, not state.json's commit
+  check:  --base <rev>   pair, and read unchanged ADR refs, against the merge base of <rev>
+                         and HEAD, not state.json's commit
           --no-rules     an ADR may change with no rules change (the edit changes no fact)
           --rules-moved  rule ids may disappear (rules moved to another registry)
           --record       after a pass, write HEAD to state.json
