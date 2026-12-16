@@ -1,6 +1,6 @@
 # ADR 0012: Cheaper agent runs
 
-- **Status:** Accepted 2026-12-14 (#121); amended 2026-12-14 (#123); amended 2026-12-15 (#128)
+- **Status:** Accepted 2026-12-14 (#121); amended 2026-12-14 (#123); amended 2026-12-15 (#128); amended 2026-12-16 (proposed)
 - **Date:** 2026-12-14
 
 ## Context
@@ -214,6 +214,105 @@ Accepted 2026-12-16 (#128). #122 built decisions 2 to 6, #124 decision 7's wordi
 
 Rules: `cmd.triage-unit-text`, `cmd.triage-acceptance-mark`, `cmd.triage-changed-no-base`, `cmd.update-early-stop`
 Rules: (bears on) `cmd.triage-early-stop-verdict`, `cmd.triage-citing-rules`, `cmd.triage-nothing-to-do`, `cmd.update-in-session`
+
+### Amended 2026-12-16: the update work list
+
+Proposed 2026-12-16, waiting for review. The cuts that #122 to #126 built were measured in the paid replays and missed the values of the 2026-12-14 amendment. The maintainer then held 0.5.0 for a work list, and the 0.5.0 grill settled its design (questions 199 to 231). This amendment records the cuts' results, that design, the check of its size made before any code, and how the work list will be measured. Nothing in it is built yet. A later amendment records the work-list runs and where the build departs from this text.
+
+**The cuts, measured** (decision 8's runs; per repo, the median step against the second `main` run):
+
+- `SKILL.md` is 25,634 bytes, within 25,718: met.
+- The built `--changed` output is within 5% of the decided shape at all 63 stored steps: met.
+- Tokens dug out plus `--changed` output tokens rose by 23.8% at PodOS and by 45.9% at UPLC-CAPE, where a fall of at least 30% was the target. They rose by 28.4% at consult and fell by 43.1% at kuma's step 15, both reported only. The tokens dug out alone fell at consult (−46.8%) and kuma (−68.6%), moved by less than the spread at PodOS (−13.3%), and rose at UPLC-CAPE (+15.6%).
+- Tool calls moved by −1 at consult, −1 at PodOS and +0.5 at UPLC-CAPE, where a fall of at least 2 was the target.
+- Right, wrong, extra and missing stayed within the spread at consult. At PodOS and UPLC-CAPE some moved by more than the spread, in both directions: at PodOS, 3 more right, 1 more wrong and 5 fewer missing; at UPLC-CAPE, 7 more right, 4 more wrong, 8 more extra and 3 fewer missing. At kuma's step 15, reported only, there were 27 fewer right and 27 more wrong.
+- Over the 31 steps, the cuts run used 14,607,620 tokens against 15,494,821, and made 345 tool calls against 358.
+
+**Why the agent still digs.** After reading `--changed`, the cuts side made 178 calls and dug about 212k tokens. 82 of those calls, about 144k tokens, went on what `--changed` leaves out, and other registry rules alone took 37 calls and about 84k tokens. In 19 of the 31 steps the `rules` list was empty. 79 rules were changed without `--changed` listing them:
+
+- 29 cite another unit of the same ADR;
+- 35 cite a heading of the same ADR that is not a unit, 30 of them headings of ADRs deleted at consult's step 5 and kuma's step 15;
+- 8 belong to ADRs whose only change was the status;
+- 7 cite only other ADRs.
+
+The two `main` runs, the same version on two days, also chose differently: how deep they checked the code in 25 of the 31 steps, the ids of new rules in 21, and how much of `triage` they printed in 18.
+
+**The decision.** On 2026-12-15 the maintainer put the work list in 0.5.0, not a later minor: "We'll do it now in 0.5.0 nobody is using it so we better get out with some stable version". The CLI gives `/archeion update` a deterministic list of what to do, and fixed rules replace the choices the agent made freely. 0.5.0 is held for it. What 0.5.0 ships (question 208), and so whether this overrides question 200's release split, stays open until the work list is measured.
+
+**The work list** (questions 212, 215, 219, 226, 228 and 229). `triage --json --changed` gains a `work` list, still in JSON version 2. Version 2 has not shipped, so there is no version 3 and no deprecation warning. `work` has an item for each changed ADR, each changed unit, each change outside the units, each front-matter change and each ref to repoint. The items point into `adrs`, `rules`, `candidates`, `commits` and `conventions`, which are listed once. The full `triage --json` that `init` reads is unchanged.
+
+- **Scope follows what happened to the ADR** (question 215). For an ADR removed, renumbered or with its Status changed, `rules` holds every rule citing any heading of it, in full, since each needs an event or a repoint. For a changed ADR, `rules` holds the rules citing its changed units, as built, and `candidates` holds its other citing rules with id, statement and status only. For an added ADR, the item names the ADRs it names by number, with the concepts holding their rules. This scope covers 72 of the 79 unlisted rules, measured. Each full rule also carries `target`, `related` and `supersededBy` when it has them.
+- **A line diff in place of both texts** (question 219). A changed unit's item carries a line diff of its text at the base and now, and the changes in `adrs` carry no text. An added or removed unit's item carries its text. Measured on the replayed steps, the diff saves 42,764 bytes at consult and 39,806 at kuma. The wider scope costs more than that at UPLC-CAPE (41,873 bytes more, net) and kuma (20,795 more), and less at consult (19,807 fewer) and PodOS (958 fewer).
+- **Other fields** (question 219): the text of a change outside the units, as a line diff where the part is on both sides; the alternatives of an added ADR or unit; the files git read as renamed; the registry's conventions (each concept's id, prefix, name and description); and the target placeholder, the next minor after the latest release tag. Code paths stay out: they would be guesses from a statement's words.
+- **A front-matter change is an item** with its line diff (question 226). At kuma's step 15, 22 ADRs were listed with nothing under them, since only their front matter changed.
+- **The commits since the base** (question 228). `commits` lists each commit since the base that changed a listed ADR file, with its date, its subject, the PR its subject names as `(#N)` and the files it touched, from local `git` only. Items name their commits by short sha. This reverses question 182 (d) and the alternative below, "`built` candidates in `triage`". The figure given there still holds. What changed is that the cuts side wrote 93 new `built` events, and question 225's bound needs each commit's files.
+- **A suggested event per kind** (question 220): `amended` for a `changed` unit; `clarified`, or none, for a `reworded` one; for a removed unit or a deleted ADR, `withdrawn` or `superseded`. Items for changes outside the units and for front matter carry no suggestion. The agent may depart from a suggestion and says why in the PR body. `superseded` needs the replacing rule, existing or added in the same update, as `supersededBy`; otherwise the rule is `withdrawn`. Across the two `main` runs the same rule got a different event type in 6 steps, 9 rules, and 5 of those 9 were `withdrawn` against `superseded`.
+- **Ranked candidate concepts** (question 223) on the item for an added or changed ADR or unit, from the concepts that hold the rules citing the ADR or, for an added ADR, the rules of the ADRs it names. The agent picks one, or says why none fits. On the cuts side, a fixed pick of the top concept would have matched 57 of 164 new rules, so the CLI doesn't pick.
+- **The ref to cite for a change outside the units** (question 199): the ref of the rule's `decided` event, given for each rule citing the ADR.
+- **Repoint items** (questions 229 and 231). An event whose bare-number ADR ref meant a file that has since left the number to another file is an item: the rule, the event, the ref and its new ref. For a renamed file the new ref is that file's. For a file git reads as deleted, it is `adr/<deleted file name>#anchor`, and the item says the file reads as deleted. The agent then repoints the ref, when the ADR moved and git missed the rename, or writes the file-name ref and closes the rule when its decision is gone. Closing alone doesn't pass `check`, which fails with `ref.adr-number-reused` until the ref names the file. This narrows question 229 (a)'s "repoint or close", following ADR 0003's amendment of 2026-12-16 (#131). Repoint items carry no suggested event; the closing suggestion stays on the deleted ADR's item. They are one more field for the size check below to measure: 119 at consult's step 5, 89 refs that pointed at the wrong ADR in silence and 30 that failed.
+- **One item a line** (question 230). `triage --json --changed` prints its top-level keys one a line, and each element of `rules`, `candidates`, `adrs` and `work`, and each `commits` entry, on a line of its own with no indentation. The full `triage --json` keeps its two-space indentation. No test, document, rule or ADR fixed the two-space printing of `--changed`, and `docs/cli.md` lists the JSON as not covered by the deprecation rule.
+
+**What the update does with it** (questions 202, 218, 222, 224 and 225):
+
+- **It walks `work` in order** and reads beyond an item only: an added ADR's file; another ADR the item names; the full record of a candidate rule; and the code, as question 225 bounds it. The changed ADR's own file is not on that list, and the skill's "Read each changed unit in full" goes. A rule outside scope that the agent thinks touched becomes an open point in the PR body, not a search.
+- **Each item gets rules or events, or a line in the PR body.** The PR body also names each alternative not made a `rejected` rule (question 202), each likely-fact block of an added unit with no rule (question 222), and why, when the agent takes none of an item's concepts or another event than its suggestion. The test for writing a rejected rule stays as it is.
+- **Code checks are bounded by the item** (question 225). There is no code check for `reworded`, `cosmetic`, front-matter or status changes, removed units or deleted ADRs. For `changed` and `added` items the agent reads only the files the item's commits touched, plus one search for each value the item names, and reports a fact with no match as not verifiable. This narrows the skill's "a fact must be true today" for `update`; `init`'s check against the code stays as it is (question 181). No rule in the registry stated the update's check, so a new rule records the bound, and is not an `amended` event on an existing one.
+- **`triage` is printed once** (question 224), and not printed again or reshaped by a script.
+
+**The size check, made on a prototype** (questions 212 and 230). Question 212 set two checks before any code: the rewritten update section must keep `SKILL.md` within 25,718 bytes, and the `work` shape must leave no more than 10 of the 63 stored trial steps over 30,000 characters. Every figure here is measured on a prototype of the `work` list, a script run on the 63 stored steps, not on built CLI output. Its writers matched the CLI's printing to the character on all 63 outputs as built. No agent run was made.
+
+| Shape, on the 63 stored steps | Steps over 30,000 characters |
+| --- | --- |
+| As built, for comparison | 10 |
+| (a) and (a′), every field on every item, as answered | 33 each |
+| (a), the layout calls below | 17 |
+| (a′), the layout calls below | 15 |
+| (a) and (a′), the layout calls and one item a line | 9 each |
+
+- **Shape (a)**, the `work` list beside the per-ADR changes, passes both checks printed one item a line, so it stays, and #122's per-ADR shape stands. Printed this way, (a) sums to 1,350,064 characters, against 1,813,121 with two-space indentation.
+- **Measured and not taken:**
+  - **Question 219 (b),** a diff that replaces only the text at the base: 35 steps over for (a) and 34 for (a′), as answered, against 33 for (a).
+  - **Shape (a′),** items only, with the per-ADR shape dropped: smaller at every step, by 88,211 characters (4.9%) in all and 2 steps fewer over on the layout calls. Question 212 takes it only when a check fails, and both pass.
+  - **Narrowed conventions,** each concept's id and prefix only: 88,721 characters fewer over the 63 steps, and 15 steps over for (a) and 14 for (a′) on the layout calls. Not taken, since it changes question 219's fields and question 218's read list.
+- **The skill:** a drafted update section, spliced into `SKILL.md` as it was at #128, gives 25,714 of 25,718 bytes. That is a draft, not the shipped file.
+- **Line lengths grow.** Across the 63 steps, 120 lines are over 2,000 characters, against 36 now, and the longest is 19,381 characters, against 16,832.
+
+**What the 30,000-character limit means, corrected.** The Consequences below say output over the limit "is read in parts". The transcripts show something else. Their main sessions hold 31 tool outputs that the harness moved to a file, 6 in the replays and 25 in the 0.3.0 trials, and 13 of them were `triage` output. After a moved `triage` output, the agent's next call ran `triage` again through a script 9 times, tried to read the saved file and was refused by the harness's permissions once, and did something else 3 times. Over all 44 moved outputs, subagents included, the saved file was read at a later call 7 times: 6 reads were refused, all in the trials, and 1 returned the file whole. So output over the limit was mostly run again through a script, not read in parts. Only 2 of the 44 come from the cuts side, the one side whose skill said to read long output in parts, so this shows the habit without that instruction, not that the instruction fails. A script over the JSON doesn't care how long its lines are.
+
+**How the work list is measured** (questions 210, 211 and 217):
+
+- **The runs:** the work-list build runs twice over decision 8's 31 steps, plus a cuts run on UPLC-CAPE's 8 steps on the same day as a control: 70 steps and 8 checker runs. The runs wait for the maintainer's go-ahead.
+- **Judged on sums per repo, against the second `main` run.** The judged measures are the tokens dug out plus the work list's output tokens, in both the decided and the like-for-like figures (question 207), and tool calls. A fall counts when both work-list runs beat the larger of 10% and the repo's gap between the two `main` runs. The gap is the larger of the figures with and without the first `main` run's PodOS steps 4 and 5. Total tokens are reported, not judged. The figures against the cuts run are reported too. kuma's step 15 is reported only.
+- **Output tokens are reported by repo** beside the judged measures, with their gaps between the two `main` runs.
+- **Quality fails** only on a worsening larger than both the repo's gap between the two `main` runs and the difference between its hand and checker scores.
+- **One verdict per event** (question 211). An event with the same unit, type, ref and text on two sides or in two runs is judged once, and its verdict reused. The stored scoring keys an event by step, rule, type and ref, and keeps no text, so the event's text is added from the registry diff the scoring already reads. If that can't be done for the stored runs, the narrower key is a departure, recorded before the runs are scored.
+- **The control:** the UPLC-CAPE cuts run is compared with the stored cuts run on question 210's judged measures, summed, with no checker run. If it misses, `main` is also rerun on the same day, and the work list is judged against that run. Those extra steps go to the maintainer first.
+- These replace the median targets of the 2026-12-14 amendment for the work list. Question 194's cap on `SKILL.md` stays.
+- **The built output is measured again** on the 63 stored steps, repoint items and file-name refs included, and the result goes in the results amendment. More than 10 steps over returns to the maintainer (question 230). The skill's size is measured again in its PR.
+
+**Where this departs from the answers and from decision 8:**
+
+- **Commits, conventions and the target are listed once at the top,** and items name commits by short sha. Questions 219 (a) and 228 (a) say each item carries them.
+- **Question 199's refs sit once on each ADR's item,** as a map from rule to ref, and not on each item for a change outside the units, as the routine call with question 219 said. With the layout call above, no field is lost, and the steps over 30,000 characters fall from 33 to 17 for (a) and 15 for (a′).
+- **Question 224 was accepted as one sentence;** the skill's draft carries three: print `triage` once, read output over the limit in parts, and read a moved file by line ranges, one item a line.
+- **Not on the same day.** Decision 8 ran the second `main` run and the cuts run on the same day. The work-list runs are judged against the stored second `main` run of 2026-12-15. The first `main` run was made on 2026-12-14, so the gap between the two `main` runs that each fall must beat already holds a day's drift. The same-day UPLC-CAPE control checks that the cuts still measure as stored.
+- **The change to question 193.** An event that holds two stored verdicts is judged once more, and that verdict is used everywhere.
+- **Question 212 said #122's tests stand.** That is only partly true: question 219 (a) takes `textAtBase` and `textNow` out of `--changed`, so `src/triage.test.ts` and the field-name test in `src/skill.test.ts` change.
+
+**What this changes in the decisions above.** In `--changed`, decision 2's unit text gives way to the line diff, and decision 3's "only three things" grows by `work` and what its items point to. The median values of the 2026-12-14 amendment give way, for the work list, to the sums above.
+
+**Known limits:**
+
+- **Each stored step has one commit,** so the commit lists measured above are at their smallest.
+- **Whether the harness's file read cuts long lines was not checked.** Before the runs, a check confirms that the agent can read the harness's folder of saved output and that a line of about 20,000 characters comes back whole. If either fails, or passes only by changing the permission settings the stored runs had, it goes to the maintainer.
+- **The moved-file instruction relies on the harness** letting the agent read its own saved output. Another harness, or a stricter setup, may refuse it, and the skill gives no fallback.
+- **The skill's draft still says "repoint or close"** for a deleted file. The wording question 231 asks for goes in the skill PR if the 4 spare bytes allow it; otherwise it returns to the maintainer.
+- An added ADR's links are found by number in its text, so a link written as a title is missed.
+- Candidate concepts come from the registry, so a repo's first rule in a new area has none.
+- The measurements come from one harness and one model family.
+
+Rules: `cmd.triage-changed`, `cmd.triage-citing-rules`, `cmd.triage-unit-text`, `cmd.skill-triage`, `cmd.triage-changed-one-item-a-line`, `cmd.triage-work-commits`, `cmd.triage-work-conventions`, `cmd.triage-work-outside-text`, `cmd.triage-work-adr-item`, `cmd.triage-work-concepts`, `cmd.triage-work-suggested-event`, `cmd.triage-work-cite`, `cmd.triage-work-repoint`, `cmd.update-repoint`, `cmd.update-work-reads`, `cmd.update-code-check-bound`, `cmd.update-superseded-needs-successor`, `cmd.update-work-accounted`, `layout.cost-counts`, `layout.cost-baseline`, `layout.cost-quality-scores`, `layout.cost-judged-once`
+Rules: (bears on) `cmd.triage`, `cmd.triage-json`, `cmd.update`, `layout.cost-totals`
 
 ## Consequences
 

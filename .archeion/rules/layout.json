@@ -242,7 +242,7 @@
   },
   {
     "id": "layout.cost-counts",
-    "statement": "A cut to what agent runs cost gets a numeric target only where counting is exact: the size of `SKILL.md`, the size of `archeion triage --changed` output, the result tokens an update no longer spends digging out units' text and the rules that cite them, and tool calls per step.",
+    "statement": "A cut to what agent runs cost gets a numeric target only where counting is exact: the size of `SKILL.md`; the size of `archeion triage --json --changed` output, as no more than 10 of the 63 stored trial steps over 30,000 characters; and, summed per repo, the result tokens an update spends digging plus its `--changed` output tokens, and its tool calls.",
     "status": "decided",
     "repo": true,
     "related": [
@@ -257,6 +257,13 @@
         "date": "2026-12-14",
         "ref": "adr/0012#1-what-is-counted",
         "why": "Two identical init runs differed by a factor of two in output tokens."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-16",
+        "ref": "adr/0012#amended-2026-12-16-the-update-work-list",
+        "why": "Per step, the two `main` runs differed by 25% to 30% in dug tokens; summed per repo, by 4.9% to 11.3% (questions 210 and 212).",
+        "prev": "A cut to what agent runs cost gets a numeric target only where counting is exact: the size of `SKILL.md`, the size of `archeion triage --changed` output, the result tokens an update no longer spends digging out units' text and the rules that cite them, and tool calls per step."
       }
     ]
   },
@@ -282,7 +289,7 @@
   },
   {
     "id": "layout.cost-quality-scores",
-    "statement": "A cost cut that changes what the agent writes needs quality scores against the 0.3.0 trial labels as well as counts.",
+    "statement": "A cost cut that changes what the agent writes needs quality scores against the 0.3.0 trial labels as well as counts. The work list fails on quality only when a repo's scores worsen by more than both its gap between the two `main` runs and the difference between its hand and checker scores.",
     "status": "decided",
     "repo": true,
     "related": [
@@ -297,6 +304,13 @@
         "date": "2026-12-14",
         "ref": "adr/0012#1-what-is-counted",
         "why": "Counts alone can't show whether the agent wrote worse rules."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-16",
+        "ref": "adr/0012#amended-2026-12-16-the-update-work-list",
+        "why": "A move the two `main` runs or the two ways of scoring already show is not the work list's doing (question 210).",
+        "prev": "A cost cut that changes what the agent writes needs quality scores against the 0.3.0 trial labels as well as counts."
       }
     ]
   },
@@ -322,7 +336,7 @@
   },
   {
     "id": "layout.cost-baseline",
-    "statement": "The cost targets' values are set from the first `main` run of the paid update replays, before any cut is built.",
+    "statement": "The work list's cost measures are judged against the second `main` run of the paid update replays: a fall counts when both work-list runs beat the larger of 10% and the repo's gap between the two `main` runs, taken with and without the first `main` run's PodOS steps 4 and 5.",
     "status": "decided",
     "repo": true,
     "related": [
@@ -337,6 +351,28 @@
         "date": "2026-12-14",
         "ref": "adr/0012#1-what-is-counted",
         "why": "A baseline taken before the cuts can't be shaped by them."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-16",
+        "ref": "adr/0012#amended-2026-12-16-the-update-work-list",
+        "why": "The cuts missed the values set from the first `main` run, and the work list is judged on sums per repo instead (question 210).",
+        "prev": "The cost targets' values are set from the first `main` run of the paid update replays, before any cut is built."
+      }
+    ]
+  },
+  {
+    "id": "layout.cost-judged-once",
+    "statement": "In the paid update replays, an event with the same unit, type, ref and text on two sides or in two runs is judged once by the checker, and its verdict reused. An event that holds two stored verdicts is judged once more, and that verdict is used everywhere.",
+    "status": "decided",
+    "repo": true,
+    "related": ["layout.cost-quality-scores"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-16",
+        "ref": "adr/0012#amended-2026-12-16-the-update-work-list",
+        "why": "Identical events get one verdict (question 211), and an event already judged twice gets one more, used everywhere, which changes question 193."
       }
     ]
   }
