@@ -1855,6 +1855,12 @@
         "ref": "adr/0012#amended-2026-12-16-the-update-work-list",
         "why": "The CLI gives the update a fixed list of what to do, and the agent no longer chooses what to look at (the decision to hold 0.5.0 for a work list, questions 212 and 218).",
         "prev": "`/archeion init` starts from `archeion triage --json` and `/archeion update` from `archeion triage --json --changed`; every unit it lists gets rules or events, or appears in the PR body as an open point with the reason it has none."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-16",
+        "ref": "#140",
+        "why": "SKILL.md's update step 2 walks the items of `work` in order, and each item gets rules or events, or a line in the PR body."
       }
     ]
   },
@@ -3428,6 +3434,12 @@
         "date": "2026-12-16",
         "ref": "adr/0012#amended-2026-12-16-the-update-work-list",
         "why": "Closing alone leaves the bare number, which means the ADR that took it after the next record (question 231)."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-16",
+        "ref": "#140",
+        "why": "SKILL.md's update step 2 changes a repoint item's `ref` to its `to`; for a deleted file it repoints if the ADR moved, otherwise writes `to` and closes the rule."
       }
     ]
   },
@@ -3454,6 +3466,12 @@
         "ref": "adr/0012#amended-2026-12-16-the-update-work-list",
         "why": "The statement held two facts, what the update reads and what it does with a rule outside scope; the second is now its own rule.",
         "prev": "`/archeion update` reads, beyond each `work` item, only an added ADR's file, another ADR the item names, the full record of a candidate rule and the code as its bound allows. A rule outside scope that it thinks touched becomes an open point in the PR body."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-16",
+        "ref": "#140",
+        "why": "SKILL.md's update step 2 reads beyond each item only a new ADR's file, another ADR the item names, a candidate's full record and the bounded code."
       }
     ]
   },
@@ -3469,6 +3487,12 @@
         "date": "2026-12-16",
         "ref": "adr/0012#amended-2026-12-16-the-update-work-list",
         "why": "The cuts side spent 37 calls and about 84k tokens on other registry rules; a line in the PR body costs none (question 218)."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-16",
+        "ref": "#140",
+        "why": "SKILL.md's update step 2 names in the PR body each rule outside scope the agent thinks touched."
       }
     ]
   },
@@ -3484,6 +3508,12 @@
         "date": "2026-12-16",
         "ref": "adr/0012#amended-2026-12-16-the-update-work-list",
         "why": "How deep the code checks went differed between runs of the same version in 25 of 31 steps (question 225)."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-16",
+        "ref": "#140",
+        "why": "SKILL.md's update step 2 checks the code only for `changed` and `added` items: the files their commits touched and one search per value."
       }
     ]
   },
@@ -3499,6 +3529,12 @@
         "date": "2026-12-16",
         "ref": "adr/0012#amended-2026-12-16-the-update-work-list",
         "why": "5 of the 9 rules typed differently across the two `main` runs were `withdrawn` against `superseded`, and `supersededBy` gives an exact test (question 220)."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-16",
+        "ref": "#140",
+        "why": "SKILL.md's update step 2: `superseded` needs the replacing rule as `supersededBy`, otherwise `withdrawn`."
       }
     ]
   },
@@ -3514,6 +3550,12 @@
         "date": "2026-12-16",
         "ref": "adr/0012#amended-2026-12-16-the-update-work-list",
         "why": "The first `main` run declined 2 rejected options; now each alternative gets a rule or a line (question 202)."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-16",
+        "ref": "#140",
+        "why": "SKILL.md's update step 2 names in the PR body each alternative not made a `rejected` rule."
       }
     ]
   },
@@ -3529,6 +3571,12 @@
         "date": "2026-12-16",
         "ref": "adr/0012#amended-2026-12-16-the-update-work-list",
         "why": "The number of new rules differed between runs of the same version in 13 of 31 steps (question 222)."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-16",
+        "ref": "#140",
+        "why": "SKILL.md's update step 2 names in the PR body each likely-fact block of a new unit with no rule."
       }
     ]
   },
@@ -3544,6 +3592,12 @@
         "date": "2026-12-16",
         "ref": "adr/0012#amended-2026-12-16-the-update-work-list",
         "why": "The agent may depart from the suggested event or the concepts, with the reason in the PR body (questions 220 and 223)."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-16",
+        "ref": "#140",
+        "why": "SKILL.md's update step 2 says in the PR body why, when the agent takes none of the `concepts` or another event than `suggested`."
       }
     ]
   }

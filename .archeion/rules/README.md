@@ -984,6 +984,7 @@ History:
 - 2026-12-14 · amended · [ADR 0012 · 3. triage --changed](../../docs/adr/0012-cheaper-agent-runs.md#3-triage---changed) · `init` reads every ADR; an update needs only what changed since the base. Before: `/archeion init` and `/archeion update` start from `archeion triage --json`, and every unit it lists gets rules or events, or appears in the PR body as an open point with the reason it has none.
 - 2026-12-14 · built · [#122](https://github.com/sabbz-dev/archeion/issues/122) · SKILL.md starts update from archeion triage --json --changed.
 - 2026-12-16 · amended · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · The CLI gives the update a fixed list of what to do, and the agent no longer chooses what to look at (the decision to hold 0.5.0 for a work list, questions 212 and 218). Before: `/archeion init` starts from `archeion triage --json` and `/archeion update` from `archeion triage --json --changed`; every unit it lists gets rules or events, or appears in the PR body as an open point with the reason it has none.
+- 2026-12-16 · built · [#140](https://github.com/sabbz-dev/archeion/issues/140) · SKILL.md's update step 2 walks the items of `work` in order, and each item gets rules or events, or a line in the PR body.
 
 ### `cmd.skill-adr-config`
 
@@ -1616,6 +1617,7 @@ History:
 History:
 
 - 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · Closing alone leaves the bare number, which means the ADR that took it after the next record (question 231).
+- 2026-12-16 · built · [#140](https://github.com/sabbz-dev/archeion/issues/140) · SKILL.md's update step 2 changes a repoint item's `ref` to its `to`; for a deleted file it repoints if the ADR moved, otherwise writes `to` and closes the rule.
 
 ### `cmd.update-work-reads`
 
@@ -1626,6 +1628,7 @@ History:
 
 - 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · After reading `--changed`, the cuts side made 82 calls, about 144k tokens, for what it left out (question 218).
 - 2026-12-16 · clarified · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · The statement held two facts, what the update reads and what it does with a rule outside scope; the second is now its own rule. Before: `/archeion update` reads, beyond each `work` item, only an added ADR's file, another ADR the item names, the full record of a candidate rule and the code as its bound allows. A rule outside scope that it thinks touched becomes an open point in the PR body.
+- 2026-12-16 · built · [#140](https://github.com/sabbz-dev/archeion/issues/140) · SKILL.md's update step 2 reads beyond each item only a new ADR's file, another ADR the item names, a candidate's full record and the bounded code.
 
 ### `cmd.update-work-out-of-scope`
 
@@ -1635,6 +1638,7 @@ History:
 History:
 
 - 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · The cuts side spent 37 calls and about 84k tokens on other registry rules; a line in the PR body costs none (question 218).
+- 2026-12-16 · built · [#140](https://github.com/sabbz-dev/archeion/issues/140) · SKILL.md's update step 2 names in the PR body each rule outside scope the agent thinks touched.
 
 ### `cmd.update-code-check-bound`
 
@@ -1644,6 +1648,7 @@ History:
 History:
 
 - 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · How deep the code checks went differed between runs of the same version in 25 of 31 steps (question 225).
+- 2026-12-16 · built · [#140](https://github.com/sabbz-dev/archeion/issues/140) · SKILL.md's update step 2 checks the code only for `changed` and `added` items: the files their commits touched and one search per value.
 
 ### `cmd.update-superseded-needs-successor`
 
@@ -1653,6 +1658,7 @@ History:
 History:
 
 - 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · 5 of the 9 rules typed differently across the two `main` runs were `withdrawn` against `superseded`, and `supersededBy` gives an exact test (question 220).
+- 2026-12-16 · built · [#140](https://github.com/sabbz-dev/archeion/issues/140) · SKILL.md's update step 2: `superseded` needs the replacing rule as `supersededBy`, otherwise `withdrawn`.
 
 ### `cmd.update-work-alternatives`
 
@@ -1662,6 +1668,7 @@ History:
 History:
 
 - 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · The first `main` run declined 2 rejected options; now each alternative gets a rule or a line (question 202).
+- 2026-12-16 · built · [#140](https://github.com/sabbz-dev/archeion/issues/140) · SKILL.md's update step 2 names in the PR body each alternative not made a `rejected` rule.
 
 ### `cmd.update-work-fact-blocks`
 
@@ -1671,6 +1678,7 @@ History:
 History:
 
 - 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · The number of new rules differed between runs of the same version in 13 of 31 steps (question 222).
+- 2026-12-16 · built · [#140](https://github.com/sabbz-dev/archeion/issues/140) · SKILL.md's update step 2 names in the PR body each likely-fact block of a new unit with no rule.
 
 ### `cmd.update-work-departures`
 
@@ -1680,6 +1688,7 @@ History:
 History:
 
 - 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · The agent may depart from the suggested event or the concepts, with the reason in the PR body (questions 220 and 223).
+- 2026-12-16 · built · [#140](https://github.com/sabbz-dev/archeion/issues/140) · SKILL.md's update step 2 says in the PR body why, when the agent takes none of the `concepts` or another event than `suggested`.
 
 ## Format
 
