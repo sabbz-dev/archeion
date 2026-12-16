@@ -399,11 +399,18 @@ describe('an ADR moved to a file that is not an ADR', () => {
   });
 
   it('still reads a move to `<n>-<name>/README.md` as a rename of the same ADR', async () => {
-    const { root } = await recorded();
+    const { root, base } = await recorded();
     mkdirSync(join(root, 'docs/adr/0002-public-api'));
     git(root, 'mv', ADR_2, 'docs/adr/0002-public-api/README.md');
     commit(root, 'move ADR 2 into a folder');
-    // The refs hold; pairing reads the move as a removal and an addition, as for a retitle.
+    out = [];
+    expect(await run(['triage', '--json', '--changed', '--base', base])).toBe(0);
+    const parsed: unknown = JSON.parse(out.join(''));
+    const work = raws(isRaw(parsed) ? parsed['work'] : undefined);
+    const adr = work.find((w) => w['item'] === 'adr' && w['change'] === 'removed');
+    expect(adr).toMatchObject({ adr: ADR_2, renamedTo: 'docs/adr/0002-public-api/README.md' });
+    expect(adr).not.toHaveProperty('suggested');
+    // The number is kept, so the refs hold.
     expect(await check()).toBe(1);
     expect(ids().filter((id) => id.startsWith('ref.'))).toEqual([]);
   });

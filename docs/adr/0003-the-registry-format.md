@@ -301,8 +301,7 @@ Alternatives considered:
 
 - **Keep reading it as a rename, as a known limit** (question 235 (b)): no code, but `check` keeps asking for a repoint that no ref can make, and the agent has to make git see a deletion, for example by committing the deletion and the new file separately.
 
-Rules: `fmt.adr-ref-deleted`
-Rules: (bears on) `cmd.triage-work-renames`, `cmd.triage-work-repoint`
+Rules: `fmt.adr-ref-deleted`, `cmd.triage-work-renames`, `cmd.triage-work-suggested-event`, `cmd.triage-work-repoint`
 
 ## Consequences
 
