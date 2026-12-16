@@ -12,7 +12,13 @@ import {
   triageChanged,
   type TriageInput,
 } from './triage.ts';
-import { printOneItemALine, type WorkFacts, type WorkItem } from './work.ts';
+import {
+  commitsSince,
+  printOneItemALine,
+  targetPlaceholder,
+  type WorkFacts,
+  type WorkItem,
+} from './work.ts';
 
 const ADR = [
   '# ADR 0007: Restarts',
@@ -526,6 +532,9 @@ function facts(over: Partial<WorkFacts> = {}): WorkFacts {
   };
 }
 
+/** A Git whose `tag --merged` lists these tags. */
+const tags = (list: string[]) => ({ run: () => `${list.join('\n')}\n` });
+
 const item = (t: { work: WorkItem[] }, kind: string, name?: string): WorkItem | undefined =>
   t.work.find(
     (w) =>
@@ -843,6 +852,86 @@ describe('the update work list (ADR 0012, amended 2026-12-16)', () => {
       input({ ...one(ADR, ADR.replace('`3`', '`5`')), work: facts({ repoints: [repoint] }) }),
     );
     expect(t.work.at(-1)).toEqual({ item: 'repoint', ...repoint });
+  });
+
+  it('prints each candidate on a line of its own (cmd.triage-changed-one-item-a-line)', () => {
+    const t = triageChanged(input(one(ADR, ADR.replace('`3`', '`5`'))));
+    expect(t.candidates).toHaveLength(1);
+    expect(printOneItemALine(t)).toContain(
+      '\n"candidates":[\n{"id":"sup.stop","statement":null,"status":null}\n],\n',
+    );
+  });
+
+  it("cites a rule's proposed ref when it has no decided event (question 234, cmd.triage-work-cite)", () => {
+    const proposed = {
+      id: 'sup.draft',
+      events: [
+        { type: 'proposed', date: '2026-11-01', ref: 'adr/0007#2-give-up', why: 'x' },
+        { type: 'built', date: '2026-11-02', ref: '#3', why: 'y' },
+      ],
+    };
+    const head = ADR.replace('**Status:** Accepted', '**Status:** Accepted 2026-12-16 (#5).');
+    const t = triageChanged(input({ rules: [...input().rules, proposed], ...one(ADR, head) }));
+    expect(item(t, 'adr')).toMatchObject({
+      cite: {
+        'sup.restart-limit': 'adr/0007#1-restart',
+        'sup.stop': 'adr/7#2-give-up',
+        'sup.draft': 'adr/0007#2-give-up',
+      },
+    });
+  });
+
+  it('gives front-matter items to changed ADRs only (cmd.triage-work-outside-text)', () => {
+    const fronted = `---\ntags: [restarts]\n---\n${ADR}`;
+    for (const [base, head] of [
+      [undefined, fronted],
+      [fronted, undefined],
+    ] as const)
+      expect(item(triageChanged(input(one(base, head))), 'frontMatter')).toBeUndefined();
+    expect(item(triageChanged(input(one(ADR, fronted))), 'frontMatter')).toBeDefined();
+  });
+
+  it('reads the last (#N) of a subject as the PR (cmd.triage-work-commits)', () => {
+    // As `git log --name-only --format=%x00%H%x09%ad%x09%s` prints it.
+    const log = [
+      '\u00001111111111112222\t2026-12-01\tRevert "a (#3)" (#7)',
+      '',
+      'docs/adr/0007-restarts.md',
+      'src/a.ts',
+      '',
+      '\u0000aaaaaaaaaaaabbbb\t2026-11-30\tno pr here',
+      '',
+      'docs/adr/0007-restarts.md',
+      '',
+    ].join('\n');
+    const { commits, byFile } = commitsSince({ run: () => log }, 'base');
+    expect([...commits]).toEqual([
+      [
+        '111111111111',
+        {
+          date: '2026-12-01',
+          subject: 'Revert "a (#3)" (#7)',
+          pr: '#7',
+          files: ['docs/adr/0007-restarts.md', 'src/a.ts'],
+        },
+      ],
+      [
+        'aaaaaaaaaaaa',
+        {
+          date: '2026-11-30',
+          subject: 'no pr here',
+          pr: null,
+          files: ['docs/adr/0007-restarts.md'],
+        },
+      ],
+    ]);
+    expect(byFile.get('docs/adr/0007-restarts.md')).toEqual(['111111111111', 'aaaaaaaaaaaa']);
+  });
+
+  it('leaves prerelease tags out of the target placeholder (cmd.triage-work-conventions)', () => {
+    expect(targetPlaceholder(tags(['v0.3.0', 'v0.5.0-next.1', 'v0.4.2', 'other']))).toBe('0.5.0');
+    expect(targetPlaceholder(tags(['1.9.0', '1.10.0']))).toBe('1.11.0');
+    expect(targetPlaceholder(tags(['v0.5.0-next.1']))).toBe('0.1.0');
   });
 
   it('prints one item a line, and parses back to the same object (cmd.triage-changed-one-item-a-line)', () => {
