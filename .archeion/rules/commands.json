@@ -1858,7 +1858,7 @@
       },
       {
         "type": "built",
-        "date": "2026-12-16",
+        "date": "2026-12-17",
         "ref": "#140",
         "why": "SKILL.md's update step 2 walks the items of `work` in order, and each item gets rules or events, or a line in the PR body."
       }
@@ -3476,7 +3476,7 @@
       },
       {
         "type": "built",
-        "date": "2026-12-16",
+        "date": "2026-12-17",
         "ref": "#140",
         "why": "SKILL.md's update step 2 changes a repoint item's `ref` to its `to`; for a deleted file it repoints if the ADR moved, otherwise writes `to` and closes the rule."
       }
@@ -3508,7 +3508,7 @@
       },
       {
         "type": "built",
-        "date": "2026-12-16",
+        "date": "2026-12-17",
         "ref": "#140",
         "why": "SKILL.md's update step 2 reads beyond each item only a new ADR's file, another ADR the item names, a candidate's full record and the bounded code."
       }
@@ -3529,7 +3529,7 @@
       },
       {
         "type": "built",
-        "date": "2026-12-16",
+        "date": "2026-12-17",
         "ref": "#140",
         "why": "SKILL.md's update step 2 names in the PR body each rule outside scope the agent thinks touched."
       }
@@ -3550,7 +3550,7 @@
       },
       {
         "type": "built",
-        "date": "2026-12-16",
+        "date": "2026-12-17",
         "ref": "#140",
         "why": "SKILL.md's update step 2 checks the code only for `changed` and `added` items: the files their commits touched and one search per value."
       }
@@ -3571,7 +3571,7 @@
       },
       {
         "type": "built",
-        "date": "2026-12-16",
+        "date": "2026-12-17",
         "ref": "#140",
         "why": "SKILL.md's update step 2: `superseded` needs the replacing rule as `supersededBy`, otherwise `withdrawn`."
       }
@@ -3592,7 +3592,7 @@
       },
       {
         "type": "built",
-        "date": "2026-12-16",
+        "date": "2026-12-17",
         "ref": "#140",
         "why": "SKILL.md's update step 2 names in the PR body each alternative not made a `rejected` rule."
       }
@@ -3613,7 +3613,7 @@
       },
       {
         "type": "built",
-        "date": "2026-12-16",
+        "date": "2026-12-17",
         "ref": "#140",
         "why": "SKILL.md's update step 2 names in the PR body each likely-fact block of a new unit with no rule."
       }
@@ -3634,7 +3634,7 @@
       },
       {
         "type": "built",
-        "date": "2026-12-16",
+        "date": "2026-12-17",
         "ref": "#140",
         "why": "SKILL.md's update step 2 says in the PR body why, when the agent takes none of the `concepts` or another event than `suggested`."
       }
@@ -3655,7 +3655,7 @@
       },
       {
         "type": "built",
-        "date": "2026-12-16",
+        "date": "2026-12-17",
         "ref": "#140",
         "why": "SKILL.md's update step 2: an item with `renamedFrom` or `renamedTo` adds and closes no rules."
       }
@@ -3676,7 +3676,7 @@
       },
       {
         "type": "built",
-        "date": "2026-12-16",
+        "date": "2026-12-17",
         "ref": "#140",
         "why": "SKILL.md's update step 2 checks `conventions.target` against the package's version."
       }

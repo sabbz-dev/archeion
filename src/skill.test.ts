@@ -19,6 +19,7 @@ import {
 import { NO_NAMES } from './adr.ts';
 import { triageChanged } from './triage.ts';
 import { NO_FACTS } from './work.ts';
+import { EVENT_TYPES } from './registry.ts';
 
 const REPO = 'https://github.com/sabbz-dev/archeion';
 const at = (version: string) => ({ version, repoUrl: REPO });
@@ -280,6 +281,13 @@ describe("the skill's update steps (ADR 0012)", () => {
     for (const k of ['textAtBase', 'textNow']) expect(SOURCE).not.toContain(k);
   });
 
+  it('repoints, not closes, a deleted ADR whose decisions an added ADR holds (question 229)', () => {
+    // A renumber git reads as a delete and an add has no repoint items (question 232).
+    expect(update).toContain(
+      '**When an ADR file is deleted** and an added ADR holds its decisions, repoint the refs there.',
+    );
+  });
+
   it('names only work-list fields the built output has (cmd.skill-triage)', () => {
     const A = '# ADR 0001: A\n\n## Context\n\nOld.\n\n## Decision\n\n### 1. A\n\nSay `1`.\n';
     const B = '# ADR 0002: B\n\n## Decision\n\n### 1. B\n\nSay `b`.\n';
@@ -340,6 +348,27 @@ describe("the skill's update steps (ADR 0012)", () => {
       expect(update).toContain(`\`${k}\``);
       expect(keys).toContain(k);
     }
+    // The other way: each field-like name in step 1's work-list paragraph and in step 2's
+    // repoint paragraph is in the output, apart from change kinds, event types and rule fields.
+    const values = new Set<string>([
+      ...EVENT_TYPES,
+      'cosmetic',
+      'reworded',
+      'changed',
+      'added',
+      'status',
+      'true',
+      'supersededBy',
+    ]);
+    const paragraphs = [
+      step1.slice(0, step1.indexOf('**When `earlyStop`')),
+      update.slice(update.indexOf('`superseded` needs'), update.indexOf('**Check the code')),
+    ];
+    const fieldLike = paragraphs
+      .flatMap((p) => [...p.matchAll(/`([a-z][A-Za-z]*(?:\.[a-z][A-Za-z]*)?)`/g)].map((m) => m[1]!))
+      .filter((k) => !values.has(k));
+    expect(fieldLike.length).toBeGreaterThan(10);
+    for (const k of fieldLike) expect(keys).toContain(k);
   });
 });
 
