@@ -192,7 +192,7 @@ function adrRefProblem(
   if (!closes())
     return say(
       'ref.adr-deleted',
-      `${at}: ${gone.file}${last === gone ? '' : ` was later ${last.file} and`} was deleted in ${whenOf(last)}. A ref to a deleted ADR holds only up to a withdrawn, superseded or removed event on the rule: add one, citing the PR that deleted it; if the ADR was renamed or renumbered, repoint the ref instead`,
+      `${at}: ${gone.file}${last === gone ? '' : ` was later ${last.file} and`} was deleted in ${whenOf(last)}. A ref to a deleted ADR holds only up to a withdrawn, superseded or removed event on the rule: add one: withdrawn or removed may cite the PR that deleted it, superseded cites the ADR that replaced it; if the ADR was renamed or renumbered, repoint the ref instead`,
     );
   return undefined;
 }

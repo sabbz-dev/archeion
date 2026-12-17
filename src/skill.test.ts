@@ -18,6 +18,8 @@ import {
 } from './skill.ts';
 import { NO_NAMES } from './adr.ts';
 import { triageChanged } from './triage.ts';
+import { NO_FACTS } from './work.ts';
+import { EVENT_TYPES } from './registry.ts';
 
 const REPO = 'https://github.com/sabbz-dev/archeion';
 const at = (version: string) => ({ version, repoUrl: REPO });
@@ -230,6 +232,11 @@ describe('the notice in archeion check', () => {
   });
 });
 
+const decided = (id: string, ref: string) => ({
+  id,
+  events: [{ type: 'decided', date: '2026-11-03', ref, why: 'x' }],
+});
+
 describe("the skill's update steps (ADR 0012)", () => {
   const update = SOURCE.slice(
     SOURCE.indexOf('## update'),
@@ -269,7 +276,99 @@ describe("the skill's update steps (ADR 0012)", () => {
     // The unit's text is on its item in `work`, as a line diff (question 219 (a)).
     for (const k of ['textAtBase', 'textNow']) expect(change).not.toHaveProperty(k);
     expect(t.work[1]).toHaveProperty('diff');
-    for (const k of ['earlyStop', '`rules`', '"acceptance": true']) expect(step1).toContain(k);
+    for (const k of ['earlyStop', '`rules`', '`work`', '"acceptance": true'])
+      expect(step1).toContain(k);
+    for (const k of ['textAtBase', 'textNow']) expect(SOURCE).not.toContain(k);
+  });
+
+  it('repoints, not closes, a deleted ADR whose decisions an added ADR holds (question 229)', () => {
+    // A renumber git reads as a delete and an add has no repoint items (question 232).
+    expect(update).toContain(
+      '**When an ADR file is deleted** and an added ADR holds its decisions, repoint the refs there.',
+    );
+  });
+
+  it('names only work-list fields the built output has (cmd.skill-triage)', () => {
+    const A = '# ADR 0001: A\n\n## Context\n\nOld.\n\n## Decision\n\n### 1. A\n\nSay `1`.\n';
+    const B = '# ADR 0002: B\n\n## Decision\n\n### 1. B\n\nSay `b`.\n';
+    const t = triageChanged({
+      adrDir: 'docs/adr',
+      names: NO_NAMES,
+      rulesLinesFrom: '9999',
+      rules: [decided('a.one', 'adr/0001#1-a'), decided('b.one', 'adr/0002#1-b')],
+      files: [
+        {
+          path: 'docs/adr/0001-a.md',
+          base: A,
+          head: A.replace('Old.', 'New.').replace('`1`', '`2`'),
+        },
+        { path: 'docs/adr/0002-b.md', base: B, head: undefined },
+        { path: 'docs/adr/0003-b.md', base: undefined, head: B },
+      ],
+      base: { commit: 'abc1234', name: 'abc1234' },
+      notes: [],
+      work: {
+        ...NO_FACTS,
+        renames: new Map([['docs/adr/0002-b.md', 'docs/adr/0003-b.md']]),
+        conceptOf: new Map([['a.one', 'a']]),
+        repoints: [
+          {
+            rule: 'b.one',
+            event: { index: 0, type: 'decided', date: '2026-11-03' },
+            ref: 'adr/0002#1-b',
+            to: 'adr/0003-b#1-b',
+            deleted: false,
+          },
+        ],
+      },
+    });
+    const keys = new Set([
+      ...Object.keys(t),
+      ...t.work.flatMap((w) => Object.keys(w)),
+      ...Object.keys(t.conventions).map((k) => `conventions.${k}`),
+    ]);
+    const named = [
+      'work',
+      'rules',
+      'candidates',
+      'concepts',
+      'suggested',
+      'commits',
+      'conventions',
+      'adrs',
+      'cite',
+      'ref',
+      'to',
+      'deleted',
+      'renamedFrom',
+      'renamedTo',
+      'conventions.target',
+    ];
+    for (const k of named) {
+      expect(update).toContain(`\`${k}\``);
+      expect(keys).toContain(k);
+    }
+    // The other way: each field-like name in step 1's work-list paragraph and in step 2's
+    // repoint paragraph is in the output, apart from change kinds, event types and rule fields.
+    const values = new Set<string>([
+      ...EVENT_TYPES,
+      'cosmetic',
+      'reworded',
+      'changed',
+      'added',
+      'status',
+      'true',
+      'supersededBy',
+    ]);
+    const paragraphs = [
+      step1.slice(0, step1.indexOf('**When `earlyStop`')),
+      update.slice(update.indexOf('`superseded` needs'), update.indexOf('**Check the code')),
+    ];
+    const fieldLike = paragraphs
+      .flatMap((p) => [...p.matchAll(/`([a-z][A-Za-z]*(?:\.[a-z][A-Za-z]*)?)`/g)].map((m) => m[1]!))
+      .filter((k) => !values.has(k));
+    expect(fieldLike.length).toBeGreaterThan(10);
+    for (const k of fieldLike) expect(keys).toContain(k);
   });
 });
 

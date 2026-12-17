@@ -97,6 +97,10 @@ describe('refs to deleted ADRs', () => {
     expect(text()).toContain(
       `ref "adr/0002#1-versioned-paths": 0002-public-api.md was deleted in ${del.slice(0, 7)}. A ref to a deleted ADR holds only up to a withdrawn, superseded or removed event on the rule`,
     );
+    // superseded takes an ADR or source ref, never the PR (REF_KINDS).
+    expect(text()).toContain(
+      'add one: withdrawn or removed may cite the PR that deleted it, superseded cites the ADR that replaced it; if the ADR was renamed or renumbered, repoint the ref instead',
+    );
   });
 
   it('keeps the ref as written once the rule is withdrawn, citing the PR', async () => {

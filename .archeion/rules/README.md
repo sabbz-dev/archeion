@@ -300,12 +300,15 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.triage-work-cite` | In `archeion triage --json --changed`, the item for an ADR changed outside its units or in its front matter carries, for each rule citing the ADR, the ref an event for that change cites: the ref of the rule's `decided` event, or of its `proposed` event when it has none. |  | decided | target `0.5.0` |
 | `cmd.triage-work-repoint` | In `archeion triage --json --changed`, an event whose bare-number ADR ref meant a file git reads as renamed to an ADR file with another number, whether or not another file has taken the old number, or a file read as deleted, including one moved to a file that isn't an ADR file, whose number another file has taken, is an item with the rule, the event, the ref and its new ref: the renamed file's ref, or, for the deleted file, `adr/<deleted file name>#anchor` with a flag that says so. The item carries no suggested event. |  | decided | target `0.5.0` |
 | `cmd.update-repoint` | `/archeion update` changes each ref a repoint item names to the item's new ref. For a file git reads as deleted, it repoints the ref when the ADR moved; otherwise it writes the deleted file's ref and closes the rule when its decision is gone. |  | decided | target `0.5.0` |
-| `cmd.update-work-reads` | `/archeion update` reads, beyond each `work` item, only an added ADR's file, another ADR the item names, the full record of a candidate rule and the code as its bound allows. A rule outside scope that it thinks touched becomes an open point in the PR body. |  | decided | target `0.5.0` |
+| `cmd.update-work-reads` | `/archeion update` reads, beyond each `work` item, only an added ADR's file, another ADR the item names, the full record of a candidate rule and the code as its bound allows. |  | decided | target `0.5.0` |
+| `cmd.update-work-out-of-scope` | `/archeion update` names in the PR body, as an open point, each rule outside an item's scope that it thinks the change touched, and does not search for it. |  | decided | target `0.5.0` |
 | `cmd.update-code-check-bound` | `/archeion update` checks facts against the code only for `changed` and `added` items: it reads the files their commits touched and makes one search for each value the item names, and reports a fact with no match as not verifiable. `reworded`, `cosmetic`, front-matter and status changes, removed units and deleted ADRs get no code check. |  | decided | target `0.5.0` |
 | `cmd.update-superseded-needs-successor` | `/archeion update` closes a rule as `superseded` only when the rule stating its replacement exists or is added in the same update, and names it in `supersededBy`; otherwise it closes the rule as `withdrawn`. |  | decided | target `0.5.0` |
 | `cmd.update-work-alternatives` | `/archeion update` makes each alternative of an added ADR or unit a `rejected` rule, by the existing test for writing one, or names it in the PR body. |  | decided | target `0.5.0` |
 | `cmd.update-work-fact-blocks` | `/archeion update` gives each likely-fact block of an added unit a rule, or names it in the PR body. |  | decided | target `0.5.0` |
 | `cmd.update-work-departures` | `/archeion update`'s PR body says why whenever the agent takes none of an item's concepts, or another event than its suggested one. |  | decided | target `0.5.0` |
+| `cmd.update-renamed-adr` | `/archeion update` adds no rules and closes none for an ADR git reads as renamed; it follows the ADR's repoint items. |  | decided | target `0.5.0` |
+| `cmd.update-target-check` | `/archeion update` checks the target placeholder against the package's version before using it. |  | decided | target `0.5.0` |
 
 ### `cmd.skill`
 
@@ -983,6 +986,7 @@ History:
 - 2026-12-14 · amended · [ADR 0012 · 3. triage --changed](../../docs/adr/0012-cheaper-agent-runs.md#3-triage---changed) · `init` reads every ADR; an update needs only what changed since the base. Before: `/archeion init` and `/archeion update` start from `archeion triage --json`, and every unit it lists gets rules or events, or appears in the PR body as an open point with the reason it has none.
 - 2026-12-14 · built · [#122](https://github.com/sabbz-dev/archeion/issues/122) · SKILL.md starts update from archeion triage --json --changed.
 - 2026-12-16 · amended · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · The CLI gives the update a fixed list of what to do, and the agent no longer chooses what to look at (the decision to hold 0.5.0 for a work list, questions 212 and 218). Before: `/archeion init` starts from `archeion triage --json` and `/archeion update` from `archeion triage --json --changed`; every unit it lists gets rules or events, or appears in the PR body as an open point with the reason it has none.
+- 2026-12-17 · built · [#140](https://github.com/sabbz-dev/archeion/issues/140) · SKILL.md's update step 2 walks the items of `work` in order, and each item gets rules or events, or a line in the PR body.
 
 ### `cmd.skill-adr-config`
 
@@ -1621,15 +1625,28 @@ History:
 History:
 
 - 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · Closing alone leaves the bare number, which means the ADR that took it after the next record (question 231).
+- 2026-12-17 · built · [#140](https://github.com/sabbz-dev/archeion/issues/140) · SKILL.md's update step 2 changes a repoint item's `ref` to its `to`; for a deleted file it repoints if the ADR moved, otherwise writes `to` and closes the rule.
 
 ### `cmd.update-work-reads`
 
-- **Related:** `cmd.update-code-check-bound`, `cmd.update-work-departures`
-- **Why:** After reading `--changed`, the cuts side made 82 calls, about 144k tokens, for what it left out (question 218).
+- **Related:** `cmd.update-code-check-bound`, `cmd.update-work-departures`, `cmd.update-work-out-of-scope`
+- **Why:** The statement held two facts, what the update reads and what it does with a rule outside scope; the second is now its own rule.
 
 History:
 
 - 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · After reading `--changed`, the cuts side made 82 calls, about 144k tokens, for what it left out (question 218).
+- 2026-12-16 · clarified · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · The statement held two facts, what the update reads and what it does with a rule outside scope; the second is now its own rule. Before: `/archeion update` reads, beyond each `work` item, only an added ADR's file, another ADR the item names, the full record of a candidate rule and the code as its bound allows. A rule outside scope that it thinks touched becomes an open point in the PR body.
+- 2026-12-17 · built · [#140](https://github.com/sabbz-dev/archeion/issues/140) · SKILL.md's update step 2 reads beyond each item only a new ADR's file, another ADR the item names, a candidate's full record and the bounded code.
+
+### `cmd.update-work-out-of-scope`
+
+- **Related:** `cmd.update-work-reads`
+- **Why:** The cuts side spent 37 calls and about 84k tokens on other registry rules; a line in the PR body costs none (question 218).
+
+History:
+
+- 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · The cuts side spent 37 calls and about 84k tokens on other registry rules; a line in the PR body costs none (question 218).
+- 2026-12-17 · built · [#140](https://github.com/sabbz-dev/archeion/issues/140) · SKILL.md's update step 2 names in the PR body each rule outside scope the agent thinks touched.
 
 ### `cmd.update-code-check-bound`
 
@@ -1639,6 +1656,7 @@ History:
 History:
 
 - 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · How deep the code checks went differed between runs of the same version in 25 of 31 steps (question 225).
+- 2026-12-17 · built · [#140](https://github.com/sabbz-dev/archeion/issues/140) · SKILL.md's update step 2 checks the code only for `changed` and `added` items: the files their commits touched and one search per value.
 
 ### `cmd.update-superseded-needs-successor`
 
@@ -1648,6 +1666,7 @@ History:
 History:
 
 - 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · 5 of the 9 rules typed differently across the two `main` runs were `withdrawn` against `superseded`, and `supersededBy` gives an exact test (question 220).
+- 2026-12-17 · built · [#140](https://github.com/sabbz-dev/archeion/issues/140) · SKILL.md's update step 2: `superseded` needs the replacing rule as `supersededBy`, otherwise `withdrawn`.
 
 ### `cmd.update-work-alternatives`
 
@@ -1657,6 +1676,7 @@ History:
 History:
 
 - 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · The first `main` run declined 2 rejected options; now each alternative gets a rule or a line (question 202).
+- 2026-12-17 · built · [#140](https://github.com/sabbz-dev/archeion/issues/140) · SKILL.md's update step 2 names in the PR body each alternative not made a `rejected` rule.
 
 ### `cmd.update-work-fact-blocks`
 
@@ -1666,6 +1686,7 @@ History:
 History:
 
 - 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · The number of new rules differed between runs of the same version in 13 of 31 steps (question 222).
+- 2026-12-17 · built · [#140](https://github.com/sabbz-dev/archeion/issues/140) · SKILL.md's update step 2 names in the PR body each likely-fact block of a new unit with no rule.
 
 ### `cmd.update-work-departures`
 
@@ -1675,6 +1696,27 @@ History:
 History:
 
 - 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · The agent may depart from the suggested event or the concepts, with the reason in the PR body (questions 220 and 223).
+- 2026-12-17 · built · [#140](https://github.com/sabbz-dev/archeion/issues/140) · SKILL.md's update step 2 says in the PR body why, when the agent takes none of the `concepts` or another event than `suggested`.
+
+### `cmd.update-renamed-adr`
+
+- **Related:** `cmd.triage-work-renames`, `cmd.update-repoint`
+- **Why:** A renamed ADR's items carry no suggestion, and the deleted-ADR step would otherwise close its rules (question 233).
+
+History:
+
+- 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: what the work-list build changed](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-what-the-work-list-build-changed) · A renamed ADR's items carry no suggestion, and the deleted-ADR step would otherwise close its rules (question 233).
+- 2026-12-17 · built · [#140](https://github.com/sabbz-dev/archeion/issues/140) · SKILL.md's update step 2: an item with `renamedFrom` or `renamedTo` adds and closes no rules.
+
+### `cmd.update-target-check`
+
+- **Related:** `cmd.triage-work-conventions`
+- **Why:** The placeholder falls back to `0.1.0` in a clone with no release tags, or with tags named another way.
+
+History:
+
+- 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: what the work-list build changed](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-what-the-work-list-build-changed) · The placeholder falls back to `0.1.0` in a clone with no release tags, or with tags named another way.
+- 2026-12-17 · built · [#140](https://github.com/sabbz-dev/archeion/issues/140) · SKILL.md's update step 2 checks `conventions.target` against the package's version.
 
 ## Format
 
