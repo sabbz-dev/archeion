@@ -1,6 +1,6 @@
 # ADR 0003: The registry format
 
-- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#15); clarified 2026-11-29 (#19); amended 2026-12-02 (#69); amended 2026-12-04 (#84); amended 2026-12-06 (#88); amended 2026-12-06 (#90); amended 2026-12-07 (#94); amended 2026-12-07 (#99); clarified 2026-12-07 (#99); amended 2026-12-08 (#109); amended 2026-12-16 (#131, proposed); amended 2026-12-16 (#133, proposed)
+- **Status:** Accepted 2026-11-28 (#6); amended 2026-11-29 (#15); clarified 2026-11-29 (#19); amended 2026-12-02 (#69); amended 2026-12-04 (#84); amended 2026-12-06 (#88); amended 2026-12-06 (#90); amended 2026-12-07 (#94); amended 2026-12-07 (#99); clarified 2026-12-07 (#99); amended 2026-12-08 (#109); amended 2026-12-16 (#131, proposed); amended 2026-12-16 (#133, proposed); amended 2026-12-16 (#137, proposed)
 - **Date:** 2026-11-28
 - **From:** isoloop's [ADR 0026](https://github.com/isoloop/isoloop/blob/main/docs/adr/0026-rules-registry.md) (decisions 1–9 and its amendments of 2026-11-27 and 2026-11-28), where the format was grilled and accepted. Their history continues here; isoloop keeps only how it uses Archeion.
 
@@ -284,6 +284,25 @@ Proposed 2026-12-16, waiting for review. #133 built the amendment above (questio
 
 Rules: `fmt.adr-ref-at-base`
 Rules: (bears on) `fmt.adr-ref-deleted`, `cmd.triage-citing-rules`, `cmd.triage-work-repoint`
+
+### Amended 2026-12-16: an ADR moved to a file that is not an ADR
+
+Proposed 2026-12-16, waiting for review. Settled in the 0.5.0 grill (question 235) from the architect's review of the work-list build. Git reads an ADR moved to a file under the ADR folder that isn't an ADR as a rename, for example `git mv docs/adr/0002-public-api.md docs/adr/archive/0002-public-api.md`. `check` then failed every rule citing it with `ref.adr-renamed` and said to repoint the ref. No ref names a file that isn't an ADR, and a ref naming the old file failed the same way, so no edit to the ref could clear it. In `triage`, the ADR's item had `renamedTo`, so under question 233 it carried no suggested event, and it had no repoint items, since the new file has no number. The agent got no instruction.
+
+- **A rename counts only to an ADR file.** A rename whose new file isn't an ADR file, as `readAdrs` finds them (`<number>-<name>.md` or `adr-<number>-<name>.md` in the ADR folder, `<number>-<name>/README.md` one folder down, or a pattern under `adr.files`), is read as a deletion. The file sets no `movedTo` in the history and no `renamedTo` in the work list.
+- **`check`** reports `ref.adr-deleted` instead of `ref.adr-renamed`. A `withdrawn`, `superseded` or `removed` event on the rule clears it, as for any deleted ADR.
+- **`triage`** lists the ADR as removed, with its closing suggestion (`withdrawn or superseded`) on its item and on each removed unit, and no repoint items unless another file has taken its number.
+- **Every reader agrees.** The history (`goneAdrs`), the work list's renames, the repoint items (`repoints()`), `migrate`'s repoint step and the page's links all read the same test. A rename to another ADR file is unchanged.
+- **Renames are followed to the last file.** History is read commit by commit, so an ADR renumbered in one commit and archived in a later one is a rename and then a deletion, while `triage`, which compares the base with HEAD, sees one deletion. `check` follows the renames through the history to the last file the ADR had, as the repoint items already did: when the last rename leads to a file in the working tree, the ref is repointed (`ref.adr-renamed`), and the message names that rename; when the last file is gone, the ADR is deleted (`ref.adr-deleted`), and the message names the last file. The page reads the same test: it links a deleted ADR's ref to the file the ref names, at the last commit that had that file, and gives a renamed one no link. This also covers an ADR renamed and then deleted outright, which before this build failed `ref.adr-renamed` toward a file that no longer exists.
+- **Not a format change.** A tree that failed `ref.adr-renamed` for such a move, or for a rename followed by a deletion, now fails `ref.adr-deleted`, or passes once its rules are closed. No tree that passed before fails now.
+
+**Where the build goes beyond question 235:** the work list's renames also need the old file to be an ADR file. A rename from a file that isn't an ADR, such as moving `archive/0002-public-api.md` back, reads as an addition, with no `renamedFrom`. The history already needed it: it reads a deleted file only when the file is an ADR file.
+
+Alternatives considered:
+
+- **Keep reading it as a rename, as a known limit** (question 235 (b)): no code, but `check` keeps asking for a repoint that no ref can make, and the agent has to make git see a deletion, for example by committing the deletion and the new file separately.
+
+Rules: `fmt.adr-ref-deleted`, `cmd.triage-work-renames`, `cmd.triage-work-suggested-event`, `cmd.triage-work-repoint`
 
 ## Consequences
 

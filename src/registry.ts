@@ -20,6 +20,18 @@ import type { CheckId } from './ids.ts';
 export const rulesDir = (): string => (homeRel() === '.' ? 'rules' : `${homeRel()}/rules`);
 /** The ADR folder, from the config. */
 export const adrDir = (): string => cfg().adrDir;
+/**
+ * A repo path's name in the ADR folder when it's an ADR file as readAdrs finds them:
+ * named as `fmt.adr-files` says, in the folder or as `<n>-<name>/README.md` one down.
+ * `undefined` otherwise, so a rename to any other file reads as a deletion (ADR 0003,
+ * amended 2026-12-16, Q235).
+ */
+export function adrFileIn(path: string, dir: string = adrDir()): string | undefined {
+  if (!path.startsWith(`${dir}/`)) return undefined;
+  const rel = path.slice(dir.length + 1);
+  if (!rel.endsWith('.md') || rel.split('/').length > 2) return undefined;
+  return adrFileNumber(rel, cfg().adr.files) === undefined ? undefined : rel;
+}
 export const readmePath = (): string => `${rulesDir()}/README.md`;
 export const conceptsFile = (): string => `${rulesDir()}/concepts.json`;
 export const keywordsFile = (): string => `${rulesDir()}/keywords.json`;
@@ -165,6 +177,27 @@ export interface GoneAdr extends Adr {
   movedTo?: string;
 }
 
+/**
+ * Where a gone ADR's renames lead (ADR 0003, amended 2026-12-16, question 235): followed
+ * through `gone` while the file it moved to isn't `present`. The result has `movedTo` when
+ * the ADR still has a file there; with none, the ADR was deleted, as the result's file.
+ */
+export function lastFileOf(
+  g: GoneAdr,
+  gone: ReadonlyMap<string, GoneAdr>,
+  present: (rel: string) => boolean,
+): GoneAdr {
+  const seen = new Set([g.file]);
+  let last = g;
+  while (last.movedTo !== undefined && !present(last.movedTo) && !seen.has(last.movedTo)) {
+    const next = gone.get(last.movedTo);
+    if (next === undefined) break;
+    seen.add(next.file);
+    last = next;
+  }
+  return last;
+}
+
 /** Deleted ADR files, by file, and how far back the clone's history goes. */
 export interface AdrHistory {
   /** `full`: history searched; `shallow`: searched, but the clone's history is cut; `none`: not searched. */
@@ -276,8 +309,9 @@ export function refUrl(
       // A deleted ADR links to the last commit that had it, on the page only:
       // the committed README would name a commit a squash merge replaces.
       const [old, ...others] = adrsNamed(gone, ref);
-      if (!old || others.length > 0 || old.movedTo !== undefined || relativeAdr || !gh)
-        return undefined;
+      const renamed =
+        old !== undefined && lastFileOf(old, gone, (rel) => adrs.has(rel)).movedTo !== undefined;
+      if (!old || others.length > 0 || renamed || relativeAdr || !gh) return undefined;
       return `${gh}/${repo}/blob/${old.pinned}/${adrDir()}/${old.file}#${ref.anchor}`;
     }
     if (more.length > 0) return undefined;

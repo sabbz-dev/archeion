@@ -2,7 +2,7 @@
 // repos built from the demo fixture. The base is the commit `repo()` makes, passed
 // as `--base`, since the fixture has no state.json.
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -134,6 +134,30 @@ describe('bare ADR numbers read at the base', () => {
     expect((await refProblems(base)).map((p) => p.id)).toContain('ref.adr-number-reused');
     // Naming the deleted file, on a closed rule, holds.
     editRefs(root, (ref) => ref.replace('adr/0002#', 'adr/0002-public-api#'));
+    expect(await refProblems(base)).toEqual([]);
+  });
+
+  it('reads an ADR moved to a file that is not an ADR as deleted, when its number was taken (question 235)', async () => {
+    const { root, base } = await repo();
+    mkdirSync(join(root, 'docs/adr/archive'));
+    git(root, 'mv', ADR_2, 'docs/adr/archive/0002-public-api.md');
+    writeFileSync(join(root, OTHER), OTHER_TEXT);
+    const moved = commit(root, 'archive ADR 2, and a new ADR 2');
+    const found = await refProblems(base);
+    expect(found.map((p) => p.id)).toEqual(['ref.adr-number-reused', 'ref.adr-number-reused']);
+    expect(found[0]!.message).toBe(
+      `api.versioned-paths, event 1: ref "adr/0002#1-versioned-paths": at the base it meant 0002-public-api.md, which was deleted in ${moved.slice(0, 7)}, and ADR 0002 is now 0002-other.md: name the deleted file, as adr/0002-public-api#1-versioned-paths, and close the rule if its decision is gone; if the ADR moved, repoint the ref to its new file instead`,
+    );
+    openWorkspace(root);
+    const adrs = readAdrs(root);
+    const list = repoints(readRefsAtBase(gitIn(root), base, readRegistry(root), adrs), adrs);
+    expect(list.map((p) => [p.rule, p.to, p.deleted])).toEqual([
+      ['api.versioned-paths', 'adr/0002-public-api#1-versioned-paths', true],
+      ['api.error-codes', 'adr/0002-public-api#2-errors-carry-a-code', true],
+    ]);
+    // Naming the deleted file, on a closed rule, holds: no ref.adr-renamed.
+    editRefs(root, (ref) => ref.replace('adr/0002#', 'adr/0002-public-api#'));
+    withdrawApi(root);
     expect(await refProblems(base)).toEqual([]);
   });
 
