@@ -378,6 +378,7 @@ Question 240 estimated 127,634 characters at step 5, taking all eight renamed AD
 
 - **A renumber that also rewrites ADR numbers in the text,** as at consult's step 5, reads as a change, so its rules stay in full.
 - **A retitled ADR reads as changed,** with every citing rule in full.
+- **A title that changes only in its digits reads as the same title,** so a number changed in the title alone, such as a count, is not read as a change. The facts sit in the units, which are compared in full.
 
 Rules: `cmd.triage-citing-rules`, `cmd.triage-work-repointed`, `cmd.triage-work-moved-only`, `cmd.update-read-whole-list`
 Rules: (bears on) `cmd.update-renamed-adr`, `cmd.triage-work-repoint`
