@@ -14,6 +14,7 @@ import {
 } from './triage.ts';
 import {
   commitsSince,
+  movedOnly,
   printOneItemALine,
   targetPlaceholder,
   type WorkFacts,
@@ -537,6 +538,15 @@ function facts(over: Partial<WorkFacts> = {}): WorkFacts {
 /** A Git whose `tag --merged` lists these tags. */
 const tags = (list: string[]) => ({ run: () => `${list.join('\n')}\n` });
 
+const ev = (ref: string) => ({ type: 'decided', date: '2026-11-03', ref, why: 'x' });
+const toMoved = (id: string, index: number, ref: string) => ({
+  rule: id,
+  event: { index, type: 'decided', date: '2026-11-03' },
+  ref,
+  to: `adr/0004-restarts#${ref.split('#')[1]!}`,
+  deleted: false,
+});
+
 const item = (t: { work: WorkItem[] }, kind: string, name?: string): WorkItem | undefined =>
   t.work.find(
     (w) =>
@@ -827,6 +837,111 @@ describe('the update work list (ADR 0012, amended 2026-12-16)', () => {
     ).toEqual([]);
     expect(item(t, 'adr', 'docs/adr/0007-restarts.md')).toMatchObject({
       renamedFrom: 'docs/adr/0003-restarts.md',
+    });
+  });
+
+  describe('an ADR that only moved (question 240, cmd.triage-citing-rules)', () => {
+    const MOVED = [
+      '# ADR 0003: Restarts',
+      '',
+      '- **Status:** Accepted',
+      '',
+      '## Decision',
+      '',
+      '### 1. Restart',
+      '',
+      'Restart up to `3` times.',
+      '',
+      '### 2. Give up',
+      '',
+      'Then stop.',
+      '',
+    ].join('\n');
+    const NOW = MOVED.replace('# ADR 0003', '# ADR 0004');
+    const GONE = '# ADR 0005: Gone\n\n## Decision\n\n### 1. Drop\n\nDrop `x`.\n';
+    const OTHER =
+      '# ADR 0006: Other\n\n## Decision\n\n### 1. Keep\n\nKeep `1`.\n\n### 2. Log\n\nLog it.\n';
+    const rules = [
+      // Its one ref is a bare number with a repoint item: it leaves `rules`.
+      rule('m.bare', 'adr/3#1-restart'),
+      // A ref naming the old file has no repoint item, and fails check until repointed.
+      rule('m.file', 'adr/0003-restarts#2-give-up'),
+      // Cites the deleted ADR too, which needs every citing rule in full.
+      { id: 'm.both', events: [ev('adr/3#2-give-up'), ev('adr/5#1-drop')] },
+      // A second ref to the moved ADR already names the new file: no repoint item for it.
+      { id: 'm.new', events: [ev('adr/3#1-restart'), ev('adr/0004-restarts#2-give-up')] },
+      rule('g.gone', 'adr/5#1-drop'),
+      rule('c.keep', 'adr/6#1-keep'),
+      rule('c.log', 'adr/6#2-log'),
+    ];
+    const listFor = (now: string) =>
+      triageChanged(
+        input({
+          rules,
+          files: [
+            { path: 'docs/adr/0003-restarts.md', base: MOVED, head: undefined },
+            { path: 'docs/adr/0004-restarts.md', base: undefined, head: now },
+            { path: 'docs/adr/0005-gone.md', base: GONE, head: undefined },
+            { path: 'docs/adr/0006-other.md', base: OTHER, head: OTHER.replace('`1`', '`2`') },
+          ],
+          work: facts({
+            renames: new Map([['docs/adr/0003-restarts.md', 'docs/adr/0004-restarts.md']]),
+            repoints: [
+              toMoved('m.bare', 0, 'adr/3#1-restart'),
+              toMoved('m.both', 0, 'adr/3#2-give-up'),
+              toMoved('m.new', 0, 'adr/3#1-restart'),
+            ],
+          }),
+        }),
+      );
+
+    it('lists a rule in full only where an item needs it', () => {
+      const t = listFor(NOW);
+      expect(t.rules.map((r) => r.id).toSorted()).toEqual(
+        ['c.keep', 'g.gone', 'm.both', 'm.file', 'm.new'].toSorted(),
+      );
+      expect(t.candidates.map((r) => r.id)).toEqual(['c.log']);
+      // The moved ADR's item keeps every id: the full ones in `rules`, the others apart.
+      expect(item(t, 'adr', 'docs/adr/0003-restarts.md')).toMatchObject({
+        rules: ['m.new', 'm.file', 'm.both'],
+        candidates: [],
+        repointed: ['m.bare'],
+      });
+      expect(item(t, 'adr', 'docs/adr/0004-restarts.md')).toMatchObject({ rules: ['m.new'] });
+      expect(item(t, 'adr', 'docs/adr/0004-restarts.md')).not.toHaveProperty('repointed');
+      // Deleted and changed ADRs keep their scope as before.
+      expect(item(t, 'adr', 'docs/adr/0005-gone.md')).toMatchObject({
+        rules: ['m.both', 'g.gone'],
+      });
+      expect(item(t, 'adr', 'docs/adr/0006-other.md')).toMatchObject({
+        rules: ['c.keep'],
+        candidates: ['c.log'],
+      });
+      // Every id an item puts in `rules` or `candidates` has its record there.
+      const listed = new Set([...t.rules, ...t.candidates].map((r) => r.id));
+      for (const w of t.work)
+        if (w.item === 'adr')
+          for (const id of [...w.rules, ...w.candidates]) expect(listed).toContain(id);
+    });
+
+    it('keeps every rule in full when the ADR moved and changed', () => {
+      for (const now of [
+        NOW.replace('**Status:** Accepted', '**Status:** Superseded'),
+        NOW.replace('`3`', '`5`'),
+        NOW.replace('Restarts', 'Retries'),
+      ]) {
+        const t = listFor(now);
+        expect(t.rules.map((r) => r.id)).toContain('m.bare');
+        expect(t.work.filter((w) => 'repointed' in w)).toEqual([]);
+      }
+    });
+
+    it('reads a move as a change past a cosmetic edit or a new number in the title', () => {
+      expect(movedOnly(MOVED, NOW, NO_NAMES)).toBe(true);
+      expect(movedOnly(MOVED, NOW.replace('Then stop.', 'Then  stop.'), NO_NAMES)).toBe(true);
+      expect(movedOnly(MOVED, NOW.replace('Then stop.', 'Then halt.'), NO_NAMES)).toBe(false);
+      expect(movedOnly(MOVED, NOW.replace('Accepted', 'Rejected'), NO_NAMES)).toBe(false);
+      expect(movedOnly(MOVED, `---\ntags: [a]\n---\n${NOW}`, NO_NAMES)).toBe(false);
     });
   });
 

@@ -253,6 +253,12 @@ describe("the skill's update steps (ADR 0012)", () => {
     expect(step1).toContain('Read output over about 30,000 characters in parts.');
   });
 
+  it('reads every part of the list, the rules lines too (question 240, cmd.update-read-whole-list)', () => {
+    expect(step1).toContain(
+      'If moved to a file, read it by line ranges, one item a line. Read every part, the `rules` lines too.',
+    );
+  });
+
   it('stops early on earlyStop, and runs in full when check --record fails (cmd.update-early-stop, cmd.update-early-stop-fallback)', () => {
     expect(step1).toContain(
       '**When `earlyStop` is `true`, stop early:** run `archeion check --record`, commit only `state.json` and open one PR, as in step 3.',

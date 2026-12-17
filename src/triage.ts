@@ -476,6 +476,7 @@ export function triageChanged(input: TriageInput): TriageChanged {
     links,
     facts,
     filesNow: input.files.filter((f) => f.head !== undefined).map((f) => f.path),
+    ...(input.keysAt === undefined ? {} : { keysAt: input.keysAt }),
   });
   const { rules: _listed, ...rest } = common;
   const compact = rulesNamed(work.compact, input.rules, links);

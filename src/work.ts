@@ -4,11 +4,20 @@
 // to repoint. The items point into `adrs`, `rules`, `candidates`, `commits` and
 // `conventions`, which are listed once. Every fact comes from the ADRs, the registry
 // and local `git`; nothing is guessed from a statement's words.
-import { adrFileNumber, adrStem, type AdrNames, outsideTexts, sameAdr } from './adr.ts';
+import {
+  adrFileNumber,
+  adrStem,
+  type AdrNames,
+  diffAdr,
+  frontMatterRest,
+  outsideTexts,
+  sameAdr,
+} from './adr.ts';
 import type { Repoint } from './at-base.ts';
 import type { Git } from './git.ts';
 import { lineDiff } from './line-diff.ts';
-import type { RuleLinks } from './links.ts';
+import { eventKeys, type RuleLinks } from './links.ts';
+import { eventAt } from './pairing.ts';
 import { adrFileIn, compareVersions } from './registry.ts';
 
 /** A commit since the base, as `commits` lists it (question 228). */
@@ -73,6 +82,11 @@ export interface AdrItem {
   /** Its scope (question 215): the ids of its rules in `rules` and in `candidates`. */
   rules: string[];
   candidates: string[];
+  /**
+   * An ADR that only moved: the ids of its rules whose every ref to it has a repoint item.
+   * They are in neither list (question 240).
+   */
+  repointed?: string[];
   renamedFrom?: string;
   renamedTo?: string;
   /** An added ADR: the ADRs its text names by number, each with the concepts holding their rules. */
@@ -151,6 +165,8 @@ export interface WorkContext {
   facts: WorkFacts;
   /** Every ADR file in the working tree, by path from the repo root. */
   filesNow: string[];
+  /** The link keys of unchanged bare refs whose file at the base left its path, by `eventAt`. */
+  keysAt?: ReadonlyMap<string, string[]>;
 }
 
 export interface Work {
@@ -173,6 +189,32 @@ const SUGGESTED: Record<string, Suggested> = {
 };
 
 const unique = <T>(xs: Iterable<T>): T[] => [...new Set(xs)];
+
+/** The first line that opens with `# `: the title. */
+const TITLE = /^# .*$/m;
+const digitless = (t: string): string => t.replace(/\d+/g, '');
+
+/**
+ * Whether an ADR git reads as renamed changed beyond its move (question 240): its text at
+ * the base against the new file's now, with the new title in place of the old when the two
+ * differ only in their digits. It moved only when every change is `cosmetic`, none touches
+ * the status or an acceptance line, and its front matter is the same, as the early stop reads
+ * a changed ADR.
+ */
+export function movedOnly(base: string, now: string, names: AdrNames): boolean {
+  const was = TITLE.exec(base)?.[0];
+  const is = TITLE.exec(now)?.[0];
+  const text =
+    was !== undefined && is !== undefined && digitless(was) === digitless(is)
+      ? now.replace(TITLE, () => was)
+      : now;
+  const d = diffAdr(base, text, names);
+  return (
+    frontMatterRest(base, names) === frontMatterRest(text, names) &&
+    [...d.units, ...d.outside].every((c) => c.kind === 'cosmetic' && !c.acceptance) &&
+    d.outside.every((c) => c.what !== 'status')
+  );
+}
 
 /** "ADR 12", "ADR-0012", "ADR #12", "ADR0012". */
 const ADR_NAMED = /\bADR[-_ ]?#?\s?(\d+)\b/gi;
@@ -252,21 +294,62 @@ export function workList(adrs: WorkAdr[], ctx: WorkContext): Work {
     );
   }
 
-  // Scope (question 215), then the top-level lists it fills.
+  // An ADR git reads as renamed that changed nothing else, both its files: the keys a ref
+  // to it may have, by its number or its file's name on either side (question 240).
+  const moved = new Map<string, Set<string>>();
+  for (const [from, to] of facts.renames) {
+    const was = adrs.find((a) => a.file === from && a.change === 'removed');
+    const is = adrs.find((a) => a.file === to && a.change === 'added');
+    if (was?.base === undefined || is?.head === undefined) continue;
+    if (!movedOnly(was.base, is.head, ctx.names)) continue;
+    const keys = new Set(
+      [was, is].flatMap((a) => [String(Number(a.number)), adrStem(rel(a.file))]),
+    );
+    moved.set(from, keys).set(to, keys);
+  }
+  const repointedEvents = new Set(facts.repoints.map((r) => eventAt(r.rule, r.event.index)));
+  /** A rule with an event citing the moved ADR, each such event with a repoint item. */
+  function repointOnly(id: string, keys: Set<string>): boolean {
+    const events: unknown = Reflect.get(byId.get(id) ?? {}, 'events');
+    let cites = false;
+    for (const [i, e] of (Array.isArray(events) ? (events as unknown[]) : []).entries()) {
+      const hit = eventKeys(id, i, e, ctx.keysAt).some((k) => keys.has(k.slice(0, k.indexOf('#'))));
+      if (!hit) continue;
+      if (!repointedEvents.has(eventAt(id, i))) return false;
+      cites = true;
+    }
+    return cites;
+  }
+
+  // Scope (question 215), then the top-level lists it fills. A rule leaves `rules` when an
+  // ADR only moved and repoint items carry every ref to it (question 240).
   const scopes = adrs.map((a) => {
     const listed = known(a.ruleIds);
     const cites = citing(a.file, a.number);
+    const keys = moved.get(a.file);
+    const all = a.change === 'removed' ? unique([...listed, ...cites]) : listed;
+    const repointed = keys === undefined ? [] : all.filter((id) => repointOnly(id, keys));
+    const out = (ids: string[]) => ids.filter((id) => !repointed.includes(id));
     // A Status change on a changed ADR; an added ADR's status is part of it being added.
     const status = a.change === 'changed' && a.changes.outside.some((o) => o.what === 'status');
     if (a.change === 'removed' || status)
-      return { full: unique([...listed, ...cites]), compact: [], cites };
+      return { full: out(unique([...listed, ...cites])), compact: [], repointed, cites };
     if (a.change === 'changed')
-      return { full: listed, compact: cites.filter((id) => !listed.includes(id)), cites };
-    return { full: listed, compact: [], cites };
+      return {
+        full: listed,
+        compact: cites.filter((id) => !listed.includes(id)),
+        repointed,
+        cites,
+      };
+    return { full: out(listed), compact: [], repointed, cites };
   });
-  const full = unique([...known(adrs.flatMap((a) => a.ruleIds)), ...scopes.flatMap((s) => s.full)]);
+  const full = unique([
+    ...adrs.flatMap((a, i) => known(a.ruleIds).filter((id) => !scopes[i]!.repointed.includes(id))),
+    ...scopes.flatMap((s) => s.full),
+  ]);
   const inFull = new Set(full);
   const compact = unique(scopes.flatMap((s) => s.compact)).filter((id) => !inFull.has(id));
+  const inCompact = new Set(compact);
 
   const inverse = new Map([...facts.renames].map(([from, to]) => [to, from]));
   const used = new Set<string>();
@@ -294,7 +377,8 @@ export function workList(adrs: WorkAdr[], ctx: WorkContext): Work {
   adrs.forEach((a, i) => {
     const scope = scopes[i]!;
     const commits = commitsOf(a.file);
-    const scoped = [...scope.full, ...scope.compact];
+    const scoped = unique([...scope.full, ...scope.compact, ...scope.repointed]);
+    const repointed = scoped.filter((id) => !inFull.has(id) && !inCompact.has(id));
     const names = a.change === 'added' ? named(a) : [];
     const concepts =
       a.change === 'added'
@@ -315,7 +399,8 @@ export function workList(adrs: WorkAdr[], ctx: WorkContext): Work {
       adr: a.file,
       change: a.change,
       rules: scoped.filter((id) => inFull.has(id)),
-      candidates: scoped.filter((id) => !inFull.has(id)),
+      candidates: scoped.filter((id) => inCompact.has(id)),
+      ...(repointed.length > 0 ? { repointed } : {}),
       ...(renamedFrom === undefined ? {} : { renamedFrom }),
       ...(renamedTo === undefined ? {} : { renamedTo }),
       ...(a.change === 'added'
