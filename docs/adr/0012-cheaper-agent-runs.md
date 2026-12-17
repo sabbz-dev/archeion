@@ -1,6 +1,6 @@
 # ADR 0012: Cheaper agent runs
 
-- **Status:** Accepted 2026-12-14 (#121); amended 2026-12-14 (#123); amended 2026-12-15 (#128); amended 2026-12-16 (#132, proposed); amended 2026-12-16 (#134, proposed); amended 2026-12-16 (#135, proposed)
+- **Status:** Accepted 2026-12-14 (#121); amended 2026-12-14 (#123); amended 2026-12-15 (#128); amended 2026-12-16 (#132, proposed); amended 2026-12-16 (#134, proposed); amended 2026-12-16 (#135, proposed); amended 2026-12-17 (#141, proposed)
 - **Date:** 2026-12-14
 
 ## Context
@@ -357,6 +357,30 @@ Proposed 2026-12-16, waiting for review. #134 built the work list the amendment 
 
 Rules: `cmd.triage-work-alternatives`, `cmd.triage-work-commits`, `cmd.triage-work-cite`, `cmd.triage-changed-no-base`, `cmd.update-renamed-adr`, `cmd.update-target-check`
 Rules: (bears on) `cmd.triage-changed`, `cmd.triage-citing-rules`, `cmd.triage-changed-one-item-a-line`, `cmd.triage-work-conventions`, `cmd.triage-work-named-adrs`, `cmd.triage-work-concepts`, `cmd.triage-work-suggested-event`, `cmd.triage-work-repoint`
+
+### Amended 2026-12-17: rules in full only where an item needs them
+
+Proposed 2026-12-17, waiting for review. On 2026-12-17 pilot (c) replayed consult's 7 steps with the work list. At step 5 the agent read `work` whole, but read `rules` only to its first 3,000 bytes, so the pilot's written rule stopped it (question 240). 94 of the 126 rules listed in full at that step cite ADRs that only moved number. For those, the skill already says to add and close no rules and to follow the repoint items. This amendment narrows question 215's scope for them and adds a line to the skill.
+
+- **A rule leaves `rules` when its ADR only moved and repoint items carry its refs to it.** The amendment of 2026-12-16 says: "For an ADR removed, renumbered or with its Status changed, `rules` holds every rule citing any heading of it, in full, since each needs an event or a repoint." For an ADR git reads as renamed, that now holds only when the ADR also changed. A rule citing an ADR that only moved leaves `rules` when it has an event citing that ADR and every such event has a repoint item. Rules of deleted ADRs and of changed ADRs keep their scope, and so does a rule another item puts in full.
+- **What "only moved" means.** The ADR's file at the base is compared with the file git reads it as renamed to, as that file is now. When the two title lines differ only in their digits, the new title is read as the old one. The ADR only moved when every change is `cosmetic`, none touches the status or an acceptance line, and the front matter outside the status and date lines is the same: the test the early stop applies to a changed ADR (decision 5). An ADR that moved and changed keeps every citing rule in full.
+- **A ref that names the old file keeps its rule in full.** Repoint items go to bare-number refs only (question 232). Once the file is renamed, a ref naming it fails `check` with `ref.adr-renamed`, so the agent needs the rule's record to repoint it. At consult's step 5, 10 rules cite renamed files this way, and `check` at that step fails all 10.
+- **A ref that already names the new file keeps its rule in full too.** It has no repoint item, so its rule fails the test. No stored step has one.
+- **The ids that leave go under `repointed`.** The amendment of 2026-12-16 says the items "point into `adrs`, `rules`, `candidates`, `commits` and `conventions`, which are listed once", and the build's amendment says each ADR item carries "`rules` and `candidates`, the ids of its scope in those two top-level lists". Both still hold. The item of an ADR that only moved also carries `repointed`: the ids of the rules that left, which have no top-level list. Their changes are on the repoint items. Leaving those ids in the item's `rules` would make `rules` name rules that have no full record, while the skill reads `rules` as the rules in full.
+- **A Status change is read from the renamed pair,** not from the added file alone. Git reads a renumbered file as removed and added, and the added file's status, compared with no file, reads as a `status` change whenever it holds an ending word such as "Superseded". At consult's step 5, `0011-minimum-self-serve-decision.md` was listed that way. Its Status read "Superseded by [0016]" before and after the renumber, so the ADR only moved. Its one rule still in full, `perm.three-tiers`, is there because ADR 0016, which changed, cites it.
+- **The skill reads every part.** The update's step 1 gains "Read every part, the `rules` lines too." Three sentences of the update section are shorter, so `SKILL.md` is 25,714 bytes, within question 194's 25,718.
+
+**The built output, measured again** (question 230). Run from #141 on the 63 stored steps, with no agent run, `triage --json --changed` is over 30,000 characters in 9 of them, as on `main` at #140. Only consult's step 5 changed: 149,035 characters against 159,401, with 88 rules in `rules` against 126, and 38 ids under `repointed`. The output sums to 1,391,759 characters against 1,402,125, and the median stays 15,636.
+
+Question 240 estimated 127,634 characters at step 5, taking all eight renamed ADRs as only moved. Two changed beyond their title. `0013-modular-evaluation-framework-for-themefinder.md` became 0012, and its Decision now says "ADR-0010" where it said "ADR-0011", so its 46 rules stay in full. `0014-dvc-for-eval-pipeline-version-control.md` made the same edit in its Context and Related sections; its 7 rules name the file by name and would stay in full anyway. Reading every renamed ADR as only moved would give 131,128 characters and 42 rules.
+
+**Known limits:**
+
+- **A renumber that also rewrites ADR numbers in the text,** as at consult's step 5, reads as a change, so its rules stay in full.
+- **A retitled ADR reads as changed,** with every citing rule in full.
+
+Rules: `cmd.triage-citing-rules`, `cmd.triage-work-repointed`, `cmd.triage-work-moved-only`, `cmd.update-read-whole-list`
+Rules: (bears on) `cmd.update-renamed-adr`, `cmd.triage-work-repoint`
 
 ## Consequences
 

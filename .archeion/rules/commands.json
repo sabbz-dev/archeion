@@ -2786,7 +2786,7 @@
   },
   {
     "id": "cmd.triage-citing-rules",
-    "statement": "`archeion triage --json` lists, once each in a top-level list, the rules that its changed units name on their `Rules:` lines or that cite those units. Each has its id, statement and status, and each event's type, date and ref, without `why` or `prev`. With `--changed`, the list also holds every rule citing any heading of an ADR removed, renumbered or with its Status changed.",
+    "statement": "`archeion triage --json` lists, once each in a top-level list, the rules that its changed units name on their `Rules:` lines or that cite those units. Each has its id, statement and status, and each event's type, date and ref, without `why` or `prev`. With `--changed`, the list also holds every rule citing any heading of an ADR removed, renumbered or with its Status changed. A rule whose ADR git reads as renamed with nothing else changed, and whose every event citing that ADR has a repoint item, is left out.",
     "status": "decided",
     "target": "0.5.0",
     "code": ["src/triage.ts", "src/work.ts"],
@@ -2816,6 +2816,84 @@
         "date": "2026-12-16",
         "ref": "#134",
         "why": "In --changed, rules holds every rule citing a removed ADR or one whose Status changed, as well as the listed rules."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-17",
+        "ref": "adr/0012#amended-2026-12-17-rules-in-full-only-where-an-item-needs-them",
+        "why": "At consult's step 5, 94 of the 126 rules in full cited ADRs that only moved, and the agent read `rules` only in part (question 240).",
+        "prev": "`archeion triage --json` lists, once each in a top-level list, the rules that its changed units name on their `Rules:` lines or that cite those units. Each has its id, statement and status, and each event's type, date and ref, without `why` or `prev`. With `--changed`, the list also holds every rule citing any heading of an ADR removed, renumbered or with its Status changed."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-17",
+        "ref": "#141",
+        "why": "workList leaves out of the full scope a rule of an ADR that only moved when repoint items carry every event citing it."
+      }
+    ]
+  },
+  {
+    "id": "cmd.triage-work-repointed",
+    "statement": "In `archeion triage --json --changed`, the item of an ADR that only moved carries, under `repointed`, the ids of its rules left out of `rules`; they are in neither `rules` nor `candidates`.",
+    "status": "decided",
+    "target": "0.5.0",
+    "code": ["src/work.ts"],
+    "related": ["cmd.triage-citing-rules", "cmd.triage-work-repoint"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-17",
+        "ref": "adr/0012#amended-2026-12-17-rules-in-full-only-where-an-item-needs-them",
+        "why": "An item's `rules` keeps naming only rules with a full record (question 240)."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-17",
+        "ref": "#141",
+        "why": "An ADR item carries `repointed` when the moved ADR's scope has rules that left `rules`."
+      }
+    ]
+  },
+  {
+    "id": "cmd.triage-work-moved-only",
+    "statement": "`archeion triage --changed` reads an ADR git reads as renamed as only moved when, from its file at the base to the renamed file now, with title lines that differ only in their digits read as the same, every change is `cosmetic`, none touches the status or an acceptance line, and the front matter outside the status and date lines is the same.",
+    "status": "decided",
+    "target": "0.5.0",
+    "code": ["src/work.ts"],
+    "related": ["cmd.triage-citing-rules"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-17",
+        "ref": "adr/0012#amended-2026-12-17-rules-in-full-only-where-an-item-needs-them",
+        "why": "A renumber always changes the title, and an ADR that moved and changed keeps its rules in full (question 240)."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-17",
+        "ref": "#141",
+        "why": "movedOnly diffs the renamed pair with the early stop's test."
+      }
+    ]
+  },
+  {
+    "id": "cmd.update-read-whole-list",
+    "statement": "`/archeion update` reads every part of the `archeion triage --json --changed` output, the `rules` lines too.",
+    "status": "decided",
+    "target": "0.5.0",
+    "related": ["cmd.skill-triage"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-17",
+        "ref": "adr/0012#amended-2026-12-17-rules-in-full-only-where-an-item-needs-them",
+        "why": "In pilot (c), the agent read `rules` at consult's step 5 only to its first 3,000 bytes (question 240)."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-17",
+        "ref": "#141",
+        "why": "SKILL.md's update step 1 says to read every part, the `rules` lines too."
       }
     ]
   },
