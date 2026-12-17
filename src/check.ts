@@ -19,6 +19,8 @@ import { THEME_FILE, themeProblemId } from './theme.ts';
 import {
   type Adr,
   type AdrHistory,
+  type GoneAdr,
+  lastFileOf,
   adrDir,
   compareVersions,
   conceptsFile,
@@ -118,6 +120,10 @@ export const CORRECTS = /^([a-z]+) (\d{4}-\d{2}-\d{2})$/;
 /** `adr/<the file's name>#anchor`, for a hint. */
 const fileRef = (a: Adr, anchor: string) => `adr/${adrStem(a.file)}#${anchor}`;
 
+/** Where a gone ADR left its path: the commit, or the working tree. */
+const whenOf = (g: GoneAdr) =>
+  g.deletedIn === undefined ? 'the working tree' : g.deletedIn.slice(0, 7);
+
 /** A problem with its id, before it has a file. */
 const say = (id: CheckId, message: string) => ({ id, message });
 
@@ -168,12 +174,14 @@ function adrRefProblem(
       ? undefined
       : say('ref.adr-missing', `${at}: no heading #${ref.anchor} in ${adr.file}`);
   const gone = history.gone.get(adr.file)!;
-  const when = gone.deletedIn === undefined ? 'the working tree' : gone.deletedIn.slice(0, 7);
-  if (gone.movedTo !== undefined) {
-    const to = adrs.get(gone.movedTo);
+  // Renamed only when the renames lead to a file in the working tree; a file renamed and
+  // then deleted, or moved to one that isn't an ADR file, is deleted (question 235).
+  const last = lastFileOf(gone, history.gone, (rel) => adrs.has(rel));
+  if (last.movedTo !== undefined) {
+    const to = adrs.get(last.movedTo);
     return say(
       'ref.adr-renamed',
-      `${at}: ${gone.file} was renamed to ${gone.movedTo} in ${when}: repoint the ref${to ? `, as ${fileRef(to, ref.anchor)}` : ''}`,
+      `${at}: ${gone.file}${last === gone ? '' : ` was later ${last.file} and`} was renamed to ${last.movedTo} in ${whenOf(last)}: repoint the ref${to ? `, as ${fileRef(to, ref.anchor)}` : ''}`,
     );
   }
   if (!gone.anchors.has(ref.anchor))
@@ -184,7 +192,7 @@ function adrRefProblem(
   if (!closes())
     return say(
       'ref.adr-deleted',
-      `${at}: ${gone.file} was deleted in ${when}. A ref to a deleted ADR holds only up to a withdrawn, superseded or removed event on the rule: add one, citing the PR that deleted it; if the ADR was renamed or renumbered, repoint the ref instead`,
+      `${at}: ${gone.file}${last === gone ? '' : ` was later ${last.file} and`} was deleted in ${whenOf(last)}. A ref to a deleted ADR holds only up to a withdrawn, superseded or removed event on the rule: add one, citing the PR that deleted it; if the ADR was renamed or renumbered, repoint the ref instead`,
     );
   return undefined;
 }

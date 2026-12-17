@@ -3287,7 +3287,7 @@
   },
   {
     "id": "cmd.triage-work-renames",
-    "statement": "In `archeion triage --json --changed`, an added ADR's item names the file git read it as renamed from, and a removed ADR's item the file git read it as renamed to.",
+    "statement": "In `archeion triage --json --changed`, an added ADR's item names the ADR file git read it as renamed from, and a removed ADR's item the ADR file git read it as renamed to; a rename from or to a file that isn't an ADR file reads as an addition or a deletion.",
     "status": "decided",
     "target": "0.5.0",
     "code": ["src/work.ts", "src/triage.ts"],
@@ -3304,6 +3304,19 @@
         "date": "2026-12-16",
         "ref": "#134",
         "why": "git diff -M against the base gives renamedFrom and renamedTo."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-16",
+        "ref": "adr/0003#amended-2026-12-16-an-adr-moved-to-a-file-that-is-not-an-adr",
+        "why": "A removed ADR's item named a file that isn't an ADR as `renamedTo`, so it carried no suggested event and no instruction (question 235).",
+        "prev": "In `archeion triage --json --changed`, an added ADR's item names the file git read it as renamed from, and a removed ADR's item the file git read it as renamed to."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-16",
+        "ref": "#137",
+        "why": "renamesSince keeps a rename only when both files are ADR files."
       }
     ]
   },
@@ -3331,7 +3344,7 @@
   },
   {
     "id": "cmd.triage-work-suggested-event",
-    "statement": "In `archeion triage --json --changed`, an item carries a suggested event for its change: `amended` for a `changed` unit, `clarified` or none for a `reworded` one, and `withdrawn` or `superseded` for a removed unit or a deleted ADR. Items for added units and ADRs, an ADR git reads as renamed and its units, `cosmetic` changes, changes outside the units and front matter carry none.",
+    "statement": "In `archeion triage --json --changed`, an item carries a suggested event for its change: `amended` for a `changed` unit, `clarified` or none for a `reworded` one, and `withdrawn` or `superseded` for a removed unit or a deleted ADR. Items for added units and ADRs, an ADR git reads as renamed to another ADR file and its units, `cosmetic` changes, changes outside the units and front matter carry none.",
     "status": "decided",
     "target": "0.5.0",
     "code": ["src/work.ts", "src/triage.ts"],
@@ -3355,6 +3368,19 @@
         "date": "2026-12-16",
         "ref": "#134",
         "why": "Unit and ADR items carry suggested as amended, clarified or none, or withdrawn or superseded."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-16",
+        "ref": "adr/0003#amended-2026-12-16-an-adr-moved-to-a-file-that-is-not-an-adr",
+        "why": "An ADR moved to a file that isn't an ADR reads as deleted, so it carries the closing suggestion (question 235).",
+        "prev": "In `archeion triage --json --changed`, an item carries a suggested event for its change: `amended` for a `changed` unit, `clarified` or none for a `reworded` one, and `withdrawn` or `superseded` for a removed unit or a deleted ADR. Items for added units and ADRs, an ADR git reads as renamed and its units, `cosmetic` changes, changes outside the units and front matter carry none."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-16",
+        "ref": "#137",
+        "why": "The suggestion is left out only when renamesSince keeps the rename, between two ADR files."
       }
     ]
   },
@@ -3395,7 +3421,7 @@
   },
   {
     "id": "cmd.triage-work-repoint",
-    "statement": "In `archeion triage --json --changed`, an event whose bare-number ADR ref meant a file git reads as renamed to another number, whether or not another file has taken the old number, or a file git reads as deleted whose number another file has taken, is an item with the rule, the event, the ref and its new ref: the renamed file's ref, or, for the deleted file, `adr/<deleted file name>#anchor` with a flag that says so. The item carries no suggested event.",
+    "statement": "In `archeion triage --json --changed`, an event whose bare-number ADR ref meant a file git reads as renamed to an ADR file with another number, whether or not another file has taken the old number, or a file read as deleted, including one moved to a file that isn't an ADR file, whose number another file has taken, is an item with the rule, the event, the ref and its new ref: the renamed file's ref, or, for the deleted file, `adr/<deleted file name>#anchor` with a flag that says so. The item carries no suggested event.",
     "status": "decided",
     "target": "0.5.0",
     "code": ["src/work.ts", "src/triage.ts", "src/at-base.ts"],
@@ -3419,6 +3445,19 @@
         "date": "2026-12-16",
         "ref": "#134",
         "why": "Repoint items come from repoints(), after the ADR items."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-16",
+        "ref": "adr/0003#amended-2026-12-16-an-adr-moved-to-a-file-that-is-not-an-adr",
+        "why": "A file moved to one that isn't an ADR file reads as deleted, so its ref gets a deleted-file item only when its number was taken (question 235).",
+        "prev": "In `archeion triage --json --changed`, an event whose bare-number ADR ref meant a file git reads as renamed to another number, whether or not another file has taken the old number, or a file git reads as deleted whose number another file has taken, is an item with the rule, the event, the ref and its new ref: the renamed file's ref, or, for the deleted file, `adr/<deleted file name>#anchor` with a flag that says so. The item carries no suggested event."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-16",
+        "ref": "#137",
+        "why": "repoints() reads the history goneAdrs gives, with no movedTo for a move to a file that isn't an ADR file."
       }
     ]
   },

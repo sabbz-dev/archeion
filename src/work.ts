@@ -9,7 +9,7 @@ import type { Repoint } from './at-base.ts';
 import type { Git } from './git.ts';
 import { lineDiff } from './line-diff.ts';
 import type { RuleLinks } from './links.ts';
-import { compareVersions } from './registry.ts';
+import { adrFileIn, compareVersions } from './registry.ts';
 
 /** A commit since the base, as `commits` lists it (question 228). */
 export interface Commit {
@@ -429,12 +429,17 @@ export function commitsSince(
   return { commits, byFile };
 }
 
-/** The files under `dir` git reads as renamed between `base` and the working tree, old path to new. */
+/**
+ * The ADR files under `dir` git reads as renamed to ADR files between `base` and the
+ * working tree, old path to new. A rename from or to a file that isn't an ADR file reads
+ * as a deletion and an addition (question 235).
+ */
 export function renamesSince(git: Git, base: string, dir: string): Map<string, string> {
   const out = new Map<string, string>();
   for (const line of git.run(['diff', '-M', '--name-status', base, '--', dir])?.split('\n') ?? []) {
     const [status, from, to] = line.split('\t');
-    if (status?.startsWith('R') && from && to) out.set(from, to);
+    if (!status?.startsWith('R') || !from || !to) continue;
+    if (adrFileIn(from, dir) !== undefined && adrFileIn(to, dir) !== undefined) out.set(from, to);
   }
   return out;
 }

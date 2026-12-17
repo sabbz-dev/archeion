@@ -12,7 +12,9 @@ import { goneAdrs, readAdrHistory } from './history.ts';
 import { eventAt, isRuleFile, rulesIn, unchangedEvents } from './pairing.ts';
 import {
   type Adr,
+  adrFileIn,
   type AdrHistory,
+  lastFileOf,
   adrDir,
   type GoneAdr,
   parseRef,
@@ -76,15 +78,7 @@ const rulesOfRegistry = (reg: Registry): Record<string, unknown>[] =>
 function adrFilesAt(git: Git, rev: string): string[] {
   const dir = adrDir();
   const out = git.run(['ls-tree', '-r', '--name-only', rev, '--', dir]);
-  return (out?.split('\n') ?? [])
-    .filter((p) => p.startsWith(`${dir}/`))
-    .map((p) => p.slice(dir.length + 1))
-    .filter(
-      (rel) =>
-        rel.endsWith('.md') &&
-        rel.split('/').length <= 2 &&
-        adrFileNumber(rel, cfg().adr.files) !== undefined,
-    );
+  return (out?.split('\n') ?? []).flatMap((p) => adrFileIn(p, dir) ?? []);
 }
 
 const numberOf = (rel: string) => adrFileNumber(rel, cfg().adr.files) ?? '';
@@ -163,13 +157,7 @@ export function readRefsAtBase(
     const meant = p.meant ?? gone!.file;
     // A file git saw renamed, and the new file gone too: follow it to the last file the
     // ADR had, which a ref names without failing ref.adr-renamed.
-    const seen = new Set([meant]);
-    while (gone?.movedTo !== undefined && !adrs.has(gone.movedTo) && !seen.has(gone.movedTo)) {
-      const next = history.gone.get(gone.movedTo);
-      if (next === undefined) break;
-      seen.add(next.file);
-      gone = next;
-    }
+    if (gone !== undefined) gone = lastFileOf(gone, history.gone, (rel) => adrs.has(rel));
     const last = gone !== undefined && gone.file !== meant ? gone.file : undefined;
     const movedTo =
       gone?.movedTo !== undefined && adrs.has(gone.movedTo) ? gone.movedTo : undefined;
