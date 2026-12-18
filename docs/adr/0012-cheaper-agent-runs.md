@@ -372,11 +372,11 @@ Proposed 2026-12-17, waiting for review. On 2026-12-17 pilot (c) replayed consul
 
 **The built output, measured again** (question 230). Run from #141 on the 63 stored steps, with no agent run, `triage --json --changed` is over 30,000 characters in 9 of them, as on `main` at #140. Only consult's step 5 changed: 149,035 characters against 159,401, with 88 rules in `rules` against 126, and 38 ids under `repointed`. The output sums to 1,391,759 characters against 1,402,125, and the median stays 15,636.
 
-Question 240 estimated 127,634 characters at step 5, taking all eight renamed ADRs as only moved. Two changed beyond their title. `0013-modular-evaluation-framework-for-themefinder.md` became 0012, and its Decision now says "ADR-0010" where it said "ADR-0011", so its 46 rules stay in full. `0014-dvc-for-eval-pipeline-version-control.md` made the same edit in its Context and Related sections; its 7 rules name the file by name and would stay in full anyway. Reading every renamed ADR as only moved would give 131,128 characters and 42 rules.
+Question 240 counted 84 rules leaving `rules` at step 5, a little under 31,572 characters, taking all eight renamed ADRs as only moved. The build moves 38. Two of the eight changed beyond their title. `0013-modular-evaluation-framework-for-themefinder.md` became 0012, and its Decision now says "ADR-0010" where it said "ADR-0011", so its 46 rules stay in full. `0014-dvc-for-eval-pipeline-version-control.md` made the same edit in its Context and Related sections; its 7 rules name the file by name and would stay in full anyway. Reading every renamed ADR as only moved would give 131,128 characters and 42 rules.
 
 **Known limits:**
 
-- **A renumber that also rewrites ADR numbers in the text,** as at consult's step 5, reads as a change, so its rules stay in full.
+- **A renumber that also rewrites ADR numbers in the text,** as at consult's step 5, reads as a change, so its rules stay in full (question 241).
 - **A retitled ADR reads as changed,** with every citing rule in full.
 - **A title that changes only in its digits reads as the same title,** so a number changed in the title alone, such as a count, is not read as a change. The facts sit in the units, which are compared in full.
 - **The added file of a renamed ADR still gets an `outside` item of kind `status`** when its Status holds an ending word, though the pair's Status is unchanged. Only the scope reads the pair. At consult's step 5 that item sits beside four `decided` rules listed under `repointed`.

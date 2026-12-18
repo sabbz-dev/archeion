@@ -2826,7 +2826,7 @@
       },
       {
         "type": "built",
-        "date": "2026-12-17",
+        "date": "2026-12-18",
         "ref": "#141",
         "why": "workList leaves out of the full scope a rule of an ADR that only moved when repoint items carry every event citing it."
       }
@@ -2848,7 +2848,7 @@
       },
       {
         "type": "built",
-        "date": "2026-12-17",
+        "date": "2026-12-18",
         "ref": "#141",
         "why": "An ADR item carries `repointed` when the moved ADR's scope has rules that left `rules`."
       }
@@ -2870,7 +2870,7 @@
       },
       {
         "type": "built",
-        "date": "2026-12-17",
+        "date": "2026-12-18",
         "ref": "#141",
         "why": "movedOnly diffs the renamed pair with the early stop's test."
       }
@@ -2891,7 +2891,7 @@
       },
       {
         "type": "built",
-        "date": "2026-12-17",
+        "date": "2026-12-18",
         "ref": "#141",
         "why": "SKILL.md's update step 1 says to read every part, the `rules` lines too."
       }
