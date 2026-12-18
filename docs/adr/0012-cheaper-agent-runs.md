@@ -447,7 +447,7 @@ Consult fails on one more wrong in the first run, and UPLC-CAPE on two more extr
 - **The run-to-run spread of total tokens is wider than the bars assumed.** UPLC-CAPE's gap between the two `main` runs was 0.7%, and one build moved 14.6% between two days.
 - **One control run** cannot tell a day's drift from run-to-run spread.
 - **kuma is one step,** and its two `main` runs differ by a factor of 3.5.
-- **The target placeholder follows the highest tag.** `triage` suggests the minor after the highest `X.Y.Z` tag on `HEAD`'s history. At consult, bare tags reached 1.54.1, and 2.0.0 by step 7, while the app's releases are tagged `v1.17.x`, so it suggested 1.55.0 and then 2.1.0. The skill's target check caught it in both runs, and the agents kept the registry's targets.
+- **The target placeholder follows the highest tag.** `triage` suggests the minor after the highest `X.Y.Z` tag on `HEAD`'s history. At consult, bare tags reached 1.54.1, and 2.0.0 by step 7, while the app's releases are tagged `v1.17.x`, so it suggested 1.55.0 and then 2.1.0. The skill's target check caught it in both runs, and no agent used the suggested target.
 
 Rules: `layout.cost-totals`, `layout.cost-counts`
 Rules: (bears on) `layout.cost-baseline`, `layout.cost-quality-scores`, `layout.cost-judged-once`, `layout.cost-rejudge-two-verdicts`, `cmd.update-read-whole-list`
