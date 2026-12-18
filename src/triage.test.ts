@@ -870,6 +870,8 @@ describe('the update work list (ADR 0012, amended 2026-12-16)', () => {
       { id: 'm.both', events: [ev('adr/3#2-give-up'), ev('adr/5#1-drop')] },
       // A second ref to the moved ADR already names the new file: no repoint item for it.
       { id: 'm.new', events: [ev('adr/3#1-restart'), ev('adr/0004-restarts#2-give-up')] },
+      // A repointed bare ref, and a ref naming the old file with no repoint item.
+      { id: 'm.mix', events: [ev('adr/3#1-restart'), ev('adr/0003-restarts#2-give-up')] },
       rule('g.gone', 'adr/5#1-drop'),
       rule('c.keep', 'adr/6#1-keep'),
       rule('c.log', 'adr/6#2-log'),
@@ -890,6 +892,7 @@ describe('the update work list (ADR 0012, amended 2026-12-16)', () => {
               toMoved('m.bare', 0, 'adr/3#1-restart'),
               toMoved('m.both', 0, 'adr/3#2-give-up'),
               toMoved('m.new', 0, 'adr/3#1-restart'),
+              toMoved('m.mix', 0, 'adr/3#1-restart'),
             ],
           }),
         }),
@@ -898,12 +901,12 @@ describe('the update work list (ADR 0012, amended 2026-12-16)', () => {
     it('lists a rule in full only where an item needs it', () => {
       const t = listFor(NOW);
       expect(t.rules.map((r) => r.id).toSorted()).toEqual(
-        ['c.keep', 'g.gone', 'm.both', 'm.file', 'm.new'].toSorted(),
+        ['c.keep', 'g.gone', 'm.both', 'm.file', 'm.mix', 'm.new'].toSorted(),
       );
       expect(t.candidates.map((r) => r.id)).toEqual(['c.log']);
       // The moved ADR's item keeps every id: the full ones in `rules`, the others apart.
       expect(item(t, 'adr', 'docs/adr/0003-restarts.md')).toMatchObject({
-        rules: ['m.new', 'm.file', 'm.both'],
+        rules: ['m.new', 'm.mix', 'm.file', 'm.both'],
         candidates: [],
         repointed: ['m.bare'],
       });
@@ -942,6 +945,14 @@ describe('the update work list (ADR 0012, amended 2026-12-16)', () => {
       expect(movedOnly(MOVED, NOW.replace('Then stop.', 'Then halt.'), NO_NAMES)).toBe(false);
       expect(movedOnly(MOVED, NOW.replace('Accepted', 'Rejected'), NO_NAMES)).toBe(false);
       expect(movedOnly(MOVED, `---\ntags: [a]\n---\n${NOW}`, NO_NAMES)).toBe(false);
+      // A Status edit, even a cosmetic one, and an acceptance line.
+      expect(movedOnly(MOVED, NOW.replace('Accepted', 'accepted'), NO_NAMES)).toBe(false);
+      const proposed = `${MOVED}\n## Consequences\n\nProposed 2026-01-01, waiting for review.\n`;
+      const accepted = `${NOW}\n## Consequences\n\nAccepted 2026-01-02 (#5).\n`;
+      expect(movedOnly(proposed, accepted, NO_NAMES)).toBe(false);
+      // The title is the first `# ` line after the front matter, not a YAML comment in it.
+      const yaml = '---\n# c 1\ntags: [a]\n---\n';
+      expect(movedOnly(`${yaml}${MOVED}`, `${yaml}${NOW}`, NO_NAMES)).toBe(true);
     });
   });
 

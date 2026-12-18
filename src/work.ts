@@ -190,9 +190,21 @@ const SUGGESTED: Record<string, Suggested> = {
 
 const unique = <T>(xs: Iterable<T>): T[] => [...new Set(xs)];
 
-/** The first line that opens with `# `: the title. */
+/** A line that opens with `# `. */
 const TITLE = /^# .*$/m;
 const digitless = (t: string): string => t.replace(/\d+/g, '');
+
+/** The title: the first line that opens with `# ` after the front matter, with where it starts. */
+function titleOf(text: string): { at: number; line: string } | undefined {
+  const lines = text.split('\n');
+  const close =
+    lines[0]?.replace(/\r$/, '') === '---'
+      ? lines.findIndex((l, i) => i > 0 && l.replace(/\r$/, '') === '---')
+      : -1;
+  const from = close > 0 ? lines.slice(0, close + 1).join('\n').length + 1 : 0;
+  const m = TITLE.exec(text.slice(from));
+  return m === null ? undefined : { at: from + m.index, line: m[0] };
+}
 
 /**
  * Whether an ADR git reads as renamed changed beyond its move (question 240): its text at
@@ -202,11 +214,11 @@ const digitless = (t: string): string => t.replace(/\d+/g, '');
  * a changed ADR.
  */
 export function movedOnly(base: string, now: string, names: AdrNames): boolean {
-  const was = TITLE.exec(base)?.[0];
-  const is = TITLE.exec(now)?.[0];
+  const was = titleOf(base);
+  const is = titleOf(now);
   const text =
-    was !== undefined && is !== undefined && digitless(was) === digitless(is)
-      ? now.replace(TITLE, () => was)
+    was !== undefined && is !== undefined && digitless(was.line) === digitless(is.line)
+      ? now.slice(0, is.at) + was.line + now.slice(is.at + is.line.length)
       : now;
   const d = diffAdr(base, text, names);
   return (
