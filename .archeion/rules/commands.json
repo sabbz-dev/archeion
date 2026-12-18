@@ -3226,7 +3226,7 @@
   },
   {
     "id": "cmd.triage-work-conventions",
-    "statement": "`archeion triage --json --changed` carries the registry's conventions once, at the top: each concept with its id, prefix, name and description, and the target placeholder, the next minor after the latest release tag.",
+    "statement": "`archeion triage --json --changed` carries the registry's conventions once, at the top: each concept with its id, prefix, name and description, and the target placeholder, the next minor after the highest `vX.Y.Z` or `X.Y.Z` tag on `HEAD`'s history.",
     "status": "decided",
     "target": "0.5.0",
     "code": ["src/work.ts", "src/triage.ts"],
@@ -3243,6 +3243,13 @@
         "date": "2026-12-16",
         "ref": "#134",
         "why": "conventions holds each concept's id, prefix, name and description, and the next minor after the latest version tag."
+      },
+      {
+        "type": "clarified",
+        "date": "2026-12-18",
+        "ref": "adr/0012#amended-2026-12-16-what-the-work-list-build-changed",
+        "why": "The placeholder follows the highest version among the tags, which need not be the latest release.",
+        "prev": "`archeion triage --json --changed` carries the registry's conventions once, at the top: each concept with its id, prefix, name and description, and the target placeholder, the next minor after the latest release tag."
       }
     ]
   },

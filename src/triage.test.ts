@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { run } from './cli.ts';
 import { frontMatterRest, NO_NAMES } from './adr.ts';
+import { eventAt } from './pairing.ts';
 import {
   formatTriage,
   formatTriageChanged,
@@ -677,6 +678,25 @@ describe('the update work list (ADR 0012, amended 2026-12-16)', () => {
     ]);
   });
 
+  it('lists every ADR’s listed rules before the rules that only cite an ADR', () => {
+    // 0007's Status changed, so the rules citing it come in full; 0008's unit lists `ops.x`.
+    const other = '# ADR 0008: Ops\n\n## Decision\n\n### 1. X\n\nDo `1`.\n\nRules: `ops.x`\n';
+    const t = triageChanged(
+      input({
+        rules: [...input().rules, rule('ops.x', 'adr/8#1-x')],
+        files: [
+          {
+            path: 'docs/adr/0007-restarts.md',
+            base: ADR,
+            head: ADR.replace('**Status:** Accepted', '**Status:** Superseded'),
+          },
+          { path: 'docs/adr/0008-ops.md', base: other, head: other.replace('`1`', '`2`') },
+        ],
+      }),
+    );
+    expect(t.rules.map((r) => r.id)).toEqual(['ops.x', 'sup.restart-limit', 'sup.stop']);
+  });
+
   it('puts every rule citing an ADR in full scope when it is removed or its Status changed (cmd.triage-citing-rules)', () => {
     // `sup.alt` cites a heading that is not a unit.
     const rules = [...input().rules, rule('sup.alt', 'adr/0007#alternatives-considered')];
@@ -953,6 +973,46 @@ describe('the update work list (ADR 0012, amended 2026-12-16)', () => {
       // The title is the first `# ` line after the front matter, not a YAML comment in it.
       const yaml = '---\n# c 1\ntags: [a]\n---\n';
       expect(movedOnly(`${yaml}${MOVED}`, `${yaml}${NOW}`, NO_NAMES)).toBe(true);
+    });
+
+    it('reads a bare ref by the file it named at the base, not by the number now', () => {
+      // 0003-a moved to 0004-a and 0004-b to 0005-b, both only moved. `adr/4#1-b` meant
+      // 0004-b at the base; read by its number now, it would cite 0004-a and leave `rules`.
+      const a = '# ADR 0003: A\n\n## Decision\n\n### 1. A\n\nDo a.\n\nRules: `r.r`\n';
+      const b = '# ADR 0004: B\n\n## Decision\n\n### 1. B\n\nDo b.\n';
+      const t = triageChanged(
+        input({
+          rules: [rule('r.r', 'adr/4#1-b')],
+          files: [
+            { path: 'docs/adr/0003-a.md', base: a, head: undefined },
+            { path: 'docs/adr/0004-a.md', base: undefined, head: a.replace('0003', '0004') },
+            { path: 'docs/adr/0004-b.md', base: b, head: undefined },
+            { path: 'docs/adr/0005-b.md', base: undefined, head: b.replace('0004', '0005') },
+          ],
+          keysAt: new Map([[eventAt('r.r', 0), ['0004-b#1-b', '0005-b#1-b']]]),
+          work: facts({
+            renames: new Map([
+              ['docs/adr/0003-a.md', 'docs/adr/0004-a.md'],
+              ['docs/adr/0004-b.md', 'docs/adr/0005-b.md'],
+            ]),
+            repoints: [
+              {
+                rule: 'r.r',
+                event: { index: 0, type: 'decided', date: '2026-11-03' },
+                ref: 'adr/4#1-b',
+                to: 'adr/0005-b#1-b',
+                deleted: false,
+              },
+            ],
+          }),
+        }),
+      );
+      expect(t.rules.map((r) => r.id)).toEqual(['r.r']);
+      // 0004-b's item, whose ref it is, points to the rule in full too.
+      for (const adr of ['docs/adr/0004-a.md', 'docs/adr/0004-b.md']) {
+        expect(item(t, 'adr', adr)).toMatchObject({ rules: ['r.r'] });
+        expect(item(t, 'adr', adr)).not.toHaveProperty('repointed');
+      }
     });
   });
 
