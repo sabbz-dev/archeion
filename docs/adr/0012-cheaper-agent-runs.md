@@ -1,6 +1,6 @@
 # ADR 0012: Cheaper agent runs
 
-- **Status:** Accepted 2026-12-14 (#121); amended 2026-12-14 (#123); amended 2026-12-15 (#128); amended 2026-12-16 (#132, proposed); amended 2026-12-16 (#134, proposed); amended 2026-12-16 (#135, proposed); amended 2026-12-17 (#141, proposed)
+- **Status:** Accepted 2026-12-14 (#121); amended 2026-12-14 (#123); amended 2026-12-15 (#128); amended 2026-12-16 (#132, proposed); amended 2026-12-16 (#134, proposed); amended 2026-12-16 (#135, proposed); amended 2026-12-17 (#141, proposed); amended 2026-12-18 (#N, proposed)
 - **Date:** 2026-12-14
 
 ## Context
@@ -384,6 +384,73 @@ Question 240 counted 84 rules leaving `rules` at step 5, a little under 31,572 c
 
 Rules: `cmd.triage-citing-rules`, `cmd.triage-work-repointed`, `cmd.triage-work-moved-only`, `cmd.update-read-whole-list`
 Rules: (bears on) `cmd.update-renamed-adr`, `cmd.triage-work-repoint`
+
+### Amended 2026-12-18: the work-list runs, measured
+
+Proposed 2026-12-18, waiting for review. The work list was run twice over decision 8's 31 steps on 2026-12-18. It did not meet its targets. This amendment records the change to what was judged, the pilots, the runs and their results, and what 0.5.0 ships.
+
+**What is judged changed before the runs** (question 237, 2026-12-17). Decision 1 gave total tokens no target. The amendment of 2026-12-16 judged the tokens dug out plus the work list's output, and tool calls. A first pilot at UPLC-CAPE then showed the dug figures rising by 44.5% and 22.7% while total tokens moved by −19.4% and tool calls by −24.5%: the list is read once, and it counted as dug. The judged cost measures became total tokens and tool calls, summed per repo, each against the larger of 10% and the repo's gap between the two `main` runs. The dug figures, output tokens, model calls and the list's size are reported. The control's test moved to the same two measures. The measure was changed after that pilot's result was seen; the counted runs were made after the change. This replaces decision 1's "not as the target" for the work list, and the sentence "Total tokens are reported, not judged" above.
+
+**Three pilots, recorded and not counted:**
+
+- **UPLC-CAPE's 8 steps** (2026-12-17, from #140): as above, read under the earlier measures. Quality 101/3/5/23 against 86/11/10/23.
+- **Consult's 7 steps** (2026-12-17, from #140): total tokens −11.0%, tool calls −15.3%, quality 202/1/0/16 against 200/1/1/16. It stopped on its written rule: at step 5 the agent read the `rules` list only to its first 3,000 bytes. #141 followed (the amendment above).
+- **Consult's step 5** (2026-12-18, from #141's head): the list was 148,840 characters, and the agent went through it by script again. Quality 154/0/0/0. The step used 1,183,998 tokens against 981,312 in the pilot before it and 676,069 in the second `main` run.
+
+**The runs.** The maintainer then had the full runs made, with the read-whole rule recorded and not a stop (question 242). 79 sessions ran on 2026-12-18, one at a time, all clean: 8 for the control, 62 for the two work-list runs and 9 checkers. Both runs used one pack of #141's head, 3e7ab4d, before it merged, on harness build 2.1.346.
+
+**The control missed, and `main` was not rerun.** The cuts build, run again on UPLC-CAPE's 8 steps, used 4,297,470 tokens against the stored 5,033,029 (−14.6%, bar 10%). Tool calls held: 100 against 109 (−8.3%). Almost all of the move is cache reads. The rule was to stop and rerun `main` the same day. The runs went on without it, so the work list is read against the second `main` run of 2026-12-15, and this is a departure. The same build ran lighter on the later day, so a correction would make the moves below smaller.
+
+**Total tokens: no fall at any judged repo.**
+
+| | Second `main` run | First run | Second run | Bar |
+| --- | --- | --- | --- | --- |
+| consult | 4,077,967 | −4.9% | −9.7% | 11.2% |
+| PodOS | 4,685,074 | −7.2% | −15.1% | 10% |
+| UPLC-CAPE | 4,667,008 | −9.9% | −11.8% | 10% |
+
+A fall counts when both runs beat the bar. With 14.6% as the bar, the verdicts are the same. Against the same-day control, UPLC-CAPE moved by −2.2% and −4.2%.
+
+**Tool calls: a fall at UPLC-CAPE only.** UPLC-CAPE 92 and 87 against 110 (−16.4% and −20.9%); consult 76 and 73 against 85 (−10.6% and −14.1%, bar 11.2%); PodOS 137 and 125 against 137.
+
+**Quality: holds at PodOS, fails at consult and UPLC-CAPE** (right, wrong, extra, missing, by the blind checker):
+
+| | Second `main` run | First run | Second run | Bar |
+| --- | --- | --- | --- | --- |
+| consult | 200/1/1/16 | 205/2/0/14 | 202/0/0/18 | 2/0/1/3 |
+| PodOS | 44/0/8/19 | 52/0/3/12 | 49/1/2/13 | 2/1/2/2 |
+| UPLC-CAPE | 86/11/10/23 | 93/12/10/23 | 107/2/12/19 | 7/6/1/1 |
+
+Consult fails on one more wrong in the first run, and UPLC-CAPE on two more extra in the second. Right outcomes rose at each repo in both runs. The two runs differ from each other by more than the bars: UPLC-CAPE's step 8 scored 6/12/7/2 and 19/0/9/2.
+
+**Reported:**
+
+- **kuma's step 15:** 5,699,695 and 9,149,494 tokens against 2,064,772 in the second `main` run and 7,329,256 in the first; 44 and 57 tool calls against 26 and 120. Quality 40/62/3/5 and 45/56/2/7 against 12/53/0/42.
+- **Over the 31 steps:** 18,130,875 and 20,924,481 tokens against 15,494,821; 349 and 342 tool calls against 358.
+- **The dug figures:** the decided figure rose at every judged repo, by 5.7% to 96.7%. The like-for-like figure rose at consult and UPLC-CAPE and fell at PodOS (−13.7% and −6.4%).
+- **Output tokens:** −17.0% and −16.8% at consult, −7.1% and −11.6% at PodOS, +0.6% and −0.2% at UPLC-CAPE.
+- **Run to run:** the two work-list runs printed `triage` at differing sizes in 0 steps, where the two `main` runs did in 18. New rule ids differed in 22 steps against 21, and the depth of code checks in 24 against 25.
+- **Mismatches** between ADRs, rules and code, as the updates reported them, checked by hand. Most listed items were not mismatches: "none found" sentences, version notes and rules not built yet. Real ones, at consult, PodOS, UPLC-CAPE and kuma: the second `main` run 0, 0, 0, 0; the cuts 2, 0, 1, 1; the first work-list run 0, 1, 2, 0; the second 0, 0, 0, 2. Two of them, both at kuma's step 15, are rules withdrawn with a deleted ADR whose behaviour is still in the code (question 204 left that to a later format grill).
+
+**The verdict.** The work list did not meet its targets: no fall in total tokens, a fall in tool calls at one repo of three, and quality outside its bars at two.
+
+**What 0.5.0 ships** (question 208). The work list as measured, #141 included. The cuts alone missed too, with no fall in tool calls and a larger quality loss at UPLC-CAPE, and going back to them means an unmeasured build. Nothing in 0.5.0 says an update uses fewer tokens.
+
+**One verdict per event, as applied** (question 211). An identical event has the same repo, step, rule, event type, ref (before and after for a repoint) and text, the text read from the registry diff. 27 repoint events at kuma's step 15 held two stored verdicts and were judged once more, and that verdict is used on every side. The second `main` run's kuma counts move from 39/26/0/42 to 12/53/0/42, and the cuts' from 12/53/0/41 to 12/53/0/42. So the cuts' "27 fewer right and 27 more wrong" at kuma, recorded above, no longer holds: the two sides score the same. No judged repo's stored sums move. No event was judged differently by the two work-list checkers alone.
+
+**Counting.** A read of an output the harness moved to a file counts as dug when its source call does. This adds 7,384 tokens to the cuts' UPLC-CAPE step 3.
+
+**Known limits:**
+
+- **A list too large for one read costs more.** Two of the 63 stored steps have one: consult's step 5 (149,035 characters) and kuma's step 15 (182,240). At consult's step 5 the two runs used 1,089,646 and 1,156,265 tokens against 676,069, at the same quality.
+- **Such a list is not always read whole.** With the skill's "Read every part" line, it was read whole in two of five reads, and otherwise gone through by script. No difference in quality followed at consult's step 5. Printing the list in parts was considered and not built.
+- **The run-to-run spread of total tokens is wider than the bars assumed.** UPLC-CAPE's gap between the two `main` runs was 0.7%, and one build moved 14.6% between two days.
+- **One control run** cannot tell a day's drift from run-to-run spread.
+- **kuma is one step,** and its two `main` runs differ by a factor of 3.5.
+- **The target placeholder follows the highest tag.** `triage` suggests the minor after the highest `X.Y.Z` tag on `HEAD`'s history. At consult, bare tags reached 1.54.1, and 2.0.0 by step 7, while the app's releases are tagged `v1.17.x`, so it suggested 1.55.0 and then 2.1.0. The skill's target check caught it in both runs, and the agents kept the registry's targets.
+
+Rules: `layout.cost-totals`, `layout.cost-counts`
+Rules: (bears on) `layout.cost-baseline`, `layout.cost-quality-scores`, `layout.cost-judged-once`, `layout.cost-rejudge-two-verdicts`, `cmd.update-read-whole-list`
 
 ## Consequences
 

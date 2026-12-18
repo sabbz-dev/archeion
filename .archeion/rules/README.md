@@ -16,8 +16,8 @@ Where Archeion keeps its files in a repo, and how it finds them. Prefix `layout`
 | `layout.root-gitignore` | Archeion never edits the repo's root `.gitignore`. |  | active | since `0.3.0` |
 | `layout.spec` | `docs/spec.md` is the reference for format v1; the README's format section is a summary that links to it, the skill's keeps what an agent needs to write rules and links to it, and ADRs stay the history of why. |  | active | since `0.4.0` |
 | `layout.trial-feedback` | Trial feedback comes in through GitHub issues opened with the "Trial report" form, and the README's "Trying Archeion" section states what testers can count on: `migrate` on every format change, CLI warnings one minor ahead, no telemetry or network calls, that agent runs use your own tokens and best-effort support. |  | active, repo | in force since [#111](https://github.com/sabbz-dev/archeion/issues/111) |
-| `layout.cost-counts` | A cut to what agent runs cost gets a numeric target only where counting is exact: the size of `SKILL.md`; the size of `archeion triage --json --changed` output, as no more than 10 of the 63 stored trial steps over 30,000 characters; and, summed per repo, the result tokens an update spends digging plus its `--changed` output tokens, and its tool calls. |  | decided, repo |  |
-| `layout.cost-totals` | Each agent run's total tokens are reported beside the cost targets, with their spread, and are not a target. |  | decided, repo |  |
+| `layout.cost-counts` | A cut to what agent runs cost gets a numeric target where counting is exact: the size of `SKILL.md`, and the size of `archeion triage --json --changed` output, as no more than 10 of the 63 stored trial steps over 30,000 characters. The work list is also judged on tool calls and total tokens, summed per repo. The result tokens an update spends digging, plus its `--changed` output tokens, are reported. |  | decided, repo |  |
+| `layout.cost-totals` | For the work list, each run's total tokens, summed per repo, are a judged cost measure beside tool calls. Run totals over all steps are reported with their spread. |  | decided, repo |  |
 | `layout.cost-quality-scores` | A cost cut that changes what the agent writes needs quality scores against the 0.3.0 trial labels as well as counts. The work list fails on quality only when a repo's scores worsen by more than both its gap between the two `main` runs and the difference between its hand and checker scores. |  | decided, repo |  |
 | `layout.cost-units` | Cost targets and the run totals reported beside them are given in tokens, calls and runs, never money. |  | decided, repo |  |
 | `layout.cost-baseline` | The work list's cost measures are judged against the second `main` run of the paid update replays: a fall counts when both work-list runs beat the larger of 10% and the repo's gap between the two `main` runs, the gap being the larger of the figures with and without the first `main` run's PodOS steps 4 and 5. |  | decided, repo |  |
@@ -121,21 +121,23 @@ History:
 ### `layout.cost-counts`
 
 - **Related:** `layout.cost-totals`, `layout.cost-quality-scores`, `layout.cost-units`, `layout.cost-baseline`
-- **Why:** Per step, the two `main` runs differed by 25% to 30% in dug tokens; summed per repo, by 4.9% to 11.3% (questions 210 and 212).
+- **Why:** The work list is read once and counted as dug, so the dug figures rose at UPLC-CAPE's pilot while total tokens fell by 19.4% (question 237).
 
 History:
 
 - 2026-12-14 · decided · [ADR 0012 · 1. What is counted](../../docs/adr/0012-cheaper-agent-runs.md#1-what-is-counted) · Two identical init runs differed by a factor of two in output tokens.
 - 2026-12-16 · amended · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · Per step, the two `main` runs differed by 25% to 30% in dug tokens; summed per repo, by 4.9% to 11.3% (questions 210 and 212). Before: A cut to what agent runs cost gets a numeric target only where counting is exact: the size of `SKILL.md`, the size of `archeion triage --changed` output, the result tokens an update no longer spends digging out units' text and the rules that cite them, and tool calls per step.
+- 2026-12-18 · amended · [ADR 0012 · Amended 2026-12-18: the work-list runs, measured](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-18-the-work-list-runs-measured) · The work list is read once and counted as dug, so the dug figures rose at UPLC-CAPE's pilot while total tokens fell by 19.4% (question 237). Before: A cut to what agent runs cost gets a numeric target only where counting is exact: the size of `SKILL.md`; the size of `archeion triage --json --changed` output, as no more than 10 of the 63 stored trial steps over 30,000 characters; and, summed per repo, the result tokens an update spends digging plus its `--changed` output tokens, and its tool calls.
 
 ### `layout.cost-totals`
 
 - **Related:** `layout.cost-counts`, `layout.cost-quality-scores`, `layout.cost-units`, `layout.cost-baseline`
-- **Why:** A total moves more from noise than from a cut.
+- **Why:** In the first pilot the work list's one read counted as dug, so the dug figures rose while total tokens and tool calls fell (question 237).
 
 History:
 
 - 2026-12-14 · decided · [ADR 0012 · 1. What is counted](../../docs/adr/0012-cheaper-agent-runs.md#1-what-is-counted) · A total moves more from noise than from a cut.
+- 2026-12-18 · amended · [ADR 0012 · Amended 2026-12-18: the work-list runs, measured](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-18-the-work-list-runs-measured) · In the first pilot the work list's one read counted as dug, so the dug figures rose while total tokens and tool calls fell (question 237). Before: Each agent run's total tokens are reported beside the cost targets, with their spread, and are not a target.
 
 ### `layout.cost-quality-scores`
 

@@ -242,7 +242,7 @@
   },
   {
     "id": "layout.cost-counts",
-    "statement": "A cut to what agent runs cost gets a numeric target only where counting is exact: the size of `SKILL.md`; the size of `archeion triage --json --changed` output, as no more than 10 of the 63 stored trial steps over 30,000 characters; and, summed per repo, the result tokens an update spends digging plus its `--changed` output tokens, and its tool calls.",
+    "statement": "A cut to what agent runs cost gets a numeric target where counting is exact: the size of `SKILL.md`, and the size of `archeion triage --json --changed` output, as no more than 10 of the 63 stored trial steps over 30,000 characters. The work list is also judged on tool calls and total tokens, summed per repo. The result tokens an update spends digging, plus its `--changed` output tokens, are reported.",
     "status": "decided",
     "repo": true,
     "related": [
@@ -264,12 +264,19 @@
         "ref": "adr/0012#amended-2026-12-16-the-update-work-list",
         "why": "Per step, the two `main` runs differed by 25% to 30% in dug tokens; summed per repo, by 4.9% to 11.3% (questions 210 and 212).",
         "prev": "A cut to what agent runs cost gets a numeric target only where counting is exact: the size of `SKILL.md`, the size of `archeion triage --changed` output, the result tokens an update no longer spends digging out units' text and the rules that cite them, and tool calls per step."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-18",
+        "ref": "adr/0012#amended-2026-12-18-the-work-list-runs-measured",
+        "why": "The work list is read once and counted as dug, so the dug figures rose at UPLC-CAPE's pilot while total tokens fell by 19.4% (question 237).",
+        "prev": "A cut to what agent runs cost gets a numeric target only where counting is exact: the size of `SKILL.md`; the size of `archeion triage --json --changed` output, as no more than 10 of the 63 stored trial steps over 30,000 characters; and, summed per repo, the result tokens an update spends digging plus its `--changed` output tokens, and its tool calls."
       }
     ]
   },
   {
     "id": "layout.cost-totals",
-    "statement": "Each agent run's total tokens are reported beside the cost targets, with their spread, and are not a target.",
+    "statement": "For the work list, each run's total tokens, summed per repo, are a judged cost measure beside tool calls. Run totals over all steps are reported with their spread.",
     "status": "decided",
     "repo": true,
     "related": [
@@ -284,6 +291,13 @@
         "date": "2026-12-14",
         "ref": "adr/0012#1-what-is-counted",
         "why": "A total moves more from noise than from a cut."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-18",
+        "ref": "adr/0012#amended-2026-12-18-the-work-list-runs-measured",
+        "why": "In the first pilot the work list's one read counted as dug, so the dug figures rose while total tokens and tool calls fell (question 237).",
+        "prev": "Each agent run's total tokens are reported beside the cost targets, with their spread, and are not a target."
       }
     ]
   },
