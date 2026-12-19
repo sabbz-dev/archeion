@@ -1364,7 +1364,7 @@ History:
 - 2026-12-16 · amended · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · 79 rules were changed in the replays without `--changed` listing them; scope by what happened to the ADR covers 72 of them (question 215). Before: `archeion triage --json` lists, once each in a top-level list, the rules that its changed units name on their `Rules:` lines or that cite those units. Each has its id, statement and status, and each event's type, date and ref, without `why` or `prev`.
 - 2026-12-16 · built · [#134](https://github.com/sabbz-dev/archeion/issues/134) · In --changed, rules holds every rule citing a removed ADR or one whose Status changed, as well as the listed rules.
 - 2026-12-17 · amended · [ADR 0012 · Amended 2026-12-17: rules in full only where an item needs them](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-17-rules-in-full-only-where-an-item-needs-them) · At consult's step 5, 94 of the 126 rules in full belonged only to ADRs git reads as renamed, and the agent read `rules` only in part (question 240). Before: `archeion triage --json` lists, once each in a top-level list, the rules that its changed units name on their `Rules:` lines or that cite those units. Each has its id, statement and status, and each event's type, date and ref, without `why` or `prev`. With `--changed`, the list also holds every rule citing any heading of an ADR removed, renumbered or with its Status changed.
-- 2026-12-18 · built · [#141](https://github.com/sabbz-dev/archeion/issues/141) · workList leaves out of the full scope a rule of an ADR that only moved when repoint items carry every event citing it.
+- 2026-12-19 · built · [#141](https://github.com/sabbz-dev/archeion/issues/141) · workList leaves out of the full scope a rule of an ADR that only moved when repoint items carry every event citing it.
 
 ### `cmd.triage-work-repointed`
 
@@ -1375,7 +1375,7 @@ History:
 History:
 
 - 2026-12-17 · decided · [ADR 0012 · Amended 2026-12-17: rules in full only where an item needs them](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-17-rules-in-full-only-where-an-item-needs-them) · An item's `rules` keeps naming only rules with a full record (question 240).
-- 2026-12-18 · built · [#141](https://github.com/sabbz-dev/archeion/issues/141) · An ADR item carries `repointed` when the moved ADR's scope has rules that left `rules`.
+- 2026-12-19 · built · [#141](https://github.com/sabbz-dev/archeion/issues/141) · An ADR item carries `repointed` when the moved ADR's scope has rules that left `rules`.
 
 ### `cmd.triage-work-moved-only`
 
@@ -1386,7 +1386,7 @@ History:
 History:
 
 - 2026-12-17 · decided · [ADR 0012 · Amended 2026-12-17: rules in full only where an item needs them](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-17-rules-in-full-only-where-an-item-needs-them) · A renumber always changes the title, and an ADR that moved and changed keeps its rules in full (question 240).
-- 2026-12-18 · built · [#141](https://github.com/sabbz-dev/archeion/issues/141) · movedOnly diffs the renamed pair with the early stop's test.
+- 2026-12-19 · built · [#141](https://github.com/sabbz-dev/archeion/issues/141) · movedOnly diffs the renamed pair with the early stop's test.
 
 ### `cmd.update-read-whole-list`
 
@@ -1396,7 +1396,7 @@ History:
 History:
 
 - 2026-12-17 · decided · [ADR 0012 · Amended 2026-12-17: rules in full only where an item needs them](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-17-rules-in-full-only-where-an-item-needs-them) · In pilot (c), the agent read `rules` at consult's step 5 only to its first 3,000 bytes (question 240).
-- 2026-12-18 · built · [#141](https://github.com/sabbz-dev/archeion/issues/141) · SKILL.md's update step 1 says to read every part, the `rules` lines too.
+- 2026-12-19 · built · [#141](https://github.com/sabbz-dev/archeion/issues/141) · SKILL.md's update step 1 says to read every part, the `rules` lines too.
 
 ### `cmd.triage-changed`
 
