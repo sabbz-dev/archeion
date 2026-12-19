@@ -1459,9 +1459,9 @@
   {
     "id": "fmt.adr-ref-at-base",
     "statement": "An ADR ref by bare number, on an event the base already had and with the ref the same as at the base, means the file that had the number at the base, in `check` and `triage`; when no file had the number then, it means the deleted file the ref reached through history then. When that file has since left the number and another file has it now, `check` fails with `ref.adr-number-reused`, a change-class check, naming the file the ref meant: a renamed file to repoint to, or a deleted one for the ref to name.",
-    "status": "decided",
-    "target": "0.5.0",
+    "status": "active",
     "code": ["src/at-base.ts", "src/pairing.ts", "src/history.ts", "src/check.ts", "src/triage.ts"],
+    "since": "0.5.0",
     "related": ["fmt.adr-ref-deleted", "fmt.adr-ref-numbers", "fmt.refs"],
     "events": [
       {
@@ -1482,6 +1482,12 @@
         "date": "2026-12-16",
         "ref": "#133",
         "why": "check and triage resolve unchanged bare refs at the base, and check raises ref.adr-number-reused."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-19",
+        "ref": "v0.5.0",
+        "why": "First released in 0.5.0."
       }
     ]
   },

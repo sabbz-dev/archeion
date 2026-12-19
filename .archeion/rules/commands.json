@@ -2745,9 +2745,9 @@
   {
     "id": "cmd.triage-unit-text",
     "statement": "In `archeion triage --json`, each change to a unit carries the unit's text at the base and now, as `changes.units[].textAtBase` and `textNow`, `null` on a side the unit isn't on. The unit itself, in `units`, carries the ids on its `Rules:` line and of the rules whose events cite it. With `--changed`, the change carries no text: the unit's item in `work` carries a line diff of the two, or the text of a unit added or removed.",
-    "status": "decided",
-    "target": "0.5.0",
+    "status": "active",
     "code": ["src/triage.ts", "src/work.ts", "src/line-diff.ts"],
+    "since": "0.5.0",
     "related": ["cmd.triage-citing-rules"],
     "events": [
       {
@@ -2781,15 +2781,21 @@
         "date": "2026-12-16",
         "ref": "#134",
         "why": "In --changed, a unit change carries no text; its work item carries a line diff, or the text of a unit added or removed."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-19",
+        "ref": "v0.5.0",
+        "why": "First released in 0.5.0."
       }
     ]
   },
   {
     "id": "cmd.triage-citing-rules",
     "statement": "`archeion triage --json` lists, once each in a top-level list, the rules that its changed units name on their `Rules:` lines or that cite those units. Each has its id, statement and status, and each event's type, date and ref, without `why` or `prev`. With `--changed`, the list also holds every rule citing any heading of an ADR removed, renumbered or with its Status changed. A rule whose ADR git reads as renamed with nothing else changed, and whose every event citing that ADR has a repoint item, is left out, unless another item lists it in full.",
-    "status": "decided",
-    "target": "0.5.0",
+    "status": "active",
     "code": ["src/triage.ts", "src/work.ts"],
+    "since": "0.5.0",
     "related": ["cmd.triage-unit-text"],
     "events": [
       {
@@ -2829,15 +2835,21 @@
         "date": "2026-12-19",
         "ref": "#141",
         "why": "workList leaves out of the full scope a rule of an ADR that only moved when repoint items carry every event citing it."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-19",
+        "ref": "v0.5.0",
+        "why": "First released in 0.5.0."
       }
     ]
   },
   {
     "id": "cmd.triage-work-repointed",
     "statement": "In `archeion triage --json --changed`, the item of each file of an ADR that only moved carries, under `repointed`, the ids of its scope left out of `rules`; they are in neither `rules` nor `candidates`.",
-    "status": "decided",
-    "target": "0.5.0",
+    "status": "active",
     "code": ["src/work.ts"],
+    "since": "0.5.0",
     "related": ["cmd.triage-citing-rules", "cmd.triage-work-repoint"],
     "events": [
       {
@@ -2851,15 +2863,21 @@
         "date": "2026-12-19",
         "ref": "#141",
         "why": "An ADR item carries `repointed` when the moved ADR's scope has rules that left `rules`."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-19",
+        "ref": "v0.5.0",
+        "why": "First released in 0.5.0."
       }
     ]
   },
   {
     "id": "cmd.triage-work-moved-only",
     "statement": "`archeion triage --changed` reads an ADR git reads as renamed as only moved when, from its file at the base to the renamed file now, with title lines that differ only in their digits read as the same, every change is `cosmetic`, none touches the status or an acceptance line, and the front matter outside the status and date lines is the same.",
-    "status": "decided",
-    "target": "0.5.0",
+    "status": "active",
     "code": ["src/work.ts"],
+    "since": "0.5.0",
     "related": ["cmd.triage-citing-rules"],
     "events": [
       {
@@ -2873,14 +2891,20 @@
         "date": "2026-12-19",
         "ref": "#141",
         "why": "movedOnly diffs the renamed pair with the early stop's test."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-19",
+        "ref": "v0.5.0",
+        "why": "First released in 0.5.0."
       }
     ]
   },
   {
     "id": "cmd.update-read-whole-list",
     "statement": "`/archeion update` reads every part of the `archeion triage --json --changed` output, the `rules` lines too.",
-    "status": "decided",
-    "target": "0.5.0",
+    "status": "active",
+    "since": "0.5.0",
     "related": ["cmd.skill-triage"],
     "events": [
       {
@@ -2894,15 +2918,21 @@
         "date": "2026-12-19",
         "ref": "#141",
         "why": "SKILL.md's update step 1 says to read every part, the `rules` lines too."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-19",
+        "ref": "v0.5.0",
+        "why": "First released in 0.5.0."
       }
     ]
   },
   {
     "id": "cmd.triage-changed",
     "statement": "`archeion triage --changed`, with or without `--json`, prints for each ADR changed since the base only its changed units, its changes outside the units and its `unparsed` blocks. With `--json` it also prints `work`, a list with an item for each changed ADR, changed unit, change outside the units, front-matter change and ref to repoint, and the `candidates`, `commits` and `conventions` those items point to.",
-    "status": "decided",
-    "target": "0.5.0",
+    "status": "active",
     "code": ["src/triage.ts", "src/work.ts"],
+    "since": "0.5.0",
     "related": ["cmd.triage-changed-mismatches", "cmd.triage-changed-no-base"],
     "events": [
       {
@@ -2929,14 +2959,20 @@
         "date": "2026-12-16",
         "ref": "#134",
         "why": "triage --json --changed prints work, with candidates, conventions and commits listed once."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-19",
+        "ref": "v0.5.0",
+        "why": "First released in 0.5.0."
       }
     ]
   },
   {
     "id": "cmd.triage-changed-mismatches",
     "statement": "In `archeion triage --changed`, a changed unit lists its own mismatches between its `Rules:` line and the rules citing it, and only when `check` counts its ADR. The mismatches of unchanged units come from `archeion check`.",
-    "status": "decided",
-    "target": "0.5.0",
+    "status": "active",
+    "since": "0.5.0",
     "related": ["cmd.triage-changed", "cmd.triage-changed-no-base"],
     "events": [
       {
@@ -2950,14 +2986,20 @@
         "date": "2026-12-14",
         "ref": "#122",
         "why": "In --changed, a changed unit carries its own mismatches when its ADR is counted, and no mismatches field otherwise."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-19",
+        "ref": "v0.5.0",
+        "why": "First released in 0.5.0."
       }
     ]
   },
   {
     "id": "cmd.triage-changed-no-base",
     "statement": "With no base to compare against, `archeion triage --changed` lists no ADRs: its text output prints only the notes, and its JSON keeps `rules`, `candidates`, `adrs`, `commits` and `work` empty and still lists `conventions`.",
-    "status": "decided",
-    "target": "0.5.0",
+    "status": "active",
+    "since": "0.5.0",
     "related": ["cmd.triage-changed", "cmd.triage-changed-mismatches"],
     "events": [
       {
@@ -2991,14 +3033,20 @@
         "date": "2026-12-16",
         "ref": "#134",
         "why": "With no base, triage --json --changed keeps candidates, commits and work empty and lists conventions."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-19",
+        "ref": "v0.5.0",
+        "why": "First released in 0.5.0."
       }
     ]
   },
   {
     "id": "cmd.update-early-stop",
     "statement": "`/archeion update` stops early when the triage JSON's `base` is set, no ADR was added or removed since it, every ADR that changed lists at least one change and has its front matter, apart from its status and date lines, as it was at the base, and every change, in the units and outside them, is `cosmetic`, with no Status changed and no acceptance line changed. Stopping early, it runs `archeion check --record`, commits only `state.json` and opens one PR, as a full update does.",
-    "status": "decided",
-    "target": "0.5.0",
+    "status": "active",
+    "since": "0.5.0",
     "related": [
       "cmd.update-early-stop-fallback",
       "cmd.triage-early-stop-verdict",
@@ -3041,14 +3089,20 @@
         "date": "2026-12-15",
         "ref": "#126",
         "why": "earlyStop is false when a changed ADR's front matter differs, apart from its status and date lines."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-19",
+        "ref": "v0.5.0",
+        "why": "First released in 0.5.0."
       }
     ]
   },
   {
     "id": "cmd.update-early-stop-fallback",
     "statement": "When the `archeion check --record` of `/archeion update`'s early stop fails, the update doesn't stop: it runs in full, as it does when the early-stop test fails.",
-    "status": "decided",
-    "target": "0.5.0",
+    "status": "active",
+    "since": "0.5.0",
     "related": [
       "cmd.update-early-stop",
       "cmd.triage-early-stop-verdict",
@@ -3066,14 +3120,20 @@
         "date": "2026-12-14",
         "ref": "#122",
         "why": "The skill's update step 1 runs the update in full when the early stop's check --record fails."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-19",
+        "ref": "v0.5.0",
+        "why": "First released in 0.5.0."
       }
     ]
   },
   {
     "id": "cmd.triage-early-stop-verdict",
     "statement": "`archeion triage --json` carries the verdict of `/archeion update`'s early-stop test as one field, and the skill reads that field instead of repeating the test.",
-    "status": "decided",
-    "target": "0.5.0",
+    "status": "active",
+    "since": "0.5.0",
     "related": [
       "cmd.update-early-stop",
       "cmd.update-early-stop-fallback",
@@ -3091,14 +3151,20 @@
         "date": "2026-12-14",
         "ref": "#122",
         "why": "triage --json carries earlyStop; the skill's update step reads it."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-19",
+        "ref": "v0.5.0",
+        "why": "First released in 0.5.0."
       }
     ]
   },
   {
     "id": "cmd.triage-acceptance-mark",
     "statement": "`archeion triage --json` marks a `cosmetic` change, in a unit or outside the units, that touches an acceptance line.",
-    "status": "decided",
-    "target": "0.5.0",
+    "status": "active",
+    "since": "0.5.0",
     "related": [
       "cmd.update-early-stop",
       "cmd.update-early-stop-fallback",
@@ -3123,14 +3189,20 @@
         "ref": "adr/0012#amended-2026-12-15-what-the-build-changed",
         "why": "Decision 5's test says no acceptance line changed, without limiting it to the units.",
         "prev": "`archeion triage --json` marks a `cosmetic` unit change that touches an acceptance line."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-19",
+        "ref": "v0.5.0",
+        "why": "First released in 0.5.0."
       }
     ]
   },
   {
     "id": "cmd.triage-nothing-to-do",
     "statement": "`archeion triage`'s text output has a line that opens with `nothing for an agent to do: run archeion check --record` when the test for `/archeion update`'s early stop holds and `archeion check` passes.",
-    "status": "decided",
-    "target": "0.5.0",
+    "status": "active",
+    "since": "0.5.0",
     "related": ["cmd.update-early-stop"],
     "events": [
       {
@@ -3144,14 +3216,20 @@
         "date": "2026-12-14",
         "ref": "#122",
         "why": "triage's text output, with or without --changed, prints the line when earlyStop holds and check, with the same base, finds no problem."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-19",
+        "ref": "v0.5.0",
+        "why": "First released in 0.5.0."
       }
     ]
   },
   {
     "id": "cmd.update-in-session",
     "statement": "The skill's one-line description invites an agent that edits an ADR in a repo with an Archeion registry to update the rules in the same session and PR; `/archeion update` stays the catch-up.",
-    "status": "decided",
-    "target": "0.5.0",
+    "status": "active",
+    "since": "0.5.0",
     "events": [
       {
         "type": "decided",
@@ -3164,15 +3242,21 @@
         "date": "2026-12-14",
         "ref": "#124",
         "why": "The skill's description invites the session that edits an ADR to update its rules in the same PR, and the update steps open with that case."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-19",
+        "ref": "v0.5.0",
+        "why": "First released in 0.5.0."
       }
     ]
   },
   {
     "id": "cmd.triage-changed-one-item-a-line",
     "statement": "`archeion triage --json --changed` prints its top-level keys one a line, and each element of `rules`, `candidates`, `adrs` and `work`, and each `commits` entry, on a line of its own with no indentation. The full `archeion triage --json` keeps its two-space indentation.",
-    "status": "decided",
-    "target": "0.5.0",
+    "status": "active",
     "code": ["src/work.ts", "src/cli.ts"],
+    "since": "0.5.0",
     "related": ["cmd.triage-changed"],
     "events": [
       {
@@ -3186,15 +3270,21 @@
         "date": "2026-12-16",
         "ref": "#134",
         "why": "printOneItemALine prints --json --changed one item a line; the full --json keeps JSON.stringify's two spaces."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-19",
+        "ref": "v0.5.0",
+        "why": "First released in 0.5.0."
       }
     ]
   },
   {
     "id": "cmd.triage-work-commits",
     "statement": "In `archeion triage --json --changed`, `commits` lists each commit since the base that changed a listed ADR file, with its date, its subject, the PR its subject names as `(#N)` and the files it touched, read from local `git` only. Each item but a repoint item names its commits by short sha.",
-    "status": "decided",
-    "target": "0.5.0",
+    "status": "active",
     "code": ["src/work.ts", "src/triage.ts"],
+    "since": "0.5.0",
     "related": ["cmd.triage-changed", "cmd.update-code-check-bound"],
     "events": [
       {
@@ -3221,15 +3311,21 @@
         "date": "2026-12-16",
         "ref": "#136",
         "why": "git runs with core.quotepath off, so a non-ASCII ADR file name keeps its commits."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-19",
+        "ref": "v0.5.0",
+        "why": "First released in 0.5.0."
       }
     ]
   },
   {
     "id": "cmd.triage-work-conventions",
     "statement": "`archeion triage --json --changed` carries the registry's conventions once, at the top: each concept with its id, prefix, name and description, and the target placeholder, the next minor after the highest `vX.Y.Z` or `X.Y.Z` tag on `HEAD`'s history.",
-    "status": "decided",
-    "target": "0.5.0",
+    "status": "active",
     "code": ["src/work.ts", "src/triage.ts"],
+    "since": "0.5.0",
     "related": ["cmd.triage-changed", "cmd.triage-work-concepts"],
     "events": [
       {
@@ -3250,15 +3346,21 @@
         "ref": "adr/0012#amended-2026-12-16-what-the-work-list-build-changed",
         "why": "The placeholder follows the highest version among the tags, which need not be the latest release.",
         "prev": "`archeion triage --json --changed` carries the registry's conventions once, at the top: each concept with its id, prefix, name and description, and the target placeholder, the next minor after the latest release tag."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-19",
+        "ref": "v0.5.0",
+        "why": "First released in 0.5.0."
       }
     ]
   },
   {
     "id": "cmd.triage-work-outside-text",
     "statement": "In `archeion triage --json --changed`, the item for a change outside the units, or for a change to the front matter, carries a line diff of that part, or its text when the part was added or removed.",
-    "status": "decided",
-    "target": "0.5.0",
+    "status": "active",
     "code": ["src/work.ts", "src/line-diff.ts", "src/adr.ts"],
+    "since": "0.5.0",
     "related": ["cmd.triage-changed", "cmd.triage-unit-text"],
     "events": [
       {
@@ -3272,15 +3374,21 @@
         "date": "2026-12-16",
         "ref": "#134",
         "why": "Outside and front-matter items carry a line diff of the part, or its text on one side."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-19",
+        "ref": "v0.5.0",
+        "why": "First released in 0.5.0."
       }
     ]
   },
   {
     "id": "cmd.triage-work-candidates",
     "statement": "In `archeion triage --json --changed`, a top-level `candidates` list holds a changed ADR's citing rules that are not in `rules`, with id, statement and status only.",
-    "status": "decided",
-    "target": "0.5.0",
+    "status": "active",
     "code": ["src/work.ts", "src/triage.ts"],
+    "since": "0.5.0",
     "related": ["cmd.triage-citing-rules", "cmd.update-work-reads"],
     "events": [
       {
@@ -3294,15 +3402,21 @@
         "date": "2026-12-16",
         "ref": "#134",
         "why": "candidates holds a changed ADR's other citing rules, with id, statement and status."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-19",
+        "ref": "v0.5.0",
+        "why": "First released in 0.5.0."
       }
     ]
   },
   {
     "id": "cmd.triage-work-rule-fields",
     "statement": "In `archeion triage --json --changed`, each rule in `rules` also carries `target`, `related` and `supersededBy` when it has them.",
-    "status": "decided",
-    "target": "0.5.0",
+    "status": "active",
     "code": ["src/triage.ts"],
+    "since": "0.5.0",
     "related": ["cmd.triage-citing-rules"],
     "events": [
       {
@@ -3316,15 +3430,21 @@
         "date": "2026-12-16",
         "ref": "#134",
         "why": "In --changed, each rule carries target, related and supersededBy when it has them."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-19",
+        "ref": "v0.5.0",
+        "why": "First released in 0.5.0."
       }
     ]
   },
   {
     "id": "cmd.triage-work-alternatives",
     "statement": "In `archeion triage --json --changed`, the item for an added ADR carries its alternatives, and the item for a changed ADR the alternatives it gained since the base.",
-    "status": "decided",
-    "target": "0.5.0",
+    "status": "active",
     "code": ["src/work.ts", "src/triage.ts"],
+    "since": "0.5.0",
     "related": ["cmd.update-work-alternatives"],
     "events": [
       {
@@ -3345,15 +3465,21 @@
         "date": "2026-12-16",
         "ref": "#134",
         "why": "An added ADR's item carries its alternatives, and a changed ADR's item those it gained."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-19",
+        "ref": "v0.5.0",
+        "why": "First released in 0.5.0."
       }
     ]
   },
   {
     "id": "cmd.triage-work-named-adrs",
     "statement": "In `archeion triage --json --changed`, an added ADR's item names the ADRs its text names by number, each with the concepts holding their rules.",
-    "status": "decided",
-    "target": "0.5.0",
+    "status": "active",
     "code": ["src/work.ts", "src/triage.ts"],
+    "since": "0.5.0",
     "related": ["cmd.triage-work-concepts"],
     "events": [
       {
@@ -3367,15 +3493,21 @@
         "date": "2026-12-16",
         "ref": "#134",
         "why": "An added ADR's item names the ADRs its text names as ADR <n> or links to, with the concepts of their rules."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-19",
+        "ref": "v0.5.0",
+        "why": "First released in 0.5.0."
       }
     ]
   },
   {
     "id": "cmd.triage-work-renames",
     "statement": "In `archeion triage --json --changed`, an added ADR's item names the ADR file git read it as renamed from, and a removed ADR's item the ADR file git read it as renamed to; a rename from or to a file that isn't an ADR file reads as an addition or a deletion.",
-    "status": "decided",
-    "target": "0.5.0",
+    "status": "active",
     "code": ["src/work.ts", "src/triage.ts"],
+    "since": "0.5.0",
     "related": ["cmd.triage-work-repoint"],
     "events": [
       {
@@ -3402,15 +3534,21 @@
         "date": "2026-12-16",
         "ref": "#137",
         "why": "renamesSince keeps a rename only when both files are ADR files."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-19",
+        "ref": "v0.5.0",
+        "why": "First released in 0.5.0."
       }
     ]
   },
   {
     "id": "cmd.triage-work-concepts",
     "statement": "In `archeion triage --json --changed`, the item for an added or changed ADR or unit carries ranked candidate concepts, drawn from the rules that cite the ADR or, for an added ADR, the rules of the ADRs it names.",
-    "status": "decided",
-    "target": "0.5.0",
+    "status": "active",
     "code": ["src/work.ts", "src/triage.ts"],
+    "since": "0.5.0",
     "related": ["cmd.triage-work-named-adrs", "cmd.update-work-departures"],
     "events": [
       {
@@ -3424,15 +3562,21 @@
         "date": "2026-12-16",
         "ref": "#134",
         "why": "Concepts are ranked by how many citing rules they hold, ties in the registry's concept order."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-19",
+        "ref": "v0.5.0",
+        "why": "First released in 0.5.0."
       }
     ]
   },
   {
     "id": "cmd.triage-work-suggested-event",
     "statement": "In `archeion triage --json --changed`, an item carries a suggested event for its change: `amended` for a `changed` unit, `clarified` or none for a `reworded` one, and `withdrawn` or `superseded` for a removed unit or a deleted ADR. Items for added units and ADRs, an ADR git reads as renamed to another ADR file and its units, `cosmetic` changes, changes outside the units and front matter carry none.",
-    "status": "decided",
-    "target": "0.5.0",
+    "status": "active",
     "code": ["src/work.ts", "src/triage.ts"],
+    "since": "0.5.0",
     "related": ["cmd.update-superseded-needs-successor", "cmd.update-work-departures"],
     "events": [
       {
@@ -3466,15 +3610,21 @@
         "date": "2026-12-16",
         "ref": "#137",
         "why": "The suggestion is left out only when renamesSince keeps the rename, between two ADR files."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-19",
+        "ref": "v0.5.0",
+        "why": "First released in 0.5.0."
       }
     ]
   },
   {
     "id": "cmd.triage-work-cite",
     "statement": "In `archeion triage --json --changed`, the item for an ADR changed outside its units or in its front matter carries, for each rule citing the ADR, the ref an event for that change cites: the ref of the rule's `decided` event, or of its `proposed` event when it has none.",
-    "status": "decided",
-    "target": "0.5.0",
+    "status": "active",
     "code": ["src/work.ts", "src/triage.ts"],
+    "since": "0.5.0",
     "related": ["cmd.triage-work-outside-text"],
     "events": [
       {
@@ -3501,15 +3651,21 @@
         "date": "2026-12-16",
         "ref": "#135",
         "why": "citeRef falls back to the proposed event's ref."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-19",
+        "ref": "v0.5.0",
+        "why": "First released in 0.5.0."
       }
     ]
   },
   {
     "id": "cmd.triage-work-repoint",
     "statement": "In `archeion triage --json --changed`, an event whose bare-number ADR ref meant a file git reads as renamed to an ADR file with another number, whether or not another file has taken the old number, or a file read as deleted, including one moved to a file that isn't an ADR file, whose number another file has taken, is an item with the rule, the event, the ref and its new ref: the renamed file's ref, or, for the deleted file, `adr/<deleted file name>#anchor` with a flag that says so. The item carries no suggested event.",
-    "status": "decided",
-    "target": "0.5.0",
+    "status": "active",
     "code": ["src/work.ts", "src/triage.ts", "src/at-base.ts"],
+    "since": "0.5.0",
     "related": ["cmd.update-repoint"],
     "events": [
       {
@@ -3543,14 +3699,20 @@
         "date": "2026-12-16",
         "ref": "#137",
         "why": "repoints() reads the history goneAdrs gives, with no movedTo for a move to a file that isn't an ADR file."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-19",
+        "ref": "v0.5.0",
+        "why": "First released in 0.5.0."
       }
     ]
   },
   {
     "id": "cmd.update-repoint",
     "statement": "`/archeion update` changes each ref a repoint item names to the item's new ref. For a file git reads as deleted, it repoints the ref when the ADR moved; otherwise it writes the deleted file's ref and closes the rule when its decision is gone.",
-    "status": "decided",
-    "target": "0.5.0",
+    "status": "active",
+    "since": "0.5.0",
     "related": ["cmd.triage-work-repoint"],
     "events": [
       {
@@ -3564,14 +3726,20 @@
         "date": "2026-12-17",
         "ref": "#140",
         "why": "SKILL.md's update step 2 changes a repoint item's `ref` to its `to`; for a deleted file it repoints if the ADR moved, otherwise writes `to` and closes the rule."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-19",
+        "ref": "v0.5.0",
+        "why": "First released in 0.5.0."
       }
     ]
   },
   {
     "id": "cmd.update-work-reads",
     "statement": "`/archeion update` reads, beyond each `work` item, only an added ADR's file, another ADR the item names, the full record of a candidate rule and the code as its bound allows.",
-    "status": "decided",
-    "target": "0.5.0",
+    "status": "active",
+    "since": "0.5.0",
     "related": [
       "cmd.update-code-check-bound",
       "cmd.update-work-departures",
@@ -3596,14 +3764,20 @@
         "date": "2026-12-17",
         "ref": "#140",
         "why": "SKILL.md's update step 2 reads beyond each item only a new ADR's file, another ADR the item names, a candidate's full record and the bounded code."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-19",
+        "ref": "v0.5.0",
+        "why": "First released in 0.5.0."
       }
     ]
   },
   {
     "id": "cmd.update-work-out-of-scope",
     "statement": "`/archeion update` names in the PR body, as an open point, each rule outside an item's scope that it thinks the change touched, and does not search for it.",
-    "status": "decided",
-    "target": "0.5.0",
+    "status": "active",
+    "since": "0.5.0",
     "related": ["cmd.update-work-reads"],
     "events": [
       {
@@ -3617,14 +3791,20 @@
         "date": "2026-12-17",
         "ref": "#140",
         "why": "SKILL.md's update step 2 names in the PR body each rule outside scope the agent thinks touched."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-19",
+        "ref": "v0.5.0",
+        "why": "First released in 0.5.0."
       }
     ]
   },
   {
     "id": "cmd.update-code-check-bound",
     "statement": "`/archeion update` checks facts against the code only for `changed` and `added` items: it reads the files their commits touched and makes one search for each value the item names, and reports a fact with no match as not verifiable. `reworded`, `cosmetic`, front-matter and status changes, removed units and deleted ADRs get no code check.",
-    "status": "decided",
-    "target": "0.5.0",
+    "status": "active",
+    "since": "0.5.0",
     "related": ["cmd.triage-work-commits", "cmd.update-work-reads"],
     "events": [
       {
@@ -3638,14 +3818,20 @@
         "date": "2026-12-17",
         "ref": "#140",
         "why": "SKILL.md's update step 2 checks the code only for `changed` and `added` items: the files their commits touched and one search per value."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-19",
+        "ref": "v0.5.0",
+        "why": "First released in 0.5.0."
       }
     ]
   },
   {
     "id": "cmd.update-superseded-needs-successor",
     "statement": "`/archeion update` closes a rule as `superseded` only when the rule stating its replacement exists or is added in the same update, and names it in `supersededBy`; otherwise it closes the rule as `withdrawn`.",
-    "status": "decided",
-    "target": "0.5.0",
+    "status": "active",
+    "since": "0.5.0",
     "related": ["cmd.triage-work-suggested-event"],
     "events": [
       {
@@ -3659,14 +3845,20 @@
         "date": "2026-12-17",
         "ref": "#140",
         "why": "SKILL.md's update step 2: `superseded` needs the replacing rule as `supersededBy`, otherwise `withdrawn`."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-19",
+        "ref": "v0.5.0",
+        "why": "First released in 0.5.0."
       }
     ]
   },
   {
     "id": "cmd.update-work-alternatives",
     "statement": "`/archeion update` makes each alternative of an added ADR or unit a `rejected` rule, by the existing test for writing one, or names it in the PR body.",
-    "status": "decided",
-    "target": "0.5.0",
+    "status": "active",
+    "since": "0.5.0",
     "related": ["cmd.triage-work-alternatives"],
     "events": [
       {
@@ -3680,14 +3872,20 @@
         "date": "2026-12-17",
         "ref": "#140",
         "why": "SKILL.md's update step 2 names in the PR body each alternative not made a `rejected` rule."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-19",
+        "ref": "v0.5.0",
+        "why": "First released in 0.5.0."
       }
     ]
   },
   {
     "id": "cmd.update-work-fact-blocks",
     "statement": "`/archeion update` gives each likely-fact block of an added unit a rule, or names it in the PR body.",
-    "status": "decided",
-    "target": "0.5.0",
+    "status": "active",
+    "since": "0.5.0",
     "related": ["cmd.update-work-alternatives"],
     "events": [
       {
@@ -3701,14 +3899,20 @@
         "date": "2026-12-17",
         "ref": "#140",
         "why": "SKILL.md's update step 2 names in the PR body each likely-fact block of a new unit with no rule."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-19",
+        "ref": "v0.5.0",
+        "why": "First released in 0.5.0."
       }
     ]
   },
   {
     "id": "cmd.update-work-departures",
     "statement": "`/archeion update`'s PR body says why whenever the agent takes none of an item's concepts, or another event than its suggested one.",
-    "status": "decided",
-    "target": "0.5.0",
+    "status": "active",
+    "since": "0.5.0",
     "related": ["cmd.triage-work-concepts", "cmd.triage-work-suggested-event"],
     "events": [
       {
@@ -3722,14 +3926,20 @@
         "date": "2026-12-17",
         "ref": "#140",
         "why": "SKILL.md's update step 2 says in the PR body why, when the agent takes none of the `concepts` or another event than `suggested`."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-19",
+        "ref": "v0.5.0",
+        "why": "First released in 0.5.0."
       }
     ]
   },
   {
     "id": "cmd.update-renamed-adr",
     "statement": "`/archeion update` adds no rules and closes none for an ADR git reads as renamed; it follows the ADR's repoint items.",
-    "status": "decided",
-    "target": "0.5.0",
+    "status": "active",
+    "since": "0.5.0",
     "related": ["cmd.triage-work-renames", "cmd.update-repoint"],
     "events": [
       {
@@ -3743,14 +3953,20 @@
         "date": "2026-12-17",
         "ref": "#140",
         "why": "SKILL.md's update step 2: an item with `renamedFrom` or `renamedTo` adds and closes no rules."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-19",
+        "ref": "v0.5.0",
+        "why": "First released in 0.5.0."
       }
     ]
   },
   {
     "id": "cmd.update-target-check",
     "statement": "`/archeion update` checks the target placeholder against the package's version before using it.",
-    "status": "decided",
-    "target": "0.5.0",
+    "status": "active",
+    "since": "0.5.0",
     "related": ["cmd.triage-work-conventions"],
     "events": [
       {
@@ -3764,6 +3980,12 @@
         "date": "2026-12-17",
         "ref": "#140",
         "why": "SKILL.md's update step 2 checks `conventions.target` against the package's version."
+      },
+      {
+        "type": "shipped",
+        "date": "2026-12-19",
+        "ref": "v0.5.0",
+        "why": "First released in 0.5.0."
       }
     ]
   }
