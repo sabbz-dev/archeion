@@ -276,7 +276,10 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.migrate-notices` | `archeion migrate` prints a notice that the package ships the schemas, when `rules/schema.json` exists, and a notice to bump `@sabbz/archeion` in `package.json` and the CI workflow's pin in one commit, then run `archeion skill`. |  | active | since `0.4.0` |
 | `cmd.init-format-version` | `/archeion init` writes `formatVersion` in `archeion.json` and no `$schema`. |  | active | since `0.4.0` |
 | `cmd.triage-unit-text` | In `archeion triage --json`, each change to a unit carries the unit's text at the base and now, as `changes.units[].textAtBase` and `textNow`, `null` on a side the unit isn't on. The unit itself, in `units`, carries the ids on its `Rules:` line and of the rules whose events cite it. With `--changed`, the change carries no text: the unit's item in `work` carries a line diff of the two, or the text of a unit added or removed. |  | decided | target `0.5.0` |
-| `cmd.triage-citing-rules` | `archeion triage --json` lists, once each in a top-level list, the rules that its changed units name on their `Rules:` lines or that cite those units. Each has its id, statement and status, and each event's type, date and ref, without `why` or `prev`. With `--changed`, the list also holds every rule citing any heading of an ADR removed, renumbered or with its Status changed. |  | decided | target `0.5.0` |
+| `cmd.triage-citing-rules` | `archeion triage --json` lists, once each in a top-level list, the rules that its changed units name on their `Rules:` lines or that cite those units. Each has its id, statement and status, and each event's type, date and ref, without `why` or `prev`. With `--changed`, the list also holds every rule citing any heading of an ADR removed, renumbered or with its Status changed. A rule whose ADR git reads as renamed with nothing else changed, and whose every event citing that ADR has a repoint item, is left out, unless another item lists it in full. |  | decided | target `0.5.0` |
+| `cmd.triage-work-repointed` | In `archeion triage --json --changed`, the item of each file of an ADR that only moved carries, under `repointed`, the ids of its scope left out of `rules`; they are in neither `rules` nor `candidates`. |  | decided | target `0.5.0` |
+| `cmd.triage-work-moved-only` | `archeion triage --changed` reads an ADR git reads as renamed as only moved when, from its file at the base to the renamed file now, with title lines that differ only in their digits read as the same, every change is `cosmetic`, none touches the status or an acceptance line, and the front matter outside the status and date lines is the same. |  | decided | target `0.5.0` |
+| `cmd.update-read-whole-list` | `/archeion update` reads every part of the `archeion triage --json --changed` output, the `rules` lines too. |  | decided | target `0.5.0` |
 | `cmd.triage-changed` | `archeion triage --changed`, with or without `--json`, prints for each ADR changed since the base only its changed units, its changes outside the units and its `unparsed` blocks. With `--json` it also prints `work`, a list with an item for each changed ADR, changed unit, change outside the units, front-matter change and ref to repoint, and the `candidates`, `commits` and `conventions` those items point to. |  | decided | target `0.5.0` |
 | `cmd.triage-changed-mismatches` | In `archeion triage --changed`, a changed unit lists its own mismatches between its `Rules:` line and the rules citing it, and only when `check` counts its ADR. The mismatches of unchanged units come from `archeion check`. |  | decided | target `0.5.0` |
 | `cmd.triage-changed-no-base` | With no base to compare against, `archeion triage --changed` lists no ADRs: its text output prints only the notes, and its JSON keeps `rules`, `candidates`, `adrs`, `commits` and `work` empty and still lists `conventions`. |  | decided | target `0.5.0` |
@@ -1352,7 +1355,7 @@ History:
 
 - **Code:** `src/triage.ts`, `src/work.ts`
 - **Related:** `cmd.triage-unit-text`
-- **Why:** 79 rules were changed in the replays without `--changed` listing them; scope by what happened to the ADR covers 72 of them (question 215).
+- **Why:** At consult's step 5, 94 of the 126 rules in full belonged only to ADRs git reads as renamed, and the agent read `rules` only in part (question 240).
 
 History:
 
@@ -1360,6 +1363,40 @@ History:
 - 2026-12-14 · built · [#122](https://github.com/sabbz-dev/archeion/issues/122) · triage --json lists the rules the changed units name or are cited by, on both sides, once each in a top-level rules list, with each event's type, date and ref only.
 - 2026-12-16 · amended · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · 79 rules were changed in the replays without `--changed` listing them; scope by what happened to the ADR covers 72 of them (question 215). Before: `archeion triage --json` lists, once each in a top-level list, the rules that its changed units name on their `Rules:` lines or that cite those units. Each has its id, statement and status, and each event's type, date and ref, without `why` or `prev`.
 - 2026-12-16 · built · [#134](https://github.com/sabbz-dev/archeion/issues/134) · In --changed, rules holds every rule citing a removed ADR or one whose Status changed, as well as the listed rules.
+- 2026-12-17 · amended · [ADR 0012 · Amended 2026-12-17: rules in full only where an item needs them](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-17-rules-in-full-only-where-an-item-needs-them) · At consult's step 5, 94 of the 126 rules in full belonged only to ADRs git reads as renamed, and the agent read `rules` only in part (question 240). Before: `archeion triage --json` lists, once each in a top-level list, the rules that its changed units name on their `Rules:` lines or that cite those units. Each has its id, statement and status, and each event's type, date and ref, without `why` or `prev`. With `--changed`, the list also holds every rule citing any heading of an ADR removed, renumbered or with its Status changed.
+- 2026-12-19 · built · [#141](https://github.com/sabbz-dev/archeion/issues/141) · workList leaves out of the full scope a rule of an ADR that only moved when repoint items carry every event citing it.
+
+### `cmd.triage-work-repointed`
+
+- **Code:** `src/work.ts`
+- **Related:** `cmd.triage-citing-rules`, `cmd.triage-work-repoint`
+- **Why:** An item's `rules` keeps naming only rules with a full record (question 240).
+
+History:
+
+- 2026-12-17 · decided · [ADR 0012 · Amended 2026-12-17: rules in full only where an item needs them](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-17-rules-in-full-only-where-an-item-needs-them) · An item's `rules` keeps naming only rules with a full record (question 240).
+- 2026-12-19 · built · [#141](https://github.com/sabbz-dev/archeion/issues/141) · An ADR item carries `repointed` when the moved ADR's scope has rules that left `rules`.
+
+### `cmd.triage-work-moved-only`
+
+- **Code:** `src/work.ts`
+- **Related:** `cmd.triage-citing-rules`
+- **Why:** A renumber always changes the title, and an ADR that moved and changed keeps its rules in full (question 240).
+
+History:
+
+- 2026-12-17 · decided · [ADR 0012 · Amended 2026-12-17: rules in full only where an item needs them](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-17-rules-in-full-only-where-an-item-needs-them) · A renumber always changes the title, and an ADR that moved and changed keeps its rules in full (question 240).
+- 2026-12-19 · built · [#141](https://github.com/sabbz-dev/archeion/issues/141) · movedOnly diffs the renamed pair with the early stop's test.
+
+### `cmd.update-read-whole-list`
+
+- **Related:** `cmd.skill-triage`
+- **Why:** In pilot (c), the agent read `rules` at consult's step 5 only to its first 3,000 bytes (question 240).
+
+History:
+
+- 2026-12-17 · decided · [ADR 0012 · Amended 2026-12-17: rules in full only where an item needs them](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-17-rules-in-full-only-where-an-item-needs-them) · In pilot (c), the agent read `rules` at consult's step 5 only to its first 3,000 bytes (question 240).
+- 2026-12-19 · built · [#141](https://github.com/sabbz-dev/archeion/issues/141) · SKILL.md's update step 1 says to read every part, the `rules` lines too.
 
 ### `cmd.triage-changed`
 
