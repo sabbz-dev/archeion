@@ -231,7 +231,7 @@ Rules: `layout.trial-feedback`
 
 ### Amended 2026-12-19: the schema URL comes with the site
 
-Proposed 2026-12-19, waiting for review. Decision 4 and the amendment "what migrate does" say the schema URL is served from 0.6.0, with the site. On 2026-12-19 the roadmap was renumbered: cheaper agent runs became 0.6.0, and Sharing, which carries the site at `sabbz.dev/archeion`, moved to 0.7.0.
+Proposed 2026-12-19, waiting for review. Decision 4 says the schema URL is served "from 0.6.0, with the site", and the amendment "what migrate does" says it is served "from 0.6.0". On 2026-12-19 the roadmap was renumbered: cheaper agent runs became 0.6.0, and Sharing, which carries the site at `sabbz.dev/archeion`, moved to 0.7.0.
 
 - **What holds:** the URL `https://sabbz.dev/archeion/schema/v1/<file>.json` is served with the site. Until then, editors use the copy in `node_modules`, and neither `init` nor `migrate` writes `$schema`.
 - **No version number:** this ADR ties the URL to the site, not to a release. The [roadmap](../roadmap.md) says which release carries the site, so a later renumbering doesn't change this ADR.
