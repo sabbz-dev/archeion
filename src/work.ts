@@ -40,7 +40,7 @@ export interface ConventionConcept {
 
 /** The registry's conventions, listed once (question 219). */
 export interface Conventions {
-  /** The target placeholder: the next minor after the latest release tag, `0.1.0` with none. */
+  /** The target placeholder: the next minor after the highest `vX.Y.Z` or `X.Y.Z` tag on HEAD's history, `0.1.0` with none. */
   target: string;
   concepts: ConventionConcept[];
 }
@@ -355,6 +355,8 @@ export function workList(adrs: WorkAdr[], ctx: WorkContext): Work {
       };
     return { full: out(listed), compact: [], repointed, cites };
   });
+  // Each item's full scope already holds its listed rules: they come first so that every
+  // ADR's listed rules stand before the rules that only cite an ADR.
   const full = unique([
     ...adrs.flatMap((a, i) => known(a.ruleIds).filter((id) => !scopes[i]!.repointed.includes(id))),
     ...scopes.flatMap((s) => s.full),
@@ -541,7 +543,10 @@ export function renamesSince(git: Git, base: string, dir: string): Map<string, s
   return out;
 }
 
-/** The next minor after the latest release tag on HEAD's history, `0.1.0` with none. */
+/**
+ * The next minor after the highest `vX.Y.Z` or `X.Y.Z` tag merged into HEAD, by version, not
+ * by date, prereleases left out; `0.1.0` with none.
+ */
 export function targetPlaceholder(git: Git): string {
   const versions = (git.run(['tag', '--merged', 'HEAD'])?.split('\n') ?? [])
     .map((t) => /^v?(\d+\.\d+\.\d+)$/.exec(t.trim())?.[1])
