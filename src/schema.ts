@@ -40,7 +40,7 @@ import {
 
 export type Schema = Record<string, unknown>;
 
-/** Where the schemas are served from 0.6.0 (ADR 0011, decision 4). */
+/** Where the schemas are served once the site is up (ADR 0011, decision 4, amended 2026-12-19). */
 export const SCHEMA_BASE = `https://sabbz.dev/archeion/schema/v${FORMAT_VERSION}/`;
 /** The folder they're written to in this repo and in the package. */
 export const SCHEMA_DIR = `schema/v${FORMAT_VERSION}`;

@@ -265,7 +265,7 @@ These are not part of format 1 and carry no promise across versions:
 
 The npm package ships a JSON Schema for each format file in `schema/v1/`: `archeion.json`, `rules.json` (any rules file), `concepts.json`, `keywords.json`, `state.json` and `theme.json`. They are generated from the same constants `check` uses. They are editor hints: `check` checks more than a schema can, such as refs that resolve.
 
-Each schema's `$id` is `https://sabbz.dev/archeion/schema/v1/<file>.json`. That URL is served from 0.6.0. Until then, point at the copy in `node_modules`.
+Each schema's `$id` is `https://sabbz.dev/archeion/schema/v1/<file>.json`. That URL is served with Archeion's site, which the [roadmap](roadmap.md) places in Sharing. Until then, point at the copy in `node_modules`.
 
 There are two ways to bind a schema:
 

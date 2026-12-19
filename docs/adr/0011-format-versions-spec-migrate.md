@@ -1,6 +1,6 @@
 # ADR 0011: Format versions, the spec and migrate
 
-- **Status:** Accepted 2026-12-07 (#100); amended 2026-12-08 (#105); amended 2026-12-08 (#105); amended 2026-12-08 (#105); amended 2026-12-08 (#105); amended 2026-12-08 (#109); amended 2026-12-09 (#118)
+- **Status:** Accepted 2026-12-07 (#100); amended 2026-12-08 (#105); amended 2026-12-08 (#105); amended 2026-12-08 (#105); amended 2026-12-08 (#105); amended 2026-12-08 (#109); amended 2026-12-09 (#118); amended 2026-12-19 (#144, proposed)
 - **Date:** 2026-12-07
 
 ## Context
@@ -228,6 +228,16 @@ Accepted 2026-12-09 (#118). Settled in the recruiting grill (Q174). Decision 10 
 - **Where the numbers stay:** the trial reports in `docs/trials/` keep their measured costs, as a record of those runs. Roadmap 0.5.0 measures where the tokens go and cuts them.
 
 Rules: `layout.trial-feedback`
+
+### Amended 2026-12-19: the schema URL comes with the site
+
+Proposed 2026-12-19, waiting for review. Decision 4 says the schema URL is served "from 0.6.0, with the site", and the amendment "what migrate does" says it is served "from 0.6.0". On 2026-12-19 the roadmap was renumbered: cheaper agent runs became 0.6.0, and Sharing, which carries the site at `sabbz.dev/archeion`, moved to 0.7.0.
+
+- **What holds:** the URL `https://sabbz.dev/archeion/schema/v1/<file>.json` is served with the site. Until then, editors use the copy in `node_modules`, and neither `init` nor `migrate` writes `$schema`.
+- **No version number:** this ADR ties the URL to the site, not to a release. The [roadmap](../roadmap.md) says which release carries the site, so a later renumbering doesn't change this ADR.
+- **Elsewhere:** the comment on `SCHEMA_BASE` in `src/schema.ts` and the spec's "Schemas" section say the same. The `why` of `cmd.init-format-version`'s `decided` event still names 0.6.0. It's a past event, so it stays as written.
+
+Rules: (bears on) `fmt.schemas`, `cmd.init-format-version`
 
 ## Consequences
 
