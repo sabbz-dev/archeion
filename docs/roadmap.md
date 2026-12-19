@@ -4,7 +4,7 @@ Where Archeion goes from its first release to 1.0. Each release has one theme an
 
 ## Releases
 
-As of 2026-12-19, 0.1.0 to 0.4.0 are released, and isoloop runs 0.4.0 ([isoloop#659](https://github.com/isoloop/isoloop/pull/659)). Inviting testers is next. 0.5.0 was measured in paid update replays and did not meet its cost targets. It ships for what it changes in `/archeion update`, which now works from a list the CLI gives it, and makes no cost claim. Cheaper agent runs move to 0.6.0. [ADR 0012](adr/0012-cheaper-agent-runs.md) has the figures.
+As of 2026-12-19, 0.1.0 to 0.5.0 are released, and isoloop runs 0.4.0 ([isoloop#659](https://github.com/isoloop/isoloop/pull/659)). Inviting testers is next. 0.5.0 was measured in paid update replays and did not meet its cost targets. It shipped for what it changes in `/archeion update`, which now works from a list the CLI gives it, and made no cost claim. Cheaper agent runs move to 0.6.0. [ADR 0012](adr/0012-cheaper-agent-runs.md) has the figures.
 
 | Release | Theme | Done when |
 | --- | --- | --- |
