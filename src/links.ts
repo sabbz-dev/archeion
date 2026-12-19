@@ -38,16 +38,29 @@ export function ruleLinks(
     const events: unknown = Reflect.get(r, 'events');
     if (!Array.isArray(events)) continue;
     (events as unknown[]).forEach((e, i) => {
-      const raw: unknown = typeof e === 'object' && e !== null ? Reflect.get(e, 'ref') : undefined;
-      const ref = isStr(raw) ? parseRef(raw) : undefined;
-      if (ref?.kind !== 'adr') return;
-      const keys = keysAt.get(eventAt(id, i)) ?? [
-        ref.file === undefined ? citeKey(ref.number, ref.anchor) : `${ref.file}#${ref.anchor}`,
-      ];
-      for (const key of keys) citing.set(key, (citing.get(key) ?? new Set()).add(id));
+      for (const key of eventKeys(id, i, e, keysAt))
+        citing.set(key, (citing.get(key) ?? new Set()).add(id));
     });
   }
   return { idOf, citing };
+}
+
+/** The link keys of a rule's event, as `ruleLinks` reads them: none when its ref names no ADR. */
+export function eventKeys(
+  id: string,
+  index: number,
+  event: unknown,
+  keysAt: ReadonlyMap<string, string[]> = new Map(),
+): string[] {
+  const raw: unknown =
+    typeof event === 'object' && event !== null ? Reflect.get(event, 'ref') : undefined;
+  const ref = isStr(raw) ? parseRef(raw) : undefined;
+  if (ref?.kind !== 'adr') return [];
+  return (
+    keysAt.get(eventAt(id, index)) ?? [
+      ref.file === undefined ? citeKey(ref.number, ref.anchor) : `${ref.file}#${ref.anchor}`,
+    ]
+  );
 }
 
 export const citeKey = (adrNumber: string, anchor: string): string =>

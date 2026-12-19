@@ -1,6 +1,6 @@
 # ADR 0012: Cheaper agent runs
 
-- **Status:** Accepted 2026-12-14 (#121); amended 2026-12-14 (#123); amended 2026-12-15 (#128); amended 2026-12-16 (#132, proposed); amended 2026-12-16 (#134, proposed); amended 2026-12-16 (#135, proposed)
+- **Status:** Accepted 2026-12-14 (#121); amended 2026-12-14 (#123); amended 2026-12-15 (#128); amended 2026-12-16 (#132, proposed); amended 2026-12-16 (#134, proposed); amended 2026-12-16 (#135, proposed); amended 2026-12-17 (#141, proposed); amended 2026-12-18 (#142, proposed)
 - **Date:** 2026-12-14
 
 ## Context
@@ -357,6 +357,100 @@ Proposed 2026-12-16, waiting for review. #134 built the work list the amendment 
 
 Rules: `cmd.triage-work-alternatives`, `cmd.triage-work-commits`, `cmd.triage-work-cite`, `cmd.triage-changed-no-base`, `cmd.update-renamed-adr`, `cmd.update-target-check`
 Rules: (bears on) `cmd.triage-changed`, `cmd.triage-citing-rules`, `cmd.triage-changed-one-item-a-line`, `cmd.triage-work-conventions`, `cmd.triage-work-named-adrs`, `cmd.triage-work-concepts`, `cmd.triage-work-suggested-event`, `cmd.triage-work-repoint`
+
+### Amended 2026-12-17: rules in full only where an item needs them
+
+Proposed 2026-12-17, waiting for review. On 2026-12-17 pilot (c) replayed consult's 7 steps with the work list. At step 5 the agent read `work` whole, but read `rules` only to its first 3,000 bytes, so the pilot's written rule stopped it (question 240). 94 of the 126 rules listed in full at that step belong only to ADRs git reads as renamed. For those, the skill already says to add and close no rules and to follow the repoint items. This amendment narrows question 215's scope for them and adds a line to the skill.
+
+- **A rule leaves `rules` when its ADR only moved and repoint items carry its refs to it.** The amendment of 2026-12-16 says: "For an ADR removed, renumbered or with its Status changed, `rules` holds every rule citing any heading of it, in full, since each needs an event or a repoint." For an ADR git reads as renamed, that now holds only when the ADR also changed. A rule citing an ADR that only moved leaves `rules` when it has an event citing that ADR and every such event has a repoint item. Rules of deleted ADRs and of changed ADRs keep their scope, and so does a rule another item puts in full.
+- **What "only moved" means.** The ADR's file at the base is compared with the file git reads it as renamed to, as that file is now. When the two title lines differ only in their digits, the new title is read as the old one. The ADR only moved when every change is `cosmetic`, none touches the status or an acceptance line, and the front matter outside the status and date lines is the same: the test the early stop applies to a changed ADR (decision 5). An ADR that moved and changed keeps every citing rule in full.
+- **A ref that names the old file keeps its rule in full.** Repoint items go to bare-number refs only (question 232). Once the file is renamed, a ref naming it fails `check` with `ref.adr-renamed`, so the agent needs the rule's record to repoint it. At consult's step 5, 10 rules cite renamed files this way, and `check` at that step fails all 10.
+- **A ref that already names the new file keeps its rule in full too.** It has no repoint item, so its rule fails the test. No stored step has one.
+- **The ids that leave go under `repointed`.** The amendment of 2026-12-16 says the items "point into `adrs`, `rules`, `candidates`, `commits` and `conventions`, which are listed once", and the build's amendment says each ADR item carries "`rules` and `candidates`, the ids of its scope in those two top-level lists". Both still hold. The item of an ADR that only moved also carries `repointed`: the ids of the rules that left, which have no top-level list. Their changes are on the repoint items. Each of the two items lists the ids from its own scope: the removed file's holds every rule citing any heading of it, the added file's only the rules its units name or that cite them. At consult's step 5, the units of `0008-merge-themefinder-into-consult-as-a-uv-workspace.md` are bold-lead items with no anchor, and its rules cite its sections, so its added file's item lists no ids and the removed file's item lists all 14. Leaving those ids in the item's `rules` would make `rules` name rules that have no full record, while the skill reads `rules` as the rules in full.
+- **A Status change is read from the renamed pair,** not from the added file alone. Git reads a renumbered file as removed and added, and the added file's status, compared with no file, reads as a `status` change whenever it holds an ending word such as "Superseded". At consult's step 5, `0011-minimum-self-serve-decision.md` was listed that way. Its Status read "Superseded by [0016]" before and after the renumber, so the ADR only moved. Its one rule still in full, `perm.three-tiers`, is there because it also cites ADR 0016, which changed.
+- **The skill reads every part.** The update's step 1 gains "Read every part, the `rules` lines too." Three sentences of the update section are shorter, so `SKILL.md` is 25,714 bytes, within question 194's 25,718.
+
+**The built output, measured again** (question 230). Run from #141 on the 63 stored steps, with no agent run, `triage --json --changed` is over 30,000 characters in 9 of them, as on `main` at #140. Only consult's step 5 changed: 149,035 characters against 159,401, with 88 rules in `rules` against 126, and 38 ids under `repointed`. The output sums to 1,391,759 characters against 1,402,125, and the median stays 15,636.
+
+Question 240 counted 84 rules leaving `rules` at step 5, a little under 31,572 characters, taking all eight renamed ADRs as only moved. The build moves 38. Two of the eight changed beyond their title. `0013-modular-evaluation-framework-for-themefinder.md` became 0012, and its Decision now says "ADR-0010" where it said "ADR-0011", so its 46 rules stay in full. `0014-dvc-for-eval-pipeline-version-control.md` made the same edit in its Context and Related sections; its 7 rules name the file by name and would stay in full anyway. Reading every renamed ADR as only moved would give 131,128 characters and 42 rules.
+
+**Known limits:**
+
+- **A renumber that also rewrites ADR numbers in the text,** as at consult's step 5, reads as a change, so its rules stay in full (question 241).
+- **A retitled ADR reads as changed,** with every citing rule in full.
+- **A title that changes only in its digits reads as the same title,** so a number changed in the title alone, such as a count, is not read as a change. The facts sit in the units, which are compared in full.
+- **The added file of a renamed ADR still gets an `outside` item of kind `status`** when its Status holds an ending word, though the pair's Status is unchanged. Only the scope reads the pair. At consult's step 5 that item sits beside four `decided` rules listed under `repointed`.
+- **An ADR that moved and changed its Status keeps its rules in full, but the skill gives two instructions for it:** add and close no rules for an item with `renamedFrom` or `renamedTo`, and close the rules a `status` change decided. Which one holds is not decided.
+
+Rules: `cmd.triage-citing-rules`, `cmd.triage-work-repointed`, `cmd.triage-work-moved-only`, `cmd.update-read-whole-list`
+Rules: (bears on) `cmd.update-renamed-adr`, `cmd.triage-work-repoint`
+
+### Amended 2026-12-18: the work-list runs, measured
+
+Proposed 2026-12-18, waiting for review. The work list was run twice over decision 8's 31 steps on 2026-12-18. It did not meet its targets. This amendment records the change to what was judged, the pilots, the runs and their results, and what 0.5.0 ships.
+
+**What is judged changed before the runs** (question 237, 2026-12-17). Decision 1 gave total tokens no target. The amendment of 2026-12-16 judged the tokens dug out plus the work list's output, and tool calls. A first pilot at UPLC-CAPE then showed the dug figures rising by 44.5% and 22.7% while total tokens moved by −19.4% and tool calls by −24.5%: the list is read once, and it counted as dug. The judged cost measures became total tokens and tool calls, summed per repo, each against the larger of 10% and the repo's gap between the two `main` runs. The dug figures, output tokens, model calls and the list's size are reported. The control's test moved to the same two measures. The measure was changed after that pilot's result was seen; the counted runs were made after the change. This replaces decision 1's "not as the target" for the work list, and the sentence "Total tokens are reported, not judged" above.
+
+**Three pilots, recorded and not counted:**
+
+- **UPLC-CAPE's 8 steps** (2026-12-17, from #140): as above, read under the earlier measures. Quality 101/3/5/23 against 86/11/10/23.
+- **Consult's 7 steps** (2026-12-17, from #140): total tokens −11.0%, tool calls −15.3%, quality 202/1/0/16 against 200/1/1/16. It stopped on its written rule: at step 5 the agent read the `rules` list only to its first 3,000 bytes. #141 followed (the amendment above).
+- **Consult's step 5** (2026-12-18, from #141's head): the list the run printed was 148,840 characters, and the agent went through it by script again. Quality 154/0/0/0. The step used 1,183,998 tokens against 981,312 in the pilot before it and 676,069 in the second `main` run.
+
+**The runs.** The maintainer then had the full runs made, with the read-whole rule recorded and not a stop (question 242). 79 sessions ran on 2026-12-18, one at a time, all clean: 8 for the control, 62 for the two work-list runs and 9 checkers. Both runs used one pack of #141's head, 3e7ab4d, before it merged, on harness build 2.1.346.
+
+**The control missed, and `main` was not rerun.** The cuts build, run again on UPLC-CAPE's 8 steps, used 4,297,470 tokens against the stored 5,033,029 (−14.6%, bar 10%). Tool calls held: 100 against 109 (−8.3%). Almost all of the move is cache reads. The rule was to stop and rerun `main` the same day. The runs went on without it, so the work list is read against the second `main` run of 2026-12-15, and this is a departure. The same build ran lighter on the later day, so a correction would make the moves below smaller.
+
+**Total tokens: no fall at any judged repo.**
+
+| | Second `main` run | First run | Second run | Bar |
+| --- | --- | --- | --- | --- |
+| consult | 4,077,967 | −4.9% | −9.7% | 11.2% |
+| PodOS | 4,685,074 | −7.2% | −15.1% | 10% |
+| UPLC-CAPE | 4,667,008 | −9.9% | −11.8% | 10% |
+
+A fall counts when both runs beat the bar. With 14.6% as the bar, the verdicts are the same. Against the same-day control, UPLC-CAPE moved by −2.2% and −4.2%.
+
+**Tool calls: a fall at UPLC-CAPE only.** UPLC-CAPE 92 and 87 against 110 (−16.4% and −20.9%); consult 76 and 73 against 85 (−10.6% and −14.1%, bar 11.2%); PodOS 137 and 125 against 137.
+
+**Quality: holds at PodOS, fails at consult and UPLC-CAPE** (right, wrong, extra, missing, by the blind checker):
+
+| | Second `main` run | First run | Second run | Bar |
+| --- | --- | --- | --- | --- |
+| consult | 200/1/1/16 | 205/2/0/14 | 202/0/0/18 | 2/0/1/3 |
+| PodOS | 44/0/8/19 | 52/0/3/12 | 49/1/2/13 | 2/1/2/2 |
+| UPLC-CAPE | 86/11/10/23 | 93/12/10/23 | 107/2/12/19 | 7/6/1/1 |
+
+Consult fails on one more wrong in the first run, and UPLC-CAPE on two more extra in the second. Right outcomes rose at each repo in both runs. The two runs differ from each other by more than the bars: UPLC-CAPE's step 8 scored 6/12/7/2 and 19/0/9/2.
+
+**Reported:**
+
+- **kuma's step 15:** 5,699,695 and 9,149,494 tokens against 2,064,772 in the second `main` run and 7,329,256 in the first; 44 and 57 tool calls against 26 and 120. Quality 40/62/3/5 and 45/56/2/7 against 12/53/0/42.
+- **Over the 31 steps:** 18,130,875 and 20,924,481 tokens against 15,494,821; 349 and 342 tool calls against 358.
+- **The dug figures:** the decided figure rose at every judged repo, by 5.7% to 96.7%. The like-for-like figure rose at consult and UPLC-CAPE and fell at PodOS (−13.7% and −6.4%).
+- **Output tokens:** −17.0% and −16.8% at consult, −7.1% and −11.6% at PodOS, +0.6% and −0.2% at UPLC-CAPE.
+- **Run to run:** one work-list run printed `triage` at half again the other's size or more in 0 steps, where the two `main` runs did in 18. New rule ids differed in 22 steps against 21, and the depth of code checks in 24 against 25.
+- **Mismatches** between ADRs, rules and code, as the updates reported them, checked by hand. Most listed items were not mismatches: "none found" sentences, version notes and rules not built yet. Real ones, at consult, PodOS, UPLC-CAPE and kuma: the second `main` run 0, 0, 0, 0; the cuts 2, 0, 1, 1; the first work-list run 0, 1, 2, 0; the second 0, 0, 0, 2. Two of them, both at kuma's step 15, are rules withdrawn with a deleted ADR whose behaviour is still in the code (question 204 left that to a later format grill).
+
+**The verdict.** The work list did not meet its targets: no fall in total tokens, a fall in tool calls at one repo of three, and quality outside its bars at two.
+
+**What 0.5.0 ships** (question 208). The work list as measured, #141 included. The cuts alone missed too. Their one run fell 11.8% in total tokens at consult against an 11.2% bar, where the rule needs two runs to beat it; their tool calls did not fall, and their quality loss at UPLC-CAPE was larger. Going back to them means an unmeasured build. Nothing in 0.5.0 says an update uses fewer tokens.
+
+**One verdict per event, as applied** (question 211). An identical event has the same repo, step, rule, event type, ref (before and after for a repoint) and text, the text read from the registry diff. 27 repoint events at kuma's step 15 held two stored verdicts and were judged once more, and that verdict is used on every side. That re-judge moves the second `main` run's kuma counts from 39/26/0/42 to 12/53/0/42. The cuts' move from 12/53/0/41 to 12/53/0/42 for another reason: one matched outcome is reused per identical event, so 8 events that kept their verdict took their group's matched outcome. So the cuts' "27 fewer right and 27 more wrong" at kuma, recorded above, no longer holds: the two sides score the same. No judged repo's stored sums move. No event was judged differently by the two work-list checkers alone.
+
+**Counting.** A read of an output the harness moved to a file counts as dug when its source call does. This adds 7,384 tokens to the cuts' UPLC-CAPE step 3.
+
+**Known limits:**
+
+- **A list too large for one read costs more.** Two of the 63 stored steps have one: consult's step 5 (149,035 characters) and kuma's step 15 (182,240), as #141's re-measure on the stored steps gives them. The runs printed 148,840 and 182,157. At consult's step 5 the two runs used 1,089,646 and 1,156,265 tokens against 676,069, at the same quality.
+- **Such a list is not always read whole.** With the skill's "Read every part" line, it was read whole in two of five reads, and otherwise gone through by script. No difference in quality followed at consult's step 5. Printing the list in parts was considered and not built.
+- **The run-to-run spread of total tokens is wider than the bars assumed.** UPLC-CAPE's gap between the two `main` runs was 0.7%, and one build moved 14.6% between two days.
+- **One control run** cannot tell a day's drift from run-to-run spread.
+- **kuma is one step,** and its two `main` runs differ by a factor of 3.5.
+- **The target placeholder follows the highest tag.** `triage` suggests the minor after the highest `X.Y.Z` tag on `HEAD`'s history. At consult, bare tags reached 1.54.1, and 2.0.0 by step 7, while the app's releases are tagged `v1.17.x`, so it suggested 1.55.0 and then 2.1.0. The skill's target check caught it in both runs, and no agent used the suggested target.
+
+Rules: `layout.cost-totals`, `layout.cost-counts`
+Rules: (bears on) `layout.cost-baseline`, `layout.cost-quality-scores`, `layout.cost-judged-once`, `layout.cost-rejudge-two-verdicts`, `cmd.update-read-whole-list`
 
 ## Consequences
 
