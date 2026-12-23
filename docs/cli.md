@@ -16,7 +16,7 @@ Every command except `skill` takes `--root <dir>`. Every command rejects a flag 
 | `triage` | `--base <rev>`, `--changed`, `--json` |
 | `ship <version>` | `--date <YYYY-MM-DD>`, `--dry` |
 | `migrate` | `--dry-run`, `--json` |
-| `skill` | `--dir <path>`, `--force`, `--print <name>`: prints a part of the skill, `init` or `migrate`, and installs nothing. It takes no other flag. |
+| `skill` | `--dir <path>`, `--force`, `--print <name>`: prints a part of the skill, `init` or `migrate`, and installs nothing. With it, `skill` takes no other flag. |
 
 `archeion --version` prints the version and nothing else.
 
