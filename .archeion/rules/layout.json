@@ -405,7 +405,7 @@
   },
   {
     "id": "layout.cost-judged-once",
-    "statement": "In the paid update replays, an event with the same unit, type, ref and text on two sides or in two runs is judged once by the checker, and its verdict reused. In 0.6.0's measurement the verdict is that of the first of its own checker runs that judged the event; verdicts stored from 0.5.0 are not reused.",
+    "statement": "In the paid update replays, an event with the same unit, type, ref and text on two sides or in two runs is judged once by the checker, and its verdict reused. In 0.6.0's measurement the verdict is that of the first of its own checker runs that judged the event, counted by block, then step, the baseline before the candidate; verdicts stored from 0.5.0 are not reused.",
     "status": "decided",
     "repo": true,
     "related": ["layout.cost-quality-scores"],

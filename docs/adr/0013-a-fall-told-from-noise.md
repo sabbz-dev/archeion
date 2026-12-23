@@ -50,6 +50,8 @@ That is 36 steps a run (question 245). Only total tokens are judged, and they mu
 
 Each large step is divided by its own median side A run before the set is summed, so kuma 15 doesn't swamp it. That median is of 3 runs at the first read and of all 5 at the end.
 
+Five of the large steps start from states built for this measurement with `migrate`; kuma 11 and 14 also needed the three recorded closes kuma 15 had.
+
 Rules: `layout.cost-judged-units`, `layout.cost-large-scaled`, `layout.cost-totals`, `layout.cost-counts`
 
 ### 3. What counts as a fall
@@ -83,7 +85,7 @@ Checkers run only once cost has passed, unless the maintainer asks for them: one
 
 - **At 3 a side,** a unit fails when all 3 B runs are worse than all 3 A runs. That is not final: blocks 4 and 5 are run, and 5 a side decides. The cost verdict stands.
 - **At 5 a side,** a unit fails when B is not worse in at most 2 of the 25 pairs. A tie is not worse.
-- **One verdict per identical event** (question 211), from the first of this measurement's checker runs that judged it. Verdicts stored from 0.5.0 are not reused, so both sides are judged alike.
+- **One verdict per identical event** (question 211), from the first of this measurement's checker runs that judged it, counted by block, then step, the baseline before the candidate. Verdicts stored from 0.5.0 are not reused, so both sides are judged alike.
 
 The four counts and the counts by expected outcome are reported beside the figure. A pass is worded "no loss found", with the limits below beside it.
 
@@ -103,8 +105,8 @@ Every call reads the whole context again. The steps open and close the same way 
 - **The closing line** stops at the first failure. Its order is build, commit the rules, `check --record`, commit `state.json`: pairing reads only committed changes.
 - **The JSON's `version` goes from 2 to 3,** for these fields and decision 7's, with or without `--changed`. Version 2 has shipped, and its shape changes.
 
-Rules: `cmd.triage-opening-facts`, `cmd.update-opening`, `cmd.update-closing`, `cmd.triage-json`, `cmd.skill-refresh-first`
-Rules: (bears on) `cmd.skill-runs-cli`
+Rules: `cmd.triage-opening-facts`, `cmd.update-opening`, `cmd.update-closing`
+Rules: (bears on) `cmd.triage-json`, `cmd.skill-refresh-first`, `cmd.skill-runs-cli`
 
 ### 6. A smaller skill, and its cap
 
@@ -119,7 +121,8 @@ The skill's init and migrate steps start by running it. `archeion skill` still i
 
 `SKILL.md` is at most 18,500 bytes, held by a test (question 253). The printed text has no cap, since an update never reads it. If the final text doesn't fit, it goes back to the maintainer.
 
-Rules: `cmd.skill-print`, `cmd.skill-print-first`, `cmd.skill-one-file`, `cmd.skill-standalone`, `cmd.cli-surface`, `layout.cost-skill-cap`
+Rules: `cmd.skill-print`, `cmd.skill-print-first`, `layout.cost-skill-cap`
+Rules: (bears on) `cmd.skill-one-file`, `cmd.skill-standalone`, `cmd.cli-surface`
 
 ### 7. A shorter work list
 
@@ -129,14 +132,14 @@ Three trims to `triage --json --changed` (question 251), sized by a script on th
 | --- | --- |
 | One repoint item for each old and new ref, naming its rules and events | consult 5: 20,779 of 149,036 |
 | A commit's first 20 file names, and a count of the rest | UPLC-CAPE 4: 18,083 of 43,233 |
-| `adrs` keeps each ADR's file, number, status and unread blocks; the anchor and `Rules:` ids of each changed unit still in the ADR; and the likely-fact lines of added and changed units | the 8 large lists: 1,905 to 23,735 |
+| `adrs` keeps each ADR's file, number, status and unread blocks; the anchor and the ids on the `Rules:` lines, `(bears on)` ones marked, of each changed unit still in the ADR; and the likely-fact lines of added and changed units | the 8 large lists: 1,905 to 23,735 |
 
-The third trim drops the units' mismatches from the JSON; `check` reports them. Lists over 30,000 characters go from 9 to 6 of the 63 stored steps.
+The third row was sized with each unit's dated notes kept; they are left out, so it saves slightly more. The third trim also drops the units' mismatches from the JSON; `check` reports them. Lists over 30,000 characters go from 9 to 6 of the 63 stored steps (UPLC-CAPE 4 is stored twice).
 
 The update may ask `git` for a commit's file names past the 20th, when its code check needs them. That joins the short list of what it reads beyond an item. A changed ADR's own file stays off that list.
 
-Rules: `cmd.triage-work-repoint`, `cmd.triage-work-commits`, `cmd.triage-changed-adr-fields`, `cmd.triage-changed-mismatches`, `cmd.triage-unit-text`, `cmd.update-work-reads`
-Rules: (bears on) `cmd.triage-changed`, `cmd.triage-blocks`, `cmd.update-code-check-bound`
+Rules: `cmd.triage-changed-adr-fields`
+Rules: (bears on) `cmd.triage-work-repoint`, `cmd.triage-work-commits`, `cmd.triage-changed-mismatches`, `cmd.triage-unit-text`, `cmd.update-work-reads`, `cmd.triage-changed`, `cmd.triage-blocks`, `cmd.update-code-check-bound`
 
 ### 8. One build, and a pilot first
 
@@ -147,7 +150,7 @@ A pilot of side B alone runs before the full measurement, to see whether agents 
 | Count | Under 0.5.0 | Stops the pilot |
 | --- | --- | --- |
 | **Opening followed:** the first call is the opening line, the list is not made again, and no later call does nothing but look up the version, the config or `state.json` | 0 of 62 | fewer than 6 of 10 |
-| **Closing followed:** the last build, every commit the step makes and `check --record` are in one call; a line that fails, is fixed and is run again counts | at most 5 of 62 | fewer than 6 of 10 |
+| **Closing followed:** the last build, every commit the step makes and `check --record` are in one call; a line that fails, is fixed and is run again counts | 2 of 62 | fewer than 6 of 10 |
 | **File names:** `git` is asked about a commit with more than 20 files, and prints names past the 20th | 7 of 16 | 4 or more of the 5 steps that have one |
 | **Breakage:** a harness or setup failure, a failed final `check`, work left uncommitted, or a ref at consult 5 not repointed as the list says | 0 of 62 | the first one, at once |
 
@@ -161,7 +164,11 @@ file names, breakage,  -> back to the maintainer, no more sessions
 or a second stop
 ```
 
-The maintainer approved these 11 sessions and the one repeat on 2026-12-23. They start once this ADR is reviewed, the build is merged and the checks that need no agent pass. Any other rerun, a session after a failure, and the full measurement each need the maintainer's word.
+The closing count under 0.5.0 is the pilot's own. The grill said "at most 5", from a script that missed one way of writing the build command.
+
+The maintainer approved these 11 sessions and the one repeat on 2026-12-23. They start once the maintainer has reviewed this ADR, the build is merged and the checks that need no agent pass. Any other rerun, a session after a failure, and the full measurement each need the maintainer's word.
+
+The released rules that decisions 5 to 7 change are amended in the PR that builds each change, so the registry says what the code does. Until then they are named here as `(bears on)`.
 
 Rules: `layout.cost-pilot-first`, `layout.cost-pilot-stop`
 
@@ -185,6 +192,8 @@ The rows don't add up, since a smaller skill saves less when there are fewer cal
 | The full measurement passes decision 3 | 98% (77%) | 96% (70%) | 84% (54%) | 32% (19%) |
 | One line stops the pilot | under 1% | 8% | 62% | 98% |
 
+The grill gave 99% (78%), 97% (71%), 86% (56%) and 38% (22%) for the first row, on the ceilings before the new text was counted.
+
 **What the update loses:** guidance on subagents, since "Working in parallel" leaves `SKILL.md`. One of the 62 stored runs started a subagent.
 
 [ADR 0012](0012-cheaper-agent-runs.md#amended-2026-12-23-what-adr-0013-replaces) lists which of its decisions change.
@@ -196,6 +205,7 @@ The rows don't add up, since a smaller skill saves less when there are fewer cal
   - **Only a large loss of quality is caught.** Simulated at 5 a side, 10 more outcomes not right at UPLC-CAPE, about a quarter more than its mean, fails 39% to 43% of the time. After a pass at 3 a side it is 29% to 32%. With no real change, some unit fails by luck 4% to 5% of the time.
   - **kuma 14 says nothing about missed outcomes.** The 0.3.0 checker expects none there: its 21 changed items are all cosmetic. In the 0.3.0 re-run it scored 0 right, wrong, extra and missing. It counts in full for cost.
   - A build that swaps missing for wrong keeps the same figure. The four counts show it.
+  - At UPLC-CAPE 4, one extra `git` call for file names would take back 9 to 10 of the 13 points the trims save.
   - A result can't be credited to one cut.
   - No run measures `init` or `migrate` with their text printed by the CLI.
   - One harness and one model family.
