@@ -1,5 +1,13 @@
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -9,7 +17,11 @@ import {
   installSkill,
   isUnedited,
   packageInfo,
+  ON_REQUEST_SOURCE,
   PACKAGE_ROOT,
+  PRINT_NAMES,
+  printedSkill,
+  RELATIVE_LINK,
   SKILL_SOURCE,
   skillFor,
   skillLinkProblems,
@@ -203,6 +215,121 @@ describe('the skill command line', () => {
   });
 });
 
+/** Runs `archeion skill` in a folder that isn't a git repo, and restores the spies. */
+const printIn = async (root: string, args: string[]) => {
+  vi.spyOn(process, 'cwd').mockReturnValue(root);
+  const out = vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
+  const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+  vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
+  const code = await run(['skill', ...args]);
+  const res = { code, out: out.mock.calls.flat().join(''), err: err.mock.calls.flat().join('\n') };
+  vi.restoreAllMocks();
+  return res;
+};
+const headings = (text: string): string[] => text.match(/^##+ .+$/gm) ?? [];
+const nonEmptyLines = (text: string) => text.split('\n').filter((l) => l !== '');
+const skillLine = (start: string) => SOURCE.split('\n').find((l) => l.startsWith(start));
+
+describe('archeion skill --print (ADR 0013, decision 6)', () => {
+  const PRINTED_HEADINGS = {
+    init: ['## init, step by step', '### The CI workflow', '## Working in parallel'],
+    migrate: ['## Moving to a new format'],
+  };
+  const MOVED = Object.values(PRINTED_HEADINGS).flat();
+
+  it.each(PRINT_NAMES)('prints the sections of %s, and writes nothing', async (name) => {
+    const root = repo();
+    const { code, out } = await printIn(root, ['--print', name]);
+    expect(code).toBe(0);
+    expect(headings(out)).toEqual(PRINTED_HEADINGS[name]);
+    expect(out).toBe(printedSkill(name));
+    expect(readdirSync(root)).toEqual([]);
+  });
+
+  it('prints each section whole: every line of the file from its first section, once', () => {
+    const source = readText(ON_REQUEST_SOURCE);
+    expect(PRINT_NAMES.flatMap((n) => nonEmptyLines(printedSkill(n)))).toEqual(
+      nonEmptyLines(source.slice(source.indexOf('\n## '))),
+    );
+  });
+
+  it.each(['update', 'toString', ''])('exits 2 on the unknown name "%s"', async (name) => {
+    const res = await printIn(repo(), [`--print=${name}`]);
+    expect(res).toMatchObject({ code: 2, out: '' });
+    expect(res.err).toContain(`--print takes init or migrate, not "${name}"`);
+  });
+
+  it.each([[['--print']], [['--print', 'init', '--force']], [['--print', 'init', '--dir', 'x']]])(
+    'exits 2 on %j, and writes nothing',
+    async (args) => {
+      const root = repo();
+      expect(await printIn(root, args)).toMatchObject({ code: 2, out: '' });
+      expect(readdirSync(root)).toEqual([]);
+    },
+  );
+
+  it('fails when the source has lost a section', () => {
+    expect(() => printedSkill('migrate', '## init, step by step\n\nx\n')).toThrow(
+      'on-request.md: no "## Moving to a new format" section',
+    );
+  });
+
+  it('leaves SKILL.md without those sections, telling init and migrate to run it first', () => {
+    for (const h of MOVED) expect(headings(SOURCE)).not.toContain(h);
+    expect(skillLine('- **`/archeion init`**')).toContain(
+      'once the versions match, start by running `archeion skill --print init`',
+    );
+    expect(skillLine('| `archeion migrate')).toContain(
+      'First run `archeion skill --print migrate`',
+    );
+  });
+
+  it("points an update at the migrate steps, and at no step or section that isn't there", () => {
+    expect(SOURCE).toContain(
+      '**When a note says `format <n>: run archeion migrate`, or `archeion migrate` left a to-do,** first run `archeion skill --print migrate`',
+    );
+    expect(SOURCE).not.toMatch(/init step \d/);
+    for (const h of MOVED) expect(SOURCE).not.toContain(h.replace(/^#+ /, ''));
+  });
+
+  it("has no relative link and doesn't point at Archeion's own ADRs", () => {
+    const source = readText(ON_REQUEST_SOURCE);
+    expect(source.match(RELATIVE_LINK)).toBeNull();
+    expect(source).not.toContain('docs/adr/0');
+  });
+
+  it('is not installed: archeion skill writes SKILL.md alone', () => {
+    const root = repo();
+    installSkill(root, { source: SOURCE, info: at('1.0.0') });
+    expect(readdirSync(join(root, '.agents/skills/archeion'))).toEqual(['SKILL.md']);
+  });
+
+  // `npm pack` runs prepack, so this also rebuilds this repo's git-ignored dist/.
+  it('prints the same from the packed package', { timeout: 120_000 }, () => {
+    const dir = repo();
+    const env = {
+      ...process.env,
+      npm_config_cache: join(dir, 'cache'),
+      npm_config_update_notifier: 'false',
+    };
+    execFileSync('npm', ['pack', '--pack-destination', dir], {
+      cwd: PACKAGE_ROOT,
+      env,
+      stdio: 'pipe',
+    });
+    const tgz = readdirSync(dir).find((f) => f.endsWith('.tgz'))!;
+    execFileSync('tar', ['-xzf', tgz], { cwd: dir });
+    const skill = (...args: string[]) =>
+      execFileSync(process.execPath, ['package/bin/archeion.js', 'skill', ...args], {
+        cwd: dir,
+        encoding: 'utf8',
+      });
+    for (const name of PRINT_NAMES) expect(skill('--print', name)).toBe(printedSkill(name));
+    skill('--dir', 'skills');
+    expect(readdirSync(join(dir, 'skills/archeion'))).toEqual(['SKILL.md']);
+  });
+});
+
 describe('the notice in archeion check', () => {
   afterEach(() => {
     vi.restoreAllMocks();
@@ -238,15 +365,12 @@ const decided = (id: string, ref: string) => ({
 });
 
 describe("the skill's update steps (ADR 0012)", () => {
-  const update = SOURCE.slice(
-    SOURCE.indexOf('## update'),
-    SOURCE.indexOf('## Moving to a new format'),
-  );
+  const update = SOURCE.slice(SOURCE.indexOf('## update'), SOURCE.indexOf('## Writing rules'));
   const step1 = update.slice(update.indexOf('1. '), update.indexOf('2. **'));
 
   it('starts update from triage --json --changed, and init from the full output', () => {
     expect(step1).toContain('**Run `archeion triage --json --changed`.**');
-    expect(SOURCE).toContain('2. **Run `archeion triage --json`.**');
+    expect(printedSkill('init')).toContain('2. **Run `archeion triage --json`.**');
   });
 
   it('reads long --changed output in parts', () => {
@@ -401,8 +525,8 @@ describe('updates in the session that edited the ADR (ADR 0012, cmd.update-in-se
   });
 });
 
-describe("the skill's size (ADR 0012, decision 9)", () => {
-  it('stays at 25,718 bytes or fewer, its size before 0.5.0, with LF line ends', () => {
-    expect(Buffer.byteLength(SOURCE, 'utf8')).toBeLessThanOrEqual(25_718);
+describe("the skill's size (ADR 0013, decision 6)", () => {
+  it('stays at 18,500 bytes or fewer, with LF line ends; the printed text has no cap', () => {
+    expect(Buffer.byteLength(SOURCE, 'utf8')).toBeLessThanOrEqual(18_500);
   });
 });

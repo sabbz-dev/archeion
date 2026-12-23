@@ -16,7 +16,7 @@ Every command except `skill` takes `--root <dir>`. Every command rejects a flag 
 | `triage` | `--base <rev>`, `--changed`, `--json` |
 | `ship <version>` | `--date <YYYY-MM-DD>`, `--dry` |
 | `migrate` | `--dry-run`, `--json` |
-| `skill` | `--dir <path>`, `--force` |
+| `skill` | `--dir <path>`, `--force`, `--print <name>`: prints a part of the skill, `init` or `migrate`, and installs nothing. It takes no other flag. |
 
 `archeion --version` prints the version and nothing else.
 
@@ -47,4 +47,4 @@ These may change in any minor release, with no warning:
 
 - **`triage --json`, with or without `--changed`.** It's the skill's input, and the skill ships with the CLI of the same version. The `--changed` flag itself is covered, like every flag in the table above.
 - **`web/rules.json`.** It's the data the page reads. A host may read it, knowing it may change before 1.0.
-- **The skill's own steps and wording** in `SKILL.md`. `archeion skill` installs the copy that matches the CLI.
+- **The skill's own steps and wording,** in `SKILL.md` and in what `archeion skill --print` prints. `archeion skill` installs the `SKILL.md` that matches the CLI.

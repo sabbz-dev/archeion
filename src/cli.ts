@@ -18,7 +18,14 @@ import { recordState, runPairing } from './pairing.ts';
 import { isVersion, type Problem } from './registry.ts';
 import { serve } from './serve.ts';
 import { runShip } from './ship.ts';
-import { installSkill, packageInfo, skillNotes } from './skill.ts';
+import {
+  installSkill,
+  isPrintName,
+  packageInfo,
+  PRINT_NAMES,
+  printedSkill,
+  skillNotes,
+} from './skill.ts';
 import { formatTriage, formatTriageChanged, triage, triageChanged, triageInput } from './triage.ts';
 import { printOneItemALine } from './work.ts';
 
@@ -55,6 +62,7 @@ options:
   skill:  --dir <path>  the one skills folder to write, instead of .agents/skills
                         (and .claude/skills when the repo uses Claude Code)
           --force       replace a copy that was edited after it was installed
+          --print init|migrate  print that part of the skill, and install nothing
 `;
 
 type Spec = Record<string, { type: 'string' | 'boolean' }>;
@@ -72,7 +80,7 @@ const COMMANDS: Record<string, Spec> = {
   triage: { base: { type: 'string' }, changed: { type: 'boolean' }, json: { type: 'boolean' } },
   ship: { date: { type: 'string' }, dry: { type: 'boolean' } },
   migrate: { 'dry-run': { type: 'boolean' }, json: { type: 'boolean' } },
-  skill: { dir: { type: 'string' }, force: { type: 'boolean' } },
+  skill: { dir: { type: 'string' }, force: { type: 'boolean' }, print: { type: 'string' } },
 };
 /** `skill` runs before there's an Archeion folder, so it takes no `--root`. */
 const NO_ROOT = new Set(['skill']);
@@ -112,6 +120,15 @@ export async function main(argv: string[]): Promise<number> {
   }
 
   if (command === 'skill') {
+    const name = v['print'];
+    if (typeof name === 'string') {
+      if (!isPrintName(name))
+        throw new UsageError(`--print takes ${PRINT_NAMES.join(' or ')}, not "${name}"`);
+      if (v['dir'] !== undefined || v['force'] !== undefined)
+        throw new UsageError('--print installs nothing, so it takes no --dir or --force');
+      process.stdout.write(printedSkill(name));
+      return 0;
+    }
     const repoRoot = repoRootOf(process.cwd());
     const outcomes = installSkill(repoRoot, {
       ...(typeof v['dir'] === 'string' ? { dir: v['dir'] } : {}),

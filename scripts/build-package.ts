@@ -3,6 +3,7 @@
 // The skill ships as skill/SKILL.md, as written; `archeion skill` fills in the
 // version and the tagged ADR links when it installs it, so the build only
 // checks that every link it will rewrite opens a file in this repo.
+// skill/on-request.md ships as written too, and has no relative links (a test holds it).
 import { execFileSync } from 'node:child_process';
 import { cpSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
