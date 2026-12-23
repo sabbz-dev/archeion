@@ -1,0 +1,222 @@
+# ADR 0013: Cheaper updates, and how a fall is told from noise
+
+- **Status:** Proposed 2026-12-23
+- **Date:** 2026-12-23
+
+## Context
+
+0.5.0's work list did not make `/archeion update` cheaper ([ADR 0012](0012-cheaper-agent-runs.md#amended-2026-12-18-the-work-list-runs-measured)). At the three judged repos the falls were inside the noise, and on the two largest lists tokens rose. 0.6.0 needs cuts that reach every update, and a measurement that can tell a fall from noise.
+
+Where a step's tokens go, from the 62 stored 0.5.0 step-runs (totals and the fixed start are measured, the list's share is estimated):
+
+| Share of total tokens | consult | PodOS | UPLC-CAPE | UPLC-CAPE 4 | consult 5 | kuma 15 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Fixed start, read again on every call | 69% | 77% | 55% | 40% to 42% | 39% to 45% | 15% to 23% |
+| Work list, carried by every later call | 14% | 6% | 14% | 28% | 45% to 55% | 37% to 39% |
+
+The number after a repo is its step. The first three columns leave out the large steps. The skill is part of the fixed start, and about a third of its text is never used by an update.
+
+**A correction to ADR 0012.** Its result-token and "dug" figures are characters divided by 4. Tool results measure about 2.3 characters a token, so those figures are low by about 1.7 times. Its percentages and verdicts stand, and its total tokens are not affected.
+
+The maintainer settled the plan on 2026-12-23, in the 0.6.0 grill (questions 243 to 254). Nothing here is built or measured yet.
+
+## Decision
+
+### 1. The comparison: fresh runs, in blocks
+
+The candidate, side B, is compared with 0.5.0, side A, run fresh beside it on the same stored harness copy (question 243). A block is one run of every judged step on each side:
+
+```
+block 1   step 1: A B   step 2: B A   step 3: A B  ...
+block 2   step 1: B A   step 2: B A   step 3: A B  ...
+          the order is shuffled at each step
+```
+
+Drift over the hours falls on both sides alike, so there is no separate control. Stored runs are for reference only. At the large steps the stored `main` runs are shown beside the result, so a fall that only undoes 0.5.0's rise is visible.
+
+- **Side A** is the stored pack of `3e7ab4d`: the same skill as `v0.5.0`, and code that differs only in comments and tests.
+- **Side B** is packed from a copy of the merged commit in which only `package.json`'s version differs. Both packs report 0.4.0, the version the stored replay scripts pin. A diff kept beside the pack shows that nothing else changed.
+
+Rules: `layout.cost-baseline`, `layout.cost-blocks`
+
+### 2. Four judged units, and all must fall
+
+| Unit | Steps |
+| --- | --- |
+| Large changes | the 8 stored steps with a list over 30,000 characters: consult 5, UPLC-CAPE 4, celestia-app 4 and 9, kuma 1, 11, 14 and 15 |
+| consult, PodOS, UPLC-CAPE | their other steps: 6, 15 and 7 |
+
+That is 36 steps a run (question 245). Only total tokens are judged, and they must fall at every unit (question 247). Tool calls are read by the same rule and reported.
+
+Each large step is divided by its own median side A run before the set is summed, so kuma 15 doesn't swamp it. That median is of 3 runs at the first read and of all 5 at the end.
+
+Rules: `layout.cost-judged-units`, `layout.cost-large-scaled`, `layout.cost-totals`, `layout.cost-counts`
+
+### 3. What counts as a fall
+
+Question 244 (e):
+
+```
+blocks 1 to 3 (216 replays), then read:
+  every unit: all 3 B runs below all 3 A runs,
+              and B's median at least 5% lower    -> fall, stop
+  any unit:   B's median not below A's            -> no fall, stop
+  otherwise:  blocks 4 and 5 (144 more replays), then every unit needs
+              at most 4 of the 25 A-B pairs the wrong way round,
+              and B's median at least 5% lower
+```
+
+Simulated, with each run of a unit spreading by 6%. In brackets, the large set at 10%:
+
+| Real fall at every unit | Passes |
+| --- | --- |
+| none | under 0.1% |
+| 10% | 38% (22%) |
+| 15% | 92% (71%) |
+| 20% | 99.8% (93%) |
+
+Rules: `layout.cost-fall`, `layout.cost-early-read`
+
+### 4. Quality: one figure a unit
+
+Checkers run only once cost has passed, unless the maintainer asks for them: one blind session per repo, side and run, so 30 at 3 runs a side and 50 at 5. Each unit is judged on one figure, the outcomes not right: wrong, extra and missing added up (question 246). The large set's figure is summed over its steps.
+
+- **At 3 a side,** a unit fails when all 3 B runs are worse than all 3 A runs. That is not final: blocks 4 and 5 are run, and 5 a side decides. The cost verdict stands.
+- **At 5 a side,** a unit fails when B is not worse in at most 2 of the 25 pairs. A tie is not worse.
+- **One verdict per identical event** (question 211), from the first of this measurement's checker runs that judged it. Verdicts stored from 0.5.0 are not reused, so both sides are judged alike.
+
+The four counts and the counts by expected outcome are reported beside the figure. A pass is worded "no loss found", with the limits below beside it.
+
+Rules: `layout.cost-quality-scores`, `layout.cost-checkers-last`, `layout.cost-judged-once`, `layout.cost-rejudge-two-verdicts`
+
+### 5. Fewer calls: one line to open, one to close
+
+Every call reads the whole context again. The steps open and close the same way everywhere:
+
+```
+0.5.0   setup | list, saved to a file | read the file | ...work... | build | commit, record | final message
+0.6.0   setup + list, printed                         | ...work... | build, commit, record  | final message
+```
+
+- **The CLI prints what the opening looks up.** `triage --json --changed` also carries the CLI's version, `archeion.json` and `state.json` (question 249).
+- **The opening line** reads the skill's version from its installed copy, picks the repo's install or `npx` at that version, and prints the list. It stops when it finds no version. The agent compares the two versions and stops when they differ or the CLI gives none.
+- **The closing line** stops at the first failure. Its order is build, commit the rules, `check --record`, commit `state.json`: pairing reads only committed changes.
+- **The JSON's `version` goes from 2 to 3,** for these fields and decision 7's, with or without `--changed`. Version 2 has shipped, and its shape changes.
+
+Rules: `cmd.triage-opening-facts`, `cmd.update-opening`, `cmd.update-closing`, `cmd.triage-json`, `cmd.skill-refresh-first`
+Rules: (bears on) `cmd.skill-runs-cli`
+
+### 6. A smaller skill, and its cap
+
+`SKILL.md` keeps what an update needs. The other sections move, word for word apart from the pointers between them, to a second file in `skill/` that the CLI prints (question 250):
+
+| Command | Prints |
+| --- | --- |
+| `archeion skill --print init` | init, the CI workflow, working in parallel |
+| `archeion skill --print migrate` | moving to a new format |
+
+The skill's init and migrate steps start by running it. `archeion skill` still installs one file. [ADR 0002](0002-commands-and-layout.md#amended-2026-11-29-installing-the-skill-as-built) asks for a decision before `skill/` gets a second file; this is it. `docs/cli.md` covers the flag, and not the text it prints.
+
+`SKILL.md` is at most 18,500 bytes, held by a test (question 253). The printed text has no cap, since an update never reads it. If the final text doesn't fit, it goes back to the maintainer.
+
+Rules: `cmd.skill-print`, `cmd.skill-print-first`, `cmd.skill-one-file`, `cmd.skill-standalone`, `cmd.cli-surface`, `layout.cost-skill-cap`
+
+### 7. A shorter work list
+
+Three trims to `triage --json --changed` (question 251), sized by a script on the stored lists:
+
+| Trim | Characters saved |
+| --- | --- |
+| One repoint item for each old and new ref, naming its rules and events | consult 5: 20,779 of 149,036 |
+| A commit's first 20 file names, and a count of the rest | UPLC-CAPE 4: 18,083 of 43,233 |
+| `adrs` keeps each ADR's file, number, status and unread blocks; the anchor and `Rules:` ids of each changed unit still in the ADR; and the likely-fact lines of added and changed units | the 8 large lists: 1,905 to 23,735 |
+
+The third trim drops the units' mismatches from the JSON; `check` reports them. Lists over 30,000 characters go from 9 to 6 of the 63 stored steps.
+
+The update may ask `git` for a commit's file names past the 20th, when its code check needs them. That joins the short list of what it reads beyond an item. A changed ADR's own file stays off that list.
+
+Rules: `cmd.triage-work-repoint`, `cmd.triage-work-commits`, `cmd.triage-changed-adr-fields`, `cmd.triage-changed-mismatches`, `cmd.triage-unit-text`, `cmd.update-work-reads`
+Rules: (bears on) `cmd.triage-changed`, `cmd.triage-blocks`, `cmd.update-code-check-bound`
+
+### 8. One build, and a pilot first
+
+Decisions 5 to 7 go into one build (question 248). If it fails on quality, the shorter list comes out first, since it is the only cut that removes something the update reads.
+
+A pilot of side B alone runs before the full measurement, to see whether agents do what the new text asks (question 254). It reads behaviour. Tokens are recorded and not compared with stored runs. It has 11 sessions: a probe of the harness, then one replay each of celestia-app 4, consult 3, 5 and 7, PodOS 1, 8 and 15, and UPLC-CAPE 1, 4 and 8. celestia-app 4 goes first, since no session has run from its start state.
+
+| Count | Under 0.5.0 | Stops the pilot |
+| --- | --- | --- |
+| **Opening followed:** the first call is the opening line, the list is not made again, and no later call does nothing but look up the version, the config or `state.json` | 0 of 62 | fewer than 6 of 10 |
+| **Closing followed:** the last build, every commit the step makes and `check --record` are in one call; a line that fails, is fixed and is run again counts | at most 5 of 62 | fewer than 6 of 10 |
+| **File names:** `git` is asked about a commit with more than 20 files, and prints names past the 20th | 7 of 16 | 4 or more of the 5 steps that have one |
+| **Breakage:** a harness or setup failure, a failed final `check`, work left uncommitted, or a ref at consult 5 not repointed as the list says | 0 of 62 | the first one, at once |
+
+```
+nothing stops it       -> the counts go to the maintainer; the full
+                          measurement needs their word
+opening or closing,    -> fix the skill's wording only (no CLI change, inside
+and nothing else          the cap), the maintainer merges it, then the same
+                          11 sessions once more, by the same rule
+file names, breakage,  -> back to the maintainer, no more sessions
+or a second stop
+```
+
+The maintainer approved these 11 sessions and the one repeat on 2026-12-23. They start once this ADR is reviewed, the build is merged and the checks that need no agent pass. Any other rerun, a session after a failure, and the full measurement each need the maintainer's word.
+
+Rules: `layout.cost-pilot-first`, `layout.cost-pilot-stop`
+
+## Consequences
+
+**What the cuts could save at most.** These are ceilings, worked out on the stored 0.5.0 runs, not results. Each assumes the agent does everything else the same, and 0.5.0's own expectations were not met.
+
+| Cut | consult | PodOS | UPLC-CAPE | Large set (3 of its 8 steps) |
+| --- | --- | --- | --- | --- |
+| Fewer calls | 23% | 29% | 21% | 9% |
+| Smaller skill | 7% | 10% | 7% | 4% |
+| Shorter list | 1% | 1% | 3% | 11% |
+| **All three** | **30%** | **37%** | **29%** | **23%** |
+
+The rows don't add up, since a smaller skill saves less when there are fewer calls. The skill's row is net of the new text, on a rough draft of 18,111 bytes. The grill gave 8% to 12% for it at the small units and 31%, 38%, 30% and 24% in all, before that text was counted.
+
+**How much following matters.** Simulated on these ceilings, with the skill and list cuts saving half of theirs. In brackets, the large set at 10%:
+
+| Agents follow both lines | 9 in 10 | 3 in 4 | half | a quarter |
+| --- | --- | --- | --- | --- |
+| The full measurement passes decision 3 | 98% (77%) | 96% (70%) | 84% (54%) | 32% (19%) |
+| One line stops the pilot | under 1% | 8% | 62% | 98% |
+
+**What the update loses:** guidance on subagents, since "Working in parallel" leaves `SKILL.md`. One of the 62 stored runs started a subagent.
+
+[ADR 0012](0012-cheaper-agent-runs.md#amended-2026-12-23-what-adr-0013-replaces) lists which of its decisions change.
+
+### Known limits
+
+- **The measurement:**
+  - The large set's spread is not measured, and 10% is an assumption. Five of its 8 steps have never run under 0.5.0: kuma 1, 11 and 14, and celestia-app 4 and 9.
+  - **Only a large loss of quality is caught.** Simulated at 5 a side, 10 more outcomes not right at UPLC-CAPE, about a quarter more than its mean, fails 39% to 43% of the time. After a pass at 3 a side it is 29% to 32%. With no real change, some unit fails by luck 4% to 5% of the time.
+  - **kuma 14 says nothing about missed outcomes.** The 0.3.0 checker expects none there: its 21 changed items are all cosmetic. In the 0.3.0 re-run it scored 0 right, wrong, extra and missing. It counts in full for cost.
+  - A build that swaps missing for wrong keeps the same figure. The four counts show it.
+  - A result can't be credited to one cut.
+  - No run measures `init` or `migrate` with their text printed by the CLI.
+  - One harness and one model family.
+- **The pilot:**
+  - Ten replays show only a clear failure to follow, and nothing about quality beyond breakage, or about kuma.
+  - Agents who follow 3 times in 4 are stopped on one line or the other about 15% of the time. At 0.5.0's own rate, the file-name count stops the pilot by chance about 1 time in 8.
+- **The opening line** needs a POSIX shell. It names `npx`, where the skill allows the package manager's own `exec`. The agent fills in the skill's folder, and a first call that looks for the folder counts as not followed.
+- **Two limits stay from 0.5.0:** a list too long to print in one call is not always read whole, and the target placeholder follows the highest tag. The pilot records short reads and doesn't judge them. Consult 5's list is still about 104,000 characters after the trims.
+
+## Alternatives considered
+
+- **The measurement:**
+  - **The stored 0.5.0 runs as the baseline, with a same-day control:** cheapest, and 0.5.0's control missed on its first try.
+  - **Large changes must fall and the rest must only not rise:** a real 10% rise at one unit would be caught about 2 times in 3.
+  - **Right, wrong, extra and missing judged apart:** 16 figures, so a build with no real change fails too often.
+- **The cuts:**
+  - **One cut at a time:** 216 to 360 replays each, and no cut reaches 15% at every unit even at its ceiling.
+  - **Two installed skill files:** the agent would have to find and open a file its harness did not load.
+  - **A command that builds, checks, commits and records:** the CLI would write commits for the first time.
+  - **The list in pages:** each page stays in the context once read.
+  - **A large list split across subagents:** each one pays its own start.
+- **The pilot:**
+  - **Blind checkers in it:** with no 0.5.0 run beside it, only a gross loss would show.
+  - **No repeat:** a wording fix would need another approval for the same sessions.

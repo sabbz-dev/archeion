@@ -1,6 +1,6 @@
 # ADR 0002: Commands and layout
 
-- **Status:** Accepted 2026-11-28 (#1); amended 2026-11-29 (#19); amended 2026-11-29 (#21); amended 2026-11-29 (#23); clarified 2026-11-29 (#37); amended 2026-12-01 (#62); amended 2026-12-06 (#88); clarified 2026-12-07 (#94); amended 2026-12-07 (#99)
+- **Status:** Accepted 2026-11-28 (#1); amended 2026-11-29 (#19); amended 2026-11-29 (#21); amended 2026-11-29 (#23); clarified 2026-11-29 (#37); amended 2026-12-01 (#62); amended 2026-12-06 (#88); clarified 2026-12-07 (#94); amended 2026-12-07 (#99); amended 2026-12-23 (#NNN, proposed)
 - **Date:** 2026-11-28
 
 ## Context
@@ -225,6 +225,12 @@ Accepted 2026-12-07 (#99). Settled in the 0.3.0 grill (Q117) from one kuma updat
 
 Rules: `cmd.skill-refresh-first`
 Rules: (bears on) `cmd.skill-runs-cli`, `cmd.skill-install`
+
+### Amended 2026-12-23: a second file in `skill/`
+
+Proposed 2026-12-23, waiting for review. [ADR 0013](0013-a-fall-told-from-noise.md#6-a-smaller-skill-and-its-cap) decides the second file that "installing the skill, as built" left open: `skill/` also holds the text `archeion skill --print` prints, and `archeion skill` still installs only `SKILL.md`. An update's version check [moves into its opening line](0013-a-fall-told-from-noise.md#5-fewer-calls-one-line-to-open-one-to-close).
+
+Rules: (bears on) `cmd.skill-one-file`, `cmd.skill-standalone`, `cmd.skill-refresh-first`
 
 ### Alternatives considered for distributing the skill
 

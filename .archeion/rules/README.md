@@ -16,13 +16,22 @@ Where Archeion keeps its files in a repo, and how it finds them. Prefix `layout`
 | `layout.root-gitignore` | Archeion never edits the repo's root `.gitignore`. |  | active | since `0.3.0` |
 | `layout.spec` | `docs/spec.md` is the reference for format v1; the README's format section is a summary that links to it, the skill's keeps what an agent needs to write rules and links to it, and ADRs stay the history of why. |  | active | since `0.4.0` |
 | `layout.trial-feedback` | Trial feedback comes in through GitHub issues opened with the "Trial report" form, and the README's "Trying Archeion" section states what testers can count on: `migrate` on every format change, CLI warnings one minor ahead, no telemetry or network calls, that agent runs use your own tokens and best-effort support. |  | active, repo | in force since [#111](https://github.com/sabbz-dev/archeion/issues/111) |
-| `layout.cost-counts` | A cut to what agent runs cost gets a numeric target where counting is exact: the size of `SKILL.md`, and the size of `archeion triage --json --changed` output, as no more than 10 of the 63 stored trial steps over 30,000 characters. The work list is also judged on tool calls and total tokens, summed per repo. The result tokens an update spends digging, plus its `--changed` output tokens, are reported. |  | decided, repo |  |
-| `layout.cost-totals` | For the work list, each run's total tokens, summed per repo, are a judged cost measure beside tool calls. Run totals over all steps are reported with their spread. |  | decided, repo |  |
-| `layout.cost-quality-scores` | A cost cut that changes what the agent writes needs quality scores against the 0.3.0 trial labels as well as counts. The work list fails on quality only when a repo's scores worsen by more than both its gap between the two `main` runs and the difference between its hand and checker scores. |  | decided, repo |  |
+| `layout.cost-counts` | A cut to what agent runs cost gets a numeric target where counting is exact: the size of `SKILL.md`, and the size of `archeion triage --json --changed` output, as no more than 10 of the 63 stored trial steps over 30,000 characters. Tool calls are read by the rule for total tokens and reported, not judged. The result tokens an update spends digging, plus its `--changed` output tokens, are reported. |  | decided, repo |  |
+| `layout.cost-totals` | Total tokens are the only judged cost measure of 0.6.0, summed per judged unit, and they must fall at every unit. Run totals over all steps are reported with their spread. |  | decided, repo |  |
+| `layout.cost-quality-scores` | A cost cut that changes what the agent writes needs quality scores against the 0.3.0 trial labels as well as counts. 0.6.0 is judged on one figure a judged unit, the outcomes not right (wrong, extra and missing): at 5 runs a side a unit fails when the candidate is not worse in at most 2 of the 25 pairs. At 3 a side it fails when every candidate run is worse than every baseline run, and 5 a side then decides. |  | decided, repo |  |
 | `layout.cost-units` | Cost targets and the run totals reported beside them are given in tokens, calls and runs, never money. |  | decided, repo |  |
-| `layout.cost-baseline` | The work list's cost measures are judged against the second `main` run of the paid update replays: a fall counts when both work-list runs beat the larger of 10% and the repo's gap between the two `main` runs, the gap being the larger of the figures with and without the first `main` run's PodOS steps 4 and 5. |  | decided, repo |  |
-| `layout.cost-judged-once` | In the paid update replays, an event with the same unit, type, ref and text on two sides or in two runs is judged once by the checker, and its verdict reused. |  | decided, repo |  |
-| `layout.cost-rejudge-two-verdicts` | In the paid update replays, an event that already holds two stored verdicts is judged once more, and that verdict is used everywhere. |  | decided, repo |  |
+| `layout.cost-baseline` | 0.6.0's candidate build is compared with 0.5.0, run fresh beside it on the same stored harness copy. Stored runs are for reference only. |  | decided, repo |  |
+| `layout.cost-judged-once` | In the paid update replays, an event with the same unit, type, ref and text on two sides or in two runs is judged once by the checker, and its verdict reused. In 0.6.0's measurement the verdict is that of the first of its own checker runs that judged the event; verdicts stored from 0.5.0 are not reused. |  | decided, repo |  |
+| `layout.cost-rejudge-two-verdicts` | In 0.5.0's paid update replays, an event that already held two stored verdicts was judged once more, and that verdict is used everywhere. |  | decided, repo |  |
+| `layout.cost-blocks` | 0.6.0's update replays run in blocks: each block is one run of every judged step on each side, the two sides one after the other at each step, in an order shuffled at each step. |  | decided, repo |  |
+| `layout.cost-judged-units` | 0.6.0 is judged on four units over 36 stored steps: the 8 steps with a list over 30,000 characters as one set, and the other steps of consult (6), PodOS (15) and UPLC-CAPE (7), each repo a unit. |  | decided, repo |  |
+| `layout.cost-large-scaled` | In 0.6.0's set of large steps, each step's total tokens are divided by its own median baseline run before the set is summed. |  | decided, repo |  |
+| `layout.cost-fall` | In 0.6.0's measurement, a judged unit's total tokens fall when the median candidate run is at least 5% below the median baseline run and, at 3 runs a side, every candidate run is below every baseline run or, at 5 a side, at most 4 of the 25 pairs are the wrong way round. |  | decided, repo |  |
+| `layout.cost-early-read` | 0.6.0's measurement is read after 3 runs a side. It stops when every judged unit falls, or when any unit's median candidate run is not below its median baseline run; otherwise 2 more runs a side are made and the 5 decide. |  | decided, repo |  |
+| `layout.cost-checkers-last` | 0.6.0's blind checkers run only once the cost rule has passed, unless the maintainer asks for them. |  | decided, repo |  |
+| `layout.cost-skill-cap` | `skill/SKILL.md` is at most 18,500 bytes, held by a test. The text `archeion skill --print` prints has no cap. |  | decided, repo |  |
+| `layout.cost-pilot-first` | 0.6.0's full measurement waits for a pilot of the candidate build alone, 11 sessions that count whether agents follow the new text and judge no tokens. |  | decided, repo |  |
+| `layout.cost-pilot-stop` | 0.6.0's pilot stops when the opening or the closing line is followed in fewer than 6 of 10 replays, when `git` prints file names past a commit's 20th in 4 or more of the 5 steps that have such a commit, or at the first breakage. Only a stop on the opening or closing line alone allows a repeat: once, after a fix to the skill's wording. |  | decided, repo |  |
 
 ### `layout.one-folder`
 
@@ -121,33 +130,36 @@ History:
 ### `layout.cost-counts`
 
 - **Related:** `layout.cost-totals`, `layout.cost-quality-scores`, `layout.cost-units`, `layout.cost-baseline`
-- **Why:** The work list is read once and counted as dug, so the dug figures rose at UPLC-CAPE's pilot while total tokens fell by 19.4% (question 237).
+- **Why:** 0.6.0 is done when total tokens fall, so tool calls move from judged to reported (question 244).
 
 History:
 
 - 2026-12-14 · decided · [ADR 0012 · 1. What is counted](../../docs/adr/0012-cheaper-agent-runs.md#1-what-is-counted) · Two identical init runs differed by a factor of two in output tokens.
 - 2026-12-16 · amended · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · Per step, the two `main` runs differed by 25% to 30% in dug tokens; summed per repo, by 4.9% to 11.3% (questions 210 and 212). Before: A cut to what agent runs cost gets a numeric target only where counting is exact: the size of `SKILL.md`, the size of `archeion triage --changed` output, the result tokens an update no longer spends digging out units' text and the rules that cite them, and tool calls per step.
 - 2026-12-18 · amended · [ADR 0012 · Amended 2026-12-18: the work-list runs, measured](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-18-the-work-list-runs-measured) · The work list is read once and counted as dug, so the dug figures rose at UPLC-CAPE's pilot while total tokens fell by 19.4% (question 237). Before: A cut to what agent runs cost gets a numeric target only where counting is exact: the size of `SKILL.md`; the size of `archeion triage --json --changed` output, as no more than 10 of the 63 stored trial steps over 30,000 characters; and, summed per repo, the result tokens an update spends digging plus its `--changed` output tokens, and its tool calls.
+- 2026-12-23 · amended · [ADR 0013 · 2. Four judged units, and all must fall](../../docs/adr/0013-a-fall-told-from-noise.md#2-four-judged-units-and-all-must-fall) · 0.6.0 is done when total tokens fall, so tool calls move from judged to reported (question 244). Before: A cut to what agent runs cost gets a numeric target where counting is exact: the size of `SKILL.md`, and the size of `archeion triage --json --changed` output, as no more than 10 of the 63 stored trial steps over 30,000 characters. The work list is also judged on tool calls and total tokens, summed per repo. The result tokens an update spends digging, plus its `--changed` output tokens, are reported.
 
 ### `layout.cost-totals`
 
 - **Related:** `layout.cost-counts`, `layout.cost-quality-scores`, `layout.cost-units`, `layout.cost-baseline`
-- **Why:** In the first pilot the work list's one read counted as dug, so the dug figures rose while total tokens and tool calls fell (question 237).
+- **Why:** A cut has to reach small changes too, and the roadmap's test rests on total tokens (questions 244 and 247).
 
 History:
 
 - 2026-12-14 · decided · [ADR 0012 · 1. What is counted](../../docs/adr/0012-cheaper-agent-runs.md#1-what-is-counted) · A total moves more from noise than from a cut.
 - 2026-12-18 · amended · [ADR 0012 · Amended 2026-12-18: the work-list runs, measured](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-18-the-work-list-runs-measured) · In the first pilot the work list's one read counted as dug, so the dug figures rose while total tokens and tool calls fell (question 237). Before: Each agent run's total tokens are reported beside the cost targets, with their spread, and are not a target.
+- 2026-12-23 · amended · [ADR 0013 · 2. Four judged units, and all must fall](../../docs/adr/0013-a-fall-told-from-noise.md#2-four-judged-units-and-all-must-fall) · A cut has to reach small changes too, and the roadmap's test rests on total tokens (questions 244 and 247). Before: For the work list, each run's total tokens, summed per repo, are a judged cost measure beside tool calls. Run totals over all steps are reported with their spread.
 
 ### `layout.cost-quality-scores`
 
 - **Related:** `layout.cost-counts`, `layout.cost-totals`, `layout.cost-units`, `layout.cost-baseline`
-- **Why:** A move the two `main` runs or the two ways of scoring already show is not the work list's doing (question 210).
+- **Why:** Sixteen figures judged apart fail a build with no real change too often, and 0.5.0's bar for wrong at consult was 0 (question 246).
 
 History:
 
 - 2026-12-14 · decided · [ADR 0012 · 1. What is counted](../../docs/adr/0012-cheaper-agent-runs.md#1-what-is-counted) · Counts alone can't show whether the agent wrote worse rules.
 - 2026-12-16 · amended · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · A move the two `main` runs or the two ways of scoring already show is not the work list's doing (question 210). Before: A cost cut that changes what the agent writes needs quality scores against the 0.3.0 trial labels as well as counts.
+- 2026-12-23 · amended · [ADR 0013 · 4. Quality: one figure a unit](../../docs/adr/0013-a-fall-told-from-noise.md#4-quality-one-figure-a-unit) · Sixteen figures judged apart fail a build with no real change too often, and 0.5.0's bar for wrong at consult was 0 (question 246). Before: A cost cut that changes what the agent writes needs quality scores against the 0.3.0 trial labels as well as counts. The work list fails on quality only when a repo's scores worsen by more than both its gap between the two `main` runs and the difference between its hand and checker scores.
 
 ### `layout.cost-units`
 
@@ -161,30 +173,114 @@ History:
 ### `layout.cost-baseline`
 
 - **Related:** `layout.cost-counts`, `layout.cost-totals`, `layout.cost-quality-scores`, `layout.cost-units`
-- **Why:** The cuts missed the values set from the first `main` run, and the work list is judged on sums per repo instead (question 210).
+- **Why:** 0.5.0 was read against a run stored three days before, and its same-day control missed by 14.6% (question 243).
 
 History:
 
 - 2026-12-14 · decided · [ADR 0012 · 1. What is counted](../../docs/adr/0012-cheaper-agent-runs.md#1-what-is-counted) · A baseline taken before the cuts can't be shaped by them.
 - 2026-12-16 · amended · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · The cuts missed the values set from the first `main` run, and the work list is judged on sums per repo instead (question 210). Before: The cost targets' values are set from the first `main` run of the paid update replays, before any cut is built.
+- 2026-12-23 · amended · [ADR 0013 · 1. The comparison: fresh runs, in blocks](../../docs/adr/0013-a-fall-told-from-noise.md#1-the-comparison-fresh-runs-in-blocks) · 0.5.0 was read against a run stored three days before, and its same-day control missed by 14.6% (question 243). Before: The work list's cost measures are judged against the second `main` run of the paid update replays: a fall counts when both work-list runs beat the larger of 10% and the repo's gap between the two `main` runs, the gap being the larger of the figures with and without the first `main` run's PodOS steps 4 and 5.
 
 ### `layout.cost-judged-once`
 
 - **Related:** `layout.cost-quality-scores`
-- **Why:** Two runs that wrote the same event get the same verdict (question 211).
+- **Why:** Up to ten checker runs can judge one event, and a stored verdict would weigh on one side more than the other (question 211).
 
 History:
 
 - 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · Two runs that wrote the same event get the same verdict (question 211).
+- 2026-12-23 · amended · [ADR 0013 · 4. Quality: one figure a unit](../../docs/adr/0013-a-fall-told-from-noise.md#4-quality-one-figure-a-unit) · Up to ten checker runs can judge one event, and a stored verdict would weigh on one side more than the other (question 211). Before: In the paid update replays, an event with the same unit, type, ref and text on two sides or in two runs is judged once by the checker, and its verdict reused.
 
 ### `layout.cost-rejudge-two-verdicts`
 
 - **Related:** `layout.cost-judged-once`
-- **Why:** An event judged one way by hand and another by the checker gets one verdict, which changes question 193.
+- **Why:** 0.6.0 reuses no stored verdicts, so it has none to judge again (question 211).
 
 History:
 
 - 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · An event judged one way by hand and another by the checker gets one verdict, which changes question 193.
+- 2026-12-23 · amended · [ADR 0013 · 4. Quality: one figure a unit](../../docs/adr/0013-a-fall-told-from-noise.md#4-quality-one-figure-a-unit) · 0.6.0 reuses no stored verdicts, so it has none to judge again (question 211). Before: In the paid update replays, an event that already holds two stored verdicts is judged once more, and that verdict is used everywhere.
+
+### `layout.cost-blocks`
+
+- **Related:** `layout.cost-baseline`, `layout.cost-early-read`
+- **Why:** Drift over the hours falls on both sides alike, and a measurement can be read part-way (question 243).
+
+History:
+
+- 2026-12-23 · decided · [ADR 0013 · 1. The comparison: fresh runs, in blocks](../../docs/adr/0013-a-fall-told-from-noise.md#1-the-comparison-fresh-runs-in-blocks) · Drift over the hours falls on both sides alike, and a measurement can be read part-way (question 243).
+
+### `layout.cost-judged-units`
+
+- **Related:** `layout.cost-totals`, `layout.cost-large-scaled`, `layout.cost-fall`
+- **Why:** 0.5.0's lists over 100,000 characters rose by 61% to 343%, and no judged figure showed large changes alone (question 245).
+
+History:
+
+- 2026-12-23 · decided · [ADR 0013 · 2. Four judged units, and all must fall](../../docs/adr/0013-a-fall-told-from-noise.md#2-four-judged-units-and-all-must-fall) · 0.5.0's lists over 100,000 characters rose by 61% to 343%, and no judged figure showed large changes alone (question 245).
+
+### `layout.cost-large-scaled`
+
+- **Related:** `layout.cost-judged-units`
+- **Why:** kuma's step 15 ran from 2.1 to 9.1 million tokens and would swamp the sum (question 245).
+
+History:
+
+- 2026-12-23 · decided · [ADR 0013 · 2. Four judged units, and all must fall](../../docs/adr/0013-a-fall-told-from-noise.md#2-four-judged-units-and-all-must-fall) · kuma's step 15 ran from 2.1 to 9.1 million tokens and would swamp the sum (question 245).
+
+### `layout.cost-fall`
+
+- **Related:** `layout.cost-early-read`, `layout.cost-judged-units`
+- **Why:** With every unit spreading by 6%, a real 15% fall passes 92% of the time and no fall under 0.1%, simulated (question 244).
+
+History:
+
+- 2026-12-23 · decided · [ADR 0013 · 3. What counts as a fall](../../docs/adr/0013-a-fall-told-from-noise.md#3-what-counts-as-a-fall) · With every unit spreading by 6%, a real 15% fall passes 92% of the time and no fall under 0.1%, simulated (question 244).
+
+### `layout.cost-early-read`
+
+- **Related:** `layout.cost-fall`, `layout.cost-blocks`
+- **Why:** A build with no effect stops at 216 replays about 15 times in 16, simulated (question 244).
+
+History:
+
+- 2026-12-23 · decided · [ADR 0013 · 3. What counts as a fall](../../docs/adr/0013-a-fall-told-from-noise.md#3-what-counts-as-a-fall) · A build with no effect stops at 216 replays about 15 times in 16, simulated (question 244).
+
+### `layout.cost-checkers-last`
+
+- **Related:** `layout.cost-quality-scores`, `layout.cost-fall`
+- **Why:** A build that doesn't cut tokens needs no quality score (question 246).
+
+History:
+
+- 2026-12-23 · decided · [ADR 0013 · 4. Quality: one figure a unit](../../docs/adr/0013-a-fall-told-from-noise.md#4-quality-one-figure-a-unit) · A build that doesn't cut tokens needs no quality score (question 246).
+
+### `layout.cost-skill-cap`
+
+- **Related:** `layout.cost-counts`, `cmd.skill-print`
+- **Why:** With init and migrate gone the old cap of 25,718 bytes would let the skill grow back by 7,500 bytes (question 253).
+
+History:
+
+- 2026-12-23 · decided · [ADR 0013 · 6. A smaller skill, and its cap](../../docs/adr/0013-a-fall-told-from-noise.md#6-a-smaller-skill-and-its-cap) · With init and migrate gone the old cap of 25,718 bytes would let the skill grow back by 7,500 bytes (question 253).
+
+### `layout.cost-pilot-first`
+
+- **Related:** `layout.cost-pilot-stop`
+- **Why:** If half the agents follow the new lines, the full measurement is close to a coin toss when the large set spreads widely (questions 248 and 254).
+
+History:
+
+- 2026-12-23 · decided · [ADR 0013 · 8. One build, and a pilot first](../../docs/adr/0013-a-fall-told-from-noise.md#8-one-build-and-a-pilot-first) · If half the agents follow the new lines, the full measurement is close to a coin toss when the large set spreads widely (questions 248 and 254).
+
+### `layout.cost-pilot-stop`
+
+- **Related:** `layout.cost-pilot-first`
+- **Why:** A wording fix costs far less than 216 replays, and the other stops need the maintainer (question 254).
+
+History:
+
+- 2026-12-23 · decided · [ADR 0013 · 8. One build, and a pilot first](../../docs/adr/0013-a-fall-told-from-noise.md#8-one-build-and-a-pilot-first) · A wording fix costs far less than 216 replays, and the other stops need the maintainer (question 254).
 
 ## Commands
 
@@ -203,7 +299,7 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.skill-root` | `archeion skill` takes no `--root`; the repo root is git's top level, or the current folder outside a git repo. |  | active | since `0.1.0` |
 | `cmd.skill-stamp` | An installed copy names its Archeion version and its fingerprint as `archeion-version` and `archeion-fingerprint` under the frontmatter's `metadata` field. |  | active | since `0.1.0` |
 | `cmd.skill-refusal` | When `archeion skill` refuses any copy, it writes none, so the folders never end up on different versions. |  | active | since `0.1.0` |
-| `cmd.skill-one-file` | `archeion skill` installs only `SKILL.md`; another file in `skill/` would need its own decision. |  | active | since `0.1.0` |
+| `cmd.skill-one-file` | `archeion skill` installs only `SKILL.md`. `skill/` also holds the text `archeion skill --print` prints; another file there would need its own decision. |  | active | since `0.1.0` |
 | `cmd.cli` | The `archeion` command, from `@sabbz/archeion`, does the exact work: `serve`, `build`, `check`, `ship` and `skill`. `/archeion run` and `/archeion build` call it. |  | active | since `0.1.0` |
 | `cmd.version` | `archeion --version`, or `-v`, prints the package version and exits 0. |  | active | since `0.3.0` |
 | `cmd.init` | `/archeion init` runs once: it finds the ADRs, proposes concepts, extracts the rules and records the current commit and its date in `state.json` with `archeion check --record`. With `archeion.json` already there it stops and points to `update`; `--force` starts over. In a repo with a `package.json`, it asks once whether to install `@sabbz/archeion` as a devDependency pinned to its exact version or to keep using `npx`. |  | active | since `0.1.0` |
@@ -245,7 +341,7 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.triage` | `archeion triage [--base <rev>] [--changed] [--json]` lists every ADR, marking whether `check` counts it, with its units and inline notes, the ids on their `Rules:` lines and the rules whose events cite them, the mismatches between the two, and the items and sub-headings under its alternatives sections; then each unit changed since the base with its kind and its text at the base and now, the changes outside units, the rules the changed units name or are cited by, whether `/archeion update` can stop early, and the ADRs with no units. `--changed` keeps only the ADRs changed since the base. |  | active | since `0.2.0` |
 | `cmd.triage-base` | Without `--base`, `archeion triage` uses the base pairing uses: the commit in `state.json`, or its date when the commit is gone. `--base <rev>` uses the merge base of `<rev>` and `HEAD`, as `check --base` does. It compares the base with the working tree, so uncommitted edits show. |  | active | since `0.2.0` |
 | `cmd.triage-unparsed` | `archeion triage` lists every block the parser couldn't place, such as a setext heading or an HTML block, with its lines; `archeion check` doesn't report them. |  | active | since `0.2.0` |
-| `cmd.triage-json` | `archeion triage --json` carries `"version": 2` and is read only by the skill of the same version; it isn't part of the registry format. |  | active | since `0.2.0` |
+| `cmd.triage-json` | `archeion triage --json` carries `"version": 3` and is read only by the skill of the same version; it isn't part of the registry format. |  | active | since `0.2.0` |
 | `cmd.skill-triage` | `/archeion init` starts from `archeion triage --json` and `/archeion update` from `archeion triage --json --changed`. `init` gives every unit it lists rules or events, or an open point in the PR body with the reason it has none; `update` walks the items of `work` in order and does the same for each. |  | active | since `0.2.0` |
 | `cmd.skill-adr-config` | When `archeion triage` finds many ADRs with no units, the skill reads a few of them and proposes names for the `adr` key in `archeion.json` for the maintainer to accept; the CLI itself uses no model. |  | active | since `0.2.0` |
 | `cmd.triage-blocks` | `archeion triage` marks each block of a decision, amendment or clarification unit as a likely fact or not, naming the rule that set it aside, as a hint for the skill; nothing in `archeion check` fails on it. |  | active | since `0.3.0` |
@@ -253,8 +349,8 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.pair-cosmetic` | An ADR whose changes since the base are all cosmetic passes pairing without `--no-rules`, and `archeion check` prints a line for each ADR it passed this way. |  | active | since `0.2.0` |
 | `cmd.config-adr` | `archeion.json` may have an `adr` key with lists `files`, `decision`, `alternatives` and `notUnits`, each added to the built-in defaults, and an object `hints` of signal words for the fact-block hints; `archeion check` fails on any other key in it. |  | active | since `0.2.0` |
 | `cmd.config-hint-words` | `adr.hints` in `archeion.json` may hold lists `empty`, `process`, `examples`, `notCommitted` and `labels`, signal words for `triage`'s fact-block hints, each added to the English defaults and matched as whole words in any case; `archeion check` fails on any other list. |  | active | since `0.3.0` |
-| `cmd.skill-standalone` | The skill doesn't link or point to Archeion's own ADRs; it states inline the format and the steps an agent needs. |  | active | since `0.3.0` |
-| `cmd.skill-refresh-first` | The first step of `/archeion init` and `/archeion update` compares `archeion --version` with the skill's `archeion-version`; when they differ, the skill tells the user to run `archeion skill` and waits, and never writes `.agents/skills/` or `.claude/skills/` itself. |  | active | since `0.3.0` |
+| `cmd.skill-standalone` | The skill doesn't link or point to Archeion's own ADRs; it states the format and the steps an agent needs, inline or through `archeion skill --print`. |  | active | since `0.3.0` |
+| `cmd.skill-refresh-first` | The first step of `/archeion init` and `/archeion update` compares the CLI's version (from `archeion --version` at `init`, from the opening line's output at `update`) with the skill's `archeion-version`; when they differ, or that output gives none, the skill tells the user to run `archeion skill` and waits, and never writes `.agents/skills/` or `.claude/skills/` itself. |  | active | since `0.3.0` |
 | `cmd.ship-tag` | `archeion ship <version>` cites `v<version>` or `<version>`, whichever tag exists, `v` first; with neither, it cites the bare form only when the repo has version tags and none starts with `v`. |  | active | since `0.3.0` |
 | `cmd.format-version-previous` | For one minor after a format change, every command also reads the format before it, with a notice that names `archeion migrate`. |  | active | since `0.4.0` |
 | `cmd.format-version-mismatch` | Every command fails on a format older than the ones it reads, saying to run `archeion migrate`, and on a newer one, saying to upgrade Archeion. |  | active | since `0.4.0` |
@@ -263,7 +359,7 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.migrate-dry-run` | `archeion migrate --dry-run` writes nothing, checks the migrated registry in memory, and works on a dirty tree and in CI; without it, `migrate` needs no changes to tracked files, untracked files allowed. |  | active | since `0.4.0` |
 | `cmd.migrate-scope` | `archeion migrate` changes only files in the Archeion folder: it never edits ADRs and never removes, retypes or redates a past event. |  | active | since `0.4.0` |
 | `cmd.deprecation` | From 0.4.0, a command, flag or output that is going away or changing keeps working for one minor and prints a warning first. |  | active | since `0.4.0` |
-| `cmd.cli-surface` | `docs/cli.md` lists the CLI surface the deprecation rule covers: commands, flags (`triage --changed` among them), exit codes, `check` problem lines, check ids, `check --json`, `migrate --json`, the format notice, and beside it the opening text `nothing for an agent to do: run archeion check --record` of `triage`'s nothing-to-do line. It names `triage --json`, with or without `--changed`, `web/rules.json` and the skill's wording as not covered. |  | active | since `0.4.0` |
+| `cmd.cli-surface` | `docs/cli.md` lists the CLI surface the deprecation rule covers: commands, flags (`triage --changed` and `skill --print` among them), exit codes, `check` problem lines, check ids, `check --json`, `migrate --json`, the format notice, and beside it the opening text `nothing for an agent to do: run archeion check --record` of `triage`'s nothing-to-do line. It names `triage --json`, with or without `--changed`, `web/rules.json` and the skill's wording, printed by `skill --print` or installed, as not covered. |  | active | since `0.4.0` |
 | `cmd.format-0-notice` | On a format-0 registry, every command, `ship` included, prints a notice that starts with `format 0: run archeion migrate`; under `--json` the notice goes in the JSON, not as text on stdout. |  | active | since `0.4.0` |
 | `cmd.format-newer-checks` | On a registry in the format before the CLI's own, a check that the newer format added is a notice, not a failure. |  | active | since `0.4.0` |
 | `cmd.check-ids` | Every `archeion check` problem has a stable id, `<area>.<what>` in kebab case, kept when its message is reworded. |  | active | since `0.4.0` |
@@ -277,13 +373,13 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.migrate-recipes` | The skill has a recipe for each check id a migration can leave and one fallback for the rest; the agent proposes each fix and the maintainer confirms any ADR edit. |  | active | since `0.4.0` |
 | `cmd.migrate-notices` | `archeion migrate` prints a notice that the package ships the schemas, when `rules/schema.json` exists, and a notice to bump `@sabbz/archeion` in `package.json` and the CI workflow's pin in one commit, then run `archeion skill`. |  | active | since `0.4.0` |
 | `cmd.init-format-version` | `/archeion init` writes `formatVersion` in `archeion.json` and no `$schema`. |  | active | since `0.4.0` |
-| `cmd.triage-unit-text` | In `archeion triage --json`, each change to a unit carries the unit's text at the base and now, as `changes.units[].textAtBase` and `textNow`, `null` on a side the unit isn't on. The unit itself, in `units`, carries the ids on its `Rules:` line and of the rules whose events cite it. With `--changed`, the change carries no text: the unit's item in `work` carries a line diff of the two, or the text of a unit added or removed. |  | active | since `0.5.0` |
+| `cmd.triage-unit-text` | In `archeion triage --json`, each change to a unit carries the unit's text at the base and now, as `changes.units[].textAtBase` and `textNow`, `null` on a side the unit isn't on. The unit itself, in `units`, carries the ids on its `Rules:` line and of the rules whose events cite it. With `--changed`, the unit carries no ids of citing rules and the change carries no text: the unit's item in `work` carries a line diff of the two, or the text of a unit added or removed. |  | active | since `0.5.0` |
 | `cmd.triage-citing-rules` | `archeion triage --json` lists, once each in a top-level list, the rules that its changed units name on their `Rules:` lines or that cite those units. Each has its id, statement and status, and each event's type, date and ref, without `why` or `prev`. With `--changed`, the list also holds every rule citing any heading of an ADR removed, renumbered or with its Status changed. A rule whose ADR git reads as renamed with nothing else changed, and whose every event citing that ADR has a repoint item, is left out, unless another item lists it in full. |  | active | since `0.5.0` |
 | `cmd.triage-work-repointed` | In `archeion triage --json --changed`, the item of each file of an ADR that only moved carries, under `repointed`, the ids of its scope left out of `rules`; they are in neither `rules` nor `candidates`. |  | active | since `0.5.0` |
 | `cmd.triage-work-moved-only` | `archeion triage --changed` reads an ADR git reads as renamed as only moved when, from its file at the base to the renamed file now, with title lines that differ only in their digits read as the same, every change is `cosmetic`, none touches the status or an acceptance line, and the front matter outside the status and date lines is the same. |  | active | since `0.5.0` |
 | `cmd.update-read-whole-list` | `/archeion update` reads every part of the `archeion triage --json --changed` output, the `rules` lines too. |  | active | since `0.5.0` |
 | `cmd.triage-changed` | `archeion triage --changed`, with or without `--json`, prints for each ADR changed since the base only its changed units, its changes outside the units and its `unparsed` blocks. With `--json` it also prints `work`, a list with an item for each changed ADR, changed unit, change outside the units, front-matter change and ref to repoint, and the `candidates`, `commits` and `conventions` those items point to. |  | active | since `0.5.0` |
-| `cmd.triage-changed-mismatches` | In `archeion triage --changed`, a changed unit lists its own mismatches between its `Rules:` line and the rules citing it, and only when `check` counts its ADR. The mismatches of unchanged units come from `archeion check`. |  | active | since `0.5.0` |
+| `cmd.triage-changed-mismatches` | In `archeion triage --changed` without `--json`, a changed unit lists its own mismatches between its `Rules:` line and the rules citing it, and only when `check` counts its ADR. The JSON lists none; those and the mismatches of unchanged units come from `archeion check`. |  | active | since `0.5.0` |
 | `cmd.triage-changed-no-base` | With no base to compare against, `archeion triage --changed` lists no ADRs: its text output prints only the notes, and its JSON keeps `rules`, `candidates`, `adrs`, `commits` and `work` empty and still lists `conventions`. |  | active | since `0.5.0` |
 | `cmd.update-early-stop` | `/archeion update` stops early when the triage JSON's `base` is set, no ADR was added or removed since it, every ADR that changed lists at least one change and has its front matter, apart from its status and date lines, as it was at the base, and every change, in the units and outside them, is `cosmetic`, with no Status changed and no acceptance line changed. Stopping early, it runs `archeion check --record`, commits only `state.json` and opens one PR, as a full update does. |  | active | since `0.5.0` |
 | `cmd.update-early-stop-fallback` | When the `archeion check --record` of `/archeion update`'s early stop fails, the update doesn't stop: it runs in full, as it does when the early-stop test fails. |  | active | since `0.5.0` |
@@ -292,7 +388,7 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.triage-nothing-to-do` | `archeion triage`'s text output has a line that opens with `nothing for an agent to do: run archeion check --record` when the test for `/archeion update`'s early stop holds and `archeion check` passes. |  | active | since `0.5.0` |
 | `cmd.update-in-session` | The skill's one-line description invites an agent that edits an ADR in a repo with an Archeion registry to update the rules in the same session and PR; `/archeion update` stays the catch-up. |  | active | since `0.5.0` |
 | `cmd.triage-changed-one-item-a-line` | `archeion triage --json --changed` prints its top-level keys one a line, and each element of `rules`, `candidates`, `adrs` and `work`, and each `commits` entry, on a line of its own with no indentation. The full `archeion triage --json` keeps its two-space indentation. |  | active | since `0.5.0` |
-| `cmd.triage-work-commits` | In `archeion triage --json --changed`, `commits` lists each commit since the base that changed a listed ADR file, with its date, its subject, the PR its subject names as `(#N)` and the files it touched, read from local `git` only. Each item but a repoint item names its commits by short sha. |  | active | since `0.5.0` |
+| `cmd.triage-work-commits` | In `archeion triage --json --changed`, `commits` lists each commit since the base that changed a listed ADR file, with its date, its subject, the PR its subject names as `(#N)` and the first 20 files it touched with a count of the rest, read from local `git` only. Each item but a repoint item names its commits by short sha. |  | active | since `0.5.0` |
 | `cmd.triage-work-conventions` | `archeion triage --json --changed` carries the registry's conventions once, at the top: each concept with its id, prefix, name and description, and the target placeholder, the next minor after the highest `vX.Y.Z` or `X.Y.Z` tag on `HEAD`'s history. |  | active | since `0.5.0` |
 | `cmd.triage-work-outside-text` | In `archeion triage --json --changed`, the item for a change outside the units, or for a change to the front matter, carries a line diff of that part, or its text when the part was added or removed. |  | active | since `0.5.0` |
 | `cmd.triage-work-candidates` | In `archeion triage --json --changed`, a top-level `candidates` list holds a changed ADR's citing rules that are not in `rules`, with id, statement and status only. |  | active | since `0.5.0` |
@@ -303,9 +399,9 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.triage-work-concepts` | In `archeion triage --json --changed`, the item for an added or changed ADR or unit carries ranked candidate concepts, drawn from the rules that cite the ADR or, for an added ADR, the rules of the ADRs it names. |  | active | since `0.5.0` |
 | `cmd.triage-work-suggested-event` | In `archeion triage --json --changed`, an item carries a suggested event for its change: `amended` for a `changed` unit, `clarified` or none for a `reworded` one, and `withdrawn` or `superseded` for a removed unit or a deleted ADR. Items for added units and ADRs, an ADR git reads as renamed to another ADR file and its units, `cosmetic` changes, changes outside the units and front matter carry none. |  | active | since `0.5.0` |
 | `cmd.triage-work-cite` | In `archeion triage --json --changed`, the item for an ADR changed outside its units or in its front matter carries, for each rule citing the ADR, the ref an event for that change cites: the ref of the rule's `decided` event, or of its `proposed` event when it has none. |  | active | since `0.5.0` |
-| `cmd.triage-work-repoint` | In `archeion triage --json --changed`, an event whose bare-number ADR ref meant a file git reads as renamed to an ADR file with another number, whether or not another file has taken the old number, or a file read as deleted, including one moved to a file that isn't an ADR file, whose number another file has taken, is an item with the rule, the event, the ref and its new ref: the renamed file's ref, or, for the deleted file, `adr/<deleted file name>#anchor` with a flag that says so. The item carries no suggested event. |  | active | since `0.5.0` |
+| `cmd.triage-work-repoint` | In `archeion triage --json --changed`, an event whose bare-number ADR ref meant a file git reads as renamed to an ADR file with another number, whether or not another file has taken the old number, or a file read as deleted, including one moved to a file that isn't an ADR file, whose number another file has taken, has a repoint item: one for each old and new ref, with the rules and events it covers and both refs: the renamed file's ref, or, for the deleted file, `adr/<deleted file name>#anchor` with a flag that says so. The item carries no suggested event. |  | active | since `0.5.0` |
 | `cmd.update-repoint` | `/archeion update` changes each ref a repoint item names to the item's new ref. For a file git reads as deleted, it repoints the ref when the ADR moved; otherwise it writes the deleted file's ref and closes the rule when its decision is gone. |  | active | since `0.5.0` |
-| `cmd.update-work-reads` | `/archeion update` reads, beyond each `work` item, only an added ADR's file, another ADR the item names, the full record of a candidate rule and the code as its bound allows. |  | active | since `0.5.0` |
+| `cmd.update-work-reads` | `/archeion update` reads, beyond each `work` item, only an added ADR's file, another ADR the item names, the full record of a candidate rule, the code as its bound allows and, when that check needs them, a commit's file names past the 20th from `git`. |  | active | since `0.5.0` |
 | `cmd.update-work-out-of-scope` | `/archeion update` names in the PR body, as an open point, each rule outside an item's scope that it thinks the change touched, and does not search for it. |  | active | since `0.5.0` |
 | `cmd.update-code-check-bound` | `/archeion update` checks facts against the code only for `changed` and `added` items: it reads the files their commits touched and makes one search for each value the item names, and reports a fact with no match as not verifiable. `reworded`, `cosmetic`, front-matter and status changes, removed units and deleted ADRs get no code check. |  | active | since `0.5.0` |
 | `cmd.update-superseded-needs-successor` | `/archeion update` closes a rule as `superseded` only when the rule stating its replacement exists or is added in the same update, and names it in `supersededBy`; otherwise it closes the rule as `withdrawn`. |  | active | since `0.5.0` |
@@ -314,6 +410,12 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.update-work-departures` | `/archeion update`'s PR body says why whenever the agent takes none of an item's concepts, or another event than its suggested one. |  | active | since `0.5.0` |
 | `cmd.update-renamed-adr` | `/archeion update` adds no rules and closes none for an ADR git reads as renamed; it follows the ADR's repoint items. |  | active | since `0.5.0` |
 | `cmd.update-target-check` | `/archeion update` checks the target placeholder against the package's version before using it. |  | active | since `0.5.0` |
+| `cmd.triage-opening-facts` | `archeion triage --json --changed` carries the CLI's version, `archeion.json` and `state.json`. |  | decided | target `0.6.0` |
+| `cmd.update-opening` | `/archeion update` opens with one command line that reads the skill's version from its installed copy, picks the repo's install or `npx` at that version, and prints `archeion triage --json --changed`; it stops when it finds no version. |  | decided | target `0.6.0` |
+| `cmd.update-closing` | `/archeion update` closes with one command line that builds, commits the rules, runs `archeion check --record` and commits `state.json`, stopping at the first failure. |  | decided | target `0.6.0` |
+| `cmd.skill-print` | `archeion skill --print init` prints the skill's text for init, the CI workflow and working in parallel, and `archeion skill --print migrate` its text for moving to a new format. |  | decided | target `0.6.0` |
+| `cmd.skill-print-first` | The skill's init and migrate steps start by running `archeion skill --print init` or `archeion skill --print migrate`. |  | decided | target `0.6.0` |
+| `cmd.triage-changed-adr-fields` | In `archeion triage --json --changed`, each entry of `adrs` carries only the ADR's file, number, status and unread blocks, the anchor and `Rules:` ids of each changed unit still in the ADR, and the likely-fact lines of its added and changed units. |  | decided | target `0.6.0` |
 
 ### `cmd.skill`
 
@@ -447,13 +549,14 @@ History:
 
 - **Code:** `src/skill.ts`
 - **Related:** `cmd.skill`
-- **Why:** It's the only file the skill has.
+- **Why:** The agent need not find and open a file its harness didn't load (question 250).
 
 History:
 
 - 2026-11-29 · decided · [ADR 0002 · Amended 2026-11-29: installing the skill, as built](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-installing-the-skill-as-built) · It's the only file the skill has.
 - 2026-11-29 · built · [#22](https://github.com/sabbz-dev/archeion/issues/22) · archeion skill writes SKILL.md alone.
 - 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
+- 2026-12-23 · amended · [ADR 0013 · 6. A smaller skill, and its cap](../../docs/adr/0013-a-fall-told-from-noise.md#6-a-smaller-skill-and-its-cap) · The agent need not find and open a file its harness didn't load (question 250). Before: `archeion skill` installs only `SKILL.md`; another file in `skill/` would need its own decision.
 
 ### `cmd.cli`
 
@@ -967,7 +1070,7 @@ History:
 
 - **Code:** `src/triage.ts`
 - **Related:** `cmd.triage`
-- **Why:** ADR 0012's decisions 2, 3 and 5 change the JSON's shape once, in one release.
+- **Why:** Repoint items are regrouped and fields leave `adrs`, and version 2 has shipped.
 
 History:
 
@@ -976,6 +1079,7 @@ History:
 - 2026-12-03 · shipped · [v0.2.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.2.0) · First released in 0.2.0.
 - 2026-12-14 · amended · [ADR 0012 · 4. One JSON version for all of it](../../docs/adr/0012-cheaper-agent-runs.md#4-one-json-version-for-all-of-it) · ADR 0012's decisions 2, 3 and 5 change the JSON's shape once, in one release. Before: `archeion triage --json` carries `"version": 1` and is read only by the skill of the same version; it isn't part of the registry format.
 - 2026-12-14 · built · [#122](https://github.com/sabbz-dev/archeion/issues/122) · TRIAGE_VERSION is 2.
+- 2026-12-23 · amended · [ADR 0013 · 5. Fewer calls: one line to open, one to close](../../docs/adr/0013-a-fall-told-from-noise.md#5-fewer-calls-one-line-to-open-one-to-close) · Repoint items are regrouped and fields leave `adrs`, and version 2 has shipped. Before: `archeion triage --json` carries `"version": 2` and is read only by the skill of the same version; it isn't part of the registry format.
 
 ### `cmd.skill-triage`
 
@@ -1071,24 +1175,26 @@ History:
 ### `cmd.skill-standalone`
 
 - **Related:** `cmd.skill-links`
-- **Why:** A user's repo doesn't have Archeion's ADRs, and an offline agent searched the disk for them.
+- **Why:** The init and migrate steps leave `SKILL.md` (question 250).
 
 History:
 
 - 2026-12-06 · decided · [ADR 0002 · Amended 2026-12-06: the folder's own .gitignore, and a skill that stands alone](../../docs/adr/0002-commands-and-layout.md#amended-2026-12-06-the-folders-own-gitignore-and-a-skill-that-stands-alone) · A user's repo doesn't have Archeion's ADRs, and an offline agent searched the disk for them.
 - 2026-12-06 · built · [#88](https://github.com/sabbz-dev/archeion/issues/88) · The skill drops its links to Archeion's ADRs and defines the rarer event types inline.
 - 2026-12-07 · shipped · [v0.3.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.3.0) · First released in 0.3.0.
+- 2026-12-23 · amended · [ADR 0013 · 6. A smaller skill, and its cap](../../docs/adr/0013-a-fall-told-from-noise.md#6-a-smaller-skill-and-its-cap) · The init and migrate steps leave `SKILL.md` (question 250). Before: The skill doesn't link or point to Archeion's own ADRs; it states inline the format and the steps an agent needs.
 
 ### `cmd.skill-refresh-first`
 
 - **Related:** `cmd.skill-runs-cli`, `cmd.skill-version-notice`, `cmd.skill-stamp`
-- **Why:** In a kuma update step the skill copies stayed on next.0 under a next.1 install, and their pinned npx call failed offline.
+- **Why:** The opening line's output carries the version, which saves an update a call (question 249).
 
 History:
 
 - 2026-12-07 · decided · [ADR 0002 · Amended 2026-12-07: the skill asks for its own update](../../docs/adr/0002-commands-and-layout.md#amended-2026-12-07-the-skill-asks-for-its-own-update) · In a kuma update step the skill copies stayed on next.0 under a next.1 install, and their pinned npx call failed offline.
 - 2026-12-07 · built · [#99](https://github.com/sabbz-dev/archeion/issues/99) · The skill's first step compares versions and asks for archeion skill; archeion skill no longer fills the version into the text.
 - 2026-12-07 · shipped · [v0.3.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.3.0) · First released in 0.3.0.
+- 2026-12-23 · amended · [ADR 0013 · 5. Fewer calls: one line to open, one to close](../../docs/adr/0013-a-fall-told-from-noise.md#5-fewer-calls-one-line-to-open-one-to-close) · The opening line's output carries the version, which saves an update a call (question 249). Before: The first step of `/archeion init` and `/archeion update` compares `archeion --version` with the skill's `archeion-version`; when they differ, the skill tells the user to run `archeion skill` and waits, and never writes `.agents/skills/` or `.claude/skills/` itself.
 
 ### `cmd.ship-tag`
 
@@ -1185,7 +1291,7 @@ History:
 
 - **Code:** `docs/cli.md`
 - **Related:** `cmd.deprecation`, `cmd.check-json`
-- **Why:** CI may rely on the line's opening text to skip starting an agent.
+- **Why:** `--print` is a flag like any other; the text it prints is the skill's (question 250).
 
 History:
 
@@ -1195,6 +1301,7 @@ History:
 - 2026-12-14 · amended · [ADR 0012 · 4. One JSON version for all of it](../../docs/adr/0012-cheaper-agent-runs.md#4-one-json-version-for-all-of-it) · `--changed` is a flag like any other; its JSON is the skill's input, as `triage --json` is. Before: `docs/cli.md` lists the CLI surface the deprecation rule covers: commands, flags, exit codes, `check` problem lines, check ids, `check --json`, `migrate --json` and the format notice. It names `triage --json`, `web/rules.json` and the skill's wording as not covered.
 - 2026-12-14 · amended · [ADR 0012 · 6. triage says when there is nothing to do](../../docs/adr/0012-cheaper-agent-runs.md#6-triage-says-when-there-is-nothing-to-do) · CI may rely on the line's opening text to skip starting an agent. Before: `docs/cli.md` lists the CLI surface the deprecation rule covers: commands, flags (`triage --changed` among them), exit codes, `check` problem lines, check ids, `check --json`, `migrate --json` and the format notice. It names `triage --json`, with or without `--changed`, `web/rules.json` and the skill's wording as not covered.
 - 2026-12-14 · built · [#122](https://github.com/sabbz-dev/archeion/issues/122) · docs/cli.md lists triage --changed and the nothing-to-do line, and names triage --json with or without --changed as not covered.
+- 2026-12-23 · amended · [ADR 0013 · 6. A smaller skill, and its cap](../../docs/adr/0013-a-fall-told-from-noise.md#6-a-smaller-skill-and-its-cap) · `--print` is a flag like any other; the text it prints is the skill's (question 250). Before: `docs/cli.md` lists the CLI surface the deprecation rule covers: commands, flags (`triage --changed` among them), exit codes, `check` problem lines, check ids, `check --json`, `migrate --json`, the format notice, and beside it the opening text `nothing for an agent to do: run archeion check --record` of `triage`'s nothing-to-do line. It names `triage --json`, with or without `--changed`, `web/rules.json` and the skill's wording as not covered.
 
 ### `cmd.format-0-notice`
 
@@ -1343,7 +1450,7 @@ History:
 
 - **Code:** `src/triage.ts`, `src/work.ts`, `src/line-diff.ts`
 - **Related:** `cmd.triage-citing-rules`
-- **Why:** A line diff in place of both texts saves 42,764 bytes at consult and 39,806 at kuma, measured on the replayed steps (question 219).
+- **Why:** On the 63 stored lists, all 446 citing ids are already in the ADR items' lists (question 251).
 
 History:
 
@@ -1353,6 +1460,7 @@ History:
 - 2026-12-16 · amended · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · A line diff in place of both texts saves 42,764 bytes at consult and 39,806 at kuma, measured on the replayed steps (question 219). Before: In `archeion triage --json`, each change to a unit carries the unit's text at the base and now, as `changes.units[].textAtBase` and `textNow`, `null` on a side the unit isn't on. The unit itself, in `units`, carries the ids on its `Rules:` line and of the rules whose events cite it.
 - 2026-12-16 · built · [#134](https://github.com/sabbz-dev/archeion/issues/134) · In --changed, a unit change carries no text; its work item carries a line diff, or the text of a unit added or removed.
 - 2026-12-19 · shipped · [v0.5.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.5.0) · First released in 0.5.0.
+- 2026-12-23 · amended · [ADR 0013 · 7. A shorter work list](../../docs/adr/0013-a-fall-told-from-noise.md#7-a-shorter-work-list) · On the 63 stored lists, all 446 citing ids are already in the ADR items' lists (question 251). Before: In `archeion triage --json`, each change to a unit carries the unit's text at the base and now, as `changes.units[].textAtBase` and `textNow`, `null` on a side the unit isn't on. The unit itself, in `units`, carries the ids on its `Rules:` line and of the rules whose events cite it. With `--changed`, the change carries no text: the unit's item in `work` carries a line diff of the two, or the text of a unit added or removed.
 
 ### `cmd.triage-citing-rules`
 
@@ -1422,13 +1530,14 @@ History:
 ### `cmd.triage-changed-mismatches`
 
 - **Related:** `cmd.triage-changed`, `cmd.triage-changed-no-base`
-- **Why:** `--changed` leaves out unchanged units, and `check` already reports their mismatches.
+- **Why:** `check` reports the same mismatches, and no stored step had one in the JSON (question 251).
 
 History:
 
 - 2026-12-14 · decided · [ADR 0012 · 3. triage --changed](../../docs/adr/0012-cheaper-agent-runs.md#3-triage---changed) · `--changed` leaves out unchanged units, and `check` already reports their mismatches.
 - 2026-12-14 · built · [#122](https://github.com/sabbz-dev/archeion/issues/122) · In --changed, a changed unit carries its own mismatches when its ADR is counted, and no mismatches field otherwise.
 - 2026-12-19 · shipped · [v0.5.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.5.0) · First released in 0.5.0.
+- 2026-12-23 · amended · [ADR 0013 · 7. A shorter work list](../../docs/adr/0013-a-fall-told-from-noise.md#7-a-shorter-work-list) · `check` reports the same mismatches, and no stored step had one in the JSON (question 251). Before: In `archeion triage --changed`, a changed unit lists its own mismatches between its `Rules:` line and the rules citing it, and only when `check` counts its ADR. The mismatches of unchanged units come from `archeion check`.
 
 ### `cmd.triage-changed-no-base`
 
@@ -1530,7 +1639,7 @@ History:
 
 - **Code:** `src/work.ts`, `src/triage.ts`
 - **Related:** `cmd.triage-changed`, `cmd.update-code-check-bound`
-- **Why:** A repoint item's ref is the registry's, not an ADR's, so it has no commits.
+- **Why:** At UPLC-CAPE's step 4 one commit touched 269 files, 18,083 of the list's 43,233 characters (question 251).
 
 History:
 
@@ -1539,6 +1648,7 @@ History:
 - 2026-12-16 · built · [#134](https://github.com/sabbz-dev/archeion/issues/134) · commitsSince reads one git log since the base; items name their commits by a 12-character sha.
 - 2026-12-16 · built · [#136](https://github.com/sabbz-dev/archeion/issues/136) · git runs with core.quotepath off, so a non-ASCII ADR file name keeps its commits.
 - 2026-12-19 · shipped · [v0.5.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.5.0) · First released in 0.5.0.
+- 2026-12-23 · amended · [ADR 0013 · 7. A shorter work list](../../docs/adr/0013-a-fall-told-from-noise.md#7-a-shorter-work-list) · At UPLC-CAPE's step 4 one commit touched 269 files, 18,083 of the list's 43,233 characters (question 251). Before: In `archeion triage --json --changed`, `commits` lists each commit since the base that changed a listed ADR file, with its date, its subject, the PR its subject names as `(#N)` and the files it touched, read from local `git` only. Each item but a repoint item names its commits by short sha.
 
 ### `cmd.triage-work-conventions`
 
@@ -1673,7 +1783,7 @@ History:
 
 - **Code:** `src/work.ts`, `src/triage.ts`, `src/at-base.ts`
 - **Related:** `cmd.update-repoint`
-- **Why:** A file moved to one that isn't an ADR file reads as deleted, so its ref gets a deleted-file item only when its number was taken (question 235).
+- **Why:** At consult's step 5, 119 items become 18, which saves 20,779 of 149,036 characters (question 251).
 
 History:
 
@@ -1683,6 +1793,7 @@ History:
 - 2026-12-16 · amended · [ADR 0003 · Amended 2026-12-16: an ADR moved to a file that is not an ADR](../../docs/adr/0003-the-registry-format.md#amended-2026-12-16-an-adr-moved-to-a-file-that-is-not-an-adr) · A file moved to one that isn't an ADR file reads as deleted, so its ref gets a deleted-file item only when its number was taken (question 235). Before: In `archeion triage --json --changed`, an event whose bare-number ADR ref meant a file git reads as renamed to another number, whether or not another file has taken the old number, or a file git reads as deleted whose number another file has taken, is an item with the rule, the event, the ref and its new ref: the renamed file's ref, or, for the deleted file, `adr/<deleted file name>#anchor` with a flag that says so. The item carries no suggested event.
 - 2026-12-16 · built · [#137](https://github.com/sabbz-dev/archeion/issues/137) · repoints() reads the history goneAdrs gives, with no movedTo for a move to a file that isn't an ADR file.
 - 2026-12-19 · shipped · [v0.5.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.5.0) · First released in 0.5.0.
+- 2026-12-23 · amended · [ADR 0013 · 7. A shorter work list](../../docs/adr/0013-a-fall-told-from-noise.md#7-a-shorter-work-list) · At consult's step 5, 119 items become 18, which saves 20,779 of 149,036 characters (question 251). Before: In `archeion triage --json --changed`, an event whose bare-number ADR ref meant a file git reads as renamed to an ADR file with another number, whether or not another file has taken the old number, or a file read as deleted, including one moved to a file that isn't an ADR file, whose number another file has taken, is an item with the rule, the event, the ref and its new ref: the renamed file's ref, or, for the deleted file, `adr/<deleted file name>#anchor` with a flag that says so. The item carries no suggested event.
 
 ### `cmd.update-repoint`
 
@@ -1698,7 +1809,7 @@ History:
 ### `cmd.update-work-reads`
 
 - **Related:** `cmd.update-code-check-bound`, `cmd.update-work-departures`, `cmd.update-work-out-of-scope`
-- **Why:** The statement held two facts, what the update reads and what it does with a rule outside scope; the second is now its own rule.
+- **Why:** The list gives a commit's first 20 files, and the code check is bounded by all of them (questions 218 and 251).
 
 History:
 
@@ -1706,6 +1817,7 @@ History:
 - 2026-12-16 · clarified · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · The statement held two facts, what the update reads and what it does with a rule outside scope; the second is now its own rule. Before: `/archeion update` reads, beyond each `work` item, only an added ADR's file, another ADR the item names, the full record of a candidate rule and the code as its bound allows. A rule outside scope that it thinks touched becomes an open point in the PR body.
 - 2026-12-17 · built · [#140](https://github.com/sabbz-dev/archeion/issues/140) · SKILL.md's update step 2 reads beyond each item only a new ADR's file, another ADR the item names, a candidate's full record and the bounded code.
 - 2026-12-19 · shipped · [v0.5.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.5.0) · First released in 0.5.0.
+- 2026-12-23 · amended · [ADR 0013 · 7. A shorter work list](../../docs/adr/0013-a-fall-told-from-noise.md#7-a-shorter-work-list) · The list gives a commit's first 20 files, and the code check is bounded by all of them (questions 218 and 251). Before: `/archeion update` reads, beyond each `work` item, only an added ADR's file, another ADR the item names, the full record of a candidate rule and the code as its bound allows.
 
 ### `cmd.update-work-out-of-scope`
 
@@ -1794,6 +1906,60 @@ History:
 - 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: what the work-list build changed](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-what-the-work-list-build-changed) · The placeholder falls back to `0.1.0` in a clone with no release tags, or with tags named another way.
 - 2026-12-17 · built · [#140](https://github.com/sabbz-dev/archeion/issues/140) · SKILL.md's update step 2 checks `conventions.target` against the package's version.
 - 2026-12-19 · shipped · [v0.5.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.5.0) · First released in 0.5.0.
+
+### `cmd.triage-opening-facts`
+
+- **Related:** `cmd.triage-changed`, `cmd.update-opening`
+- **Why:** All 62 stored 0.5.0 step-runs spent their first call looking up the skill's version (question 249).
+
+History:
+
+- 2026-12-23 · decided · [ADR 0013 · 5. Fewer calls: one line to open, one to close](../../docs/adr/0013-a-fall-told-from-noise.md#5-fewer-calls-one-line-to-open-one-to-close) · All 62 stored 0.5.0 step-runs spent their first call looking up the skill's version (question 249).
+
+### `cmd.update-opening`
+
+- **Related:** `cmd.triage-opening-facts`, `cmd.update-closing`, `cmd.skill-runs-cli`
+- **Why:** All 62 stored step-runs saved the list to a file and read it in a later call, and every call reads the whole context again (question 249).
+
+History:
+
+- 2026-12-23 · decided · [ADR 0013 · 5. Fewer calls: one line to open, one to close](../../docs/adr/0013-a-fall-told-from-noise.md#5-fewer-calls-one-line-to-open-one-to-close) · All 62 stored step-runs saved the list to a file and read it in a later call, and every call reads the whole context again (question 249).
+
+### `cmd.update-closing`
+
+- **Related:** `cmd.update-opening`, `cmd.update`
+- **Why:** 57 of the 62 stored step-runs committed in a later call than the last build (question 249).
+
+History:
+
+- 2026-12-23 · decided · [ADR 0013 · 5. Fewer calls: one line to open, one to close](../../docs/adr/0013-a-fall-told-from-noise.md#5-fewer-calls-one-line-to-open-one-to-close) · 57 of the 62 stored step-runs committed in a later call than the last build (question 249).
+
+### `cmd.skill-print`
+
+- **Related:** `cmd.skill-print-first`, `cmd.skill-one-file`, `cmd.cli-surface`
+- **Why:** An update never uses these sections, about a third of the skill, and carried them on every call (question 250).
+
+History:
+
+- 2026-12-23 · decided · [ADR 0013 · 6. A smaller skill, and its cap](../../docs/adr/0013-a-fall-told-from-noise.md#6-a-smaller-skill-and-its-cap) · An update never uses these sections, about a third of the skill, and carried them on every call (question 250).
+
+### `cmd.skill-print-first`
+
+- **Related:** `cmd.skill-print`
+- **Why:** The agent already runs the CLI in its first step, on any harness (question 250).
+
+History:
+
+- 2026-12-23 · decided · [ADR 0013 · 6. A smaller skill, and its cap](../../docs/adr/0013-a-fall-told-from-noise.md#6-a-smaller-skill-and-its-cap) · The agent already runs the CLI in its first step, on any harness (question 250).
+
+### `cmd.triage-changed-adr-fields`
+
+- **Related:** `cmd.triage-changed`, `cmd.triage-unit-text`, `cmd.triage-blocks`
+- **Why:** The other fields repeat what `work` and `rules` hold: 1,905 to 23,735 characters on the 8 large lists (question 251).
+
+History:
+
+- 2026-12-23 · decided · [ADR 0013 · 7. A shorter work list](../../docs/adr/0013-a-fall-told-from-noise.md#7-a-shorter-work-list) · The other fields repeat what `work` and `rules` hold: 1,905 to 23,735 characters on the 8 large lists (question 251).
 
 ## Format
 
