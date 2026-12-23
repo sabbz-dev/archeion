@@ -1,6 +1,6 @@
 # ADR 0002: Commands and layout
 
-- **Status:** Accepted 2026-11-28 (#1); amended 2026-11-29 (#19); amended 2026-11-29 (#21); amended 2026-11-29 (#23); clarified 2026-11-29 (#37); amended 2026-12-01 (#62); amended 2026-12-06 (#88); clarified 2026-12-07 (#94); amended 2026-12-07 (#99); amended 2026-12-23 (#NNN, proposed)
+- **Status:** Accepted 2026-11-28 (#1); amended 2026-11-29 (#19); amended 2026-11-29 (#21); amended 2026-11-29 (#23); clarified 2026-11-29 (#37); amended 2026-12-01 (#62); amended 2026-12-06 (#88); clarified 2026-12-07 (#94); amended 2026-12-07 (#99); amended 2026-12-23 (#147, proposed)
 - **Date:** 2026-11-28
 
 ## Context
