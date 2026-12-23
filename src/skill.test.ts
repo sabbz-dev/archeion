@@ -639,6 +639,13 @@ describe("the update's opening and closing commands (ADR 0013, decision 5)", () 
     });
   });
 
+  it('leaves the rules commit out of the one command when the update changed no file (cmd.update-closing)', () => {
+    expect(SOURCE).toContain(
+      'When the update changed no file, leave out that `git add` and its `git commit`: the PR then holds only `state.json`',
+    );
+    expect(SOURCE).toContain('fix that and run the whole command again');
+  });
+
   it('keeps the PR body and scratch notes out of the commits', () => {
     expect(SOURCE).toContain('never commit a PR body or scratch notes');
   });

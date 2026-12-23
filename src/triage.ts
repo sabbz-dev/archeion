@@ -32,7 +32,7 @@ import { type BlockHint, factHints, hintLines } from './hints.ts';
 import { CONFIG_FILE, fromRulesLines, homeRel, readText, toLf, type Workspace } from './config.ts';
 import { commitOf, type Git, showAt } from './git.ts';
 import { citedBy, type LinkedAdr, type RuleLinks, ruleLinks, unitMismatches } from './links.ts';
-import { findBase, readState, STATE_FILE } from './pairing.ts';
+import { findBase, readState, STATE_FILE, stateJson } from './pairing.ts';
 import { movedKeys, readRefsAtBase, repoints } from './at-base.ts';
 import { adrDir, conceptsOf, readAdrs, readRegistry, type Registry, rulesOf } from './registry.ts';
 import {
@@ -721,11 +721,9 @@ export function triageInput(ws: Workspace, git: Git, opts: { base?: string } = {
 
 /** The opening facts of the workspace, with the version of the CLI that runs. */
 export function openingFacts(ws: Workspace, cli: string): OpeningFacts {
-  const json = (name: string): unknown => {
-    const path = join(ws.home, name);
-    return existsSync(path) ? JSON.parse(readText(path)) : null;
-  };
-  return { cli, folder: homeRel(), config: json(CONFIG_FILE), state: json(STATE_FILE) };
+  const path = join(ws.home, CONFIG_FILE);
+  const config: unknown = existsSync(path) ? JSON.parse(readText(path)) : null;
+  return { cli, folder: homeRel(), config, state: stateJson(ws.home) ?? null };
 }
 
 /** `archeion triage` on the workspace: every ADR. */

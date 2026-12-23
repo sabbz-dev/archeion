@@ -26,7 +26,7 @@ Below, `archeion <command>` means whichever of the two applies. The format and t
 | --- | --- |
 | `archeion build [--out <dir>] [--base <path>] [--specimen]` | Writes `rules/README.md` and the site (`web/index.html`, `web/rules.json`). |
 | `archeion check [--base <rev>] [--no-rules] [--rules-moved] [--record] [--json]` | Validates the registry, and pairs ADR changes with rule changes since the commit in `state.json`. Exit code 0 means it passed. `--record` writes `HEAD` and its date to `state.json` after a pass. Each problem ends with its id, such as `[ref.ambiguous]`; `--json` gives `{ version, problems: [{ id, file, message, rule? }], notices }`. |
-| `archeion triage [--base <rev>] [--changed] [--json]` | What each ADR decides and what changed since the commit in `state.json`, read without a model: every unit with the ids on its `Rules:` line and the rules citing it, their mismatches, each of its blocks with whether it's likely a fact, the items under alternatives sections, the blocks it couldn't read, and each change since the base with its kind (`cosmetic`, `reworded`, `changed`, `added`, `removed`, `status`) and the unit's text at the base and now. It reads the working tree, so uncommitted edits show. `--changed` keeps only the ADRs changed since the base. |
+| `archeion triage [--base <rev>] [--changed] [--json]` | What each ADR decides and what changed since the commit in `state.json`, read without a model: its units, the ids on their `Rules:` lines, the likely facts, the alternatives, the blocks it couldn't read, and each change since the base with its kind (`cosmetic`, `reworded`, `changed`, `added`, `removed`, `status`). It reads the working tree, so uncommitted edits show. `--changed` keeps only the ADRs changed since the base. |
 | `archeion serve [--port <n>]` | The site on localhost, port 2724 or the next free one, rebuilt on change. |
 | `archeion ship <version> [--date YYYY-MM-DD] [--dry]` | Marks the rules targeting `<version>` as shipped. Try `--dry` first. |
 | `archeion migrate [--dry-run] [--json]` | Moves the registry to this CLI's format; `--dry-run` writes nothing. First run `archeion skill --print migrate` and follow what it prints. |
@@ -81,7 +81,7 @@ Every command except `skill` takes `--root <dir>`, and every command rejects fla
    archeion build && git add <folder>/rules && git commit -m "<message>" && archeion check --record && git add <folder>/state.json && git commit -m "Record the checked commit"
    ```
 
-   Add ADRs you edited to the first `git add`. It stops at the first failure: fix that and run it again. Leave out an empty commit, and never commit a PR body or scratch notes. Then open one PR (with no remote, the PR body goes in your reply and the commit message). When nothing changed, the PR holds only `state.json`, and its body says the registry was in step.
+   Add ADRs you edited to the first `git add`. When the update changed no file, leave out that `git add` and its `git commit`: the PR then holds only `state.json`, and its body says the registry was in step. It stops at the first failure: fix that and run the whole command again, and never commit a PR body or scratch notes. Then open one PR (with no remote, the PR body goes in your reply and the commit message).
 
 ## Writing rules
 

@@ -1485,6 +1485,31 @@ describe('archeion triage on a repo for the update (ADR 0012)', () => {
     expect(await out(['triage'])).not.toContain(LINE);
   });
 
+  it('prints no list and names state.json when it is not JSON (cmd.triage-opening-facts)', async () => {
+    const { root, out } = await recorded();
+    writeFileSync(join(root, '.archeion/state.json'), '{ "commit": ');
+    const errors: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((s) => void errors.push(String(s)));
+    expect(await out(['triage', '--json', '--changed'], 1)).toBe('');
+    // Outside a git repo only the opening facts read it.
+    rmSync(join(root, '.git'), { recursive: true, force: true });
+    expect(await out(['triage', '--json', '--changed'], 1)).toBe('');
+    expect(errors).toEqual([
+      holding("archeion: state.json: isn't JSON: "),
+      holding("archeion: state.json: isn't JSON: "),
+    ]);
+  });
+
+  it("gives the folder from its own repo's root when --root names one in another repo (cmd.triage-opening-facts)", async () => {
+    const { root, out } = await recorded();
+    process.chdir(mkdtempSync(join(tmpdir(), 'archeion-elsewhere-')));
+    const args = ['triage', '--json', '--changed', '--root', join(root, '.archeion')];
+    const t: unknown = JSON.parse(await out(args));
+    expect(field(t, 'folder')).toBe('.archeion');
+    expect(field(t, 'state')).toEqual(readJson(root, '.archeion/state.json'));
+    expect(field(t, 'base')).not.toBeNull();
+  });
+
   it('still lists the conventions when there is no base, in a repo with no commit (cmd.triage-changed-no-base)', async () => {
     const root = mkdtempSync(join(tmpdir(), 'archeion-triage-'));
     cpSync(join(import.meta.dirname, '../fixtures/demo'), root, { recursive: true });
