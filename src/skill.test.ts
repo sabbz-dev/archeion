@@ -392,7 +392,7 @@ describe("the skill's update steps (ADR 0012)", () => {
 
   it('reads every part of the list, the rules lines too (question 240, cmd.update-read-whole-list)', () => {
     expect(step1).toContain(
-      'If the output is cut off, send it to a file. Read a file by line ranges, one item a line. Read every part, the `rules` lines too.',
+      'If the harness moves it to a file, read that by line ranges, one item a line. Read every part, the `rules` lines too.',
     );
   });
 
