@@ -14,7 +14,7 @@ This skill's version is `archeion-version` in its frontmatter's `metadata`; belo
 - When the repo has `node_modules/@sabbz/archeion`, run its install: `npx archeion <command>`, or the package manager's `exec`. Without it, bare `npx archeion` fetches a different package.
 - Otherwise run `npx @sabbz/archeion@<version> <command>`, never another version. It adds nothing to the repo.
 
-**First step of `init` and `update`:** run `archeion --version`. When it isn't `<version>`, or `check` says this skill is from another version, stop. Tell the user to run `archeion skill` with the installed CLI and start the command again, and wait. Never write `.agents/skills/` or `.claude/skills/` yourself. An install older than the skill usually means a stale `node_modules`: the package manager's install fixes it.
+**First step of `init` and `update`:** compare the CLI's version with `<version>`: `init` runs `archeion --version`, `update`'s opening command prints both. When they differ, either is missing, or `check` says this skill is from another version, stop. Tell the user to run `archeion skill` with the installed CLI and start the command again, and wait. Never write `.agents/skills/` or `.claude/skills/` yourself. An install older than the skill usually means a stale `node_modules`: the package manager's install fixes it.
 
 The CLI needs Node 22.12 or later. Check with `node --version` first. Without it, stop and tell the user: never do the CLI's work by hand, since the result would differ from CI's.
 
@@ -47,27 +47,41 @@ Every command except `skill` takes `--root <dir>`, and every command rejects fla
 
 **In the session that edits an ADR,** ask, then commit the edit on a branch and run these steps there: everything goes in the PR with the edit, never a second one. Without a yes, leave it: `/archeion update` catches up on edits made by hand or in another session.
 
-1. **Run `archeion triage --json --changed`.** Print it once, never again or reshaped by a script. Read output over about 30,000 characters in parts. If moved to a file, read it by line ranges, one item a line. Read every part, the `rules` lines too. Its `work` has an item for each changed ADR, unit, part outside the units, front matter and ref to repoint, with a line diff, the rules in scope (`rules` in full, `candidates` short), ranked `concepts` and a `suggested` event; `commits`, `conventions` and `adrs` hold what items point to. A `cosmetic` change takes no event, but one marked `"acceptance": true` touched an acceptance line: decide whether a rule's status or events follow from it. A `status` change closes the rules it decided.
+1. **Open with this one command,** as your whole first call. Let it print. Run it once, unless a step below says so.
 
-   **When a note says `format <n>: run archeion migrate`, or `archeion migrate` left a to-do,** first run `archeion skill --print migrate` and follow what it prints.
+   ```sh
+   V=$(sed -n 's/^  archeion-version: "\(.*\)"/\1/p' "<this skill's folder>/SKILL.md"); P=@sabbz/archeion@$V; [ -d node_modules/@sabbz/archeion ] && P=archeion; echo "skill $V"; [ -n "$V" ] && node --version && npx $P triage --json --changed
+   ```
+
+   Check `cli` against the version after `skill`, as in "Running the CLI". `folder` (Archeion's), `config` (`archeion.json`) and `state` (`state.json`) are there too: don't look them up. If the output is cut off, send it to a file. Read a file by line ranges, one item a line. Read every part, the `rules` lines too.
+
+   `work` has an item for each changed ADR, unit, part outside the units, front matter and ref to repoint, with a line diff, the rules in scope (`rules` in full, `candidates` short), ranked `concepts` and a `suggested` event. `commits`, `conventions` and `adrs` hold what items point to: `adrs` has each changed unit's `anchor`, the ids on its `Rules:` lines (`bearsOn`: the `(bears on)` ones) and its likely `facts` by line, its heading being 1. A `cosmetic` change takes no event, but one marked `"acceptance": true` touched an acceptance line: decide whether a rule's status or events follow from it. A `status` change closes the rules it decided.
+
+   **When a note says `format <n>: run archeion migrate`, or `archeion migrate` left a to-do,** first run `archeion skill --print migrate`, follow what it prints, then open again.
 
    **When `earlyStop` is `true`, stop early:** run `archeion check --record`, commit only `state.json` and open one PR, as in step 3. If that `check --record` fails, run the update in full.
 
-   **When `state.json` is missing or has no commit,** first find the base: the last commit that changed the rules, `git log -1 --format=%H -- <folder>/rules`. Pass it as `--base` to `triage` and `check --record`, and say so in the PR body.
+   **When `state` is `null` or has no commit,** the base is the last commit that changed the rules, `git log -1 --format=%H -- <folder>/rules`. Open again with it as `triage`'s `--base`, give `check --record` the same, and say so in the PR body.
 2. **Walk `work` in order.** Often the ADR's PR already changed its rules: `check` pairs them unit by unit. Beyond each item read only: a new ADR's file, another ADR the item names, a candidate's full record, and the code as bounded below. For each fact the item adds or changes:
    - no rule yet: add a **new rule** in one of its `concepts`;
    - the rule's events don't cover it: add the `suggested` event; a change outside the units has none: choose one, citing its ADR item's `cite` ref;
    - the change is in force (merged code, or for a repo rule the merged PR that put it in force) and the rule has no `built` event for it: add `built` citing that PR;
    - otherwise nothing.
 
-   `superseded` needs the replacing rule, existing or added now, as `supersededBy`; otherwise `withdrawn`. A repoint item's `ref` becomes its `to`; when `deleted` is `true`, repoint it if the ADR moved, otherwise write `to` and close the rule. An item with `renamedFrom` or `renamedTo` moved: add and close no rules; follow its repoint items. Check `conventions.target` against the package's version before using it.
+   `superseded` needs the replacing rule, existing or added now, as `supersededBy`; otherwise `withdrawn`. A repoint item's `ref` becomes its `to` in each event `events` names by rule and index, from 0; when `deleted` is `true`, repoint it if the ADR moved, otherwise write `to` and close the rule. An item with `renamedFrom` or `renamedTo` moved: add and close no rules; follow its repoint items. Check `conventions.target` against the package's version before using it.
 
-   **Check the code only for `changed` and `added` items:** the files their commits touched, and one search per value they name. A fact must be true **today**: the rule follows the code and the mismatch goes in the PR body; a value with no match is not verifiable. Never delete a rule. **Events are append-only:** never retype, redate or delete a past event. Only an event recorded wrong (the wrong type or date for what happened then) is put right, with a `corrected` event that names it: `"corrects": "decided 2026-11-27"`. A deleted ADR or a changed decision is never a correction.
+   **Check the code only for `changed` and `added` items:** the files their commits touched, and one search per value they name. Past 20 `files` a commit has a count, `moreFiles`: ask `git` for the rest only if the check needs them. A fact must be true **today**: the rule follows the code and the mismatch goes in the PR body; a value with no match is not verifiable. Never delete a rule. **Events are append-only:** never retype, redate or delete a past event. Only an event recorded wrong (the wrong type or date for what happened then) is put right, with a `corrected` event that names it: `"corrects": "decided 2026-11-27"`. A deleted ADR or a changed decision is never a correction.
 
    **When an ADR file is deleted** and an added ADR holds its decisions, repoint the refs there. Otherwise leave past events citing it: `check` reads it from history. Close its rules: `withdrawn` cites the PR that deleted it, `superseded` the replacing ADR. **A closing event sets a closed status:** after `removed` or `withdrawn` the status is `withdrawn`, after `superseded` it is `superseded` (a `rejected` rule stays `rejected`); only `reopened` makes an open status right again. Never copy ADRs into the Archeion folder.
 
    Each item gets rules or events, or a line in the PR body saying why it has none. The PR body also names: each rule outside scope you think touched; each alternative not made a `rejected` rule; each likely-fact block of a new unit with no rule; and why, when you take none of the `concepts` or another event than `suggested`.
-3. **Run `archeion build`, commit the rule changes on the PR branch, then run `archeion check --record`.** Commit `state.json` and open one PR (with no remote, the PR body goes in your reply and the commit message). When nothing changed, the PR holds only `state.json`, and its body says the registry was in step.
+3. **Close with this one command,** on the PR branch, after your last edit:
+
+   ```sh
+   archeion build && git add <folder>/rules && git commit -m "<message>" && archeion check --record && git add <folder>/state.json && git commit -m "Record the checked commit"
+   ```
+
+   Add ADRs you edited to the first `git add`. It stops at the first failure: fix that and run it again. Leave out an empty commit, and never commit a PR body or scratch notes. Then open one PR (with no remote, the PR body goes in your reply and the commit message). When nothing changed, the PR holds only `state.json`, and its body says the registry was in step.
 
 ## Writing rules
 

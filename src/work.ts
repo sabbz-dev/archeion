@@ -3,7 +3,8 @@
 // changed unit, each change outside the units, each front-matter change and each ref
 // to repoint. The items point into `adrs`, `rules`, `candidates`, `commits` and
 // `conventions`, which are listed once. Every fact comes from the ADRs, the registry
-// and local `git`; nothing is guessed from a statement's words.
+// and local `git`; nothing is guessed from a statement's words. ADR 0013, decision 7
+// groups the refs to repoint and cuts a commit's files at 20 names.
 import {
   adrFileNumber,
   adrStem,
@@ -20,7 +21,7 @@ import { eventKeys, type RuleLinks } from './links.ts';
 import { eventAt } from './pairing.ts';
 import { adrFileIn, compareVersions } from './registry.ts';
 
-/** A commit since the base, as `commits` lists it (question 228). */
+/** A commit since the base, as `git` gives it. */
 export interface Commit {
   date: string;
   subject: string;
@@ -29,6 +30,20 @@ export interface Commit {
   /** Every file it touched, renames read as a delete and an add. */
   files: string[];
 }
+
+/** How many of a commit's file names `commits` lists (ADR 0013, decision 7). */
+const FILES_LISTED = 20;
+
+/** A commit as `commits` lists it: its first 20 file names, and how many more it touched. */
+export interface ListedCommit extends Commit {
+  /** Left out when `files` has them all. */
+  moreFiles?: number;
+}
+
+const listedCommit = (c: Commit): ListedCommit =>
+  c.files.length > FILES_LISTED
+    ? { ...c, files: c.files.slice(0, FILES_LISTED), moreFiles: c.files.length - FILES_LISTED }
+    : c;
 
 /** A concept as `conventions` lists it. */
 export interface ConventionConcept {
@@ -123,9 +138,11 @@ export type OutsideItem = {
 
 export type FrontMatterItem = { item: 'frontMatter'; adr: string; commits: string[] } & Body;
 
-export interface RepointItem extends Omit<Repoint, 'rule'> {
+/** One old and new ref (ADR 0013, decision 7), with every event that has the old one. */
+export interface RepointItem extends Pick<Repoint, 'ref' | 'to' | 'deleted'> {
   item: 'repoint';
-  rule: string;
+  /** Each rule's events to change, by their index in its `events`, from 0. */
+  events: Record<string, number[]>;
 }
 
 export type WorkItem = AdrItem | UnitItem | OutsideItem | FrontMatterItem | RepointItem;
@@ -175,7 +192,7 @@ export interface Work {
   /** The rule ids in scope in short form, none of them in `full`. */
   compact: string[];
   /** The commits the items name, by short sha. */
-  commits: Record<string, Commit>;
+  commits: Record<string, ListedCommit>;
   items: WorkItem[];
 }
 
@@ -481,14 +498,28 @@ export function workList(adrs: WorkAdr[], ctx: WorkContext): Work {
         commits,
       });
   });
-  for (const r of facts.repoints) items.push({ item: 'repoint', ...r });
+  items.push(...repointItems(facts.repoints));
 
   return {
     full,
     compact,
-    commits: Object.fromEntries([...facts.commits].filter(([sha]) => used.has(sha))),
+    commits: Object.fromEntries(
+      [...facts.commits].flatMap(([sha, c]) => (used.has(sha) ? [[sha, listedCommit(c)]] : [])),
+    ),
     items,
   };
+}
+
+/** One item for each old and new ref, in the order first met, with its rules and their events. */
+function repointItems(repoints: Repoint[]): RepointItem[] {
+  const out = new Map<string, RepointItem>();
+  for (const { rule, event, ref, to, deleted } of repoints) {
+    const key = JSON.stringify([ref, to, deleted]);
+    const item = out.get(key) ?? { item: 'repoint', ref, to, deleted, events: {} };
+    out.set(key, item);
+    (item.events[rule] ??= []).push(event.index);
+  }
+  return [...out.values()];
 }
 
 /** A diff of a part on both sides, its text on one side, or nothing when both are empty. */

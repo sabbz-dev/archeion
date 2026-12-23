@@ -6,9 +6,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { run } from './cli.ts';
 import { frontMatterRest, NO_NAMES } from './adr.ts';
 import { eventAt } from './pairing.ts';
+import { packageInfo } from './skill.ts';
 import {
+  changedJson,
   formatTriage,
   formatTriageChanged,
+  type OpeningFacts,
   triage,
   triageChanged,
   type TriageInput,
@@ -146,7 +149,7 @@ describe('archeion triage', () => {
         ],
       }),
     );
-    expect(t.version).toBe(2);
+    expect(t.version).toBe(3);
     expect(t.adrs.map((a) => a.file)).toEqual(['docs/adr/0008-prose.md']);
     expect(t.withoutUnits).toEqual(['docs/adr/0008-prose.md']);
     expect(t.adrs[0]!.counted).toBe(false);
@@ -189,7 +192,7 @@ const one = (base: string | undefined, head: string | undefined): Partial<Triage
   files: [{ path: 'docs/adr/0007-restarts.md', base, head }],
 });
 
-describe('archeion triage, version 2 (ADR 0012)', () => {
+describe('archeion triage for the update (ADR 0012)', () => {
   it('gives each changed unit its own text at the base and now (cmd.triage-unit-text)', () => {
     const head = ADR.replace('`3`', '`5`').replace('### 2. Give up', '### 3. Give up for good');
     const [a] = triage(input(one(ADR, head))).adrs;
@@ -269,7 +272,7 @@ describe('archeion triage, version 2 (ADR 0012)', () => {
       'adrs',
       'work',
     ]);
-    expect(t.version).toBe(2);
+    expect(t.version).toBe(3);
     expect(t.adrs).toHaveLength(1);
     const [a] = t.adrs;
     expect(Object.keys(a!)).toEqual([
@@ -281,6 +284,7 @@ describe('archeion triage, version 2 (ADR 0012)', () => {
       'units',
       'changes',
       'unparsed',
+      'listed',
     ]);
     expect(a!.units.map((u) => u.name)).toEqual(['decision 1']);
     expect(a!.changes.units.map((c) => [c.name, c.kind])).toEqual([['decision 1', 'changed']]);
@@ -510,6 +514,14 @@ describe('archeion triage, version 2 (ADR 0012)', () => {
 const git = (cwd: string, ...args: string[]) =>
   execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
 
+/** What the CLI looks up for the update's opening command. */
+const OPENING: OpeningFacts = {
+  cli: '1.2.3',
+  folder: '.archeion',
+  config: { formatVersion: 1, project: 'Demo' },
+  state: { commit: 'abc1234', date: '2026-11-03' },
+};
+
 /** Work-list facts beside the ADRs: concepts, commits, renames and repoints (work.ts). */
 function facts(over: Partial<WorkFacts> = {}): WorkFacts {
   return {
@@ -558,6 +570,19 @@ const item = (t: { work: WorkItem[] }, kind: string, name?: string): WorkItem | 
         ('adr' in w && w.adr === name)),
   );
 
+/** The part of a repoint that names the event. */
+const eventOf = (id: string, index: number) => ({
+  rule: id,
+  event: { index, type: 'decided', date: '2026-11-03' },
+});
+
+/** The list for a change to the ADR in one commit that touched the files. */
+const withFiles = (files: string[]) => {
+  const log = ['\u0000aaaaaaaaaaaabbbb\t2026-12-01\tbig (#4)', '', ...files, ''].join('\n');
+  const work = facts(commitsSince({ run: () => log }, 'base'));
+  return triageChanged(input({ ...one(ADR, ADR.replace('`3`', '`5`')), work }));
+};
+
 describe('the update work list (ADR 0012, amended 2026-12-16)', () => {
   const KINDS = [
     '# ADR 0007: Restarts',
@@ -595,16 +620,14 @@ describe('the update work list (ADR 0012, amended 2026-12-16)', () => {
 
   it('gives each changed unit an item: a line diff, or the text of a unit added or removed (cmd.triage-unit-text)', () => {
     const t = triageChanged(input({ rules: kindRules, ...one(KINDS, KINDS_NOW), work: facts() }));
-    expect(t.work.map((w) => [w.item, 'unit' in w ? w.unit : 'adr' in w ? w.adr : w.rule])).toEqual(
-      [
-        ['adr', 'docs/adr/0007-restarts.md'],
-        ['unit', 'decision 1'],
-        ['unit', 'decision 2'],
-        ['unit', 'decision 3'],
-        ['unit', 'decision 4'],
-        ['unit', 'decision 5'],
-      ],
-    );
+    expect(t.work.map((w) => [w.item, 'unit' in w ? w.unit : 'adr' in w ? w.adr : w.ref])).toEqual([
+      ['adr', 'docs/adr/0007-restarts.md'],
+      ['unit', 'decision 1'],
+      ['unit', 'decision 2'],
+      ['unit', 'decision 3'],
+      ['unit', 'decision 4'],
+      ['unit', 'decision 5'],
+    ]);
     expect(item(t, 'unit', 'decision 1')).toMatchObject({
       kind: 'changed',
       diff: '@@ -3 +3 @@\n-Restart up to `3` times.\n+Restart up to `5` times.',
@@ -1028,18 +1051,131 @@ describe('the update work list (ADR 0012, amended 2026-12-16)', () => {
     ]);
   });
 
-  it('lists each ref to repoint as an item, with no suggested event (cmd.triage-work-repoint)', () => {
-    const repoint = {
-      rule: 'sup.stop',
-      event: { index: 0, type: 'decided', date: '2026-11-03' },
-      ref: 'adr/7#2-give-up',
-      to: 'adr/0003-old#2-give-up',
-      deleted: true,
-    };
+  it('lists each old and new ref to repoint once, naming its rules and events (cmd.triage-work-repoint)', () => {
+    const ref = { ref: 'adr/7#2-give-up', to: 'adr/0003-old#2-give-up', deleted: true };
+    const other = { ...ref, to: 'adr/0009-new#2-give-up', deleted: false };
+    const repoints = [
+      { ...eventOf('sup.stop', 0), ...ref },
+      { ...eventOf('sup.other', 1), ...other },
+      { ...eventOf('sup.stop', 2), ...ref },
+      { ...eventOf('ops.alert', 0), ...ref },
+      // The same two refs with another flag are another item: the agent acts on the flag.
+      { ...eventOf('ops.alert', 1), ...ref, deleted: false },
+    ];
     const t = triageChanged(
-      input({ ...one(ADR, ADR.replace('`3`', '`5`')), work: facts({ repoints: [repoint] }) }),
+      input({ ...one(ADR, ADR.replace('`3`', '`5`')), work: facts({ repoints }) }),
     );
-    expect(t.work.at(-1)).toEqual({ item: 'repoint', ...repoint });
+    expect(t.work.filter((w) => w.item === 'repoint')).toEqual([
+      { item: 'repoint', ...ref, events: { 'sup.stop': [0, 2], 'ops.alert': [0] } },
+      { item: 'repoint', ...other, events: { 'sup.other': [1] } },
+      { item: 'repoint', ...ref, deleted: false, events: { 'ops.alert': [1] } },
+    ]);
+  });
+
+  it("lists a commit's first 20 file names and counts the rest (cmd.triage-work-commits)", () => {
+    // The ADR is past the 20th name, and its items still name the commit.
+    const files = [
+      ...Array.from({ length: 20 }, (_, i) => `a/${String(i).padStart(2, '0')}.ts`),
+      'docs/adr/0007-restarts.md',
+      'src/z.ts',
+    ];
+    const t = withFiles(files);
+    expect(t.commits).toEqual({
+      aaaaaaaaaaaa: {
+        date: '2026-12-01',
+        subject: 'big (#4)',
+        pr: '#4',
+        files: files.slice(0, 20),
+        moreFiles: 2,
+      },
+    });
+    expect(item(t, 'adr')).toMatchObject({ commits: ['aaaaaaaaaaaa'] });
+    const twenty = withFiles(files.slice(1, 21)).commits['aaaaaaaaaaaa'];
+    expect(twenty?.files).toHaveLength(20);
+    expect(twenty).not.toHaveProperty('moreFiles');
+  });
+
+  it('prints what the opening looks up, and of each ADR only what an update needs (cmd.triage-opening-facts, cmd.triage-changed-adr-fields)', () => {
+    const t = triageChanged(input({ rules: kindRules, ...one(KINDS, KINDS_NOW), work: facts() }));
+    const json = changedJson(t, OPENING);
+    expect(Object.keys(json)).toEqual([
+      'version',
+      'cli',
+      'folder',
+      'config',
+      'state',
+      'base',
+      'notes',
+      'earlyStop',
+      'rules',
+      'candidates',
+      'conventions',
+      'commits',
+      'adrs',
+      'work',
+    ]);
+    expect(json).toMatchObject(OPENING);
+    // Every change has its item, a removed unit's too; `adrs` lists the units still there.
+    const kinds = json.work.flatMap((w) =>
+      w.item === 'unit' ? [{ name: w.unit, kind: w.kind }] : [],
+    );
+    expect(new Set(kinds.map((k) => k.kind))).toEqual(
+      new Set(['changed', 'reworded', 'cosmetic', 'added', 'removed']),
+    );
+    const [a] = json.adrs;
+    expect(Object.keys(a!)).toEqual(['file', 'number', 'status', 'units', 'unparsed']);
+    expect(a!.status).toBe('Accepted');
+    const still = kinds.filter((k) => k.kind !== 'removed');
+    expect(a!.units.map((u) => u.name)).toEqual(still.map((k) => k.name));
+    a!.units.forEach((u, i) => {
+      expect(u.anchor).toMatch(/^\d-/);
+      expect('facts' in u).toBe(['added', 'changed'].includes(still[i]!.kind));
+    });
+    // An ADR no longer there has no unit left to cite.
+    const gone = changedJson(triageChanged(input(one(ADR, undefined))), OPENING);
+    expect(gone.adrs[0]!.units).toEqual([]);
+    expect(gone.work.filter((w) => w.item === 'unit')).toHaveLength(2);
+  });
+
+  it("counts facts in the unit's own text, and marks the bears-on ids (cmd.triage-changed-adr-fields)", () => {
+    const base = [
+      '# ADR 0007: Restarts',
+      '',
+      '## Decision',
+      '',
+      '### 1. Restart',
+      '',
+      'Restart up to `3` times.',
+      '',
+      '#### Amended 2026-11-04: backoff',
+      '',
+      'Wait `10` ms first.',
+      '',
+      '### 2. Stop',
+      '',
+      'Stop after `4` tries.',
+      '',
+      'Rules: `sup.stop`',
+      '',
+      'Rules: (bears on) `sup.restart-limit`',
+      '',
+    ].join('\n');
+    const head = base.replace('`3`', '`5`').replace('`10`', '`20`').replace('`4`', '`6`');
+    const json = changedJson(triageChanged(input(one(base, head))), OPENING);
+    const units = json.adrs[0]!.units;
+    expect(units).toHaveLength(3);
+    // Each fact is the line its item's diff changes, wherever the unit starts in the file; the
+    // amendment inside decision 1 is counted in its own entry only.
+    for (const u of units) {
+      expect(u.facts).toEqual([3]);
+      const w = json.work.find((x) => x.item === 'unit' && x.unit === u.name);
+      expect(w).toHaveProperty('diff', expect.stringContaining('+3 @@'));
+    }
+    expect(units.map((u) => [u.rules, u.bearsOn])).toEqual([
+      [[], undefined],
+      [[], undefined],
+      [['sup.stop', 'sup.restart-limit'], ['sup.restart-limit']],
+    ]);
   });
 
   it('prints each candidate on a line of its own (cmd.triage-changed-one-item-a-line)', () => {
@@ -1135,11 +1271,12 @@ describe('the update work list (ADR 0012, amended 2026-12-16)', () => {
 
   it('prints one item a line, and parses back to the same object (cmd.triage-changed-one-item-a-line)', () => {
     const t = triageChanged(input({ rules: kindRules, ...one(KINDS, KINDS_NOW), work: facts() }));
-    const text = printOneItemALine(t);
-    expect(JSON.parse(text)).toEqual(JSON.parse(JSON.stringify(t)));
+    const json = changedJson(t, OPENING);
+    const text = printOneItemALine(json);
+    expect(JSON.parse(text)).toEqual(JSON.parse(JSON.stringify(json)));
     const lines = text.split('\n');
     expect(lines[0]).toBe('{');
-    expect(lines[1]).toBe('"version":2,');
+    expect(lines[1]).toBe('"version":3,');
     expect(lines.filter((l) => l.startsWith('{"item":'))).toHaveLength(t.work.length);
     expect(lines.filter((l) => l.startsWith('{"id":'))).toHaveLength(t.rules.length);
     expect(lines.filter((l) => l.startsWith('{"file":'))).toHaveLength(t.adrs.length);
@@ -1183,7 +1320,7 @@ describe('archeion triage on a repo', () => {
     out = '';
     expect(await run(['triage', '--json'])).toBe(0);
     const t: unknown = JSON.parse(out);
-    expect(t).toMatchObject({ version: 2 });
+    expect(t).toMatchObject({ version: 3 });
     const adrs: unknown = typeof t === 'object' && t !== null ? Reflect.get(t, 'adrs') : undefined;
     const edited: unknown = Array.isArray(adrs)
       ? (adrs as unknown[]).find(
@@ -1251,10 +1388,13 @@ async function recorded(): Promise<{
 const field = (o: unknown, k: string): unknown =>
   typeof o === 'object' && o !== null ? Reflect.get(o, k) : undefined;
 
+const readJson = (root: string, file: string): unknown =>
+  JSON.parse(readFileSync(join(root, file), 'utf8'));
+
 /** A matcher for a string holding `part`. */
 const holding = (part: string): unknown => expect.stringContaining(part);
 
-describe('archeion triage on a repo, version 2 (ADR 0012)', () => {
+describe('archeion triage on a repo for the update (ADR 0012)', () => {
   const cwd = process.cwd();
   afterEach(() => {
     process.chdir(cwd);
@@ -1271,7 +1411,7 @@ describe('archeion triage on a repo, version 2 (ADR 0012)', () => {
     expect(await out(['triage', '--changed'])).toContain(`\n${LINE} (every ADR change since`);
     // The JSON carries the verdict, not the line.
     const json = await out(['triage', '--json', '--changed']);
-    expect(JSON.parse(json)).toMatchObject({ version: 2, earlyStop: true });
+    expect(JSON.parse(json)).toMatchObject({ version: 3, earlyStop: true });
     expect(json).not.toContain(LINE);
     // A Rules: line is cosmetic, but one naming no rule fails check: no line.
     commit(
@@ -1306,18 +1446,18 @@ describe('archeion triage on a repo, version 2 (ADR 0012)', () => {
   });
 
   it('reads only the changed ADRs with --changed --json (cmd.triage-changed)', async () => {
-    const { out, commit } = await recorded();
+    const { root, out, commit } = await recorded();
     commit('docs/adr/0002-public-api.md', '`/v1/`', '`/v2/`');
     const t: unknown = JSON.parse(await out(['triage', '--json', '--changed']));
     expect(t).toMatchObject({
-      version: 2,
+      version: 3,
       earlyStop: false,
       adrs: [
         {
           file: 'docs/adr/0002-public-api.md',
-          change: 'changed',
-          units: [{ name: 'decision 1', rules: ['api.versioned-paths'] }],
-          changes: { units: [{ name: 'decision 1', kind: 'changed' }], outside: [] },
+          units: [
+            { name: 'decision 1', anchor: '1-versioned-paths', rules: ['api.versioned-paths'] },
+          ],
         },
       ],
       rules: [{ id: 'api.versioned-paths' }],
@@ -1332,6 +1472,14 @@ describe('archeion triage on a repo, version 2 (ADR 0012)', () => {
         },
       ],
     });
+    expect(field(t, 'cli')).toBe(packageInfo().version);
+    expect(field(t, 'folder')).toBe('.archeion');
+    expect(field(t, 'config')).toEqual(readJson(root, '.archeion/archeion.json'));
+    expect(field(t, 'state')).toEqual(readJson(root, '.archeion/state.json'));
+    // The full output has none of these, nor the work list (ADR 0013, decision 5).
+    const full: unknown = JSON.parse(await out(['triage', '--json']));
+    for (const k of ['cli', 'folder', 'config', 'state', 'work'])
+      expect(full).not.toHaveProperty(k);
     // The text sits on the item, not on the change (cmd.triage-unit-text).
     expect(JSON.stringify(field(t, 'adrs'))).not.toContain('textAtBase');
     expect(await out(['triage'])).not.toContain(LINE);
@@ -1356,6 +1504,7 @@ describe('archeion triage on a repo, version 2 (ADR 0012)', () => {
       const t: unknown = JSON.parse(text);
       expect(t).toMatchObject({
         base: null,
+        state: null,
         conventions: { target: '0.1.0', concepts: [{ id: 'storage' }, { id: 'api' }] },
         rules: [],
         candidates: [],
@@ -1417,14 +1566,13 @@ describe('archeion triage on a repo, version 2 (ADR 0012)', () => {
     expect(work.filter((w) => field(w, 'item') === 'repoint')).toEqual([
       {
         item: 'repoint',
-        rule: 'api.versioned-paths',
-        event: { index: 0, type: 'decided', date: holding('-') },
+        events: { 'api.versioned-paths': [0] },
         ref: 'adr/0002#1-versioned-paths',
         to: 'adr/0009-public-api#1-versioned-paths',
         deleted: false,
       },
       expect.objectContaining({
-        rule: 'api.error-codes',
+        events: { 'api.error-codes': [0] },
         to: 'adr/0009-public-api#2-errors-carry-a-code',
       }),
     ]);
@@ -1432,6 +1580,6 @@ describe('archeion triage on a repo, version 2 (ADR 0012)', () => {
     const lines = text.split('\n');
     expect(lines.filter((l) => l.startsWith('{"item":'))).toHaveLength(work.length);
     expect(text).not.toMatch(/^ /m);
-    expect(await out(['triage', '--json'])).toMatch(/^\{\n {2}"version": 2,\n/);
+    expect(await out(['triage', '--json'])).toMatch(/^\{\n {2}"version": 3,\n/);
   });
 });

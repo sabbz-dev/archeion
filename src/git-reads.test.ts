@@ -121,7 +121,12 @@ describe('archeion triage on git reads', () => {
     git(root, 'rm', '-q', CAFE);
     const gone = commit(root, 'delete (#7)');
     const t: unknown = JSON.parse(await out(['triage', '--json', '--changed', '--base', base]));
-    expect(adrIn(t, CAFE)).toMatchObject({ change: 'removed' });
+    expect(adrIn(t, CAFE)).toMatchObject({ units: [] });
+    expect(field(field(t, 'work'), '0')).toMatchObject({
+      item: 'adr',
+      adr: CAFE,
+      change: 'removed',
+    });
     expect(field(field(t, 'commits'), gone.slice(0, 12))).toMatchObject({
       pr: '#7',
       files: [CAFE],
@@ -148,9 +153,12 @@ describe('archeion triage on git reads', () => {
     const abs = join(root, ADR_2);
     writeFileSync(abs, readFileSync(abs, 'utf8').replace('`/v1/`', '`/v2/`'));
     const edited: unknown = JSON.parse(await out(['triage', '--json', '--changed']));
-    expect(adrIn(edited, ADR_2)).toMatchObject({
-      change: 'changed',
-      changes: { units: [{ name: 'decision 1', kind: 'changed' }] },
+    expect(edited).toMatchObject({
+      adrs: [{ file: ADR_2, units: [{ name: 'decision 1' }] }],
+      work: [
+        { item: 'adr', adr: ADR_2, change: 'changed' },
+        { item: 'unit', unit: 'decision 1', kind: 'changed' },
+      ],
     });
     expect(field(edited, 'earlyStop')).toBe(false);
   });

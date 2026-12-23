@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import {
   cpSync,
   existsSync,
@@ -29,7 +29,7 @@ import {
   versionOf,
 } from './skill.ts';
 import { NO_NAMES } from './adr.ts';
-import { triageChanged } from './triage.ts';
+import { changedJson, triageChanged } from './triage.ts';
 import { NO_FACTS } from './work.ts';
 import { EVENT_TYPES } from './registry.ts';
 
@@ -359,6 +359,22 @@ describe('the notice in archeion check', () => {
   });
 });
 
+const OPENING = {
+  cli: '1.2.3',
+  folder: '.archeion',
+  config: {},
+  state: { commit: 'abc1234', date: '2026-12-01' },
+};
+
+/** The one fenced command in the skill that holds `what`. */
+function commandWith(what: string): string {
+  const found = [...SOURCE.matchAll(/^ *```sh\n(.*?)\n *```$/gms)]
+    .map((m) => m[1]!.trim())
+    .filter((c) => c.includes(what));
+  expect(found).toHaveLength(1);
+  return found[0]!;
+}
+
 const decided = (id: string, ref: string) => ({
   id,
   events: [{ type: 'decided', date: '2026-11-03', ref, why: 'x' }],
@@ -368,18 +384,15 @@ describe("the skill's update steps (ADR 0012)", () => {
   const update = SOURCE.slice(SOURCE.indexOf('## update'), SOURCE.indexOf('## Writing rules'));
   const step1 = update.slice(update.indexOf('1. '), update.indexOf('2. **'));
 
-  it('starts update from triage --json --changed, and init from the full output', () => {
-    expect(step1).toContain('**Run `archeion triage --json --changed`.**');
+  it('opens update with triage --json --changed, and starts init from the full output', () => {
+    expect(step1).toContain('1. **Open with this one command,** as your whole first call.');
+    expect(commandWith('triage')).toContain('triage --json --changed');
     expect(printedSkill('init')).toContain('2. **Run `archeion triage --json`.**');
-  });
-
-  it('reads long --changed output in parts', () => {
-    expect(step1).toContain('Read output over about 30,000 characters in parts.');
   });
 
   it('reads every part of the list, the rules lines too (question 240, cmd.update-read-whole-list)', () => {
     expect(step1).toContain(
-      'If moved to a file, read it by line ranges, one item a line. Read every part, the `rules` lines too.',
+      'If the output is cut off, send it to a file. Read a file by line ranges, one item a line. Read every part, the `rules` lines too.',
     );
   });
 
@@ -390,9 +403,9 @@ describe("the skill's update steps (ADR 0012)", () => {
     expect(step1).toContain('If that `check --record` fails, run the update in full.');
   });
 
-  it('names only fields the version 2 JSON has', () => {
+  it('names only fields the version 3 JSON has', () => {
     const ADR = '# ADR 0001: A\n\n## Decision\n\n### 1. A\n\nSay `1`.\n\nRules: `a.b`\n';
-    const t = triageChanged({
+    const list = triageChanged({
       adrDir: 'docs/adr',
       names: NO_NAMES,
       rulesLinesFrom: '9999',
@@ -401,10 +414,10 @@ describe("the skill's update steps (ADR 0012)", () => {
       base: { commit: 'abc1234', name: 'abc1234' },
       notes: [],
     });
-    const [change] = t.adrs[0]!.changes.units;
+    const t = changedJson(list, OPENING);
     for (const k of ['earlyStop', 'rules', 'adrs', 'base', 'work']) expect(t).toHaveProperty(k);
     // The unit's text is on its item in `work`, as a line diff (question 219 (a)).
-    for (const k of ['textAtBase', 'textNow']) expect(change).not.toHaveProperty(k);
+    for (const k of ['textAtBase', 'textNow']) expect(JSON.stringify(t)).not.toContain(k);
     expect(t.work[1]).toHaveProperty('diff');
     for (const k of ['earlyStop', '`rules`', '`work`', '"acceptance": true'])
       expect(step1).toContain(k);
@@ -421,7 +434,7 @@ describe("the skill's update steps (ADR 0012)", () => {
   it('names only work-list fields the built output has (cmd.skill-triage)', () => {
     const A = '# ADR 0001: A\n\n## Context\n\nOld.\n\n## Decision\n\n### 1. A\n\nSay `1`.\n';
     const B = '# ADR 0002: B\n\n## Decision\n\n### 1. B\n\nSay `b`.\n';
-    const t = triageChanged({
+    const list = triageChanged({
       adrDir: 'docs/adr',
       names: NO_NAMES,
       rulesLinesFrom: '9999',
@@ -430,7 +443,7 @@ describe("the skill's update steps (ADR 0012)", () => {
         {
           path: 'docs/adr/0001-a.md',
           base: A,
-          head: A.replace('Old.', 'New.').replace('`1`', '`2`'),
+          head: A.replace('Old.', 'New.').replace('`1`.', '`2`.\n\nRules: (bears on) `a.one`'),
         },
         { path: 'docs/adr/0002-b.md', base: B, head: undefined },
         { path: 'docs/adr/0003-b.md', base: undefined, head: B },
@@ -440,6 +453,18 @@ describe("the skill's update steps (ADR 0012)", () => {
       work: {
         ...NO_FACTS,
         renames: new Map([['docs/adr/0002-b.md', 'docs/adr/0003-b.md']]),
+        commits: new Map([
+          [
+            'aaaaaaaaaaaa',
+            {
+              date: '2026-12-01',
+              subject: 'x',
+              pr: null,
+              files: Array.from({ length: 21 }, (_, i) => `f${i}`),
+            },
+          ],
+        ]),
+        byFile: new Map([['docs/adr/0001-a.md', ['aaaaaaaaaaaa']]]),
         conceptOf: new Map([['a.one', 'a']]),
         repoints: [
           {
@@ -452,8 +477,11 @@ describe("the skill's update steps (ADR 0012)", () => {
         ],
       },
     });
+    const t = changedJson(list, OPENING);
     const keys = new Set([
       ...Object.keys(t),
+      ...t.adrs.flatMap((a) => a.units.flatMap((u) => Object.keys(u))),
+      ...Object.values(t.commits).flatMap((c) => Object.keys(c)),
       ...t.work.flatMap((w) => Object.keys(w)),
       ...Object.keys(t.conventions).map((k) => `conventions.${k}`),
     ]);
@@ -467,6 +495,16 @@ describe("the skill's update steps (ADR 0012)", () => {
       'conventions',
       'adrs',
       'cite',
+      'cli',
+      'folder',
+      'config',
+      'state',
+      'anchor',
+      'bearsOn',
+      'facts',
+      'files',
+      'moreFiles',
+      'events',
       'ref',
       'to',
       'deleted',
@@ -487,6 +525,10 @@ describe("the skill's update steps (ADR 0012)", () => {
       'changed',
       'added',
       'status',
+      'null',
+      'skill',
+      'archeion.json',
+      'state.json',
       'true',
       'supersededBy',
     ]);
@@ -502,6 +544,112 @@ describe("the skill's update steps (ADR 0012)", () => {
   });
 });
 
+/**
+ * A repo with the skill installed at 1.2.3, and stand-ins on the PATH for `npx` and
+ * `archeion` that log how they were called; `archeion <fail>` exits 1.
+ */
+function shellIn(shell: string, fail = '') {
+  const root = repo();
+  const bin = join(root, 'bin');
+  mkdirSync(bin);
+  const log = join(root, 'log');
+  writeFileSync(log, '');
+  const stub = (name: string, body: string) =>
+    writeFileSync(join(bin, name), `#!/bin/sh\necho "${name} $*" >> "${log}"\n${body}\n`, {
+      mode: 0o755,
+    });
+  stub('npx', 'echo "{}"');
+  stub('archeion', `[ "$1" != "${fail}" ] || exit 1; echo "$*" >> .archeion/state.json`);
+  installSkill(root, { source: SOURCE, info: at('1.2.3') });
+  mkdirSync(join(root, '.archeion/rules'), { recursive: true });
+  return {
+    root,
+    calls: () => nonEmptyLines(read(root, 'log')),
+    sh: (command: string) => {
+      const env = { ...process.env, PATH: `${bin}:${process.env['PATH']}` };
+      const r = spawnSync(shell, ['-c', command], { cwd: root, env, encoding: 'utf8' });
+      return { code: r.status, out: r.stdout };
+    },
+  };
+}
+
+describe("the update's opening and closing commands (ADR 0013, decision 5)", () => {
+  const opening = commandWith('triage').replace("<this skill's folder>", '.agents/skills/archeion');
+  const closing = commandWith('check --record')
+    .replaceAll('<folder>', '.archeion')
+    .replace('<message>', 'rules');
+
+  it.each(['sh', 'bash'])(
+    "opens in %s with the version in the installed copy, and the repo's install when there is one (cmd.update-opening)",
+    (shell) => {
+      const { root, calls, sh } = shellIn(shell);
+      expect(sh(opening)).toEqual({ code: 0, out: `skill 1.2.3\n${process.version}\n{}\n` });
+      expect(calls()).toEqual(['npx @sabbz/archeion@1.2.3 triage --json --changed']);
+      mkdirSync(join(root, 'node_modules/@sabbz/archeion'), { recursive: true });
+      expect(sh(opening).code).toBe(0);
+      expect(calls().slice(1)).toEqual(['npx archeion triage --json --changed']);
+    },
+  );
+
+  it('opens nothing when the copy has no version, or is not there (cmd.update-opening)', () => {
+    const { root, calls, sh } = shellIn('sh');
+    writeFileSync(join(root, SHARED), SOURCE);
+    expect(sh(opening)).toEqual({ code: 1, out: 'skill \n' });
+    expect(sh(opening.replace('.agents', '.claude'))).toEqual({ code: 1, out: 'skill \n' });
+    expect(calls()).toEqual([]);
+  });
+
+  const close = (fail: string) => {
+    const { root, calls, sh } = shellIn('sh', fail);
+    const git = (...args: string[]) => execFileSync('git', args, { cwd: root, encoding: 'utf8' });
+    git('init', '-q');
+    git('config', 'user.email', 'test@example.com');
+    git('config', 'user.name', 'Test');
+    git('commit', '-q', '--allow-empty', '-m', 'start');
+    writeFileSync(join(root, '.archeion/rules/a.json'), '[]\n');
+    writeFileSync(join(root, 'pr-body.md'), 'scratch\n');
+    const { code } = sh(closing);
+    return {
+      code,
+      calls: calls(),
+      log: nonEmptyLines(git('log', '--topo-order', '--format=%s', '--name-only')),
+    };
+  };
+
+  it('closes with the rules committed before check --record, then state.json, and nothing else (cmd.update-closing)', () => {
+    expect(close('')).toEqual({
+      code: 0,
+      calls: ['archeion build', 'archeion check --record'],
+      log: [
+        'Record the checked commit',
+        '.archeion/state.json',
+        'rules',
+        '.archeion/rules/a.json',
+        'start',
+      ],
+    });
+  });
+
+  it('stops the closing at the first failure (cmd.update-closing)', () => {
+    expect(close('build')).toEqual({ code: 1, calls: ['archeion build'], log: ['start'] });
+    expect(close('check')).toEqual({
+      code: 1,
+      calls: ['archeion build', 'archeion check --record'],
+      log: ['rules', '.archeion/rules/a.json', 'start'],
+    });
+  });
+
+  it('keeps the PR body and scratch notes out of the commits', () => {
+    expect(SOURCE).toContain('never commit a PR body or scratch notes');
+  });
+
+  it('names git as the way to the file names past the 20th (cmd.update-work-reads)', () => {
+    expect(SOURCE).toContain(
+      'Past 20 `files` a commit has a count, `moreFiles`: ask `git` for the rest only if the check needs them.',
+    );
+  });
+});
+
 describe('updates in the session that edited the ADR (ADR 0012, cmd.update-in-session)', () => {
   const description = /^description: (.*)$/m.exec(SOURCE)?.[1] ?? '';
 
@@ -513,7 +661,7 @@ describe('updates in the session that edited the ADR (ADR 0012, cmd.update-in-se
   });
 
   it('asks before it commits the ADR edit, puts the rule changes in that PR, and keeps /archeion update as the catch-up', () => {
-    const update = SOURCE.slice(SOURCE.indexOf('## update'), SOURCE.indexOf('1. **Run'));
+    const update = SOURCE.slice(SOURCE.indexOf('## update'), SOURCE.indexOf('1. **Open'));
     expect(update).toContain('**In the session that edits an ADR,**');
     expect(update).toContain(
       'ask, then commit the edit on a branch and run these steps there: everything goes in the PR with the edit, never a second one.',
