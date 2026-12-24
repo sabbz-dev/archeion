@@ -173,13 +173,13 @@ History:
 ### `layout.cost-baseline`
 
 - **Related:** `layout.cost-counts`, `layout.cost-totals`, `layout.cost-quality-scores`, `layout.cost-units`
-- **Why:** 0.5.0 was read against a run stored three days before, and its same-day control missed by 14.6% (question 243).
+- **Why:** 0.5.0 was read against a run stored three days before, and its same-day control moved by 14.6% against a bar of 10% (question 243).
 
 History:
 
 - 2026-12-14 · decided · [ADR 0012 · 1. What is counted](../../docs/adr/0012-cheaper-agent-runs.md#1-what-is-counted) · A baseline taken before the cuts can't be shaped by them.
 - 2026-12-16 · amended · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · The cuts missed the values set from the first `main` run, and the work list is judged on sums per repo instead (question 210). Before: The cost targets' values are set from the first `main` run of the paid update replays, before any cut is built.
-- 2026-12-23 · amended · [ADR 0013 · 1. The comparison: fresh runs, in blocks](../../docs/adr/0013-a-fall-told-from-noise.md#1-the-comparison-fresh-runs-in-blocks) · 0.5.0 was read against a run stored three days before, and its same-day control missed by 14.6% (question 243). Before: The work list's cost measures are judged against the second `main` run of the paid update replays: a fall counts when both work-list runs beat the larger of 10% and the repo's gap between the two `main` runs, the gap being the larger of the figures with and without the first `main` run's PodOS steps 4 and 5.
+- 2026-12-23 · amended · [ADR 0013 · 1. The comparison: fresh runs, in blocks](../../docs/adr/0013-a-fall-told-from-noise.md#1-the-comparison-fresh-runs-in-blocks) · 0.5.0 was read against a run stored three days before, and its same-day control moved by 14.6% against a bar of 10% (question 243). Before: The work list's cost measures are judged against the second `main` run of the paid update replays: a fall counts when both work-list runs beat the larger of 10% and the repo's gap between the two `main` runs, the gap being the larger of the figures with and without the first `main` run's PodOS steps 4 and 5.
 
 ### `layout.cost-judged-once`
 
@@ -231,11 +231,11 @@ History:
 ### `layout.cost-fall`
 
 - **Related:** `layout.cost-early-read`, `layout.cost-judged-units`
-- **Why:** With every unit spreading by 6%, a real 15% fall passes 92% of the time and no fall under 0.1%, simulated (question 244).
+- **Why:** With every unit spreading by 6%, a real 15% fall passes 91% of the time and no fall under 0.1%, simulated (question 244).
 
 History:
 
-- 2026-12-23 · decided · [ADR 0013 · 3. What counts as a fall](../../docs/adr/0013-a-fall-told-from-noise.md#3-what-counts-as-a-fall) · With every unit spreading by 6%, a real 15% fall passes 92% of the time and no fall under 0.1%, simulated (question 244).
+- 2026-12-23 · decided · [ADR 0013 · 3. What counts as a fall](../../docs/adr/0013-a-fall-told-from-noise.md#3-what-counts-as-a-fall) · With every unit spreading by 6%, a real 15% fall passes 91% of the time and no fall under 0.1%, simulated (question 244).
 
 ### `layout.cost-early-read`
 

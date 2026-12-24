@@ -398,7 +398,7 @@
         "type": "amended",
         "date": "2026-12-23",
         "ref": "adr/0013#1-the-comparison-fresh-runs-in-blocks",
-        "why": "0.5.0 was read against a run stored three days before, and its same-day control missed by 14.6% (question 243).",
+        "why": "0.5.0 was read against a run stored three days before, and its same-day control moved by 14.6% against a bar of 10% (question 243).",
         "prev": "The work list's cost measures are judged against the second `main` run of the paid update replays: a fall counts when both work-list runs beat the larger of 10% and the repo's gap between the two `main` runs, the gap being the larger of the figures with and without the first `main` run's PodOS steps 4 and 5."
       }
     ]
@@ -503,7 +503,7 @@
         "type": "decided",
         "date": "2026-12-23",
         "ref": "adr/0013#3-what-counts-as-a-fall",
-        "why": "With every unit spreading by 6%, a real 15% fall passes 92% of the time and no fall under 0.1%, simulated (question 244)."
+        "why": "With every unit spreading by 6%, a real 15% fall passes 91% of the time and no fall under 0.1%, simulated (question 244)."
       }
     ]
   },
