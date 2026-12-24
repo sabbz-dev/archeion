@@ -1,6 +1,6 @@
 # ADR 0013: Cheaper updates, and how a fall is told from noise
 
-- **Status:** Proposed 2026-12-23
+- **Status:** Proposed 2026-12-23; amended 2026-12-24 (#149, proposed)
 - **Date:** 2026-12-23
 
 ## Context
@@ -105,8 +105,8 @@ Every call reads the whole context again. The steps open and close the same way 
 - **The closing line** stops at the first failure. Its order is build, commit the rules, `check --record`, commit `state.json`: pairing reads only committed changes.
 - **The JSON's `version` goes from 2 to 3,** for these fields and decision 7's, with or without `--changed`. Version 2 has shipped, and its shape changes.
 
-Rules: `cmd.triage-opening-facts`, `cmd.update-opening`, `cmd.update-closing`
-Rules: (bears on) `cmd.triage-json`, `cmd.skill-refresh-first`, `cmd.skill-runs-cli`
+Rules: `cmd.triage-opening-facts`, `cmd.update-opening`, `cmd.update-closing`, `cmd.triage-json`, `cmd.skill-refresh-first`
+Rules: (bears on) `cmd.skill-runs-cli`
 
 ### 6. A smaller skill, and its cap
 
@@ -137,8 +137,8 @@ The third row was sized with each unit's dated notes kept; they are left out, so
 
 The update may ask `git` for a commit's file names past the 20th, when its code check needs them. That joins the short list of what it reads beyond an item. A changed ADR's own file stays off that list.
 
-Rules: `cmd.triage-changed-adr-fields`
-Rules: (bears on) `cmd.triage-work-repoint`, `cmd.triage-work-commits`, `cmd.triage-changed-mismatches`, `cmd.triage-unit-text`, `cmd.update-work-reads`, `cmd.triage-changed`, `cmd.triage-blocks`, `cmd.update-code-check-bound`
+Rules: `cmd.triage-changed-adr-fields`, `cmd.triage-work-repoint`, `cmd.triage-work-commits`, `cmd.triage-changed-mismatches`, `cmd.triage-unit-text`, `cmd.update-work-reads`, `cmd.triage-changed`
+Rules: (bears on) `cmd.triage-blocks`, `cmd.update-code-check-bound`
 
 ### 8. One build, and a pilot first
 
@@ -170,6 +170,26 @@ The maintainer approved these 11 sessions and the one repeat on 2026-12-23. They
 The released rules that decisions 5 to 7 change are amended in the PR that builds each change, so the registry says what the code does. Until then they are named here as `(bears on)`.
 
 Rules: `layout.cost-pilot-first`, `layout.cost-pilot-stop`
+
+### Amended 2026-12-24: what the build changed
+
+Proposed 2026-12-24, waiting for review. #148 built decision 6, and #149 decisions 5 and 7. This amendment records where #149 departs from their text or settles what they left open, and the size of the built list. The context's "Nothing here is built or measured yet" was true when this ADR was proposed: decisions 5 to 7 are built now, and no agent has run on them, so the pilot and the comparison are still to come. The released rules that decisions 5 to 7 change are amended too, so decision 8's "Until then they are named here as `(bears on)`" is over: their ids are on their decisions' `Rules:` lines.
+
+- **The list also carries the Archeion folder's path,** from the repo root, as `folder`. Decision 5 names the CLI's version, `archeion.json` and `state.json`. The closing line names `<folder>/rules` and `<folder>/state.json`, and a repo can move the folder, so without it the agent would look it up in a call of its own.
+- **A unit in `adrs` keeps its name.** A unit's item in `work` names the unit by its name, and a dated note has no anchor.
+- **Likely-fact lines are counted in the unit's own text, from 1:** the first line of each likely-fact block, with the lines of units nested in it left out. The hunks of the item's line diff count the same way, and a changed ADR's own file stays off the update's reading list. For a changed unit, a fact line outside every hunk has no text in the list.
+- **When the update changed no file, the closing line runs without its first `git add` and `git commit`.** As written it stops there, since `git commit` fails with nothing to commit. The skill says to leave them out.
+- **A migrate also starts by comparing the versions.** Its steps are printed by the CLI since #148, and a user can ask for one without an update, whose opening line would have compared them.
+
+**The built list, measured.** From #149 on the 63 stored steps, with no agent run:
+
+- It sums to 1,155,884 characters against 1,391,759 under 0.5.0, median 12,872 against 15,636.
+- It goes over 30,000 characters in 6 steps: celestia-app 4 and 9, kuma 11, 14 and 15, and consult 5. The nearest under is kuma 1, at 27,497.
+- The opening facts are 237 to 352 characters a step. Six small lists are longer than 0.5.0's, by 103 to 214 characters: consult 7, kuma 8 and 16, and PodOS 2, 3 and 9.
+- `SKILL.md` is 18,404 bytes, within 18,500.
+
+Rules: `cmd.triage-opening-facts`, `cmd.triage-changed-adr-fields`
+Rules: (bears on) `cmd.update-closing`, `cmd.skill-refresh-first`
 
 ## Consequences
 
