@@ -3988,5 +3988,95 @@
         "why": "First released in 0.5.0."
       }
     ]
+  },
+  {
+    "id": "cmd.triage-opening-facts",
+    "statement": "`archeion triage --json --changed` carries the CLI's version, `archeion.json` and `state.json`.",
+    "status": "decided",
+    "target": "0.6.0",
+    "related": ["cmd.triage-changed", "cmd.update-opening"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-23",
+        "ref": "adr/0013#5-fewer-calls-one-line-to-open-one-to-close",
+        "why": "All 62 stored 0.5.0 step-runs spent their first call looking up the skill's version (question 249)."
+      }
+    ]
+  },
+  {
+    "id": "cmd.update-opening",
+    "statement": "`/archeion update` opens with one command line that reads the skill's version from its installed copy, picks the repo's install or `npx` at that version, and prints `archeion triage --json --changed`; it stops when it finds no version.",
+    "status": "decided",
+    "target": "0.6.0",
+    "related": ["cmd.triage-opening-facts", "cmd.update-closing", "cmd.skill-runs-cli"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-23",
+        "ref": "adr/0013#5-fewer-calls-one-line-to-open-one-to-close",
+        "why": "All 62 stored step-runs saved the list to a file and read it in a later call, and every call reads the whole context again (question 249)."
+      }
+    ]
+  },
+  {
+    "id": "cmd.update-closing",
+    "statement": "`/archeion update` closes with one command line that builds, commits the rules, runs `archeion check --record` and commits `state.json`, stopping at the first failure.",
+    "status": "decided",
+    "target": "0.6.0",
+    "related": ["cmd.update-opening", "cmd.update"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-23",
+        "ref": "adr/0013#5-fewer-calls-one-line-to-open-one-to-close",
+        "why": "57 of the 62 stored step-runs committed in a later call than the last build (question 249)."
+      }
+    ]
+  },
+  {
+    "id": "cmd.skill-print",
+    "statement": "`archeion skill --print init` prints the skill's text for init, the CI workflow and working in parallel, and `archeion skill --print migrate` its text for moving to a new format.",
+    "status": "decided",
+    "target": "0.6.0",
+    "related": ["cmd.skill-print-first", "cmd.skill-one-file", "cmd.cli-surface"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-23",
+        "ref": "adr/0013#6-a-smaller-skill-and-its-cap",
+        "why": "An update never uses these sections, about a third of the skill, and carried them on every call (question 250)."
+      }
+    ]
+  },
+  {
+    "id": "cmd.skill-print-first",
+    "statement": "The skill's init and migrate steps start by running `archeion skill --print init` or `archeion skill --print migrate`.",
+    "status": "decided",
+    "target": "0.6.0",
+    "related": ["cmd.skill-print"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-23",
+        "ref": "adr/0013#6-a-smaller-skill-and-its-cap",
+        "why": "The agent already runs the CLI in its first step, on any harness (question 250)."
+      }
+    ]
+  },
+  {
+    "id": "cmd.triage-changed-adr-fields",
+    "statement": "In `archeion triage --json --changed`, each entry of `adrs` carries only the ADR's file, number, status and unread blocks, the anchor and the ids on the `Rules:` lines, `(bears on)` ones marked, of each changed unit still in the ADR, and the likely-fact lines of its added and changed units.",
+    "status": "decided",
+    "target": "0.6.0",
+    "related": ["cmd.triage-changed", "cmd.triage-unit-text", "cmd.triage-blocks"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2026-12-23",
+        "ref": "adr/0013#7-a-shorter-work-list",
+        "why": "The other fields repeat what `work` and `rules` hold: 1,905 to 23,735 characters on the 8 large lists (question 251)."
+      }
+    ]
   }
 ]

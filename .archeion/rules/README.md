@@ -16,13 +16,22 @@ Where Archeion keeps its files in a repo, and how it finds them. Prefix `layout`
 | `layout.root-gitignore` | Archeion never edits the repo's root `.gitignore`. |  | active | since `0.3.0` |
 | `layout.spec` | `docs/spec.md` is the reference for format v1; the README's format section is a summary that links to it, the skill's keeps what an agent needs to write rules and links to it, and ADRs stay the history of why. |  | active | since `0.4.0` |
 | `layout.trial-feedback` | Trial feedback comes in through GitHub issues opened with the "Trial report" form, and the README's "Trying Archeion" section states what testers can count on: `migrate` on every format change, CLI warnings one minor ahead, no telemetry or network calls, that agent runs use your own tokens and best-effort support. |  | active, repo | in force since [#111](https://github.com/sabbz-dev/archeion/issues/111) |
-| `layout.cost-counts` | A cut to what agent runs cost gets a numeric target where counting is exact: the size of `SKILL.md`, and the size of `archeion triage --json --changed` output, as no more than 10 of the 63 stored trial steps over 30,000 characters. The work list is also judged on tool calls and total tokens, summed per repo. The result tokens an update spends digging, plus its `--changed` output tokens, are reported. |  | decided, repo |  |
-| `layout.cost-totals` | For the work list, each run's total tokens, summed per repo, are a judged cost measure beside tool calls. Run totals over all steps are reported with their spread. |  | decided, repo |  |
-| `layout.cost-quality-scores` | A cost cut that changes what the agent writes needs quality scores against the 0.3.0 trial labels as well as counts. The work list fails on quality only when a repo's scores worsen by more than both its gap between the two `main` runs and the difference between its hand and checker scores. |  | decided, repo |  |
+| `layout.cost-counts` | A cut to what agent runs cost gets a numeric target where counting is exact: the size of `SKILL.md`, and the size of `archeion triage --json --changed` output, as no more than 10 of the 63 stored trial steps over 30,000 characters. Tool calls are read by the rule for total tokens and reported, not judged. The result tokens an update spends digging, plus its `--changed` output tokens, are reported. |  | decided, repo |  |
+| `layout.cost-totals` | Total tokens are the only judged cost measure of 0.6.0, summed per judged unit, and they must fall at every unit. Run totals over all steps are reported with their spread. |  | decided, repo |  |
+| `layout.cost-quality-scores` | A cost cut that changes what the agent writes needs quality scores against the 0.3.0 trial labels as well as counts. 0.6.0 is judged on one figure a judged unit, the outcomes not right (wrong, extra and missing): at 5 runs a side a unit fails when the candidate is not worse in at most 2 of the 25 pairs. At 3 a side it fails when every candidate run is worse than every baseline run, and 5 a side then decides. |  | decided, repo |  |
 | `layout.cost-units` | Cost targets and the run totals reported beside them are given in tokens, calls and runs, never money. |  | decided, repo |  |
-| `layout.cost-baseline` | The work list's cost measures are judged against the second `main` run of the paid update replays: a fall counts when both work-list runs beat the larger of 10% and the repo's gap between the two `main` runs, the gap being the larger of the figures with and without the first `main` run's PodOS steps 4 and 5. |  | decided, repo |  |
-| `layout.cost-judged-once` | In the paid update replays, an event with the same unit, type, ref and text on two sides or in two runs is judged once by the checker, and its verdict reused. |  | decided, repo |  |
-| `layout.cost-rejudge-two-verdicts` | In the paid update replays, an event that already holds two stored verdicts is judged once more, and that verdict is used everywhere. |  | decided, repo |  |
+| `layout.cost-baseline` | 0.6.0's candidate build is compared with 0.5.0, run fresh beside it on the same stored harness copy. Stored runs are for reference only. |  | decided, repo |  |
+| `layout.cost-judged-once` | In the paid update replays, an event with the same unit, type, ref and text on two sides or in two runs is judged once by the checker, and its verdict reused. In 0.6.0's measurement the verdict is that of the first of its own checker runs that judged the event, counted by block, then step, the baseline before the candidate; verdicts stored from 0.5.0 are not reused. |  | decided, repo |  |
+| `layout.cost-rejudge-two-verdicts` | In 0.5.0's paid update replays, an event that already held two stored verdicts was judged once more, and that verdict is used everywhere. |  | decided, repo |  |
+| `layout.cost-blocks` | 0.6.0's update replays run in blocks: each block is one run of every judged step on each side, the two sides one after the other at each step, in an order shuffled at each step. |  | decided, repo |  |
+| `layout.cost-judged-units` | 0.6.0 is judged on four units over 36 stored steps: the 8 steps with a list over 30,000 characters as one set, and the other steps of consult (6), PodOS (15) and UPLC-CAPE (7), each repo a unit. |  | decided, repo |  |
+| `layout.cost-large-scaled` | In 0.6.0's set of large steps, each step's total tokens are divided by its own median baseline run before the set is summed. |  | decided, repo |  |
+| `layout.cost-fall` | In 0.6.0's measurement, a judged unit's total tokens fall when the median candidate run is at least 5% below the median baseline run and, at 3 runs a side, every candidate run is below every baseline run or, at 5 a side, at most 4 of the 25 pairs are the wrong way round. |  | decided, repo |  |
+| `layout.cost-early-read` | 0.6.0's measurement is read after 3 runs a side. It stops when every judged unit falls, or when any unit's median candidate run is not below its median baseline run; otherwise 2 more runs a side are made and the 5 decide. |  | decided, repo |  |
+| `layout.cost-checkers-last` | 0.6.0's blind checkers run only once the cost rule has passed, unless the maintainer asks for them. |  | decided, repo |  |
+| `layout.cost-skill-cap` | `skill/SKILL.md` is at most 18,500 bytes, held by a test. The text `archeion skill --print` prints has no cap. |  | decided, repo |  |
+| `layout.cost-pilot-first` | 0.6.0's full measurement waits for a pilot of the candidate build alone, 11 sessions that count whether agents follow the new text and judge no tokens. |  | decided, repo |  |
+| `layout.cost-pilot-stop` | 0.6.0's pilot stops when the opening or the closing line is followed in fewer than 6 of 10 replays, when `git` prints file names past a commit's 20th in 4 or more of the 5 steps that have such a commit, or at the first breakage. Only a stop on the opening or closing line alone allows a repeat: once, after a fix to the skill's wording. |  | decided, repo |  |
 
 ### `layout.one-folder`
 
@@ -121,33 +130,36 @@ History:
 ### `layout.cost-counts`
 
 - **Related:** `layout.cost-totals`, `layout.cost-quality-scores`, `layout.cost-units`, `layout.cost-baseline`
-- **Why:** The work list is read once and counted as dug, so the dug figures rose at UPLC-CAPE's pilot while total tokens fell by 19.4% (question 237).
+- **Why:** 0.6.0 is done when total tokens fall, so tool calls move from judged to reported (question 244).
 
 History:
 
 - 2026-12-14 · decided · [ADR 0012 · 1. What is counted](../../docs/adr/0012-cheaper-agent-runs.md#1-what-is-counted) · Two identical init runs differed by a factor of two in output tokens.
 - 2026-12-16 · amended · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · Per step, the two `main` runs differed by 25% to 30% in dug tokens; summed per repo, by 4.9% to 11.3% (questions 210 and 212). Before: A cut to what agent runs cost gets a numeric target only where counting is exact: the size of `SKILL.md`, the size of `archeion triage --changed` output, the result tokens an update no longer spends digging out units' text and the rules that cite them, and tool calls per step.
 - 2026-12-18 · amended · [ADR 0012 · Amended 2026-12-18: the work-list runs, measured](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-18-the-work-list-runs-measured) · The work list is read once and counted as dug, so the dug figures rose at UPLC-CAPE's pilot while total tokens fell by 19.4% (question 237). Before: A cut to what agent runs cost gets a numeric target only where counting is exact: the size of `SKILL.md`; the size of `archeion triage --json --changed` output, as no more than 10 of the 63 stored trial steps over 30,000 characters; and, summed per repo, the result tokens an update spends digging plus its `--changed` output tokens, and its tool calls.
+- 2026-12-23 · amended · [ADR 0013 · 2. Four judged units, and all must fall](../../docs/adr/0013-a-fall-told-from-noise.md#2-four-judged-units-and-all-must-fall) · 0.6.0 is done when total tokens fall, so tool calls move from judged to reported (question 244). Before: A cut to what agent runs cost gets a numeric target where counting is exact: the size of `SKILL.md`, and the size of `archeion triage --json --changed` output, as no more than 10 of the 63 stored trial steps over 30,000 characters. The work list is also judged on tool calls and total tokens, summed per repo. The result tokens an update spends digging, plus its `--changed` output tokens, are reported.
 
 ### `layout.cost-totals`
 
 - **Related:** `layout.cost-counts`, `layout.cost-quality-scores`, `layout.cost-units`, `layout.cost-baseline`
-- **Why:** In the first pilot the work list's one read counted as dug, so the dug figures rose while total tokens and tool calls fell (question 237).
+- **Why:** A cut has to reach small changes too, and the roadmap's test rests on total tokens (questions 244 and 247).
 
 History:
 
 - 2026-12-14 · decided · [ADR 0012 · 1. What is counted](../../docs/adr/0012-cheaper-agent-runs.md#1-what-is-counted) · A total moves more from noise than from a cut.
 - 2026-12-18 · amended · [ADR 0012 · Amended 2026-12-18: the work-list runs, measured](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-18-the-work-list-runs-measured) · In the first pilot the work list's one read counted as dug, so the dug figures rose while total tokens and tool calls fell (question 237). Before: Each agent run's total tokens are reported beside the cost targets, with their spread, and are not a target.
+- 2026-12-23 · amended · [ADR 0013 · 2. Four judged units, and all must fall](../../docs/adr/0013-a-fall-told-from-noise.md#2-four-judged-units-and-all-must-fall) · A cut has to reach small changes too, and the roadmap's test rests on total tokens (questions 244 and 247). Before: For the work list, each run's total tokens, summed per repo, are a judged cost measure beside tool calls. Run totals over all steps are reported with their spread.
 
 ### `layout.cost-quality-scores`
 
 - **Related:** `layout.cost-counts`, `layout.cost-totals`, `layout.cost-units`, `layout.cost-baseline`
-- **Why:** A move the two `main` runs or the two ways of scoring already show is not the work list's doing (question 210).
+- **Why:** Sixteen figures judged apart fail a build with no real change too often, and 0.5.0's bar for wrong at consult was 0 (question 246).
 
 History:
 
 - 2026-12-14 · decided · [ADR 0012 · 1. What is counted](../../docs/adr/0012-cheaper-agent-runs.md#1-what-is-counted) · Counts alone can't show whether the agent wrote worse rules.
 - 2026-12-16 · amended · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · A move the two `main` runs or the two ways of scoring already show is not the work list's doing (question 210). Before: A cost cut that changes what the agent writes needs quality scores against the 0.3.0 trial labels as well as counts.
+- 2026-12-23 · amended · [ADR 0013 · 4. Quality: one figure a unit](../../docs/adr/0013-a-fall-told-from-noise.md#4-quality-one-figure-a-unit) · Sixteen figures judged apart fail a build with no real change too often, and 0.5.0's bar for wrong at consult was 0 (question 246). Before: A cost cut that changes what the agent writes needs quality scores against the 0.3.0 trial labels as well as counts. The work list fails on quality only when a repo's scores worsen by more than both its gap between the two `main` runs and the difference between its hand and checker scores.
 
 ### `layout.cost-units`
 
@@ -161,30 +173,114 @@ History:
 ### `layout.cost-baseline`
 
 - **Related:** `layout.cost-counts`, `layout.cost-totals`, `layout.cost-quality-scores`, `layout.cost-units`
-- **Why:** The cuts missed the values set from the first `main` run, and the work list is judged on sums per repo instead (question 210).
+- **Why:** 0.5.0 was read against a run stored three days before, and its same-day control missed by 14.6% (question 243).
 
 History:
 
 - 2026-12-14 · decided · [ADR 0012 · 1. What is counted](../../docs/adr/0012-cheaper-agent-runs.md#1-what-is-counted) · A baseline taken before the cuts can't be shaped by them.
 - 2026-12-16 · amended · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · The cuts missed the values set from the first `main` run, and the work list is judged on sums per repo instead (question 210). Before: The cost targets' values are set from the first `main` run of the paid update replays, before any cut is built.
+- 2026-12-23 · amended · [ADR 0013 · 1. The comparison: fresh runs, in blocks](../../docs/adr/0013-a-fall-told-from-noise.md#1-the-comparison-fresh-runs-in-blocks) · 0.5.0 was read against a run stored three days before, and its same-day control missed by 14.6% (question 243). Before: The work list's cost measures are judged against the second `main` run of the paid update replays: a fall counts when both work-list runs beat the larger of 10% and the repo's gap between the two `main` runs, the gap being the larger of the figures with and without the first `main` run's PodOS steps 4 and 5.
 
 ### `layout.cost-judged-once`
 
 - **Related:** `layout.cost-quality-scores`
-- **Why:** Two runs that wrote the same event get the same verdict (question 211).
+- **Why:** Up to ten checker runs can judge one event, and a stored verdict would weigh on one side more than the other (question 211).
 
 History:
 
 - 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · Two runs that wrote the same event get the same verdict (question 211).
+- 2026-12-23 · amended · [ADR 0013 · 4. Quality: one figure a unit](../../docs/adr/0013-a-fall-told-from-noise.md#4-quality-one-figure-a-unit) · Up to ten checker runs can judge one event, and a stored verdict would weigh on one side more than the other (question 211). Before: In the paid update replays, an event with the same unit, type, ref and text on two sides or in two runs is judged once by the checker, and its verdict reused.
 
 ### `layout.cost-rejudge-two-verdicts`
 
 - **Related:** `layout.cost-judged-once`
-- **Why:** An event judged one way by hand and another by the checker gets one verdict, which changes question 193.
+- **Why:** 0.6.0 reuses no stored verdicts, so it has none to judge again (question 211).
 
 History:
 
 - 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: the update work list](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) · An event judged one way by hand and another by the checker gets one verdict, which changes question 193.
+- 2026-12-23 · amended · [ADR 0013 · 4. Quality: one figure a unit](../../docs/adr/0013-a-fall-told-from-noise.md#4-quality-one-figure-a-unit) · 0.6.0 reuses no stored verdicts, so it has none to judge again (question 211). Before: In the paid update replays, an event that already holds two stored verdicts is judged once more, and that verdict is used everywhere.
+
+### `layout.cost-blocks`
+
+- **Related:** `layout.cost-baseline`, `layout.cost-early-read`
+- **Why:** Drift over the hours falls on both sides alike, and a measurement can be read part-way (question 243).
+
+History:
+
+- 2026-12-23 · decided · [ADR 0013 · 1. The comparison: fresh runs, in blocks](../../docs/adr/0013-a-fall-told-from-noise.md#1-the-comparison-fresh-runs-in-blocks) · Drift over the hours falls on both sides alike, and a measurement can be read part-way (question 243).
+
+### `layout.cost-judged-units`
+
+- **Related:** `layout.cost-totals`, `layout.cost-large-scaled`, `layout.cost-fall`
+- **Why:** 0.5.0's lists over 100,000 characters rose by 61% to 343%, and no judged figure showed large changes alone (question 245).
+
+History:
+
+- 2026-12-23 · decided · [ADR 0013 · 2. Four judged units, and all must fall](../../docs/adr/0013-a-fall-told-from-noise.md#2-four-judged-units-and-all-must-fall) · 0.5.0's lists over 100,000 characters rose by 61% to 343%, and no judged figure showed large changes alone (question 245).
+
+### `layout.cost-large-scaled`
+
+- **Related:** `layout.cost-judged-units`
+- **Why:** kuma's step 15 ran from 2.1 to 9.1 million tokens and would swamp the sum (question 245).
+
+History:
+
+- 2026-12-23 · decided · [ADR 0013 · 2. Four judged units, and all must fall](../../docs/adr/0013-a-fall-told-from-noise.md#2-four-judged-units-and-all-must-fall) · kuma's step 15 ran from 2.1 to 9.1 million tokens and would swamp the sum (question 245).
+
+### `layout.cost-fall`
+
+- **Related:** `layout.cost-early-read`, `layout.cost-judged-units`
+- **Why:** With every unit spreading by 6%, a real 15% fall passes 92% of the time and no fall under 0.1%, simulated (question 244).
+
+History:
+
+- 2026-12-23 · decided · [ADR 0013 · 3. What counts as a fall](../../docs/adr/0013-a-fall-told-from-noise.md#3-what-counts-as-a-fall) · With every unit spreading by 6%, a real 15% fall passes 92% of the time and no fall under 0.1%, simulated (question 244).
+
+### `layout.cost-early-read`
+
+- **Related:** `layout.cost-fall`, `layout.cost-blocks`
+- **Why:** A build with no effect stops at 216 replays about 15 times in 16, simulated (question 244).
+
+History:
+
+- 2026-12-23 · decided · [ADR 0013 · 3. What counts as a fall](../../docs/adr/0013-a-fall-told-from-noise.md#3-what-counts-as-a-fall) · A build with no effect stops at 216 replays about 15 times in 16, simulated (question 244).
+
+### `layout.cost-checkers-last`
+
+- **Related:** `layout.cost-quality-scores`, `layout.cost-fall`
+- **Why:** A build that doesn't cut tokens needs no quality score (question 246).
+
+History:
+
+- 2026-12-23 · decided · [ADR 0013 · 4. Quality: one figure a unit](../../docs/adr/0013-a-fall-told-from-noise.md#4-quality-one-figure-a-unit) · A build that doesn't cut tokens needs no quality score (question 246).
+
+### `layout.cost-skill-cap`
+
+- **Related:** `layout.cost-counts`, `cmd.skill-print`
+- **Why:** With init and migrate gone the old cap of 25,718 bytes would let the skill grow back by 7,500 bytes (question 253).
+
+History:
+
+- 2026-12-23 · decided · [ADR 0013 · 6. A smaller skill, and its cap](../../docs/adr/0013-a-fall-told-from-noise.md#6-a-smaller-skill-and-its-cap) · With init and migrate gone the old cap of 25,718 bytes would let the skill grow back by 7,500 bytes (question 253).
+
+### `layout.cost-pilot-first`
+
+- **Related:** `layout.cost-pilot-stop`
+- **Why:** If half the agents follow the new lines, the full measurement is close to a coin toss when the large set spreads widely (questions 248 and 254).
+
+History:
+
+- 2026-12-23 · decided · [ADR 0013 · 8. One build, and a pilot first](../../docs/adr/0013-a-fall-told-from-noise.md#8-one-build-and-a-pilot-first) · If half the agents follow the new lines, the full measurement is close to a coin toss when the large set spreads widely (questions 248 and 254).
+
+### `layout.cost-pilot-stop`
+
+- **Related:** `layout.cost-pilot-first`
+- **Why:** A wording fix costs far less than 216 replays, and the other stops need the maintainer (question 254).
+
+History:
+
+- 2026-12-23 · decided · [ADR 0013 · 8. One build, and a pilot first](../../docs/adr/0013-a-fall-told-from-noise.md#8-one-build-and-a-pilot-first) · A wording fix costs far less than 216 replays, and the other stops need the maintainer (question 254).
 
 ## Commands
 
@@ -314,6 +410,12 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.update-work-departures` | `/archeion update`'s PR body says why whenever the agent takes none of an item's concepts, or another event than its suggested one. |  | active | since `0.5.0` |
 | `cmd.update-renamed-adr` | `/archeion update` adds no rules and closes none for an ADR git reads as renamed; it follows the ADR's repoint items. |  | active | since `0.5.0` |
 | `cmd.update-target-check` | `/archeion update` checks the target placeholder against the package's version before using it. |  | active | since `0.5.0` |
+| `cmd.triage-opening-facts` | `archeion triage --json --changed` carries the CLI's version, `archeion.json` and `state.json`. |  | decided | target `0.6.0` |
+| `cmd.update-opening` | `/archeion update` opens with one command line that reads the skill's version from its installed copy, picks the repo's install or `npx` at that version, and prints `archeion triage --json --changed`; it stops when it finds no version. |  | decided | target `0.6.0` |
+| `cmd.update-closing` | `/archeion update` closes with one command line that builds, commits the rules, runs `archeion check --record` and commits `state.json`, stopping at the first failure. |  | decided | target `0.6.0` |
+| `cmd.skill-print` | `archeion skill --print init` prints the skill's text for init, the CI workflow and working in parallel, and `archeion skill --print migrate` its text for moving to a new format. |  | decided | target `0.6.0` |
+| `cmd.skill-print-first` | The skill's init and migrate steps start by running `archeion skill --print init` or `archeion skill --print migrate`. |  | decided | target `0.6.0` |
+| `cmd.triage-changed-adr-fields` | In `archeion triage --json --changed`, each entry of `adrs` carries only the ADR's file, number, status and unread blocks, the anchor and the ids on the `Rules:` lines, `(bears on)` ones marked, of each changed unit still in the ADR, and the likely-fact lines of its added and changed units. |  | decided | target `0.6.0` |
 
 ### `cmd.skill`
 
@@ -1794,6 +1896,60 @@ History:
 - 2026-12-16 · decided · [ADR 0012 · Amended 2026-12-16: what the work-list build changed](../../docs/adr/0012-cheaper-agent-runs.md#amended-2026-12-16-what-the-work-list-build-changed) · The placeholder falls back to `0.1.0` in a clone with no release tags, or with tags named another way.
 - 2026-12-17 · built · [#140](https://github.com/sabbz-dev/archeion/issues/140) · SKILL.md's update step 2 checks `conventions.target` against the package's version.
 - 2026-12-19 · shipped · [v0.5.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.5.0) · First released in 0.5.0.
+
+### `cmd.triage-opening-facts`
+
+- **Related:** `cmd.triage-changed`, `cmd.update-opening`
+- **Why:** All 62 stored 0.5.0 step-runs spent their first call looking up the skill's version (question 249).
+
+History:
+
+- 2026-12-23 · decided · [ADR 0013 · 5. Fewer calls: one line to open, one to close](../../docs/adr/0013-a-fall-told-from-noise.md#5-fewer-calls-one-line-to-open-one-to-close) · All 62 stored 0.5.0 step-runs spent their first call looking up the skill's version (question 249).
+
+### `cmd.update-opening`
+
+- **Related:** `cmd.triage-opening-facts`, `cmd.update-closing`, `cmd.skill-runs-cli`
+- **Why:** All 62 stored step-runs saved the list to a file and read it in a later call, and every call reads the whole context again (question 249).
+
+History:
+
+- 2026-12-23 · decided · [ADR 0013 · 5. Fewer calls: one line to open, one to close](../../docs/adr/0013-a-fall-told-from-noise.md#5-fewer-calls-one-line-to-open-one-to-close) · All 62 stored step-runs saved the list to a file and read it in a later call, and every call reads the whole context again (question 249).
+
+### `cmd.update-closing`
+
+- **Related:** `cmd.update-opening`, `cmd.update`
+- **Why:** 57 of the 62 stored step-runs committed in a later call than the last build (question 249).
+
+History:
+
+- 2026-12-23 · decided · [ADR 0013 · 5. Fewer calls: one line to open, one to close](../../docs/adr/0013-a-fall-told-from-noise.md#5-fewer-calls-one-line-to-open-one-to-close) · 57 of the 62 stored step-runs committed in a later call than the last build (question 249).
+
+### `cmd.skill-print`
+
+- **Related:** `cmd.skill-print-first`, `cmd.skill-one-file`, `cmd.cli-surface`
+- **Why:** An update never uses these sections, about a third of the skill, and carried them on every call (question 250).
+
+History:
+
+- 2026-12-23 · decided · [ADR 0013 · 6. A smaller skill, and its cap](../../docs/adr/0013-a-fall-told-from-noise.md#6-a-smaller-skill-and-its-cap) · An update never uses these sections, about a third of the skill, and carried them on every call (question 250).
+
+### `cmd.skill-print-first`
+
+- **Related:** `cmd.skill-print`
+- **Why:** The agent already runs the CLI in its first step, on any harness (question 250).
+
+History:
+
+- 2026-12-23 · decided · [ADR 0013 · 6. A smaller skill, and its cap](../../docs/adr/0013-a-fall-told-from-noise.md#6-a-smaller-skill-and-its-cap) · The agent already runs the CLI in its first step, on any harness (question 250).
+
+### `cmd.triage-changed-adr-fields`
+
+- **Related:** `cmd.triage-changed`, `cmd.triage-unit-text`, `cmd.triage-blocks`
+- **Why:** The other fields repeat what `work` and `rules` hold: 1,905 to 23,735 characters on the 8 large lists (question 251).
+
+History:
+
+- 2026-12-23 · decided · [ADR 0013 · 7. A shorter work list](../../docs/adr/0013-a-fall-told-from-noise.md#7-a-shorter-work-list) · The other fields repeat what `work` and `rules` hold: 1,905 to 23,735 characters on the 8 large lists (question 251).
 
 ## Format
 
