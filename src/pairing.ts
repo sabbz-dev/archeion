@@ -428,11 +428,23 @@ export function findBase(git: Git, state: State, stateFile: string, baseFlag?: s
 const isRec = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
 
+/** state.json as written, or `undefined` when it's missing. */
+export function stateJson(home: string): unknown {
+  const path = join(home, STATE_FILE);
+  if (!existsSync(path)) return undefined;
+  try {
+    return JSON.parse(readText(path));
+  } catch (e) {
+    throw new Error(`${STATE_FILE}: isn't JSON: ${e instanceof Error ? e.message : String(e)}`, {
+      cause: e,
+    });
+  }
+}
+
 /** state.json in the Archeion folder; empty when it's missing. */
 export function readState(home: string): State {
-  const path = join(home, STATE_FILE);
-  if (!existsSync(path)) return {};
-  const raw: unknown = JSON.parse(readText(path));
+  const raw = stateJson(home);
+  if (raw === undefined) return {};
   if (!isRec(raw)) throw new Error(`${STATE_FILE}: must be an object`);
   const out: State = {};
   if (typeof raw['commit'] === 'string' && raw['commit']) out.commit = raw['commit'];

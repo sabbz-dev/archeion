@@ -26,7 +26,15 @@ import {
   printedSkill,
   skillNotes,
 } from './skill.ts';
-import { formatTriage, formatTriageChanged, triage, triageChanged, triageInput } from './triage.ts';
+import {
+  changedJson,
+  formatTriage,
+  formatTriageChanged,
+  openingFacts,
+  triage,
+  triageChanged,
+  triageInput,
+} from './triage.ts';
 import { printOneItemALine } from './work.ts';
 
 const USAGE = `usage: archeion <command> [options]
@@ -55,7 +63,7 @@ options:
   triage: --base <rev>   read changes against the merge base of <rev> and HEAD
           --changed      only the ADRs changed since the base: their changed units,
                          their changes and their unparsed blocks
-          --json         the skill's input, with "version": 2
+          --json         the skill's input, with "version": 3
   ship:   --date <YYYY-MM-DD>   --dry  list what would change, write nothing
   migrate: --dry-run     what it would change, written nowhere; works on a dirty tree
           --json         what it changed and the to-do, with "version": 1
@@ -170,7 +178,11 @@ export async function main(argv: string[]): Promise<number> {
     const t = v['changed'] === true ? triageChanged(input) : triage(input);
     if (v['json'] === true) {
       // `--changed` one item a line (question 230); the full output `init` reads, two-space.
-      process.stdout.write('work' in t ? printOneItemALine(t) : `${JSON.stringify(t, null, 2)}\n`);
+      process.stdout.write(
+        'work' in t
+          ? printOneItemALine(changedJson(t, openingFacts(ws, packageInfo().version)))
+          : `${JSON.stringify(t, null, 2)}\n`,
+      );
       return 0;
     }
     // The text says when there is nothing for an agent to do: the early-stop test

@@ -45,6 +45,6 @@ The other text the commands print, such as `build`'s list of files and `ship`'s 
 
 These may change in any minor release, with no warning:
 
-- **`triage --json`, with or without `--changed`.** It's the skill's input, and the skill ships with the CLI of the same version. The `--changed` flag itself is covered, like every flag in the table above.
+- **`triage --json`, with or without `--changed`.** It's the skill's input, and the skill ships with the CLI of the same version. Its own `"version"` is 3 from 0.6.0. With `--changed` it also prints what `/archeion update` looks up first: the CLI's version, the Archeion folder, `archeion.json` and `state.json`. The `--changed` flag itself is covered, like every flag in the table above.
 - **`web/rules.json`.** It's the data the page reads. A host may read it, knowing it may change before 1.0.
 - **The skill's own steps and wording,** in `SKILL.md` and in what `archeion skill --print` prints. `archeion skill` installs the `SKILL.md` that matches the CLI.

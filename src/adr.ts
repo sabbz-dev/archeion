@@ -891,11 +891,18 @@ function kindOf(before: string, after: string): ChangeKind | undefined {
   return wordsOf(a) === wordsOf(b) ? 'cosmetic' : 'reworded';
 }
 
+/** A unit with its own text, and the line of the ADR each line of that text is. */
+export interface UnitText {
+  unit: Unit;
+  text: string;
+  lines: number[];
+}
+
 interface Side {
   reading: AdrReading;
   lines: string[];
   /** Each unit's key and its own text: its lines, less the units nested in it. */
-  units: Map<string, { unit: Unit; text: string }>;
+  units: Map<string, UnitText>;
   outside: Map<string, string>;
   date: string;
   /** The status as written: its value, or the whole `## Status` section. */
@@ -907,19 +914,20 @@ function sideOf(md: string | undefined, names: AdrNames): Side {
   const reading = readAdr(text, names);
   const lines = text.split(/\r?\n/);
   const inUnit = new Set<number>();
-  const units = new Map<string, { unit: Unit; text: string }>();
+  const units = new Map<string, UnitText>();
   for (const u of reading.units) {
-    const own: string[] = [];
+    const own: number[] = [];
     for (let n = u.line; n <= u.end; n++) {
       const nested = reading.units.some(
         (o) => o !== u && o.line > u.line && o.line <= n && n <= o.end && o.end <= u.end,
       );
-      if (!nested) own.push(lines[n - 1] ?? '');
+      if (!nested) own.push(n);
       inUnit.add(n);
     }
     const lead = /^\s*\d+[.)]\s+\*\*(.+?)\*\*/.exec(lines[u.line - 1] ?? '')?.[1];
     const key = u.anchor ?? `item: ${lead ?? u.name}`;
-    if (!units.has(key)) units.set(key, { unit: u, text: own.join('\n') });
+    if (!units.has(key))
+      units.set(key, { unit: u, text: own.map((n) => lines[n - 1] ?? '').join('\n'), lines: own });
   }
   // Front matter, the status and the date are read on their own.
   const skip = new Set<number>();
@@ -1041,12 +1049,12 @@ export function frontMatterRest(md: string | undefined, names: AdrNames = NO_NAM
 
 /**
  * Each unit of an ADR by the key `diffAdr` matches it by (its anchor, or `item: <bold lead>`),
- * with its own text: its lines, less the units nested in it.
+ * with its own text: its lines, less the units nested in it, and which lines those are.
  */
 export function unitTexts(
   md: string | undefined,
   names: AdrNames = NO_NAMES,
-): Map<string, { unit: Unit; text: string }> {
+): Map<string, UnitText> {
   return sideOf(md, names).units;
 }
 
