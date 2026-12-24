@@ -78,10 +78,10 @@ Every command except `skill` takes `--root <dir>`, and every command rejects fla
 3. **Close with this one command,** on the PR branch, after your last edit:
 
    ```sh
-   archeion build && git add <folder>/rules && git commit -m "<message>" && archeion check --record && git add <folder>/state.json && git commit -m "Record the checked commit"
+   archeion build && git add "<folder>/rules" && git commit -m "<message>" "<folder>/rules" && archeion check --record && git add "<folder>/state.json" && git commit -m "Record the checked commit" "<folder>/state.json"
    ```
 
-   Add ADRs you edited to the first `git add`. When the update changed no file, leave out that `git add` and its `git commit`: the PR then holds only `state.json`, and its body says the registry was in step. It stops at the first failure: fix that and run the whole command again, and never commit a PR body or scratch notes. Then open one PR (with no remote, the PR body goes in your reply and the commit message).
+   Add ADRs you edited to the first `git add` and `git commit`. Leave both out when a rerun has no new edit. Also when the update changed no file: the PR then holds only `state.json`, and its body says the registry was in step. It stops at the first failure: fix that and run it all again. Never commit a PR body or scratch notes. Then open one PR (with no remote, the PR body goes in your reply and the commit message).
 
 ## Writing rules
 

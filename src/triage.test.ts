@@ -1,5 +1,13 @@
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -1498,6 +1506,18 @@ describe('archeion triage on a repo for the update (ADR 0012)', () => {
       holding("archeion: state.json: isn't JSON: "),
       holding("archeion: state.json: isn't JSON: "),
     ]);
+  });
+
+  it('gives the path of a folder the repo moved (cmd.triage-opening-facts)', async () => {
+    const { root, out } = await recorded();
+    mkdirSync(join(root, 'tools'));
+    renameSync(join(root, '.archeion'), join(root, 'tools/my registry'));
+    git(root, 'add', '-A');
+    git(root, 'commit', '-q', '-m', 'move the registry');
+    const t: unknown = JSON.parse(await out(['triage', '--json', '--changed']));
+    expect(field(t, 'folder')).toBe('tools/my registry');
+    expect(field(t, 'config')).toEqual(readJson(root, 'tools/my registry/archeion.json'));
+    expect(field(t, 'state')).toEqual(readJson(root, 'tools/my registry/state.json'));
   });
 
   it("gives the folder from its own repo's root when --root names one in another repo (cmd.triage-opening-facts)", async () => {

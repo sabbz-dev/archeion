@@ -602,7 +602,7 @@ describe("the skill's update steps (ADR 0012)", () => {
  * A repo with the skill installed at 1.2.3, and stand-ins on the PATH for `npx` and
  * `archeion` that log how they were called; `archeion <fail>` exits 1.
  */
-function shellIn(shell: string, fail = '') {
+function shellIn(shell: string, fail = '', folder = '.archeion') {
   const root = repo();
   const bin = join(root, 'bin');
   mkdirSync(bin);
@@ -613,9 +613,9 @@ function shellIn(shell: string, fail = '') {
       mode: 0o755,
     });
   stub('npx', 'echo "{}"');
-  stub('archeion', `[ "$1" != "${fail}" ] || exit 1; echo "$*" >> .archeion/state.json`);
+  stub('archeion', `[ "$1" != "${fail}" ] || exit 1; echo "$*" >> "${folder}/state.json"`);
   installSkill(root, { source: SOURCE, info: at('1.2.3') });
-  mkdirSync(join(root, '.archeion/rules'), { recursive: true });
+  mkdirSync(join(root, folder, 'rules'), { recursive: true });
   return {
     root,
     calls: () => nonEmptyLines(read(root, 'log')),
@@ -629,9 +629,7 @@ function shellIn(shell: string, fail = '') {
 
 describe("the update's opening and closing commands (ADR 0013, decision 5)", () => {
   const opening = commandWith('triage').replace("<this skill's folder>", '.agents/skills/archeion');
-  const closing = commandWith('check --record')
-    .replaceAll('<folder>', '.archeion')
-    .replace('<message>', 'rules');
+  const closing = commandWith('check --record').replace('<message>', 'rules');
 
   it.each(['sh', 'bash'])(
     "opens in %s with the version in the installed copy, and the repo's install when there is one (cmd.update-opening)",
@@ -653,55 +651,121 @@ describe("the update's opening and closing commands (ADR 0013, decision 5)", () 
     expect(calls()).toEqual([]);
   });
 
-  const close = (fail: string) => {
-    const { root, calls, sh } = shellIn('sh', fail);
+  /** A repo with a registry, and with someone else's work staged, to run the closing in. */
+  const closeIn = (o: { shell?: string; folder?: string; fail?: string; adr?: boolean } = {}) => {
+    const { shell = 'sh', folder = '.archeion', fail = '', adr = false } = o;
+    const { root, calls, sh } = shellIn(shell, fail, folder);
     const git = (...args: string[]) => execFileSync('git', args, { cwd: root, encoding: 'utf8' });
+    const write = (path: string, text: string) => writeFileSync(join(root, path), text);
     git('init', '-q');
     git('config', 'user.email', 'test@example.com');
     git('config', 'user.name', 'Test');
-    git('commit', '-q', '--allow-empty', '-m', 'start');
-    writeFileSync(join(root, '.archeion/rules/a.json'), '[]\n');
-    writeFileSync(join(root, 'pr-body.md'), 'scratch\n');
-    const { code } = sh(closing);
+    write(`${folder}/rules/a.json`, '[]\n');
+    write(`${folder}/state.json`, '{}\n');
+    write('adr.md', 'old\n');
+    write('README.md', 'old\n');
+    git('add', folder, 'adr.md', 'README.md');
+    git('commit', '-q', '-m', 'start');
+    // Someone else's work: a new file and an edit, both staged. And the agent's own scratch notes.
+    write('notes.txt', 'theirs\n');
+    write('README.md', 'theirs\n');
+    git('add', 'notes.txt', 'README.md');
+    write('pr-body.md', 'scratch\n');
+    const paths = `"${folder}/rules"`;
+    const line = closing.replaceAll('<folder>', folder);
+    const whole = adr ? line.replaceAll(paths, `${paths} adr.md`) : line;
+    const two = `git add ${paths} && git commit -m "rules" ${paths} && `;
+    expect(line).toContain(two);
     return {
-      code,
-      calls: calls(),
-      log: nonEmptyLines(git('log', '--topo-order', '--format=%s', '--name-only')),
+      write,
+      calls,
+      run: () => sh(whole).code,
+      runWithoutTheTwo: () => sh(line.replace(two, '')).code,
+      staged: () => nonEmptyLines(git('diff', '--cached', '--name-only')),
+      log: () =>
+        nonEmptyLines(
+          git(
+            '-c',
+            'core.quotepath=off',
+            'log',
+            '--topo-order',
+            '--format=# %s',
+            '--name-only',
+            'HEAD',
+          ),
+        ).slice(0, -5),
     };
   };
+  const THEIRS = ['README.md', 'notes.txt'];
+  const CLI_CALLS = ['archeion build', 'archeion check --record'];
 
-  it('closes with the rules committed before check --record, then state.json, and nothing else (cmd.update-closing)', () => {
-    expect(close('')).toEqual({
-      code: 0,
-      calls: ['archeion build', 'archeion check --record'],
-      log: [
-        'Record the checked commit',
+  it.each(['sh', 'bash'])(
+    'closes in %s with the rules, new files too, then only state.json, and leaves what someone else staged (cmd.update-closing)',
+    (shell) => {
+      const c = closeIn({ shell });
+      c.write('.archeion/rules/a.json', '[1]\n');
+      c.write('.archeion/rules/new.json', '[]\n');
+      expect(c.run()).toBe(0);
+      expect(c.calls()).toEqual(CLI_CALLS);
+      expect(c.log()).toEqual([
+        '# Record the checked commit',
         '.archeion/state.json',
-        'rules',
+        '# rules',
         '.archeion/rules/a.json',
-        'start',
-      ],
-    });
+        '.archeion/rules/new.json',
+      ]);
+      expect(c.staged()).toEqual(THEIRS);
+    },
+  );
+
+  it('commits an ADR the agent edited with the rules, in a folder with a space in its path (cmd.update-closing)', () => {
+    const c = closeIn({ folder: 'tools/my registry', adr: true });
+    c.write('tools/my registry/rules/a.json', '[1]\n');
+    c.write('adr.md', 'new\n');
+    expect(c.run()).toBe(0);
+    expect(c.log()).toEqual([
+      '# Record the checked commit',
+      'tools/my registry/state.json',
+      '# rules',
+      'adr.md',
+      'tools/my registry/rules/a.json',
+    ]);
+    expect(c.staged()).toEqual(THEIRS);
+  });
+
+  it('stops with no rule changed, and commits only state.json without the first two (cmd.update-closing)', () => {
+    const c = closeIn();
+    expect(c.run()).toBe(1);
+    expect(c.calls()).toEqual(['archeion build']);
+    expect(c.log()).toEqual([]);
+    expect(c.runWithoutTheTwo()).toBe(0);
+    expect(c.log()).toEqual(['# Record the checked commit', '.archeion/state.json']);
+    expect(c.staged()).toEqual(THEIRS);
   });
 
   it('stops the closing at the first failure (cmd.update-closing)', () => {
-    expect(close('build')).toEqual({ code: 1, calls: ['archeion build'], log: ['start'] });
-    expect(close('check')).toEqual({
-      code: 1,
-      calls: ['archeion build', 'archeion check --record'],
-      log: ['rules', '.archeion/rules/a.json', 'start'],
-    });
+    const build = closeIn({ fail: 'build' });
+    build.write('.archeion/rules/a.json', '[1]\n');
+    expect(build.run()).toBe(1);
+    expect(build.calls()).toEqual(['archeion build']);
+    expect(build.log()).toEqual([]);
+    const check = closeIn({ fail: 'check' });
+    check.write('.archeion/rules/a.json', '[1]\n');
+    expect(check.run()).toBe(1);
+    expect(check.calls()).toEqual(CLI_CALLS);
+    expect(check.log()).toEqual(['# rules', '.archeion/rules/a.json']);
   });
 
-  it('leaves the rules commit out of the one command when the update changed no file (cmd.update-closing)', () => {
+  it('says what to add to the closing and when to leave its first commit out (cmd.update-closing)', () => {
+    expect(SOURCE).toContain('Add ADRs you edited to the first `git add` and `git commit`.');
     expect(SOURCE).toContain(
-      'When the update changed no file, leave out that `git add` and its `git commit`: the PR then holds only `state.json`',
+      'Leave both out when a rerun has no new edit. Also when the update changed no file: the PR then holds only `state.json`',
     );
-    expect(SOURCE).toContain('fix that and run the whole command again');
+    expect(SOURCE).toContain('fix that and run it all again');
   });
 
   it('keeps the PR body and scratch notes out of the commits', () => {
-    expect(SOURCE).toContain('never commit a PR body or scratch notes');
+    expect(SOURCE).toContain('Never commit a PR body or scratch notes');
   });
 
   it('names git as the way to the file names past the 20th (cmd.update-work-reads)', () => {

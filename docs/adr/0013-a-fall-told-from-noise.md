@@ -178,8 +178,10 @@ Proposed 2026-12-24, waiting for review. #148 built decision 6, and #149 decisio
 - **The list also carries the Archeion folder's path,** from the repo root, as `folder`. Decision 5 names the CLI's version, `archeion.json` and `state.json`. The closing line names `<folder>/rules` and `<folder>/state.json`, and a repo can move the folder, so without it the agent would look it up in a call of its own.
 - **A unit in `adrs` keeps its name.** A unit's item in `work` names the unit by its name, and a dated note has no anchor.
 - **Likely-fact lines are counted in the unit's own text, from 1:** the first line of each likely-fact block, with the lines of units nested in it left out. The hunks of the item's line diff count the same way, and a changed ADR's own file stays off the update's reading list. For a changed unit, a fact line outside every hunk has no text in the list.
-- **When the update changed no file, the closing line runs without its first `git add` and `git commit`.** As written it stops there, since `git commit` fails with nothing to commit. The skill says to leave them out.
+- **Each commit of the closing line names its paths:** the rules folder with the ADRs the update edited, then `state.json`. A file someone else left staged stays staged and out of both. New files still need the `git add`, and the paths are quoted, since a folder's path can hold a space.
+- **The first `git add` and `git commit` are left out when they have nothing to commit:** the update changed no file, or the line is run again and the fix touched none. As written it stops there. The skill says to leave them out.
 - **A migrate also starts by comparing the versions.** Its steps are printed by the CLI since #148, and a user can ask for one without an update, whose opening line would have compared them.
+- **A recount.** The `why` of `cmd.update-closing`'s `decided` event said 57 of 62 step-runs, as the grill did. It is 60, and the event now says so.
 - **Side A's commit.** `3e7ab4d` was #141's head when 0.5.0 was measured. #141 merged from `937af6e`, one commit later, which changes only the rules files.
 
 **The built list, measured.** From #149 on the 63 stored steps, with no agent run:
@@ -187,7 +189,7 @@ Proposed 2026-12-24, waiting for review. #148 built decision 6, and #149 decisio
 - It sums to 1,155,884 characters against 1,391,759 under 0.5.0, median 12,872 against 15,636.
 - It goes over 30,000 characters in 6 steps: celestia-app 4 and 9, kuma 11, 14 and 15, and consult 5. The nearest under is kuma 1, at 27,497.
 - The opening facts are 237 to 352 characters a step. Six small lists are longer than 0.5.0's, by 103 to 214 characters: consult 7, kuma 8 and 16, and PodOS 2, 3 and 9.
-- `SKILL.md` is 18,404 bytes, within 18,500.
+- `SKILL.md` is 18,452 bytes, within 18,500.
 
 Rules: `cmd.triage-opening-facts`, `cmd.triage-changed-adr-fields`, `cmd.skill-refresh-first`
 Rules: (bears on) `cmd.update-closing`
