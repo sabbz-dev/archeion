@@ -14,7 +14,7 @@ This skill's version is `archeion-version` in its frontmatter's `metadata`; belo
 - When the repo has `node_modules/@sabbz/archeion`, run its install: `npx archeion <command>`, or the package manager's `exec`. Without it, bare `npx archeion` fetches a different package.
 - Otherwise run `npx @sabbz/archeion@<version> <command>`, never another version. It adds nothing to the repo.
 
-**First step of `init` and `update`:** compare the CLI's version with `<version>`: `init` runs `archeion --version`, `update`'s opening command prints both. When they differ, either is missing, or `check` says this skill is from another version, stop. Tell the user to run `archeion skill` with the installed CLI and start the command again, and wait. Never write `.agents/skills/` or `.claude/skills/` yourself. An install older than the skill usually means a stale `node_modules`: the package manager's install fixes it.
+**First step of `init`, `update` and `migrate`:** compare the CLI's version with `<version>`: `update`'s opening command prints both, the others run `archeion --version`. When they differ, either is missing, or `check` says this skill is from another version, stop. Tell the user to run `archeion skill` with the installed CLI and start the command again, and wait. Never write `.agents/skills/` or `.claude/skills/` yourself. An install older than the skill usually means a stale `node_modules`: the package manager's install fixes it.
 
 The CLI needs Node 22.12 or later. Check with `node --version` first. Without it, stop and tell the user: never do the CLI's work by hand, since the result would differ from CI's.
 

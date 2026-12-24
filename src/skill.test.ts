@@ -253,6 +253,56 @@ describe('archeion skill --print (ADR 0013, decision 6)', () => {
     );
   });
 
+  // An outline, not the text: it notices a step, a bullet or a paragraph that goes missing.
+  // When a section gains or loses a line on purpose, change its count here.
+  it('keeps every heading and numbered step, and the lines of each section', () => {
+    const sections = PRINT_NAMES.flatMap((n) => printedSkill(n).split(/^(?=##+ )/m)).filter((s) =>
+      s.startsWith('#'),
+    );
+    const outline = sections.map((s) => {
+      const [heading, ...body] = nonEmptyLines(s);
+      const steps = body.flatMap((l) => /^\d+\. \*\*.*?\*\*/.exec(l)?.[0] ?? []);
+      return { heading, lines: body.length, steps };
+    });
+    expect(outline).toEqual([
+      {
+        heading: '## init, step by step',
+        lines: 16,
+        steps: [
+          '1. **Find the ADRs.**',
+          '2. **Run `archeion triage --json`.**',
+          '3. **Read every ADR in full,**',
+          '4. **Propose concepts:**',
+          '5. **Extract the rules**',
+          '6. **Run `archeion build`, then `archeion check`,**',
+          '7. **Show the counts**',
+          '8. **Ask before adding `Rules:` lines**',
+          '9. **Ask: one PR for everything, or one PR per concept?**',
+          '10. **Commit the work on the PR branch, then run `archeion check --record`**',
+        ],
+      },
+      { heading: '### The CI workflow', lines: 32, steps: [] },
+      { heading: '## Working in parallel', lines: 1, steps: [] },
+      {
+        heading: '## Moving to a new format',
+        lines: 16,
+        steps: [
+          '1. **On a clean tree, run `archeion migrate --json`.**',
+          '2. **Commit what it wrote**',
+          '3. **Fix each `todo` item, by its id.**',
+          '4. **Run `archeion build`, then `archeion migrate --json` again.**',
+        ],
+      },
+    ]);
+  });
+
+  it('is listed in docs/cli.md, with each name it takes', () => {
+    const docs = readText(join(PACKAGE_ROOT, 'docs/cli.md'));
+    const row = docs.split('\n').find((l) => l.startsWith('| `skill` |'));
+    expect(row).toContain('`--print <name>`');
+    for (const name of PRINT_NAMES) expect(row).toContain(`\`${name}\``);
+  });
+
   it.each(['update', 'toString', ''])('exits 2 on the unknown name "%s"', async (name) => {
     const res = await printIn(repo(), [`--print=${name}`]);
     expect(res).toMatchObject({ code: 2, out: '' });
@@ -281,6 +331,10 @@ describe('archeion skill --print (ADR 0013, decision 6)', () => {
     );
     expect(skillLine('| `archeion migrate')).toContain(
       'First run `archeion skill --print migrate`',
+    );
+    const first = skillLine('**First step of `init`, `update` and `migrate`:**');
+    expect(first).toContain(
+      "`update`'s opening command prints both, the others run `archeion --version`",
     );
   });
 
