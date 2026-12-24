@@ -2151,6 +2151,13 @@
         "prev": "The first step of `/archeion init` and `/archeion update` compares `archeion --version` with the skill's `archeion-version`; when they differ, the skill tells the user to run `archeion skill` and waits, and never writes `.agents/skills/` or `.claude/skills/` itself."
       },
       {
+        "type": "amended",
+        "date": "2026-12-24",
+        "ref": "adr/0013#amended-2026-12-24-what-the-build-changed",
+        "why": "A migrate asked for without an update has no opening line to compare the versions, and its steps come from the CLI since #148.",
+        "prev": "The first step of `/archeion init` and `/archeion update` compares the CLI's version (from `archeion --version` at `init`, from the opening line's output at `update`) with the skill's `archeion-version`; when they differ, or that output gives none, the skill tells the user to run `archeion skill` and waits, and never writes `.agents/skills/` or `.claude/skills/` itself."
+      },
+      {
         "type": "built",
         "date": "2026-12-24",
         "ref": "#149",

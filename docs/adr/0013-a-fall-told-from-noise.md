@@ -180,7 +180,7 @@ Proposed 2026-12-24, waiting for review. #148 built decision 6, and #149 decisio
 - **Likely-fact lines are counted in the unit's own text, from 1:** the first line of each likely-fact block, with the lines of units nested in it left out. The hunks of the item's line diff count the same way, and a changed ADR's own file stays off the update's reading list. For a changed unit, a fact line outside every hunk has no text in the list.
 - **When the update changed no file, the closing line runs without its first `git add` and `git commit`.** As written it stops there, since `git commit` fails with nothing to commit. The skill says to leave them out.
 - **A migrate also starts by comparing the versions.** Its steps are printed by the CLI since #148, and a user can ask for one without an update, whose opening line would have compared them.
-- **Side A's pack in decision 1, `3e7ab4d`, was #141's head when 0.5.0 was measured.** #141 merged from `937af6e`, which differs only in the rules files.
+- **Side A's commit.** `3e7ab4d` was #141's head when 0.5.0 was measured. #141 merged from `937af6e`, one commit later, which changes only the rules files.
 
 **The built list, measured.** From #149 on the 63 stored steps, with no agent run:
 
@@ -189,8 +189,8 @@ Proposed 2026-12-24, waiting for review. #148 built decision 6, and #149 decisio
 - The opening facts are 237 to 352 characters a step. Six small lists are longer than 0.5.0's, by 103 to 214 characters: consult 7, kuma 8 and 16, and PodOS 2, 3 and 9.
 - `SKILL.md` is 18,404 bytes, within 18,500.
 
-Rules: `cmd.triage-opening-facts`, `cmd.triage-changed-adr-fields`
-Rules: (bears on) `cmd.update-closing`, `cmd.skill-refresh-first`
+Rules: `cmd.triage-opening-facts`, `cmd.triage-changed-adr-fields`, `cmd.skill-refresh-first`
+Rules: (bears on) `cmd.update-closing`
 
 ## Consequences
 

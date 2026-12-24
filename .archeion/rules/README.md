@@ -1191,7 +1191,7 @@ History:
 ### `cmd.skill-refresh-first`
 
 - **Related:** `cmd.skill-runs-cli`, `cmd.skill-version-notice`, `cmd.skill-stamp`
-- **Why:** The opening line's output carries the version, so an update needs no call of its own for it (question 249).
+- **Why:** A migrate asked for without an update has no opening line to compare the versions, and its steps come from the CLI since #148.
 
 History:
 
@@ -1199,6 +1199,7 @@ History:
 - 2026-12-07 · built · [#99](https://github.com/sabbz-dev/archeion/issues/99) · The skill's first step compares versions and asks for archeion skill; archeion skill no longer fills the version into the text.
 - 2026-12-07 · shipped · [v0.3.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.3.0) · First released in 0.3.0.
 - 2026-12-24 · amended · [ADR 0013 · 5. Fewer calls: one line to open, one to close](../../docs/adr/0013-a-fall-told-from-noise.md#5-fewer-calls-one-line-to-open-one-to-close) · The opening line's output carries the version, so an update needs no call of its own for it (question 249). Before: The first step of `/archeion init` and `/archeion update` compares `archeion --version` with the skill's `archeion-version`; when they differ, the skill tells the user to run `archeion skill` and waits, and never writes `.agents/skills/` or `.claude/skills/` itself.
+- 2026-12-24 · amended · [ADR 0013 · Amended 2026-12-24: what the build changed](../../docs/adr/0013-a-fall-told-from-noise.md#amended-2026-12-24-what-the-build-changed) · A migrate asked for without an update has no opening line to compare the versions, and its steps come from the CLI since #148. Before: The first step of `/archeion init` and `/archeion update` compares the CLI's version (from `archeion --version` at `init`, from the opening line's output at `update`) with the skill's `archeion-version`; when they differ, or that output gives none, the skill tells the user to run `archeion skill` and waits, and never writes `.agents/skills/` or `.claude/skills/` itself.
 - 2026-12-24 · built · [#149](https://github.com/sabbz-dev/archeion/issues/149) · SKILL.md compares the version its opening command read from the installed copy with `cli` in the list; init and a migrate run archeion --version.
 
 ### `cmd.ship-tag`
