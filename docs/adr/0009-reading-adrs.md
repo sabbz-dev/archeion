@@ -1,6 +1,6 @@
 # ADR 0009: Reading ADRs
 
-- **Status:** Accepted 2026-12-02 (#67); clarified 2026-12-02 (#68); amended 2026-12-02 (#69); clarified 2026-12-02 (#71); amended 2026-12-02 (#73); clarified 2026-12-02 (#74); clarified 2026-12-03 (#75); amended 2026-12-06 (#89); amended 2026-12-14 (#121); amended 2026-12-16 (proposed)
+- **Status:** Accepted 2026-12-02 (#67); clarified 2026-12-02 (#68); amended 2026-12-02 (#69); clarified 2026-12-02 (#71); amended 2026-12-02 (#73); clarified 2026-12-02 (#74); clarified 2026-12-03 (#75); amended 2026-12-06 (#89); amended 2026-12-14 (#121); amended 2026-12-16 (proposed); amended 2026-12-23 (#147, proposed)
 - **Date:** 2026-12-02
 
 ## Context
@@ -206,6 +206,12 @@ Rules: (bears on) `cmd.triage`, `cmd.triage-json`
 Proposed 2026-12-16, waiting for review. [ADR 0012](0012-cheaper-agent-runs.md#amended-2026-12-16-the-update-work-list) adds to decision 6 a `work` list in `triage --json --changed`, printed one item a line, and the skill's update walks it (decision 7). The details are there.
 
 Rules: (bears on) `cmd.triage`, `cmd.skill-triage`
+
+### Amended 2026-12-23: a shorter work list
+
+Proposed 2026-12-23, waiting for review. [ADR 0013](0013-a-fall-told-from-noise.md) changes decision 6: `triage --json` goes to `"version": 3`, and `triage --json --changed` [carries what the update's opening looks up](0013-a-fall-told-from-noise.md#5-fewer-calls-one-line-to-open-one-to-close) and [a shorter list](0013-a-fall-told-from-noise.md#7-a-shorter-work-list). The details are there.
+
+Rules: (bears on) `cmd.triage`, `cmd.triage-json`
 
 ## Consequences
 

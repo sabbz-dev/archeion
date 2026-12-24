@@ -1,6 +1,6 @@
 # ADR 0012: Cheaper agent runs
 
-- **Status:** Accepted 2026-12-14 (#121); amended 2026-12-14 (#123); amended 2026-12-15 (#128); amended 2026-12-16 (#132, proposed); amended 2026-12-16 (#134, proposed); amended 2026-12-16 (#135, proposed); amended 2026-12-17 (#141, proposed); amended 2026-12-18 (#142, proposed)
+- **Status:** Accepted 2026-12-14 (#121); amended 2026-12-14 (#123); amended 2026-12-15 (#128); amended 2026-12-16 (#132, proposed); amended 2026-12-16 (#134, proposed); amended 2026-12-16 (#135, proposed); amended 2026-12-17 (#141, proposed); amended 2026-12-18 (#142, proposed); amended 2026-12-23 (#147, proposed)
 - **Date:** 2026-12-14
 
 ## Context
@@ -451,6 +451,28 @@ Consult fails on one more wrong in the first run, and UPLC-CAPE on two more extr
 
 Rules: `layout.cost-totals`, `layout.cost-counts`
 Rules: (bears on) `layout.cost-baseline`, `layout.cost-quality-scores`, `layout.cost-judged-once`, `layout.cost-rejudge-two-verdicts`, `cmd.update-read-whole-list`
+
+### Amended 2026-12-23: what ADR 0013 replaces
+
+Proposed 2026-12-23, waiting for review. [ADR 0013](0013-a-fall-told-from-noise.md) sets 0.6.0's cuts and how they are measured. This ADR stays as 0.5.0's record. The amendments above that wait for review still do.
+
+| Here | For 0.6.0 |
+| --- | --- |
+| Decision 1, and question 237: total tokens and tool calls judged per repo | [Total tokens only, over four units; tool calls reported](0013-a-fall-told-from-noise.md#2-four-judged-units-and-all-must-fall) |
+| Decision 8, and question 210: stored `main` runs, a bar of 10% or the gap between them, kuma reported only | [Fresh runs in blocks](0013-a-fall-told-from-noise.md#1-the-comparison-fresh-runs-in-blocks), [a rank rule with a 5% floor](0013-a-fall-told-from-noise.md#3-what-counts-as-a-fall), kuma judged in the large set |
+| Question 210: four quality counts, each with its own bar | [One figure a unit](0013-a-fall-told-from-noise.md#4-quality-one-figure-a-unit) |
+| Questions 193 and 211: a second look at an event with two stored verdicts | [The first checker run's verdict](0013-a-fall-told-from-noise.md#4-quality-one-figure-a-unit) |
+| Decision 4: JSON version 2 | [Version 3](0013-a-fall-told-from-noise.md#5-fewer-calls-one-line-to-open-one-to-close) |
+| Decision 9, and question 187: the skill stays one file | [One installed file; the CLI prints the rest](0013-a-fall-told-from-noise.md#6-a-smaller-skill-and-its-cap) |
+| Question 194: `SKILL.md` within 25,718 bytes | [18,500 bytes](0013-a-fall-told-from-noise.md#6-a-smaller-skill-and-its-cap) |
+| Questions 229 and 232: one repoint item an event | [One for each old and new ref](0013-a-fall-told-from-noise.md#7-a-shorter-work-list) |
+| Question 228: every file a commit touched | [The first 20 and a count](0013-a-fall-told-from-noise.md#7-a-shorter-work-list) |
+| Question 230: every field of `adrs` kept | [Only the fields an update reads](0013-a-fall-told-from-noise.md#7-a-shorter-work-list) |
+| Question 218: what an update reads beyond an item | [Also `git`, for file names past the 20th](0013-a-fall-told-from-noise.md#7-a-shorter-work-list) |
+
+The result-token and "dug" figures above are characters divided by 4, and are low by about 1.7 times ([ADR 0013](0013-a-fall-told-from-noise.md#context)). The percentages and verdicts stand.
+
+Rules: (bears on) `layout.cost-totals`, `layout.cost-counts`, `layout.cost-baseline`, `layout.cost-quality-scores`, `layout.cost-judged-once`, `layout.cost-rejudge-two-verdicts`, `cmd.triage-json`, `cmd.skill-one-file`, `cmd.triage-work-repoint`, `cmd.triage-work-commits`, `cmd.triage-unit-text`, `cmd.update-work-reads`
 
 ## Consequences
 
