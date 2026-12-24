@@ -121,8 +121,7 @@ The skill's init and migrate steps start by running it. `archeion skill` still i
 
 `SKILL.md` is at most 18,500 bytes, held by a test (question 253). The printed text has no cap, since an update never reads it. If the final text doesn't fit, it goes back to the maintainer.
 
-Rules: `cmd.skill-print`, `cmd.skill-print-first`, `layout.cost-skill-cap`
-Rules: (bears on) `cmd.skill-one-file`, `cmd.skill-standalone`, `cmd.cli-surface`
+Rules: `cmd.skill-print`, `cmd.skill-print-first`, `cmd.skill-one-file`, `cmd.skill-standalone`, `cmd.cli-surface`, `layout.cost-skill-cap`
 
 ### 7. A shorter work list
 

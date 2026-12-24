@@ -335,7 +335,7 @@
   },
   {
     "id": "cmd.skill-one-file",
-    "statement": "`archeion skill` installs only `SKILL.md`; another file in `skill/` would need its own decision.",
+    "statement": "`archeion skill` installs only `SKILL.md`. `skill/` also holds the text `archeion skill --print` prints; another file there would need its own decision.",
     "status": "active",
     "code": ["src/skill.ts"],
     "since": "0.1.0",
@@ -358,6 +358,19 @@
         "date": "2026-12-01",
         "ref": "v0.1.0",
         "why": "First released in 0.1.0."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-24",
+        "ref": "adr/0013#6-a-smaller-skill-and-its-cap",
+        "why": "The agent need not find and open a file its harness didn't load (question 250).",
+        "prev": "`archeion skill` installs only `SKILL.md`; another file in `skill/` would need its own decision."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-24",
+        "ref": "#148",
+        "why": "`archeion skill` still writes `SKILL.md` alone; `skill/on-request.md` holds the text `--print` prints."
       }
     ]
   },
@@ -2054,7 +2067,7 @@
   },
   {
     "id": "cmd.skill-standalone",
-    "statement": "The skill doesn't link or point to Archeion's own ADRs; it states inline the format and the steps an agent needs.",
+    "statement": "The skill doesn't link or point to Archeion's own ADRs; it states the format and the steps an agent needs, inline or through `archeion skill --print`.",
     "status": "active",
     "since": "0.3.0",
     "related": ["cmd.skill-links"],
@@ -2076,6 +2089,19 @@
         "date": "2026-12-07",
         "ref": "v0.3.0",
         "why": "First released in 0.3.0."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-24",
+        "ref": "adr/0013#6-a-smaller-skill-and-its-cap",
+        "why": "The init and migrate steps leave `SKILL.md` (question 250).",
+        "prev": "The skill doesn't link or point to Archeion's own ADRs; it states inline the format and the steps an agent needs."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-24",
+        "ref": "#148",
+        "why": "The init, CI workflow, migrate and working-in-parallel sections move word for word to `skill/on-request.md`, with no link or pointer to Archeion's ADRs, and `SKILL.md` names the command that prints them."
       }
     ]
   },
@@ -2345,7 +2371,7 @@
   },
   {
     "id": "cmd.cli-surface",
-    "statement": "`docs/cli.md` lists the CLI surface the deprecation rule covers: commands, flags (`triage --changed` among them), exit codes, `check` problem lines, check ids, `check --json`, `migrate --json`, the format notice, and beside it the opening text `nothing for an agent to do: run archeion check --record` of `triage`'s nothing-to-do line. It names `triage --json`, with or without `--changed`, `web/rules.json` and the skill's wording as not covered.",
+    "statement": "`docs/cli.md` lists the CLI surface the deprecation rule covers: commands, flags (`triage --changed` and `skill --print` among them), exit codes, `check` problem lines, check ids, `check --json`, `migrate --json`, the format notice, and beside it the opening text `nothing for an agent to do: run archeion check --record` of `triage`'s nothing-to-do line. It names `triage --json`, with or without `--changed`, `web/rules.json` and the skill's wording, printed by `skill --print` or installed, as not covered.",
     "status": "active",
     "code": ["docs/cli.md"],
     "since": "0.4.0",
@@ -2388,6 +2414,19 @@
         "date": "2026-12-14",
         "ref": "#122",
         "why": "docs/cli.md lists triage --changed and the nothing-to-do line, and names triage --json with or without --changed as not covered."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-24",
+        "ref": "adr/0013#6-a-smaller-skill-and-its-cap",
+        "why": "`--print` is a flag like any other; the text it prints is the skill's (question 250).",
+        "prev": "`docs/cli.md` lists the CLI surface the deprecation rule covers: commands, flags (`triage --changed` among them), exit codes, `check` problem lines, check ids, `check --json`, `migrate --json`, the format notice, and beside it the opening text `nothing for an agent to do: run archeion check --record` of `triage`'s nothing-to-do line. It names `triage --json`, with or without `--changed`, `web/rules.json` and the skill's wording as not covered."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-24",
+        "ref": "#148",
+        "why": "docs/cli.md lists `skill --print`, and names the text it prints as not covered."
       }
     ]
   },
@@ -4038,6 +4077,7 @@
     "id": "cmd.skill-print",
     "statement": "`archeion skill --print init` prints the skill's text for init, the CI workflow and working in parallel, and `archeion skill --print migrate` its text for moving to a new format.",
     "status": "decided",
+    "code": ["src/skill.ts"],
     "target": "0.6.0",
     "related": ["cmd.skill-print-first", "cmd.skill-one-file", "cmd.cli-surface"],
     "events": [
@@ -4046,6 +4086,12 @@
         "date": "2026-12-23",
         "ref": "adr/0013#6-a-smaller-skill-and-its-cap",
         "why": "An update never uses these sections, about a third of the skill, and carried them on every call (question 250)."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-24",
+        "ref": "#148",
+        "why": "`archeion skill --print init|migrate` prints its sections of `skill/on-request.md` and writes nothing; any other name exits 2."
       }
     ]
   },
@@ -4053,6 +4099,7 @@
     "id": "cmd.skill-print-first",
     "statement": "The skill's init and migrate steps start by running `archeion skill --print init` or `archeion skill --print migrate`.",
     "status": "decided",
+    "code": ["skill/SKILL.md"],
     "target": "0.6.0",
     "related": ["cmd.skill-print"],
     "events": [
@@ -4061,6 +4108,12 @@
         "date": "2026-12-23",
         "ref": "adr/0013#6-a-smaller-skill-and-its-cap",
         "why": "The agent already runs the CLI in its first step, on any harness (question 250)."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-24",
+        "ref": "#148",
+        "why": "`SKILL.md` starts init with `archeion skill --print init`, once the versions match, and migrate with `archeion skill --print migrate`."
       }
     ]
   },
