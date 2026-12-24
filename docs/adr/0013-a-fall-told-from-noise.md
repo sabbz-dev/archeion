@@ -34,7 +34,7 @@ block 2   step 1: B A   step 2: B A   step 3: A B  ...
 
 Drift over the hours falls on both sides alike, so there is no separate control. Stored runs are for reference only. At the large steps the stored `main` runs are shown beside the result, so a fall that only undoes 0.5.0's rise is visible.
 
-- **Side A** is the stored pack of `3e7ab4d`: the same skill as `v0.5.0`, and code that differs only in comments and tests.
+- **Side A** is the stored pack of `3e7ab4d`, #141's head: the same skill as `v0.5.0`, and code that differs only in comments and tests.
 - **Side B** is packed from a copy of the merged commit in which only `package.json`'s version differs. Both packs report 0.4.0, the version the stored replay scripts pin. A diff kept beside the pack shows that nothing else changed.
 
 Rules: `layout.cost-baseline`, `layout.cost-blocks`
@@ -73,9 +73,11 @@ Simulated, with each run of a unit spreading by 6%. In brackets, the large set a
 | Real fall at every unit | Passes |
 | --- | --- |
 | none | under 0.1% |
-| 10% | 38% (22%) |
-| 15% | 92% (71%) |
+| 10% | 34% (19%) |
+| 15% | 91% (69%) |
 | 20% | 99.8% (93%) |
+
+The grill gave 38% (22%), 92% (71%) and 99.8% (93%): its script did not test a unit that had passed at block 3 again on all 5 runs, as the rule asks.
 
 Rules: `layout.cost-fall`, `layout.cost-early-read`
 
@@ -189,10 +191,10 @@ The rows don't add up, since a smaller skill saves less when there are fewer cal
 
 | Agents follow both lines | 9 in 10 | 3 in 4 | half | a quarter |
 | --- | --- | --- | --- | --- |
-| The full measurement passes decision 3 | 98% (77%) | 96% (70%) | 84% (54%) | 32% (19%) |
+| The full measurement passes decision 3 | 98% (77%) | 96% (69%) | 83% (52%) | 28% (15%) |
 | One line stops the pilot | under 1% | 8% | 62% | 98% |
 
-The grill gave 99% (78%), 97% (71%), 86% (56%) and 38% (22%) for the first row, on the ceilings before the new text was counted.
+The grill gave 99% (78%), 97% (71%), 86% (56%) and 38% (22%) for the first row, on the ceilings before the new text was counted and with the script named in decision 3.
 
 **What the update loses:** guidance on subagents, since "Working in parallel" leaves `SKILL.md`. One of the 62 stored runs started a subagent.
 
