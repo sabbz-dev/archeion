@@ -193,7 +193,7 @@ The rows don't add up, since a smaller skill saves less when there are fewer cal
 | The full measurement passes decision 3 | 98% (77%) | 96% (69%) | 83% (52%) | 28% (15%) |
 | One line stops the pilot | under 1% | 8% | 62% | 98% |
 
-The grill gave 99% (78%), 97% (71%), 86% (56%) and 38% (22%) for the first row, on the ceilings before the new text was counted and with the script named in decision 3.
+The grill gave 99% (78%), 97% (71%), 86% (56%) and 38% (22%) for the first row, on the ceilings before the new text was counted and, as in decision 3, without testing again a unit that had passed at block 3.
 
 **What the update loses:** guidance on subagents, since "Working in parallel" leaves `SKILL.md`. One of the 62 stored runs started a subagent.
 
