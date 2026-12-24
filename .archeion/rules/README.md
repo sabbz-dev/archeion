@@ -29,7 +29,7 @@ Where Archeion keeps its files in a repo, and how it finds them. Prefix `layout`
 | `layout.cost-fall` | In 0.6.0's measurement, a judged unit's total tokens fall when the median candidate run is at least 5% below the median baseline run and, at 3 runs a side, every candidate run is below every baseline run or, at 5 a side, at most 4 of the 25 pairs are the wrong way round. |  | decided, repo |  |
 | `layout.cost-early-read` | 0.6.0's measurement is read after 3 runs a side. It stops when every judged unit falls, or when any unit's median candidate run is not below its median baseline run; otherwise 2 more runs a side are made and the 5 decide. |  | decided, repo |  |
 | `layout.cost-checkers-last` | 0.6.0's blind checkers run only once the cost rule has passed, unless the maintainer asks for them. |  | decided, repo |  |
-| `layout.cost-skill-cap` | `skill/SKILL.md` is at most 18,500 bytes, held by a test. The text `archeion skill --print` prints has no cap. |  | decided, repo |  |
+| `layout.cost-skill-cap` | `skill/SKILL.md` is at most 18,500 bytes, held by a test. The text `archeion skill --print` prints has no cap. |  | active, repo | in force since [#148](https://github.com/sabbz-dev/archeion/issues/148) |
 | `layout.cost-pilot-first` | 0.6.0's full measurement waits for a pilot of the candidate build alone, 11 sessions that count whether agents follow the new text and judge no tokens. |  | decided, repo |  |
 | `layout.cost-pilot-stop` | 0.6.0's pilot stops when the opening or the closing line is followed in fewer than 6 of 10 replays, when `git` prints file names past a commit's 20th in 4 or more of the 5 steps that have such a commit, or at the first breakage. Only a stop on the opening or closing line alone allows a repeat: once, after a fix to the skill's wording. |  | decided, repo |  |
 
@@ -263,6 +263,7 @@ History:
 History:
 
 - 2026-12-23 · decided · [ADR 0013 · 6. A smaller skill, and its cap](../../docs/adr/0013-a-fall-told-from-noise.md#6-a-smaller-skill-and-its-cap) · With init and migrate gone the old cap of 25,718 bytes would let the skill grow back by 7,500 bytes (question 253).
+- 2026-12-24 · built · [#148](https://github.com/sabbz-dev/archeion/issues/148) · The size test holds `SKILL.md` to 18,500 bytes; it is 17,283.
 
 ### `layout.cost-pilot-first`
 
@@ -299,7 +300,7 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.skill-root` | `archeion skill` takes no `--root`; the repo root is git's top level, or the current folder outside a git repo. |  | active | since `0.1.0` |
 | `cmd.skill-stamp` | An installed copy names its Archeion version and its fingerprint as `archeion-version` and `archeion-fingerprint` under the frontmatter's `metadata` field. |  | active | since `0.1.0` |
 | `cmd.skill-refusal` | When `archeion skill` refuses any copy, it writes none, so the folders never end up on different versions. |  | active | since `0.1.0` |
-| `cmd.skill-one-file` | `archeion skill` installs only `SKILL.md`; another file in `skill/` would need its own decision. |  | active | since `0.1.0` |
+| `cmd.skill-one-file` | `archeion skill` installs only `SKILL.md`. `skill/` also holds the text `archeion skill --print` prints; another file there would need its own decision. |  | active | since `0.1.0` |
 | `cmd.cli` | The `archeion` command, from `@sabbz/archeion`, does the exact work: `serve`, `build`, `check`, `ship` and `skill`. `/archeion run` and `/archeion build` call it. |  | active | since `0.1.0` |
 | `cmd.version` | `archeion --version`, or `-v`, prints the package version and exits 0. |  | active | since `0.3.0` |
 | `cmd.init` | `/archeion init` runs once: it finds the ADRs, proposes concepts, extracts the rules and records the current commit and its date in `state.json` with `archeion check --record`. With `archeion.json` already there it stops and points to `update`; `--force` starts over. In a repo with a `package.json`, it asks once whether to install `@sabbz/archeion` as a devDependency pinned to its exact version or to keep using `npx`. |  | active | since `0.1.0` |
@@ -349,7 +350,7 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.pair-cosmetic` | An ADR whose changes since the base are all cosmetic passes pairing without `--no-rules`, and `archeion check` prints a line for each ADR it passed this way. |  | active | since `0.2.0` |
 | `cmd.config-adr` | `archeion.json` may have an `adr` key with lists `files`, `decision`, `alternatives` and `notUnits`, each added to the built-in defaults, and an object `hints` of signal words for the fact-block hints; `archeion check` fails on any other key in it. |  | active | since `0.2.0` |
 | `cmd.config-hint-words` | `adr.hints` in `archeion.json` may hold lists `empty`, `process`, `examples`, `notCommitted` and `labels`, signal words for `triage`'s fact-block hints, each added to the English defaults and matched as whole words in any case; `archeion check` fails on any other list. |  | active | since `0.3.0` |
-| `cmd.skill-standalone` | The skill doesn't link or point to Archeion's own ADRs; it states inline the format and the steps an agent needs. |  | active | since `0.3.0` |
+| `cmd.skill-standalone` | The skill doesn't link or point to Archeion's own ADRs; it states the format and the steps an agent needs, inline or through `archeion skill --print`. |  | active | since `0.3.0` |
 | `cmd.skill-refresh-first` | The first step of `/archeion init` and `/archeion update` compares `archeion --version` with the skill's `archeion-version`; when they differ, the skill tells the user to run `archeion skill` and waits, and never writes `.agents/skills/` or `.claude/skills/` itself. |  | active | since `0.3.0` |
 | `cmd.ship-tag` | `archeion ship <version>` cites `v<version>` or `<version>`, whichever tag exists, `v` first; with neither, it cites the bare form only when the repo has version tags and none starts with `v`. |  | active | since `0.3.0` |
 | `cmd.format-version-previous` | For one minor after a format change, every command also reads the format before it, with a notice that names `archeion migrate`. |  | active | since `0.4.0` |
@@ -359,7 +360,7 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.migrate-dry-run` | `archeion migrate --dry-run` writes nothing, checks the migrated registry in memory, and works on a dirty tree and in CI; without it, `migrate` needs no changes to tracked files, untracked files allowed. |  | active | since `0.4.0` |
 | `cmd.migrate-scope` | `archeion migrate` changes only files in the Archeion folder: it never edits ADRs and never removes, retypes or redates a past event. |  | active | since `0.4.0` |
 | `cmd.deprecation` | From 0.4.0, a command, flag or output that is going away or changing keeps working for one minor and prints a warning first. |  | active | since `0.4.0` |
-| `cmd.cli-surface` | `docs/cli.md` lists the CLI surface the deprecation rule covers: commands, flags (`triage --changed` among them), exit codes, `check` problem lines, check ids, `check --json`, `migrate --json`, the format notice, and beside it the opening text `nothing for an agent to do: run archeion check --record` of `triage`'s nothing-to-do line. It names `triage --json`, with or without `--changed`, `web/rules.json` and the skill's wording as not covered. |  | active | since `0.4.0` |
+| `cmd.cli-surface` | `docs/cli.md` lists the CLI surface the deprecation rule covers: commands, flags (`triage --changed` and `skill --print` among them), exit codes, `check` problem lines, check ids, `check --json`, `migrate --json`, the format notice, and beside it the opening text `nothing for an agent to do: run archeion check --record` of `triage`'s nothing-to-do line. It names `triage --json`, with or without `--changed`, `web/rules.json` and the skill's wording, printed by `skill --print` or installed, as not covered. |  | active | since `0.4.0` |
 | `cmd.format-0-notice` | On a format-0 registry, every command, `ship` included, prints a notice that starts with `format 0: run archeion migrate`; under `--json` the notice goes in the JSON, not as text on stdout. |  | active | since `0.4.0` |
 | `cmd.format-newer-checks` | On a registry in the format before the CLI's own, a check that the newer format added is a notice, not a failure. |  | active | since `0.4.0` |
 | `cmd.check-ids` | Every `archeion check` problem has a stable id, `<area>.<what>` in kebab case, kept when its message is reworded. |  | active | since `0.4.0` |
@@ -549,13 +550,15 @@ History:
 
 - **Code:** `src/skill.ts`
 - **Related:** `cmd.skill`
-- **Why:** It's the only file the skill has.
+- **Why:** The agent need not find and open a file its harness didn't load (question 250).
 
 History:
 
 - 2026-11-29 · decided · [ADR 0002 · Amended 2026-11-29: installing the skill, as built](../../docs/adr/0002-commands-and-layout.md#amended-2026-11-29-installing-the-skill-as-built) · It's the only file the skill has.
 - 2026-11-29 · built · [#22](https://github.com/sabbz-dev/archeion/issues/22) · archeion skill writes SKILL.md alone.
 - 2026-12-01 · shipped · [v0.1.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.1.0) · First released in 0.1.0.
+- 2026-12-24 · amended · [ADR 0013 · 6. A smaller skill, and its cap](../../docs/adr/0013-a-fall-told-from-noise.md#6-a-smaller-skill-and-its-cap) · The agent need not find and open a file its harness didn't load (question 250). Before: `archeion skill` installs only `SKILL.md`; another file in `skill/` would need its own decision.
+- 2026-12-24 · built · [#148](https://github.com/sabbz-dev/archeion/issues/148) · `archeion skill` still writes `SKILL.md` alone; `skill/on-request.md` holds the text `--print` prints.
 
 ### `cmd.cli`
 
@@ -1173,13 +1176,15 @@ History:
 ### `cmd.skill-standalone`
 
 - **Related:** `cmd.skill-links`
-- **Why:** A user's repo doesn't have Archeion's ADRs, and an offline agent searched the disk for them.
+- **Why:** The init and migrate steps leave `SKILL.md` (question 250).
 
 History:
 
 - 2026-12-06 · decided · [ADR 0002 · Amended 2026-12-06: the folder's own .gitignore, and a skill that stands alone](../../docs/adr/0002-commands-and-layout.md#amended-2026-12-06-the-folders-own-gitignore-and-a-skill-that-stands-alone) · A user's repo doesn't have Archeion's ADRs, and an offline agent searched the disk for them.
 - 2026-12-06 · built · [#88](https://github.com/sabbz-dev/archeion/issues/88) · The skill drops its links to Archeion's ADRs and defines the rarer event types inline.
 - 2026-12-07 · shipped · [v0.3.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.3.0) · First released in 0.3.0.
+- 2026-12-24 · amended · [ADR 0013 · 6. A smaller skill, and its cap](../../docs/adr/0013-a-fall-told-from-noise.md#6-a-smaller-skill-and-its-cap) · The init and migrate steps leave `SKILL.md` (question 250). Before: The skill doesn't link or point to Archeion's own ADRs; it states inline the format and the steps an agent needs.
+- 2026-12-24 · built · [#148](https://github.com/sabbz-dev/archeion/issues/148) · The init, CI workflow, migrate and working-in-parallel sections move word for word to `skill/on-request.md`, with no link or pointer to Archeion's ADRs, and `SKILL.md` names the command that prints them.
 
 ### `cmd.skill-refresh-first`
 
@@ -1287,7 +1292,7 @@ History:
 
 - **Code:** `docs/cli.md`
 - **Related:** `cmd.deprecation`, `cmd.check-json`
-- **Why:** CI may rely on the line's opening text to skip starting an agent.
+- **Why:** `--print` is a flag like any other; the text it prints is the skill's (question 250).
 
 History:
 
@@ -1297,6 +1302,8 @@ History:
 - 2026-12-14 · amended · [ADR 0012 · 4. One JSON version for all of it](../../docs/adr/0012-cheaper-agent-runs.md#4-one-json-version-for-all-of-it) · `--changed` is a flag like any other; its JSON is the skill's input, as `triage --json` is. Before: `docs/cli.md` lists the CLI surface the deprecation rule covers: commands, flags, exit codes, `check` problem lines, check ids, `check --json`, `migrate --json` and the format notice. It names `triage --json`, `web/rules.json` and the skill's wording as not covered.
 - 2026-12-14 · amended · [ADR 0012 · 6. triage says when there is nothing to do](../../docs/adr/0012-cheaper-agent-runs.md#6-triage-says-when-there-is-nothing-to-do) · CI may rely on the line's opening text to skip starting an agent. Before: `docs/cli.md` lists the CLI surface the deprecation rule covers: commands, flags (`triage --changed` among them), exit codes, `check` problem lines, check ids, `check --json`, `migrate --json` and the format notice. It names `triage --json`, with or without `--changed`, `web/rules.json` and the skill's wording as not covered.
 - 2026-12-14 · built · [#122](https://github.com/sabbz-dev/archeion/issues/122) · docs/cli.md lists triage --changed and the nothing-to-do line, and names triage --json with or without --changed as not covered.
+- 2026-12-24 · amended · [ADR 0013 · 6. A smaller skill, and its cap](../../docs/adr/0013-a-fall-told-from-noise.md#6-a-smaller-skill-and-its-cap) · `--print` is a flag like any other; the text it prints is the skill's (question 250). Before: `docs/cli.md` lists the CLI surface the deprecation rule covers: commands, flags (`triage --changed` among them), exit codes, `check` problem lines, check ids, `check --json`, `migrate --json`, the format notice, and beside it the opening text `nothing for an agent to do: run archeion check --record` of `triage`'s nothing-to-do line. It names `triage --json`, with or without `--changed`, `web/rules.json` and the skill's wording as not covered.
+- 2026-12-24 · built · [#148](https://github.com/sabbz-dev/archeion/issues/148) · docs/cli.md lists `skill --print`, and names the text it prints as not covered.
 
 ### `cmd.format-0-notice`
 
@@ -1926,21 +1933,25 @@ History:
 
 ### `cmd.skill-print`
 
+- **Code:** `src/skill.ts`
 - **Related:** `cmd.skill-print-first`, `cmd.skill-one-file`, `cmd.cli-surface`
 - **Why:** An update never uses these sections, about a third of the skill, and carried them on every call (question 250).
 
 History:
 
 - 2026-12-23 · decided · [ADR 0013 · 6. A smaller skill, and its cap](../../docs/adr/0013-a-fall-told-from-noise.md#6-a-smaller-skill-and-its-cap) · An update never uses these sections, about a third of the skill, and carried them on every call (question 250).
+- 2026-12-24 · built · [#148](https://github.com/sabbz-dev/archeion/issues/148) · `archeion skill --print init|migrate` prints its sections of `skill/on-request.md` and writes nothing; any other name exits 2.
 
 ### `cmd.skill-print-first`
 
+- **Code:** `skill/SKILL.md`
 - **Related:** `cmd.skill-print`
 - **Why:** The agent already runs the CLI in its first step, on any harness (question 250).
 
 History:
 
 - 2026-12-23 · decided · [ADR 0013 · 6. A smaller skill, and its cap](../../docs/adr/0013-a-fall-told-from-noise.md#6-a-smaller-skill-and-its-cap) · The agent already runs the CLI in its first step, on any harness (question 250).
+- 2026-12-24 · built · [#148](https://github.com/sabbz-dev/archeion/issues/148) · `SKILL.md` starts init with `archeion skill --print init`, once the versions match, and migrate with `archeion skill --print migrate`.
 
 ### `cmd.triage-changed-adr-fields`
 

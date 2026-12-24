@@ -540,7 +540,7 @@
   {
     "id": "layout.cost-skill-cap",
     "statement": "`skill/SKILL.md` is at most 18,500 bytes, held by a test. The text `archeion skill --print` prints has no cap.",
-    "status": "decided",
+    "status": "active",
     "repo": true,
     "related": ["layout.cost-counts", "cmd.skill-print"],
     "events": [
@@ -549,6 +549,12 @@
         "date": "2026-12-23",
         "ref": "adr/0013#6-a-smaller-skill-and-its-cap",
         "why": "With init and migrate gone the old cap of 25,718 bytes would let the skill grow back by 7,500 bytes (question 253)."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-24",
+        "ref": "#148",
+        "why": "The size test holds `SKILL.md` to 18,500 bytes; it is 17,283."
       }
     ]
   },
