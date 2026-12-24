@@ -78,10 +78,10 @@ Every command except `skill` takes `--root <dir>`, and every command rejects fla
 3. **Close with this one command,** on the PR branch, after your last edit:
 
    ```sh
-   set -- "<folder>/rules" && archeion build && git add "$@" && { git commit -m "<message>" "$@" || git diff --quiet HEAD -- "$@"; } && archeion check --record && git add "<folder>/state.json" && git commit -m "Record the checked commit" "<folder>/state.json"
+   set -- "<folder>/rules" && archeion build && git add "$@" && { git commit -m '<message>' "$@" || git diff --quiet HEAD -- "$@"; } && archeion check --record && git add "<folder>/state.json" && git commit -m '<message>' "<folder>/state.json"
    ```
 
-   After `"<folder>/rules"`, name any other file you edited (an ADR; its folder, if you moved it). It stops at the first failure: fix that and run it all again. If only `state.json` changed, the PR body says the registry was in step. Never commit a PR body or scratch notes. Then open one PR (with no remote, the PR body goes in your reply and the commit message).
+   After `"<folder>/rules"`, name any other file you edited (an ADR; its old and new folder, if moved). Both messages follow the repo's commit rules (sign-off too). If it stops, fix that and run it all again. If only `state.json` changed, the PR body says the registry was in step. Never commit a PR body or scratch notes. Then open one PR; with no remote, its body goes in your reply and the commit message.
 
 ## Writing rules
 

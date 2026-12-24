@@ -4208,7 +4208,7 @@
         "type": "built",
         "date": "2026-12-24",
         "ref": "#149",
-        "why": "SKILL.md's update step 3 has the command as one line, and each commit names its paths; tests run it with other files staged, with nothing changed, and to a stop at build, at check --record and at each refused commit, then whole again to a pass."
+        "why": "SKILL.md's update step 3 has the command as one line, and each commit names its paths and has a message of the agent's own; tests run it with other files staged, under commit-message rules, with nothing changed, and to a stop at build, at check --record and at each refused commit, then whole again to a pass."
       }
     ]
   },
