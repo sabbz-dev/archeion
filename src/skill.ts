@@ -5,6 +5,9 @@
 // fingerprint of its own content, so a later install can tell an untouched copy
 // from an edited one. The version is written only there: the skill reads it from
 // its metadata (ADR 0002, amended 2026-12-07).
+//
+// `skill/on-request.md` holds the sections an update doesn't need. They are never
+// installed: `archeion skill --print init|migrate` prints them (ADR 0013, decision 6).
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
@@ -14,6 +17,9 @@ import { readText } from './config.ts';
 export const PACKAGE_ROOT = join(import.meta.dirname, '..');
 /** The skill's source, as shipped in the package. */
 export const SKILL_SOURCE = join(PACKAGE_ROOT, 'skill/SKILL.md');
+
+/** The sections `archeion skill --print` prints, as shipped in the package. */
+export const ON_REQUEST_SOURCE = join(PACKAGE_ROOT, 'skill/on-request.md');
 
 const SKILL_FOLDER = 'archeion';
 const SKILL_FILE = 'SKILL.md';
@@ -86,6 +92,30 @@ export const versionOf = (text: string): string | undefined => VERSION_LINE.exec
 export function isUnedited(text: string): boolean {
   const fp = FINGERPRINT_LINE.exec(text)?.[1];
   return fp !== undefined && fp === fingerprintOf(text);
+}
+
+/** The names `archeion skill --print` takes. */
+export const PRINT_NAMES = ['init', 'migrate'] as const;
+export type PrintName = (typeof PRINT_NAMES)[number];
+export const isPrintName = (name: string): name is PrintName => PRINT_NAMES.some((n) => n === name);
+/** The `##` sections of `skill/on-request.md` each name prints, in order. */
+const PRINTED: Record<PrintName, readonly string[]> = {
+  init: ['init, step by step', 'Working in parallel'],
+  migrate: ['Moving to a new format'],
+};
+
+/** The text of one name, word for word as the source has it. */
+export function printedSkill(
+  name: PrintName,
+  source: string = readText(ON_REQUEST_SOURCE),
+): string {
+  const sections = source.split(/^(?=## )/m).map((s) => s.trimEnd());
+  const parts = PRINTED[name].map((title) => {
+    const found = sections.find((s) => s.startsWith(`## ${title}\n`));
+    if (found === undefined) throw new Error(`on-request.md: no "## ${title}" section`);
+    return found;
+  });
+  return `${parts.join('\n\n')}\n`;
 }
 
 export interface Target {
