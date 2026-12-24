@@ -1953,7 +1953,7 @@ History:
 History:
 
 - 2026-12-23 · decided · [ADR 0013 · 5. Fewer calls: one line to open, one to close](../../docs/adr/0013-a-fall-told-from-noise.md#5-fewer-calls-one-line-to-open-one-to-close) · 60 of the 62 stored step-runs committed in a later call than the last build (question 249; the grill said 57).
-- 2026-12-24 · built · [#149](https://github.com/sabbz-dev/archeion/issues/149) · SKILL.md's update step 3 has the command as one line, and each commit names its paths; tests run it to a pass, with other files staged, and to a stop at build, at an empty commit and at check --record.
+- 2026-12-24 · built · [#149](https://github.com/sabbz-dev/archeion/issues/149) · SKILL.md's update step 3 has the command as one line, and each commit names its paths; tests run it with other files staged, with nothing changed, and to a stop at build, at check --record and at each refused commit, then whole again to a pass.
 
 ### `cmd.skill-print`
 
