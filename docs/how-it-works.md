@@ -21,7 +21,7 @@ flowchart LR
 1. **You write decisions as ADRs,** as you do now, in your usual template.
 2. **Your agent turns them into rules.** `/archeion init` reads every ADR once; `/archeion update` reads the ADRs that changed since the last run. Each decision becomes one or more rules, and each rule gets an event for what happened to it (decided, amended, built and so on) with a link to the ADR heading and a one-line why. The agent opens the changes as a pull request.
 3. **You review that pull request** like code, and merge it.
-4. **CI keeps the two in step:** `archeion check` fails a pull request whose ADRs and rules disagree (see below).
+4. **CI keeps the two in step:** `archeion check` fails a pull request whose ADRs and rules disagree (see [How a pull request is checked](#how-a-pull-request-is-checked)).
 5. **A release dates them:** `archeion ship <version>` marks the rules planned for that version as shipped.
 6. **`archeion build` writes the page,** one HTML file you can open locally or host anywhere; `archeion serve` rebuilds it as you edit.
 
