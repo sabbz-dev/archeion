@@ -9,16 +9,16 @@ Archeion keeps a **registry of rules**: one fact per rule, each with a history o
 
 ## Running the CLI
 
-This skill's version is `archeion-version` in its frontmatter's `metadata`; below, `<version>` means that value.
+Below, `<version>` is this skill's version: `archeion-version` in its frontmatter's `metadata`.
 
-- When the repo has `node_modules/@sabbz/archeion`, run its install: `npx archeion <command>`, or the package manager's `exec`. Without it, bare `npx archeion` fetches a different package.
-- Otherwise run `npx @sabbz/archeion@<version> <command>`, never another version. It adds nothing to the repo.
+- Run `npx @sabbz/archeion@<version> <command>`, never another version. It adds nothing to the repo.
+- Only when the repo has `node_modules/@sabbz/archeion`, run its install instead: `npx archeion <command>`, or the package manager's `exec`. Otherwise never run `npx archeion`: that isn't this package.
 
 **First step of `init`, `update` and `migrate`:** compare the CLI's version with `<version>`: `update`'s opening command prints both, the others run `archeion --version`. When they differ, either is missing, or `check` says this skill is from another version, stop. Tell the user to run `archeion skill` with the installed CLI and start the command again, and wait. Never write `.agents/skills/` or `.claude/skills/` yourself. An install older than the skill usually means a stale `node_modules`: the package manager's install fixes it.
 
-The CLI needs Node 22.12 or later. Check with `node --version` first. Without it, stop and tell the user: never do the CLI's work by hand, since the result would differ from CI's.
+The CLI needs Node 22.12 or later. Check with `node --version` first. Without it, stop and tell the user: never do the CLI's work by hand.
 
-Below, `archeion <command>` means whichever of the two applies. The format and the steps are on this page or printed by `archeion skill --print`, and `check`'s messages say what to fix. Archeion's own decision records live in Archeion's repo, not this one: don't search the disk for them.
+Below, `archeion <command>` means whichever of the two applies; `update`'s opening prints which. The format and the steps are on this page or printed by `archeion skill --print`, and `check`'s messages say what to fix. Archeion's own decision records live in Archeion's repo, not this one: don't search the disk for them.
 
 ## The CLI
 
@@ -34,7 +34,7 @@ Below, `archeion <command>` means whichever of the two applies. The format and t
 
 Every command except `skill` takes `--root <dir>`, and every command rejects flags it doesn't know (exit code 2). Without `--root`, it finds the folder from `archeion.json`: `.archeion/` first, then the one in the repo.
 
-**After a squash merge** the commit `check --record` stored is gone from `main`; `check` then pairs from its recorded date and says so. That is expected. A `state.json` with no date fails once its commit is gone: fetch the full history or pass `--base`.
+**After a squash merge** the commit `check --record` stored is gone from `main`; `check` then pairs from its recorded date and says so, as expected. A `state.json` with no date fails once its commit is gone: fetch the full history or pass `--base`.
 
 ## Commands
 
@@ -50,7 +50,7 @@ Every command except `skill` takes `--root <dir>`, and every command rejects fla
 1. **Open with this one command,** as your whole first call. Let it print. Run it once, unless a step below says so.
 
    ```sh
-   V=$(sed -n 's/^  archeion-version: "\(.*\)"/\1/p' "<this skill's folder>/SKILL.md"); P=@sabbz/archeion@$V; [ -d node_modules/@sabbz/archeion ] && P=archeion; echo "skill $V"; [ -n "$V" ] && node --version && npx $P triage --json --changed
+   V=$(sed -n 's/^  archeion-version: "\(.*\)"/\1/p' "<this skill's folder>/SKILL.md"); P=@sabbz/archeion@$V; [ -d node_modules/@sabbz/archeion ] && P=archeion; echo "skill $V"; [ -n "$V" ] && node --version && echo "npx $P" && npx $P triage --json --changed
    ```
 
    Check `cli` against the version after `skill`, as in "Running the CLI". `folder` (Archeion's), `config` (`archeion.json`) and `state` (`state.json`) are there too: don't look them up. If the harness moves it to a file, read that by line ranges, one item a line. Read every part, the `rules` lines too.
@@ -78,14 +78,14 @@ Every command except `skill` takes `--root <dir>`, and every command rejects fla
 3. **Close with this one command,** on the PR branch, after your last edit:
 
    ```sh
-   set -- "<folder>/rules" && archeion build && git add "$@" && { git commit -m '<message>' "$@" || git diff --quiet HEAD -- "$@"; } && archeion check --record && git add "<folder>/state.json" && git commit -m '<message>' "<folder>/state.json"
+   set -- "<folder>/.gitignore" "<folder>/rules" && npx @sabbz/archeion@<version> build && git add "$@" && { git commit -m '<message>' "$@" || git diff --quiet HEAD -- "$@"; } && npx @sabbz/archeion@<version> check --record && git add "<folder>/state.json" && git commit -m '<message>' "<folder>/state.json"
    ```
 
-   After `"<folder>/rules"`, name any other file you edited (an ADR; its old and new folder, if moved). Both messages follow the repo's commit rules (sign-off too). If it stops, fix that and run it all again. If only `state.json` changed, the PR body says the registry was in step. Never commit a PR body or scratch notes. Then open one PR; with no remote, its body goes in your reply and the commit message.
+   Use `npx archeion` if the opening printed it. After `"<folder>/rules"`, name any other file you edited (an ADR; its old and new folder, if moved). Both messages follow the repo's commit rules (sign-off too). If it stops, fix that and run it all again. If only `state.json` changed, the PR body says the registry was in step. Never commit a PR body or scratch notes. Then open one PR; with no remote, its body goes in your reply and the commit message.
 
 ## Writing rules
 
-- **One fact per rule:** one default, one limit or one behaviour. If an ADR section holds three facts, write three rules and link them with `related`. The test: a statement that joins two behaviours with "and", lists values with different effects, says "X does A; Y does B", or says both what something checks and what it makes, is more than one rule. Archeion's own registry has one that fails it, shortened here: "`archeion serve` serves the page on localhost only, on port 2724 or the next free port above it, and rebuilds it when the rules change". That is three rules: where it listens, which port, and when it rebuilds. Before `build`, re-read every new statement and split the ones that fail.
+- **One fact per rule:** one default, one limit or one behaviour. If an ADR section holds three facts, write three rules and link them with `related`. The test: a statement that joins two behaviours with "and", lists values with different effects, says "X does A; Y does B", or says both what something checks and what it makes, is more than one rule. One that fails it, shortened: "`archeion serve` serves the page on localhost only, on port 2724 or the next free port above it, and rebuilds it when the rules change". That is three rules: where it listens, which port, and when it rebuilds. Before `build`, re-read every new statement and split the ones that fail.
 - **The statement** is one or two present-tense sentences saying what holds, with no why. The why goes in the events.
 - **Ids** are `<prefix>.<kebab-slug>`, never changed. A renamed or moved rule gets a new id and keeps the old one in `aliases`.
 - **Rejected rules** only for an alternative that answers a real "why don't you just…?". Say that question in the `why`. Smaller options stay in the ADR.
@@ -95,7 +95,7 @@ Every command except `skill` takes `--root <dir>`, and every command rejects fla
 
 ## The format
 
-What you need to write rules that pass `check`. The [format spec](https://github.com/sabbz-dev/archeion/blob/main/docs/spec.md) is the full reference, with every field, every check id and the order closing events may come in.
+What rules need to pass `check`. The [format spec](https://github.com/sabbz-dev/archeion/blob/main/docs/spec.md) has every field, every check id and the order closing events may come in.
 
 - **Files.** `rules/concepts.json` is an array of `{ "id", "prefix", "name", "description", "order" }`. Each concept's rules are an array in `rules/<concept id>.json`, named by the concept's id, not its prefix, and every id in it starts with that concept's prefix. `rules/keywords.json` is an array of `{ "id", "label", "definition", "aliases" }`.
 - **Statuses and fields.**
