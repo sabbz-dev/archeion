@@ -600,10 +600,10 @@ describe("the skill's update steps (ADR 0012)", () => {
 });
 
 /**
- * A repo with the skill installed at 1.2.3, and stand-ins on the PATH for `npx` and
- * `archeion` that log how they were called. `archeion build` writes a README from the ADRs' headings
- * and the rules, as the real one does, and `archeion check` writes `state.json`. The command named in
- * a file called `fail` exits 1.
+ * A repo with the skill installed at 1.2.3, and a stand-in on the PATH for `npx` that logs how it
+ * was called. Its `build` writes a README from the ADRs' headings and the rules, and the folder's
+ * `.gitignore` when it's missing, as the real one does. Its `check` writes `state.json`. The command
+ * named in a file called `fail` exits 1.
  */
 function shellIn(shell: string, folder = '.archeion') {
   const root = repo();
@@ -611,18 +611,21 @@ function shellIn(shell: string, folder = '.archeion') {
   mkdirSync(bin);
   const log = join(root, 'log');
   writeFileSync(log, '');
-  const stub = (name: string, body: string) =>
-    writeFileSync(join(bin, name), `#!/bin/sh\necho "${name} $*" >> "${log}"\n${body}\n`, {
-      mode: 0o755,
-    });
-  stub('npx', 'echo "{}"');
-  stub(
-    'archeion',
-    `[ ! -f fail ] || [ "$1" != "$(cat fail)" ] || exit 1
+  writeFileSync(
+    join(bin, 'npx'),
+    `#!/bin/sh
+echo "npx $*" >> "${log}"
+shift
+[ ! -f fail ] || [ "$1" != "$(cat fail)" ] || exit 1
 case $1 in
-  build) { grep -h '^#' adr/*.md; cat "${folder}"/rules/*.json; } > "${folder}/rules/README.md" ;;
+  triage) echo "{}" ;;
+  build)
+    { grep -h '^#' adr/*.md; cat "${folder}"/rules/*.json; } > "${folder}/rules/README.md"
+    [ -f "${folder}/.gitignore" ] || echo "web/" > "${folder}/.gitignore" ;;
   check) echo "$*" >> "${folder}/state.json" ;;
-esac`,
+esac
+`,
+    { mode: 0o755 },
   );
   installSkill(root, { source: SOURCE, info: at('1.2.3') });
   mkdirSync(join(root, folder, 'rules'), { recursive: true });
@@ -637,6 +640,9 @@ esac`,
   };
 }
 
+/** What the opening prints: the versions, the form it picked and the list. */
+const opened = (cli: string) => `skill 1.2.3\n${process.version}\n${cli}\n{}\n`;
+
 const signedOff = (message: string) => `${message}\n\nSigned-off-by: Test <test@example.com>`;
 
 describe("the update's opening and closing commands (ADR 0013, decision 5)", () => {
@@ -644,13 +650,13 @@ describe("the update's opening and closing commands (ADR 0013, decision 5)", () 
   const closing = commandWith('check --record');
 
   it.each(['sh', 'bash'])(
-    "opens in %s with the version in the installed copy, and the repo's install when there is one (cmd.update-opening)",
+    "opens in %s with the version in the installed copy, and the repo's install when there is one, and prints which (cmd.update-opening)",
     (shell) => {
       const { root, calls, sh } = shellIn(shell);
-      expect(sh(opening)).toEqual({ code: 0, out: `skill 1.2.3\n${process.version}\n{}\n` });
+      expect(sh(opening)).toEqual({ code: 0, out: opened('npx @sabbz/archeion@1.2.3') });
       expect(calls()).toEqual(['npx @sabbz/archeion@1.2.3 triage --json --changed']);
       mkdirSync(join(root, 'node_modules/@sabbz/archeion'), { recursive: true });
-      expect(sh(opening).code).toBe(0);
+      expect(sh(opening)).toEqual({ code: 0, out: opened('npx archeion') });
       expect(calls().slice(1)).toEqual(['npx archeion triage --json --changed']);
     },
   );
@@ -663,11 +669,20 @@ describe("the update's opening and closing commands (ADR 0013, decision 5)", () 
     expect(calls()).toEqual([]);
   });
 
+  const CLI = 'npx @sabbz/archeion@1.2.3';
+
   /** A repo with a registry in step, and someone else's work staged, to run the closing in. */
   const closeIn = (
-    o: { shell?: string; folder?: string; named?: string; stateTracked?: boolean } = {},
+    o: {
+      shell?: string;
+      folder?: string;
+      named?: string;
+      stateTracked?: boolean;
+      ignoreTracked?: boolean;
+    } = {},
   ) => {
-    const { shell = 'sh', folder = '.archeion', named = '', stateTracked = true } = o;
+    const { shell = 'sh', folder = '.archeion', named = '' } = o;
+    const { stateTracked = true, ignoreTracked = true } = o;
     const { root, calls, sh } = shellIn(shell, folder);
     const git = (...args: string[]) => execFileSync('git', args, { cwd: root, encoding: 'utf8' });
     const write = (path: string, text: string) => writeFileSync(join(root, path), text);
@@ -679,8 +694,10 @@ describe("the update's opening and closing commands (ADR 0013, decision 5)", () 
     write(`${folder}/state.json`, '{}\n');
     write('adr/1.md', '# old\n');
     write('README.md', 'old\n');
-    sh('archeion build');
+    sh(`${CLI} build`);
     writeFileSync(join(root, 'log'), '');
+    if (ignoreTracked) git('add', `${folder}/.gitignore`);
+    else rmSync(join(root, folder, '.gitignore'));
     git('add', `${folder}/rules`, 'adr', 'README.md');
     if (stateTracked) git('add', `${folder}/state.json`);
     git('commit', '-q', '-m', 'start');
@@ -691,7 +708,8 @@ describe("the update's opening and closing commands (ADR 0013, decision 5)", () 
     write('pr-body.md', 'scratch\n');
     const line = closing
       .replace('"<folder>/rules"', `"<folder>/rules"${named}`)
-      .replaceAll('<folder>', folder);
+      .replaceAll('<folder>', folder)
+      .replaceAll('<version>', '1.2.3');
     expect(line.split("'<message>'")).toHaveLength(3);
     const log = (range: string) =>
       nonEmptyLines(
@@ -719,7 +737,7 @@ describe("the update's opening and closing commands (ADR 0013, decision 5)", () 
     };
   };
   const THEIRS = ['README.md', 'notes.txt'];
-  const CLI_CALLS = ['archeion build', 'archeion check --record'];
+  const CLI_CALLS = [`${CLI} build`, `${CLI} check --record`];
   const RULES_COMMIT = ['# rules', '.archeion/rules/README.md', '.archeion/rules/a.json'];
   const STATE_COMMIT = ['# state', '.archeion/state.json'];
   /** Nothing of the update is left, and nothing of theirs is taken. */
@@ -784,7 +802,7 @@ describe("the update's opening and closing commands (ADR 0013, decision 5)", () 
   });
 
   it.each([
-    ['build', ['archeion build'], []],
+    ['build', [`${CLI} build`], []],
     ['check', CLI_CALLS, RULES_COMMIT],
   ])(
     'stops when %s fails, and closes in full when run again with no new edit (cmd.update-closing)',
@@ -803,7 +821,7 @@ describe("the update's opening and closing commands (ADR 0013, decision 5)", () 
   );
 
   it.each([
-    ['rules', 'exit 1', ['archeion build'], []],
+    ['rules', 'exit 1', [`${CLI} build`], []],
     ['state', '! git diff --cached --quiet -- .archeion/rules', CLI_CALLS, RULES_COMMIT],
   ])(
     'stops when git refuses the %s commit, and closes in full when run again with no new edit (cmd.update-closing)',
@@ -826,11 +844,43 @@ describe("the update's opening and closing commands (ADR 0013, decision 5)", () 
     c.write('adr/1.md', '# old\n\nReworded.\n');
     const path = c.hook('pre-commit', 'exit 1');
     expect(c.run()).toBe(1);
-    expect(c.calls()).toEqual(['archeion build']);
+    expect(c.calls()).toEqual([`${CLI} build`]);
     rmSync(path);
     expect(c.run()).toBe(0);
     expect(c.log()).toEqual([...STATE_COMMIT, '# rules', 'adr/1.md']);
     expectOnlyTheirsLeft(c);
+  });
+
+  it.each(['', '[1]\n'])(
+    "commits the folder's .gitignore when build has just written it, with a rule change or without (cmd.update-closing)",
+    (rules) => {
+      const c = closeIn({ ignoreTracked: false });
+      if (rules) c.write('.archeion/rules/a.json', rules);
+      expect(c.run()).toBe(0);
+      const changed = rules ? RULES_COMMIT.slice(1) : [];
+      expect(c.log()).toEqual([...STATE_COMMIT, '# rules', '.archeion/.gitignore', ...changed]);
+      expectOnlyTheirsLeft(c);
+      expect(c.git('ls-files', '--others', '.archeion')).toBe('');
+    },
+  );
+
+  it("commits the folder's .gitignore on the second run, when git refused the first (cmd.update-closing)", () => {
+    const c = closeIn({ ignoreTracked: false });
+    const path = c.hook('pre-commit', 'exit 1');
+    expect(c.run()).toBe(1);
+    rmSync(path);
+    expect(c.run()).toBe(0);
+    expect(c.log()).toEqual([...STATE_COMMIT, '# rules', '.archeion/.gitignore']);
+    expectOnlyTheirsLeft(c);
+  });
+
+  it('gives no command to copy that runs a bare archeion (cmd.skill-runs-cli)', () => {
+    for (const command of [opening, closing]) {
+      expect(command).not.toMatch(/(?:^|[&;|{] *)archeion /m);
+      expect(command).not.toContain('npx archeion');
+    }
+    expect(SOURCE).toContain('Otherwise never run `npx archeion`');
+    expect(SOURCE).toContain('Use `npx archeion` if the opening printed it.');
   });
 
   it('commits a new state.json, and none after a failed check (cmd.update-closing)', () => {
