@@ -4,7 +4,7 @@
 // to repoint. The items point into `adrs`, `rules`, `candidates`, `commits` and
 // `conventions`, which are listed once. Every fact comes from the ADRs, the registry
 // and local `git`; nothing is guessed from a statement's words. ADR 0013, decision 7
-// groups the refs to repoint and cuts a commit's files at 20 names.
+// groups the refs to repoint.
 import {
   adrFileNumber,
   adrStem,
@@ -21,7 +21,7 @@ import { eventKeys, type RuleLinks } from './links.ts';
 import { eventAt } from './pairing.ts';
 import { adrFileIn, compareVersions } from './registry.ts';
 
-/** A commit since the base, as `git` gives it. */
+/** A commit since the base, as `commits` lists it, with every file name (question 228). */
 export interface Commit {
   date: string;
   subject: string;
@@ -30,20 +30,6 @@ export interface Commit {
   /** Every file it touched, renames read as a delete and an add. */
   files: string[];
 }
-
-/** How many of a commit's file names `commits` lists (ADR 0013, decision 7). */
-const FILES_LISTED = 20;
-
-/** A commit as `commits` lists it: its first 20 file names, and how many more it touched. */
-export interface ListedCommit extends Commit {
-  /** Left out when `files` has them all. */
-  moreFiles?: number;
-}
-
-const listedCommit = (c: Commit): ListedCommit =>
-  c.files.length > FILES_LISTED
-    ? { ...c, files: c.files.slice(0, FILES_LISTED), moreFiles: c.files.length - FILES_LISTED }
-    : c;
 
 /** A concept as `conventions` lists it. */
 export interface ConventionConcept {
@@ -192,7 +178,7 @@ export interface Work {
   /** The rule ids in scope in short form, none of them in `full`. */
   compact: string[];
   /** The commits the items name, by short sha. */
-  commits: Record<string, ListedCommit>;
+  commits: Record<string, Commit>;
   items: WorkItem[];
 }
 
@@ -503,9 +489,7 @@ export function workList(adrs: WorkAdr[], ctx: WorkContext): Work {
   return {
     full,
     compact,
-    commits: Object.fromEntries(
-      [...facts.commits].flatMap(([sha, c]) => (used.has(sha) ? [[sha, listedCommit(c)]] : [])),
-    ),
+    commits: Object.fromEntries([...facts.commits].filter(([sha]) => used.has(sha))),
     items,
   };
 }

@@ -36,9 +36,9 @@ import { findBase, readState, STATE_FILE, stateJson } from './pairing.ts';
 import { movedKeys, readRefsAtBase, repoints } from './at-base.ts';
 import { adrDir, conceptsOf, readAdrs, readRegistry, type Registry, rulesOf } from './registry.ts';
 import {
+  type Commit,
   commitsSince,
   type Conventions,
-  type ListedCommit,
   NO_FACTS,
   renamesSince,
   targetPlaceholder,
@@ -185,7 +185,7 @@ export interface TriageChanged extends Omit<Common, 'rules'> {
   candidates: { id: string; statement: string | null; status: string | null }[];
   conventions: Conventions;
   /** The commits since the base that touched a changed ADR file, by short sha. */
-  commits: Record<string, ListedCommit>;
+  commits: Record<string, Commit>;
   adrs: ChangedAdr[];
   work: WorkItem[];
 }

@@ -557,8 +557,6 @@ describe("the skill's update steps (ADR 0012)", () => {
       'anchor',
       'bearsOn',
       'facts',
-      'files',
-      'moreFiles',
       'events',
       'ref',
       'to',
@@ -934,10 +932,11 @@ describe("the update's opening and closing commands (ADR 0013, decision 5)", () 
     expect(SOURCE).toContain('Never commit a PR body or scratch notes');
   });
 
-  it('names git as the way to the file names past the 20th (cmd.update-work-reads)', () => {
+  it('bounds the code check by the files the list names, and sends no one to git for more (cmd.update-work-reads)', () => {
     expect(SOURCE).toContain(
-      'Past 20 `files` a commit has a count, `moreFiles`: ask `git` for the rest only if the check needs them.',
+      'the files their commits touched, and one search per value they name. A fact must be true **today**',
     );
+    expect(SOURCE).not.toContain('moreFiles');
   });
 });
 

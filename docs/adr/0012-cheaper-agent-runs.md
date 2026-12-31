@@ -466,9 +466,9 @@ Proposed 2026-12-23, waiting for review. [ADR 0013](0013-a-fall-told-from-noise.
 | Decision 9, and question 187: the skill stays one file | [One installed file; the CLI prints the rest](0013-a-fall-told-from-noise.md#6-a-smaller-skill-and-its-cap) |
 | Question 194: `SKILL.md` within 25,718 bytes | [18,500 bytes](0013-a-fall-told-from-noise.md#6-a-smaller-skill-and-its-cap) |
 | Questions 229 and 232: one repoint item an event | [One for each old and new ref](0013-a-fall-told-from-noise.md#7-a-shorter-work-list) |
-| Question 228: every file a commit touched | [The first 20 and a count](0013-a-fall-told-from-noise.md#7-a-shorter-work-list) |
+| Question 228: every file a commit touched | [The first 20 and a count](0013-a-fall-told-from-noise.md#7-a-shorter-work-list); from 2026-12-31 [every file again](0013-a-fall-told-from-noise.md#amended-2026-12-31-every-file-name-again-after-the-pilot) |
 | Question 230: every field of `adrs` kept | [Only the fields an update reads](0013-a-fall-told-from-noise.md#7-a-shorter-work-list) |
-| Question 218: what an update reads beyond an item | [Also `git`, for file names past the 20th](0013-a-fall-told-from-noise.md#7-a-shorter-work-list) |
+| Question 218: what an update reads beyond an item | [Also `git`, for file names past the 20th](0013-a-fall-told-from-noise.md#7-a-shorter-work-list); from 2026-12-31 [as in 0.5.0 again](0013-a-fall-told-from-noise.md#amended-2026-12-31-every-file-name-again-after-the-pilot) |
 
 The result-token and "dug" figures above are characters divided by 4, and are low by about 1.7 times ([ADR 0013](0013-a-fall-told-from-noise.md#context)). The percentages and verdicts stand.
 

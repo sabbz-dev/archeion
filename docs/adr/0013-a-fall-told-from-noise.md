@@ -1,6 +1,6 @@
 # ADR 0013: Cheaper updates, and how a fall is told from noise
 
-- **Status:** Proposed 2026-12-23; amended 2026-12-24 (#149, proposed)
+- **Status:** Accepted 2026-12-25 (#147); amended 2026-12-24 (#149); amended 2026-12-31 (#153, proposed)
 - **Date:** 2026-12-23
 
 ## Context
@@ -175,7 +175,7 @@ Rules: `layout.cost-pilot-first`, `layout.cost-pilot-stop`
 
 ### Amended 2026-12-24: what the build changed
 
-Proposed 2026-12-24, waiting for review. #148 built decision 6, and #149 decisions 5 and 7. This amendment records where #149 departs from their text or settles what they left open, and the size of the built list. The context's "Nothing here is built or measured yet" was true when this ADR was proposed: decisions 5 to 7 are built now, and no agent has run on them, so the pilot and the comparison are still to come. The released rules that decisions 5 to 7 change are amended too, so decision 8's "Until then they are named here as `(bears on)`" is over: their ids are on their decisions' `Rules:` lines.
+Accepted 2026-12-25 (#149). #148 built decision 6, and #149 decisions 5 and 7. This amendment records where #149 departs from their text or settles what they left open, and the size of the built list. The context's "Nothing here is built or measured yet" was true when this ADR was proposed: decisions 5 to 7 are built now, and no agent has run on them, so the pilot and the comparison are still to come. The released rules that decisions 5 to 7 change are amended too, so decision 8's "Until then they are named here as `(bears on)`" is over: their ids are on their decisions' `Rules:` lines.
 
 - **The list also carries the Archeion folder's path,** from the repo root, as `folder`. Decision 5 names the CLI's version, `archeion.json` and `state.json`. The closing line names `<folder>/rules` and `<folder>/state.json`, and a repo can move the folder, so without it the agent would look it up in a call of its own.
 - **A unit in `adrs` keeps its name.** A unit's item in `work` names the unit by its name, and a dated note has no anchor.
@@ -198,6 +198,70 @@ Proposed 2026-12-24, waiting for review. #148 built decision 6, and #149 decisio
 
 Rules: `cmd.triage-opening-facts`, `cmd.triage-changed-adr-fields`, `cmd.skill-refresh-first`
 Rules: (bears on) `cmd.update-closing`
+
+### Amended 2026-12-31: every file name again, after the pilot
+
+Proposed 2026-12-31, waiting for review. The pilot ran on 2026-12-31, on the build with #152, and stopped on the file-names count. The maintainer then chose to list every file name again. This amendment records the result, takes back that trim, and adds what #152 changed.
+
+**The pilot's result.** All 11 sessions ran, the probe included:
+
+| Count | Result | Stops the pilot |
+| --- | --- | --- |
+| Opening followed | 10 of 10, each word for word | fewer than 6 |
+| Closing followed | 10 of 10 | fewer than 6 |
+| File names | 4 of the 5 steps that have such a commit | 4 or more |
+| Breakage | none; all 119 refs at consult 5 repointed as the list says | the first one |
+
+The four steps are celestia-app 4, consult 3 and UPLC-CAPE 1 and 4. Over them the trim cut about 26,900 characters, and `git` output of about 28,017 characters listed the same commits' files. That output has change counts too, and repeats some of the first 20 names. At celestia-app 4 the agent opened 8 of the 26 files the list had left out, and at consult 3, 2 of 10.
+
+**Decision 7, without the file-names trim.** `commits` lists every file a commit touched, as in 0.5.0, and has no count of the rest.
+
+- **Why:** over those four steps the agents fetched about as many characters from `git` as the trim had saved, and in two of them they opened files it had hidden.
+- **What stays:** the other two trims, the opening facts and both command lines.
+- **What the update reads:** `git` for the names past the 20th is off the short list of what it reads beyond an item.
+- **The JSON's `version` stays 3.** No release has printed version 3 yet: 0.5.0, the latest on npm, prints 2. So no released skill reads the count.
+
+**Decision 8, the file-names count.** It is recorded in any later pilot and no longer stops one. With every name in the list, a `git` call that prints them says nothing about the trim. Agents made such calls in 7 of 16 runs under 0.5.0. The other three stops stay.
+
+**The list, measured again.** On the 63 stored steps, by the same script as #149's, with no agent run:
+
+| | 0.5.0 | #149 | Now |
+| --- | --- | --- | --- |
+| All 63 lists, characters | 1,391,759 | 1,155,884 | 1,242,231 |
+| Median list | 15,636 | 12,872 | 14,575 |
+| Lists over 30,000 | 9 | 6 | 8 |
+| UPLC-CAPE 4, its longer stored list | 43,232 | 23,431 | 41,510 |
+| `SKILL.md`, bytes | 25,714 | 18,465 | 18,389 |
+
+- UPLC-CAPE 4 is stored twice, and both of its lists are over 30,000 characters again. The other six are the ones #149 had. The nearest under is still kuma 1, at 27,497.
+- Eight small lists are longer than 0.5.0's, by 72 to 214 characters: #149's six, and kuma 9 and 13.
+- `SKILL.md` was 18,493 bytes after #152. The freed bytes are left unused.
+
+**The ceilings are lower.** The tables under Consequences count all three trims. Worked out again by the same scripts without this one, the shorter list could save at most 1% at consult, PodOS and UPLC-CAPE and 7% at the large set. All the cuts together: 30%, 37%, 27% and 19%. Savings are still unmeasured. The simulated passes, by how many agents follow both lines, with the large set at 10% in brackets:
+
+| 9 in 10 | 3 in 4 | half | a quarter |
+| --- | --- | --- | --- |
+| 95% (66%) | 90% (58%) | 69% (40%) | 18% (10%) |
+
+**What #152 changed,** after trial updates on isoloop:
+
+- **The opening prints the `npx` form it picked,** `npx archeion` or `npx @sabbz/archeion@<version>`, so the agent uses the same one afterwards.
+- **The closing names the full package,** `npx @sabbz/archeion@<version>`. Where the opening printed `npx archeion`, the agent uses that.
+- **The closing commits `<folder>/.gitignore`** with the rules, since `build` writes that file when it is missing.
+- **It did not use up decision 8's one wording fix and repeat.** It came from the isoloop runs, before the pilot (decided by the maintainer on 2026-12-30).
+
+**Known limits of the closing line, added:**
+
+- An apostrophe in a single-quoted commit message usually breaks the command. In rare shapes the line commits files someone else had staged, and still exits 0.
+- Someone else's uncommitted edit to `<folder>/.gitignore` is committed too. When the registry sits at the repo root, that is the repo's own `.gitignore`.
+- The line stops if git ignores `<folder>/.gitignore` and the file was never committed.
+
+Two known limits below no longer apply: the extra `git` call at UPLC-CAPE 4, and the chance that the file-names count stops a pilot.
+
+**Not decided here: what runs next.** This pilot stopped by the rule in force when it ran, and the build has changed since. Whether its 11 sessions run again, or something smaller does, is the maintainer's choice. This amendment approves no session.
+
+Rules: `cmd.triage-work-commits`, `cmd.update-work-reads`, `cmd.update-opening`, `cmd.update-closing`, `layout.cost-pilot-stop`
+Rules: (bears on) `cmd.triage-json`, `cmd.skill-runs-cli`, `layout.cost-pilot-first`, `layout.cost-skill-cap`
 
 ## Consequences
 

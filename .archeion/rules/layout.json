@@ -575,7 +575,7 @@
   },
   {
     "id": "layout.cost-pilot-stop",
-    "statement": "0.6.0's pilot stops when the opening or the closing line is followed in fewer than 6 of 10 replays, when `git` prints file names past a commit's 20th in 4 or more of the 5 steps that have such a commit, or at the first breakage. Only a stop on the opening or closing line alone allows a repeat: once, after a fix to the skill's wording.",
+    "statement": "0.6.0's pilot stops when the opening or the closing line is followed in fewer than 6 of 10 replays, or at the first breakage. How often `git` prints file names past a commit's 20th is recorded and stops nothing. Only a stop on the opening or closing line alone allows a repeat: once, after a fix to the skill's wording.",
     "status": "decided",
     "repo": true,
     "related": ["layout.cost-pilot-first"],
@@ -585,6 +585,13 @@
         "date": "2026-12-23",
         "ref": "adr/0013#8-one-build-and-a-pilot-first",
         "why": "A wording fix costs far less than 216 replays, and the other stops need the maintainer (question 254)."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-31",
+        "ref": "adr/0013#amended-2026-12-31-every-file-name-again-after-the-pilot",
+        "why": "The list names every file again, so a `git` call that prints them no longer says anything about the list.",
+        "prev": "0.6.0's pilot stops when the opening or the closing line is followed in fewer than 6 of 10 replays, when `git` prints file names past a commit's 20th in 4 or more of the 5 steps that have such a commit, or at the first breakage. Only a stop on the opening or closing line alone allows a repeat: once, after a fix to the skill's wording."
       }
     ]
   }
