@@ -201,7 +201,11 @@ Rules: (bears on) `cmd.update-closing`
 
 ### Amended 2026-12-31: every file name again, after the pilot
 
-Proposed 2026-12-31, waiting for review. The pilot ran on 2026-12-31, on the build with #152, and stopped on the file-names count. The maintainer then chose to list every file name again. This amendment records the result, takes back that trim, and adds what #152 changed.
+Proposed 2026-12-31, waiting for review. The pilot ran on 2026-12-31, on the build with #152, and stopped on the file-names count.
+
+- **Already decided by the maintainer:** every file name is listed again (2026-12-31), and #152 did not use up decision 8's one wording fix and repeat (2026-12-30).
+- **New here, for review:** the file-names count no longer stops a pilot, the JSON's `version` stays 3, the lower ceilings, and the added known limits.
+- **Used up:** the pilot's approval covered one launch. No session is approved now.
 
 **The pilot's result.** All 11 sessions ran, the probe included:
 
@@ -212,16 +216,22 @@ Proposed 2026-12-31, waiting for review. The pilot ran on 2026-12-31, on the bui
 | File names | 4 of the 5 steps that have such a commit | 4 or more |
 | Breakage | none; all 119 refs at consult 5 repointed as the list says | the first one |
 
-The four steps are celestia-app 4, consult 3 and UPLC-CAPE 1 and 4. Over them the trim cut about 26,900 characters, and `git` output of about 28,017 characters listed the same commits' files. That output has change counts too, and repeats some of the first 20 names. At celestia-app 4 the agent opened 8 of the 26 files the list had left out, and at consult 3, 2 of 10.
+The four steps are celestia-app 4, consult 3 and UPLC-CAPE 1 and 4. Over them the trim cut about 26,800 characters. About 25,650 of them were at UPLC-CAPE 1 and 4. At celestia-app 4 and consult 3 the trim cut 692 and 457. The `git show --stat` calls that listed the same commits' files returned 29,642 characters, commit messages included. The lines that name files are 25,231 of those, with change counts, and repeat some of the first 20 names. At celestia-app 4 the agent opened 8 of the 26 files the list had left out, and at consult 3, 2 of 10.
 
 **Decision 7, without the file-names trim.** `commits` lists every file a commit touched, as in 0.5.0, and has no count of the rest.
 
-- **Why:** over those four steps the agents fetched about as many characters from `git` as the trim had saved, and in two of them they opened files it had hidden.
+- **Why:** over those four steps the agents fetched nearly as many characters from `git` as the trim had saved, and in two of them they opened files it had hidden.
 - **What stays:** the other two trims, the opening facts and both command lines.
 - **What the update reads:** `git` for the names past the 20th is off the short list of what it reads beyond an item.
 - **The JSON's `version` stays 3.** No release has printed version 3 yet: 0.5.0, the latest on npm, prints 2. So no released skill reads the count.
 
-**Decision 8, the file-names count.** It is recorded in any later pilot and no longer stops one. With every name in the list, a `git` call that prints them says nothing about the trim. Agents made such calls in 7 of 16 runs under 0.5.0. The other three stops stay.
+**Decision 8, the file-names count.** With every name in the list, a `git` call that prints them says nothing about the trim, so the count no longer stops a pilot:
+
+```
+opening or closing, alone   -> wording fix, the same sessions once more
+breakage, or a second stop  -> back to the maintainer, no more sessions
+file names                  -> recorded, stops nothing
+```
 
 **The list, measured again.** On the 63 stored steps, by the same script as #149's, with no agent run:
 
@@ -255,6 +265,8 @@ The four steps are celestia-app 4, consult 3 and UPLC-CAPE 1 and 4. Over them th
 - An apostrophe in a single-quoted commit message usually breaks the command. In rare shapes the line commits files someone else had staged, and still exits 0.
 - Someone else's uncommitted edit to `<folder>/.gitignore` is committed too. When the registry sits at the repo root, that is the repo's own `.gitignore`.
 - The line stops if git ignores `<folder>/.gitignore` and the file was never committed.
+- Run from a subfolder, the line stops with an error before it commits anything.
+- Run again after it has passed, the line adds one more `state.json` commit.
 
 Two known limits below no longer apply: the extra `git` call at UPLC-CAPE 4, and the chance that the file-names count stops a pilot.
 
