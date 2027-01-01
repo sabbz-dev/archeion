@@ -30,8 +30,8 @@ Where Archeion keeps its files in a repo, and how it finds them. Prefix `layout`
 | `layout.cost-early-read` | 0.6.0's measurement is read after 3 runs a side. It stops when every judged unit falls, or when any unit's median candidate run is not below its median baseline run; otherwise 2 more runs a side are made and the 5 decide. |  | decided, repo |  |
 | `layout.cost-checkers-last` | 0.6.0's blind checkers run only once the cost rule has passed, unless the maintainer asks for them. |  | decided, repo |  |
 | `layout.cost-skill-cap` | `skill/SKILL.md` is at most 18,500 bytes, held by a test. The text `archeion skill --print` prints has no cap. |  | active, repo | in force since [#148](https://github.com/sabbz-dev/archeion/issues/148) |
-| `layout.cost-pilot-first` | 0.6.0's full measurement waits for a pilot of the candidate build alone, 11 sessions that count whether agents follow the new text and judge no tokens. |  | decided, repo |  |
-| `layout.cost-pilot-stop` | 0.6.0's pilot stops when the opening or the closing line is followed in fewer than 6 of 10 replays, when `git` prints file names past a commit's 20th in 4 or more of the 5 steps that have such a commit, or at the first breakage. Only a stop on the opening or closing line alone allows a repeat: once, after a fix to the skill's wording. |  | decided, repo |  |
+| `layout.cost-pilot-first` | 0.6.0's full measurement waits for a pilot of the candidate build alone, which counts whether agents follow the new text and judges no tokens: the 11 sessions of 2026-12-31, then a retest of 5 sessions on the build that lists every file name again. |  | decided, repo |  |
+| `layout.cost-pilot-stop` | 0.6.0's pilot stops at the first breakage, or when the opening or the closing line is followed in fewer than 6 of its 10 replays, or in fewer than 3 of its retest's 4. How often `git` prints file names past a commit's 20th is recorded and stops nothing. The retest has no repeat. |  | decided, repo |  |
 
 ### `layout.one-folder`
 
@@ -268,20 +268,23 @@ History:
 ### `layout.cost-pilot-first`
 
 - **Related:** `layout.cost-pilot-stop`
-- **Why:** If half the agents follow the new lines, the full measurement is close to a coin toss when the large set spreads widely (questions 248 and 254).
+- **Why:** The build changed after the pilot, and the retest runs again the four steps that stopped it.
 
 History:
 
 - 2026-12-23 · decided · [ADR 0013 · 8. One build, and a pilot first](../../docs/adr/0013-a-fall-told-from-noise.md#8-one-build-and-a-pilot-first) · If half the agents follow the new lines, the full measurement is close to a coin toss when the large set spreads widely (questions 248 and 254).
+- 2027-01-01 · amended · [ADR 0013 · Amended 2026-12-31: every file name again, after the pilot](../../docs/adr/0013-a-fall-told-from-noise.md#amended-2026-12-31-every-file-name-again-after-the-pilot) · The build changed after the pilot, and the retest runs again the four steps that stopped it. Before: 0.6.0's full measurement waits for a pilot of the candidate build alone, 11 sessions that count whether agents follow the new text and judge no tokens.
 
 ### `layout.cost-pilot-stop`
 
 - **Related:** `layout.cost-pilot-first`
-- **Why:** A wording fix costs far less than 216 replays, and the other stops need the maintainer (question 254).
+- **Why:** The retest has 4 replays, so it has a bar of its own, and the maintainer approved its 5 sessions only.
 
 History:
 
 - 2026-12-23 · decided · [ADR 0013 · 8. One build, and a pilot first](../../docs/adr/0013-a-fall-told-from-noise.md#8-one-build-and-a-pilot-first) · A wording fix costs far less than 216 replays, and the other stops need the maintainer (question 254).
+- 2026-12-31 · amended · [ADR 0013 · Amended 2026-12-31: every file name again, after the pilot](../../docs/adr/0013-a-fall-told-from-noise.md#amended-2026-12-31-every-file-name-again-after-the-pilot) · The list names every file again, so a `git` call that prints them no longer says anything about the list. Before: 0.6.0's pilot stops when the opening or the closing line is followed in fewer than 6 of 10 replays, when `git` prints file names past a commit's 20th in 4 or more of the 5 steps that have such a commit, or at the first breakage. Only a stop on the opening or closing line alone allows a repeat: once, after a fix to the skill's wording.
+- 2027-01-01 · amended · [ADR 0013 · Amended 2026-12-31: every file name again, after the pilot](../../docs/adr/0013-a-fall-told-from-noise.md#amended-2026-12-31-every-file-name-again-after-the-pilot) · The retest has 4 replays, so it has a bar of its own, and the maintainer approved its 5 sessions only. Before: 0.6.0's pilot stops when the opening or the closing line is followed in fewer than 6 of 10 replays, or at the first breakage. How often `git` prints file names past a commit's 20th is recorded and stops nothing. Only a stop on the opening or closing line alone allows a repeat: once, after a fix to the skill's wording.
 
 ## Commands
 
@@ -389,7 +392,7 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.triage-nothing-to-do` | `archeion triage`'s text output has a line that opens with `nothing for an agent to do: run archeion check --record` when the test for `/archeion update`'s early stop holds and `archeion check` passes. |  | active | since `0.5.0` |
 | `cmd.update-in-session` | The skill's one-line description invites an agent that edits an ADR in a repo with an Archeion registry to update the rules in the same session and PR; `/archeion update` stays the catch-up. |  | active | since `0.5.0` |
 | `cmd.triage-changed-one-item-a-line` | `archeion triage --json --changed` prints its top-level keys one a line, and each element of `rules`, `candidates`, `adrs` and `work`, and each `commits` entry, on a line of its own with no indentation. The full `archeion triage --json` keeps its two-space indentation. |  | active | since `0.5.0` |
-| `cmd.triage-work-commits` | In `archeion triage --json --changed`, `commits` lists each commit since the base that changed a listed ADR file, with its date, its subject, the PR its subject names as `(#N)` and the first 20 files it touched with a count of the rest, read from local `git` only. Each item but a repoint item names its commits by short sha. |  | active | since `0.5.0` |
+| `cmd.triage-work-commits` | In `archeion triage --json --changed`, `commits` lists each commit since the base that changed a listed ADR file, with its date, its subject, the PR its subject names as `(#N)` and every file it touched, read from local `git` only. Each item but a repoint item names its commits by short sha. |  | active | since `0.5.0` |
 | `cmd.triage-work-conventions` | `archeion triage --json --changed` carries the registry's conventions once, at the top: each concept with its id, prefix, name and description, and the target placeholder, the next minor after the highest `vX.Y.Z` or `X.Y.Z` tag on `HEAD`'s history. |  | active | since `0.5.0` |
 | `cmd.triage-work-outside-text` | In `archeion triage --json --changed`, the item for a change outside the units, or for a change to the front matter, carries a line diff of that part, or its text when the part was added or removed. |  | active | since `0.5.0` |
 | `cmd.triage-work-candidates` | In `archeion triage --json --changed`, a top-level `candidates` list holds a changed ADR's citing rules that are not in `rules`, with id, statement and status only. |  | active | since `0.5.0` |
@@ -402,7 +405,7 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.triage-work-cite` | In `archeion triage --json --changed`, the item for an ADR changed outside its units or in its front matter carries, for each rule citing the ADR, the ref an event for that change cites: the ref of the rule's `decided` event, or of its `proposed` event when it has none. |  | active | since `0.5.0` |
 | `cmd.triage-work-repoint` | In `archeion triage --json --changed`, an event whose bare-number ADR ref meant a file git reads as renamed to an ADR file with another number, whether or not another file has taken the old number, or a file read as deleted, including one moved to a file that isn't an ADR file, whose number another file has taken, has a repoint item: one for each old and new ref, with the rules and events it covers and both refs: the renamed file's ref, or, for the deleted file, `adr/<deleted file name>#anchor` with a flag that says so. The item carries no suggested event. |  | active | since `0.5.0` |
 | `cmd.update-repoint` | `/archeion update` changes each ref a repoint item names to the item's new ref. For a file git reads as deleted, it repoints the ref when the ADR moved; otherwise it writes the deleted file's ref and closes the rule when its decision is gone. |  | active | since `0.5.0` |
-| `cmd.update-work-reads` | `/archeion update` reads, beyond each `work` item, only an added ADR's file, another ADR the item names, the full record of a candidate rule, the code as its bound allows and, when that check needs them, a commit's file names past the 20th from `git`. |  | active | since `0.5.0` |
+| `cmd.update-work-reads` | `/archeion update` reads, beyond each `work` item, only an added ADR's file, another ADR the item names, the full record of a candidate rule and the code as its bound allows. |  | active | since `0.5.0` |
 | `cmd.update-work-out-of-scope` | `/archeion update` names in the PR body, as an open point, each rule outside an item's scope that it thinks the change touched, and does not search for it. |  | active | since `0.5.0` |
 | `cmd.update-code-check-bound` | `/archeion update` checks facts against the code only for `changed` and `added` items: it reads the files their commits touched and makes one search for each value the item names, and reports a fact with no match as not verifiable. `reworded`, `cosmetic`, front-matter and status changes, removed units and deleted ADRs get no code check. |  | active | since `0.5.0` |
 | `cmd.update-superseded-needs-successor` | `/archeion update` closes a rule as `superseded` only when the rule stating its replacement exists or is added in the same update, and names it in `supersededBy`; otherwise it closes the rule as `withdrawn`. |  | active | since `0.5.0` |
@@ -412,8 +415,8 @@ The /archeion skill and the archeion CLI: what each command does. Prefix `cmd`.
 | `cmd.update-renamed-adr` | `/archeion update` adds no rules and closes none for an ADR git reads as renamed; it follows the ADR's repoint items. |  | active | since `0.5.0` |
 | `cmd.update-target-check` | `/archeion update` checks the target placeholder against the package's version before using it. |  | active | since `0.5.0` |
 | `cmd.triage-opening-facts` | `archeion triage --json --changed` carries the CLI's version, the Archeion folder's path from the repo root, `archeion.json` and `state.json`, as `cli`, `folder`, `config` and `state`. |  | decided | target `0.6.0` |
-| `cmd.update-opening` | `/archeion update` opens with one command line that reads the skill's version from its installed copy, picks the repo's install or `npx` at that version, and prints `archeion triage --json --changed`; it stops when it finds no version. |  | decided | target `0.6.0` |
-| `cmd.update-closing` | `/archeion update` closes with one command line that builds, commits the rules, runs `archeion check --record` and commits `state.json`, stopping at the first failure. |  | decided | target `0.6.0` |
+| `cmd.update-opening` | `/archeion update` opens with one command line that reads the skill's version from its installed copy, picks the repo's install or `npx` at that version, and prints the form it picked and `archeion triage --json --changed`; it stops when it finds no version. |  | decided | target `0.6.0` |
+| `cmd.update-closing` | `/archeion update` closes with one command line that builds, commits the rules and the Archeion folder's `.gitignore`, runs `archeion check --record` and commits `state.json`, stopping at the first failure. |  | decided | target `0.6.0` |
 | `cmd.skill-print` | `archeion skill --print init` prints the skill's text for init, the CI workflow and working in parallel, and `archeion skill --print migrate` its text for moving to a new format. |  | decided | target `0.6.0` |
 | `cmd.skill-print-first` | The skill's init and migrate steps start by running `archeion skill --print init` or `archeion skill --print migrate`. |  | decided | target `0.6.0` |
 | `cmd.triage-changed-adr-fields` | In `archeion triage --json --changed`, each entry of `adrs` carries only the ADR's file, number, status and unread blocks, and for each changed unit still in the ADR its name, its anchor and the ids on its `Rules:` lines, `(bears on)` ones marked. An added or changed unit also carries the first line of each of its likely-fact blocks, counted in the unit's own text from 1. |  | decided | target `0.6.0` |
@@ -1650,7 +1653,7 @@ History:
 
 - **Code:** `src/work.ts`, `src/triage.ts`
 - **Related:** `cmd.triage-changed`, `cmd.update-code-check-bound`
-- **Why:** At UPLC-CAPE's step 4 one commit touched 269 files, 18,083 of the list's 43,233 characters (question 251).
+- **Why:** In 4 of the pilot's 5 steps with a commit over 20 files, the agent asked `git` for names the list had left out.
 
 History:
 
@@ -1661,6 +1664,8 @@ History:
 - 2026-12-19 · shipped · [v0.5.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.5.0) · First released in 0.5.0.
 - 2026-12-24 · amended · [ADR 0013 · 7. A shorter work list](../../docs/adr/0013-a-fall-told-from-noise.md#7-a-shorter-work-list) · At UPLC-CAPE's step 4 one commit touched 269 files, 18,083 of the list's 43,233 characters (question 251). Before: In `archeion triage --json --changed`, `commits` lists each commit since the base that changed a listed ADR file, with its date, its subject, the PR its subject names as `(#N)` and the files it touched, read from local `git` only. Each item but a repoint item names its commits by short sha.
 - 2026-12-24 · built · [#149](https://github.com/sabbz-dev/archeion/issues/149) · Past 20 files, commits lists the first 20 and `moreFiles` counts the rest; every file still ties a commit to its items.
+- 2026-12-31 · amended · [ADR 0013 · Amended 2026-12-31: every file name again, after the pilot](../../docs/adr/0013-a-fall-told-from-noise.md#amended-2026-12-31-every-file-name-again-after-the-pilot) · In 4 of the pilot's 5 steps with a commit over 20 files, the agent asked `git` for names the list had left out. Before: In `archeion triage --json --changed`, `commits` lists each commit since the base that changed a listed ADR file, with its date, its subject, the PR its subject names as `(#N)` and the first 20 files it touched with a count of the rest, read from local `git` only. Each item but a repoint item names its commits by short sha.
+- 2026-12-31 · built · [#153](https://github.com/sabbz-dev/archeion/issues/153) · commits lists all of a commit's files again; `moreFiles` is gone before any release had it.
 
 ### `cmd.triage-work-conventions`
 
@@ -1822,7 +1827,7 @@ History:
 ### `cmd.update-work-reads`
 
 - **Related:** `cmd.update-code-check-bound`, `cmd.update-work-departures`, `cmd.update-work-out-of-scope`
-- **Why:** The list gives a commit's first 20 files, and the code check is bounded by all of them (questions 218 and 251).
+- **Why:** The list names every file of a commit again, so `git` has no names to add.
 
 History:
 
@@ -1832,6 +1837,8 @@ History:
 - 2026-12-19 · shipped · [v0.5.0](https://github.com/sabbz-dev/archeion/releases/tag/v0.5.0) · First released in 0.5.0.
 - 2026-12-24 · amended · [ADR 0013 · 7. A shorter work list](../../docs/adr/0013-a-fall-told-from-noise.md#7-a-shorter-work-list) · The list gives a commit's first 20 files, and the code check is bounded by all of them (questions 218 and 251). Before: `/archeion update` reads, beyond each `work` item, only an added ADR's file, another ADR the item names, the full record of a candidate rule and the code as its bound allows.
 - 2026-12-24 · built · [#149](https://github.com/sabbz-dev/archeion/issues/149) · SKILL.md's update step 2 asks `git` for a commit's other files only if the check needs them.
+- 2026-12-31 · amended · [ADR 0013 · Amended 2026-12-31: every file name again, after the pilot](../../docs/adr/0013-a-fall-told-from-noise.md#amended-2026-12-31-every-file-name-again-after-the-pilot) · The list names every file of a commit again, so `git` has no names to add. Before: `/archeion update` reads, beyond each `work` item, only an added ADR's file, another ADR the item names, the full record of a candidate rule, the code as its bound allows and, when that check needs them, a commit's file names past the 20th from `git`.
+- 2026-12-31 · built · [#153](https://github.com/sabbz-dev/archeion/issues/153) · SKILL.md's update step 2 no longer sends the agent to `git` for file names.
 
 ### `cmd.update-work-out-of-scope`
 
@@ -1937,23 +1944,27 @@ History:
 
 - **Code:** `skill/SKILL.md`
 - **Related:** `cmd.triage-opening-facts`, `cmd.update-closing`, `cmd.skill-runs-cli`
-- **Why:** All 62 stored step-runs saved the list to a file and read it in a later call, and every call reads the whole context again (question 249).
+- **Why:** The opening picked the right form without saying which, and agents guessed `npx archeion` for later calls in a repo without the package.
 
 History:
 
 - 2026-12-23 · decided · [ADR 0013 · 5. Fewer calls: one line to open, one to close](../../docs/adr/0013-a-fall-told-from-noise.md#5-fewer-calls-one-line-to-open-one-to-close) · All 62 stored step-runs saved the list to a file and read it in a later call, and every call reads the whole context again (question 249).
 - 2026-12-24 · built · [#149](https://github.com/sabbz-dev/archeion/issues/149) · SKILL.md's update step 1 has the command as one line; tests run it in sh and bash with a stand-in for npx.
+- 2026-12-30 · built · [#152](https://github.com/sabbz-dev/archeion/issues/152) · SKILL.md's opening command echoes the `npx` form before it runs it.
+- 2026-12-31 · amended · [ADR 0013 · Amended 2026-12-31: every file name again, after the pilot](../../docs/adr/0013-a-fall-told-from-noise.md#amended-2026-12-31-every-file-name-again-after-the-pilot) · The opening picked the right form without saying which, and agents guessed `npx archeion` for later calls in a repo without the package. Before: `/archeion update` opens with one command line that reads the skill's version from its installed copy, picks the repo's install or `npx` at that version, and prints `archeion triage --json --changed`; it stops when it finds no version.
 
 ### `cmd.update-closing`
 
 - **Code:** `skill/SKILL.md`
 - **Related:** `cmd.update-opening`, `cmd.update`
-- **Why:** 60 of the 62 stored step-runs committed in a later call than the last build (question 249; the grill said 57).
+- **Why:** `archeion build` writes the folder's `.gitignore` when it is missing, and the closing left it uncommitted.
 
 History:
 
 - 2026-12-23 · decided · [ADR 0013 · 5. Fewer calls: one line to open, one to close](../../docs/adr/0013-a-fall-told-from-noise.md#5-fewer-calls-one-line-to-open-one-to-close) · 60 of the 62 stored step-runs committed in a later call than the last build (question 249; the grill said 57).
 - 2026-12-24 · built · [#149](https://github.com/sabbz-dev/archeion/issues/149) · SKILL.md's update step 3 has the command as one line, and each commit names its paths and has a message of the agent's own; tests run it with other files staged, under commit-message rules, with nothing changed, and to a stop at build, at check --record and at each refused commit, then whole again to a pass.
+- 2026-12-30 · built · [#152](https://github.com/sabbz-dev/archeion/issues/152) · SKILL.md's closing command names `npx @sabbz/archeion@<version>` in full and adds `<folder>/.gitignore` to the first commit.
+- 2026-12-31 · amended · [ADR 0013 · Amended 2026-12-31: every file name again, after the pilot](../../docs/adr/0013-a-fall-told-from-noise.md#amended-2026-12-31-every-file-name-again-after-the-pilot) · `archeion build` writes the folder's `.gitignore` when it is missing, and the closing left it uncommitted. Before: `/archeion update` closes with one command line that builds, commits the rules, runs `archeion check --record` and commits `state.json`, stopping at the first failure.
 
 ### `cmd.skill-print`
 

@@ -1080,10 +1080,10 @@ describe('the update work list (ADR 0012, amended 2026-12-16)', () => {
     ]);
   });
 
-  it("lists a commit's first 20 file names and counts the rest (cmd.triage-work-commits)", () => {
-    // The ADR is past the 20th name, and its items still name the commit.
+  it('lists every file name of a commit, however many it touched (cmd.triage-work-commits)', () => {
+    // As many as the largest commit measured (ADR 0013, amended 2026-12-31), with the ADR near the end.
     const files = [
-      ...Array.from({ length: 20 }, (_, i) => `a/${String(i).padStart(2, '0')}.ts`),
+      ...Array.from({ length: 267 }, (_, i) => `a/${String(i).padStart(3, '0')}.ts`),
       'docs/adr/0007-restarts.md',
       'src/z.ts',
     ];
@@ -1093,14 +1093,12 @@ describe('the update work list (ADR 0012, amended 2026-12-16)', () => {
         date: '2026-12-01',
         subject: 'big (#4)',
         pr: '#4',
-        files: files.slice(0, 20),
-        moreFiles: 2,
+        files,
       },
     });
+    // The printed JSON too, not only the list it is made from.
+    expect(changedJson(t, OPENING).commits['aaaaaaaaaaaa']?.files).toEqual(files);
     expect(item(t, 'adr')).toMatchObject({ commits: ['aaaaaaaaaaaa'] });
-    const twenty = withFiles(files.slice(1, 21)).commits['aaaaaaaaaaaa'];
-    expect(twenty?.files).toHaveLength(20);
-    expect(twenty).not.toHaveProperty('moreFiles');
   });
 
   it('prints what the opening looks up, and of each ADR only what an update needs (cmd.triage-opening-facts, cmd.triage-changed-adr-fields)', () => {

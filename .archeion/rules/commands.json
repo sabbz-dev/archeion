@@ -3392,7 +3392,7 @@
   },
   {
     "id": "cmd.triage-work-commits",
-    "statement": "In `archeion triage --json --changed`, `commits` lists each commit since the base that changed a listed ADR file, with its date, its subject, the PR its subject names as `(#N)` and the first 20 files it touched with a count of the rest, read from local `git` only. Each item but a repoint item names its commits by short sha.",
+    "statement": "In `archeion triage --json --changed`, `commits` lists each commit since the base that changed a listed ADR file, with its date, its subject, the PR its subject names as `(#N)` and every file it touched, read from local `git` only. Each item but a repoint item names its commits by short sha.",
     "status": "active",
     "code": ["src/work.ts", "src/triage.ts"],
     "since": "0.5.0",
@@ -3441,6 +3441,19 @@
         "date": "2026-12-24",
         "ref": "#149",
         "why": "Past 20 files, commits lists the first 20 and `moreFiles` counts the rest; every file still ties a commit to its items."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-31",
+        "ref": "adr/0013#amended-2026-12-31-every-file-name-again-after-the-pilot",
+        "why": "In 4 of the pilot's 5 steps with a commit over 20 files, the agent asked `git` for names the list had left out.",
+        "prev": "In `archeion triage --json --changed`, `commits` lists each commit since the base that changed a listed ADR file, with its date, its subject, the PR its subject names as `(#N)` and the first 20 files it touched with a count of the rest, read from local `git` only. Each item but a repoint item names its commits by short sha."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-31",
+        "ref": "#153",
+        "why": "commits lists all of a commit's files again; `moreFiles` is gone before any release had it."
       }
     ]
   },
@@ -3874,7 +3887,7 @@
   },
   {
     "id": "cmd.update-work-reads",
-    "statement": "`/archeion update` reads, beyond each `work` item, only an added ADR's file, another ADR the item names, the full record of a candidate rule, the code as its bound allows and, when that check needs them, a commit's file names past the 20th from `git`.",
+    "statement": "`/archeion update` reads, beyond each `work` item, only an added ADR's file, another ADR the item names, the full record of a candidate rule and the code as its bound allows.",
     "status": "active",
     "since": "0.5.0",
     "related": [
@@ -3920,6 +3933,19 @@
         "date": "2026-12-24",
         "ref": "#149",
         "why": "SKILL.md's update step 2 asks `git` for a commit's other files only if the check needs them."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-31",
+        "ref": "adr/0013#amended-2026-12-31-every-file-name-again-after-the-pilot",
+        "why": "The list names every file of a commit again, so `git` has no names to add.",
+        "prev": "`/archeion update` reads, beyond each `work` item, only an added ADR's file, another ADR the item names, the full record of a candidate rule, the code as its bound allows and, when that check needs them, a commit's file names past the 20th from `git`."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-31",
+        "ref": "#153",
+        "why": "SKILL.md's update step 2 no longer sends the agent to `git` for file names."
       }
     ]
   },
@@ -4170,7 +4196,7 @@
   },
   {
     "id": "cmd.update-opening",
-    "statement": "`/archeion update` opens with one command line that reads the skill's version from its installed copy, picks the repo's install or `npx` at that version, and prints `archeion triage --json --changed`; it stops when it finds no version.",
+    "statement": "`/archeion update` opens with one command line that reads the skill's version from its installed copy, picks the repo's install or `npx` at that version, and prints the form it picked and `archeion triage --json --changed`; it stops when it finds no version.",
     "status": "decided",
     "target": "0.6.0",
     "code": ["skill/SKILL.md"],
@@ -4187,12 +4213,25 @@
         "date": "2026-12-24",
         "ref": "#149",
         "why": "SKILL.md's update step 1 has the command as one line; tests run it in sh and bash with a stand-in for npx."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-30",
+        "ref": "#152",
+        "why": "SKILL.md's opening command echoes the `npx` form before it runs it."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-31",
+        "ref": "adr/0013#amended-2026-12-31-every-file-name-again-after-the-pilot",
+        "why": "The opening picked the right form without saying which, and agents guessed `npx archeion` for later calls in a repo without the package.",
+        "prev": "`/archeion update` opens with one command line that reads the skill's version from its installed copy, picks the repo's install or `npx` at that version, and prints `archeion triage --json --changed`; it stops when it finds no version."
       }
     ]
   },
   {
     "id": "cmd.update-closing",
-    "statement": "`/archeion update` closes with one command line that builds, commits the rules, runs `archeion check --record` and commits `state.json`, stopping at the first failure.",
+    "statement": "`/archeion update` closes with one command line that builds, commits the rules and the Archeion folder's `.gitignore`, runs `archeion check --record` and commits `state.json`, stopping at the first failure.",
     "status": "decided",
     "target": "0.6.0",
     "code": ["skill/SKILL.md"],
@@ -4209,6 +4248,19 @@
         "date": "2026-12-24",
         "ref": "#149",
         "why": "SKILL.md's update step 3 has the command as one line, and each commit names its paths and has a message of the agent's own; tests run it with other files staged, under commit-message rules, with nothing changed, and to a stop at build, at check --record and at each refused commit, then whole again to a pass."
+      },
+      {
+        "type": "built",
+        "date": "2026-12-30",
+        "ref": "#152",
+        "why": "SKILL.md's closing command names `npx @sabbz/archeion@<version>` in full and adds `<folder>/.gitignore` to the first commit."
+      },
+      {
+        "type": "amended",
+        "date": "2026-12-31",
+        "ref": "adr/0013#amended-2026-12-31-every-file-name-again-after-the-pilot",
+        "why": "`archeion build` writes the folder's `.gitignore` when it is missing, and the closing left it uncommitted.",
+        "prev": "`/archeion update` closes with one command line that builds, commits the rules, runs `archeion check --record` and commits `state.json`, stopping at the first failure."
       }
     ]
   },
