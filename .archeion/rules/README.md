@@ -30,8 +30,8 @@ Where Archeion keeps its files in a repo, and how it finds them. Prefix `layout`
 | `layout.cost-early-read` | 0.6.0's measurement is read after 3 runs a side. It stops when every judged unit falls, or when any unit's median candidate run is not below its median baseline run; otherwise 2 more runs a side are made and the 5 decide. |  | decided, repo |  |
 | `layout.cost-checkers-last` | 0.6.0's blind checkers run only once the cost rule has passed, unless the maintainer asks for them. |  | decided, repo |  |
 | `layout.cost-skill-cap` | `skill/SKILL.md` is at most 18,500 bytes, held by a test. The text `archeion skill --print` prints has no cap. |  | active, repo | in force since [#148](https://github.com/sabbz-dev/archeion/issues/148) |
-| `layout.cost-pilot-first` | 0.6.0's full measurement waits for a pilot of the candidate build alone, 11 sessions that count whether agents follow the new text and judge no tokens. |  | decided, repo |  |
-| `layout.cost-pilot-stop` | 0.6.0's pilot stops when the opening or the closing line is followed in fewer than 6 of 10 replays, or at the first breakage. How often `git` prints file names past a commit's 20th is recorded and stops nothing. Only a stop on the opening or closing line alone allows a repeat: once, after a fix to the skill's wording. |  | decided, repo |  |
+| `layout.cost-pilot-first` | 0.6.0's full measurement waits for a pilot of the candidate build alone, which counts whether agents follow the new text and judges no tokens: the 11 sessions of 2026-12-31, then a retest of 5 sessions on the build that lists every file name again. |  | decided, repo |  |
+| `layout.cost-pilot-stop` | 0.6.0's pilot stops at the first breakage, or when the opening or the closing line is followed in fewer than 6 of its 10 replays, or in fewer than 3 of its retest's 4. How often `git` prints file names past a commit's 20th is recorded and stops nothing. The retest has no repeat. |  | decided, repo |  |
 
 ### `layout.one-folder`
 
@@ -268,21 +268,23 @@ History:
 ### `layout.cost-pilot-first`
 
 - **Related:** `layout.cost-pilot-stop`
-- **Why:** If half the agents follow the new lines, the full measurement is close to a coin toss when the large set spreads widely (questions 248 and 254).
+- **Why:** The build changed after the pilot, and the retest runs again the four steps that stopped it.
 
 History:
 
 - 2026-12-23 · decided · [ADR 0013 · 8. One build, and a pilot first](../../docs/adr/0013-a-fall-told-from-noise.md#8-one-build-and-a-pilot-first) · If half the agents follow the new lines, the full measurement is close to a coin toss when the large set spreads widely (questions 248 and 254).
+- 2027-01-01 · amended · [ADR 0013 · Amended 2026-12-31: every file name again, after the pilot](../../docs/adr/0013-a-fall-told-from-noise.md#amended-2026-12-31-every-file-name-again-after-the-pilot) · The build changed after the pilot, and the retest runs again the four steps that stopped it. Before: 0.6.0's full measurement waits for a pilot of the candidate build alone, 11 sessions that count whether agents follow the new text and judge no tokens.
 
 ### `layout.cost-pilot-stop`
 
 - **Related:** `layout.cost-pilot-first`
-- **Why:** The list names every file again, so a `git` call that prints them no longer says anything about the list.
+- **Why:** The retest has 4 replays, so it has a bar of its own, and the maintainer approved its 5 sessions only.
 
 History:
 
 - 2026-12-23 · decided · [ADR 0013 · 8. One build, and a pilot first](../../docs/adr/0013-a-fall-told-from-noise.md#8-one-build-and-a-pilot-first) · A wording fix costs far less than 216 replays, and the other stops need the maintainer (question 254).
 - 2026-12-31 · amended · [ADR 0013 · Amended 2026-12-31: every file name again, after the pilot](../../docs/adr/0013-a-fall-told-from-noise.md#amended-2026-12-31-every-file-name-again-after-the-pilot) · The list names every file again, so a `git` call that prints them no longer says anything about the list. Before: 0.6.0's pilot stops when the opening or the closing line is followed in fewer than 6 of 10 replays, when `git` prints file names past a commit's 20th in 4 or more of the 5 steps that have such a commit, or at the first breakage. Only a stop on the opening or closing line alone allows a repeat: once, after a fix to the skill's wording.
+- 2027-01-01 · amended · [ADR 0013 · Amended 2026-12-31: every file name again, after the pilot](../../docs/adr/0013-a-fall-told-from-noise.md#amended-2026-12-31-every-file-name-again-after-the-pilot) · The retest has 4 replays, so it has a bar of its own, and the maintainer approved its 5 sessions only. Before: 0.6.0's pilot stops when the opening or the closing line is followed in fewer than 6 of 10 replays, or at the first breakage. How often `git` prints file names past a commit's 20th is recorded and stops nothing. Only a stop on the opening or closing line alone allows a repeat: once, after a fix to the skill's wording.
 
 ## Commands
 

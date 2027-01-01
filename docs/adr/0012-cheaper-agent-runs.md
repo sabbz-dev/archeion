@@ -1,6 +1,6 @@
 # ADR 0012: Cheaper agent runs
 
-- **Status:** Accepted 2026-12-14 (#121); amended 2026-12-14 (#123); amended 2026-12-15 (#128); amended 2026-12-16 (#132, proposed); amended 2026-12-16 (#134, proposed); amended 2026-12-16 (#135, proposed); amended 2026-12-17 (#141, proposed); amended 2026-12-18 (#142, proposed); amended 2026-12-23 (#147, proposed)
+- **Status:** Accepted 2026-12-14 (#121); amended 2026-12-14 (#123); amended 2026-12-15 (#128); amended 2026-12-16 (#132, proposed); amended 2026-12-16 (#134, proposed); amended 2026-12-16 (#135, proposed); amended 2026-12-17 (#141, proposed); amended 2026-12-18 (#142, proposed); amended 2026-12-23 (#147)
 - **Date:** 2026-12-14
 
 ## Context
@@ -454,7 +454,7 @@ Rules: (bears on) `layout.cost-baseline`, `layout.cost-quality-scores`, `layout.
 
 ### Amended 2026-12-23: what ADR 0013 replaces
 
-Proposed 2026-12-23, waiting for review. [ADR 0013](0013-a-fall-told-from-noise.md) sets 0.6.0's cuts and how they are measured. This ADR stays as 0.5.0's record. The amendments above that wait for review still do.
+Accepted 2027-01-01 (#147). [ADR 0013](0013-a-fall-told-from-noise.md) sets 0.6.0's cuts and how they are measured. This ADR stays as 0.5.0's record. The amendments above that wait for review still do.
 
 | Here | For 0.6.0 |
 | --- | --- |

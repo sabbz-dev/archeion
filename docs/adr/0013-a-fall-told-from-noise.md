@@ -1,6 +1,6 @@
 # ADR 0013: Cheaper updates, and how a fall is told from noise
 
-- **Status:** Accepted 2026-12-25 (#147); amended 2026-12-24 (#149); amended 2026-12-31 (#153, proposed)
+- **Status:** Accepted 2026-12-25 (#147); amended 2026-12-24 (#149); amended 2026-12-31 (#153)
 - **Date:** 2026-12-23
 
 ## Context
@@ -201,11 +201,7 @@ Rules: (bears on) `cmd.update-closing`
 
 ### Amended 2026-12-31: every file name again, after the pilot
 
-Proposed 2026-12-31, waiting for review. The pilot ran on 2026-12-31, on the build with #152, and stopped on the file-names count.
-
-- **Already decided by the maintainer:** every file name is listed again (2026-12-31), and #152 did not use up decision 8's one wording fix and repeat (2026-12-30).
-- **New here, for review:** the file-names count no longer stops a pilot, the JSON's `version` stays 3, the lower ceilings, and the added known limits.
-- **Used up:** the pilot's approval covered one launch. No session is approved now.
+Accepted 2027-01-01 (#153). The pilot ran on 2026-12-31, on the build with #152, and stopped on the file-names count. So every file name is listed again, that count no longer stops a pilot, and a retest of 5 sessions comes before the full measurement.
 
 **The pilot's result.** All 11 sessions ran, the probe included:
 
@@ -225,13 +221,19 @@ The four steps are celestia-app 4, consult 3 and UPLC-CAPE 1 and 4. Over them th
 - **What the update reads:** `git` for the names past the 20th is off the short list of what it reads beyond an item.
 - **The JSON's `version` stays 3.** No release has printed version 3 yet: 0.5.0, the latest on npm, prints 2. So no released skill reads the count.
 
-**Decision 8, the file-names count.** With every name in the list, a `git` call that prints them says nothing about the trim, so the count no longer stops a pilot:
+**Decision 8, the file-names count.** It is recorded and stops nothing. With every name in the list, a `git` call that prints them says nothing about the trim.
+
+**Decision 8, a retest in place of a second pilot.** Before the full measurement, this build runs 5 sessions: a probe of the harness, then one replay each of celestia-app 4, consult 3 and UPLC-CAPE 1 and 4, the steps that stopped the pilot. It stops at the first breakage, and goes back to the maintainer when the opening or the closing line is followed in fewer than 3 of the 4. The file-names count is recorded. With no stop, it and the pilot of 2026-12-31 together stand as decision 8's pilot. No repeat is approved, and the full measurement still needs the maintainer's word. The maintainer approved these 5 sessions on 2027-01-01, to start once #153 is merged and the checks that need no agent pass.
 
 ```
-opening or closing, alone   -> wording fix, the same sessions once more
-breakage, or a second stop  -> back to the maintainer, no more sessions
-file names                  -> recorded, stops nothing
+breakage                          -> stops at once, back to the maintainer
+opening or closing, under 3 of 4  -> back to the maintainer, no repeat
+file names                        -> recorded, stops nothing
+no stop                           -> the pilot is done; the full measurement
+                                     needs the maintainer's word
 ```
+
+With only 4 steps, the retest can't show quality, token savings or a reliable rate of following.
 
 **The list, measured again.** On the 63 stored steps, by the same script as #149's, with no agent run:
 
@@ -270,10 +272,8 @@ file names                  -> recorded, stops nothing
 
 Two known limits below no longer apply: the extra `git` call at UPLC-CAPE 4, and the chance that the file-names count stops a pilot.
 
-**Not decided here: what runs next.** This pilot stopped by the rule in force when it ran, and the build has changed since. Whether its 11 sessions run again, or something smaller does, is the maintainer's choice. This amendment approves no session.
-
-Rules: `cmd.triage-work-commits`, `cmd.update-work-reads`, `cmd.update-opening`, `cmd.update-closing`, `layout.cost-pilot-stop`
-Rules: (bears on) `cmd.triage-json`, `cmd.skill-runs-cli`, `layout.cost-pilot-first`, `layout.cost-skill-cap`
+Rules: `cmd.triage-work-commits`, `cmd.update-work-reads`, `cmd.update-opening`, `cmd.update-closing`, `layout.cost-pilot-first`, `layout.cost-pilot-stop`
+Rules: (bears on) `cmd.triage-json`, `cmd.skill-runs-cli`, `layout.cost-skill-cap`
 
 ## Consequences
 
