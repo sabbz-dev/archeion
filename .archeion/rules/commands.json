@@ -4085,6 +4085,28 @@
     ]
   },
   {
+    "id": "cmd.update-each-fact",
+    "statement": "`/archeion update` takes an item's added lines one by one, lists and tables too, and gives each fact its own rule or its own line in the PR body.",
+    "status": "decided",
+    "target": "0.6.0",
+    "code": ["skill/SKILL.md"],
+    "related": ["cmd.update-work-fact-blocks", "cmd.skill-triage"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2027-01-02",
+        "ref": "adr/0013#amended-2027-01-02-fewer-tokens-fewer-rules-and-a-fix-before-more-runs",
+        "why": "On the measured steps 0.6.0 missed 64, 72 and 68 of 284 new rules, where 0.5.0 missed 38, 52 and 48 (question 261)."
+      },
+      {
+        "type": "built",
+        "date": "2027-01-02",
+        "ref": "#154",
+        "why": "SKILL.md's update step 2 has the sentence, before it lists what to do with each fact."
+      }
+    ]
+  },
+  {
     "id": "cmd.update-work-departures",
     "statement": "`/archeion update`'s PR body says why whenever the agent takes none of an item's concepts, or another event than its suggested one.",
     "status": "active",

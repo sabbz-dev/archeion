@@ -932,6 +932,12 @@ describe("the update's opening and closing commands (ADR 0013, decision 5)", () 
     expect(SOURCE).toContain('Never commit a PR body or scratch notes');
   });
 
+  it('sends the agent through the added lines one by one before it weighs each fact (cmd.update-each-fact)', () => {
+    expect(SOURCE).toContain(
+      "Take the item's added lines one by one, lists and tables too: each fact gets its own rule or PR body line. For each fact the item adds or changes:",
+    );
+  });
+
   it('bounds the code check by the files the list names, and sends no one to git for more (cmd.update-work-reads)', () => {
     expect(SOURCE).toContain(
       'the files their commits touched, and one search per value they name. A fact must be true **today**',

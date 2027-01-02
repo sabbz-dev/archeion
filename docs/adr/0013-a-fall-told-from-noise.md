@@ -1,6 +1,6 @@
 # ADR 0013: Cheaper updates, and how a fall is told from noise
 
-- **Status:** Accepted 2026-12-25 (#147); amended 2026-12-24 (#149); amended 2026-12-31 (#153)
+- **Status:** Accepted 2026-12-25 (#147); amended 2026-12-24 (#149); amended 2026-12-31 (#153); amended 2027-01-02 (#154)
 - **Date:** 2026-12-23
 
 ## Context
@@ -275,6 +275,92 @@ Two known limits below no longer apply: the extra `git` call at UPLC-CAPE 4, and
 Rules: `cmd.triage-work-commits`, `cmd.update-work-reads`, `cmd.update-opening`, `cmd.update-closing`, `layout.cost-pilot-first`, `layout.cost-pilot-stop`
 Rules: (bears on) `cmd.triage-json`, `cmd.skill-runs-cli`, `layout.cost-skill-cap`
 
+### Amended 2027-01-02: fewer tokens, fewer rules, and a fix before more runs
+
+| Part | State |
+| --- | --- |
+| Decisions 255 to 261 and 263, in the table below. 263 covers the test's marks | accepted, on their dates |
+| The sentence's wording, the tie rule, the reading of 5% as against the measured 0.6.0 build, ending before 5 a side | proposed 2027-01-02, accepted by the maintainer's merge of #154 |
+
+Blocks 1 to 3 ran on `1dae585`, after the retest passed on 2027-01-01. Tokens fell at every unit, and quality failed its early read at PodOS. The skill gets one sentence back, and a small test comes before anything else.
+
+**The result of blocks 1 to 3.** 216 replays, then 30 checkers, each figure a median of 3 runs a side:
+
+| Unit | Total tokens | Outcomes not right, 0.5.0 | 0.6.0 | Quality at 3 a side |
+| --- | --- | --- | --- | --- |
+| Large changes | -21.1% | 114 | 95 | holds |
+| consult | -17.8% | 18 | 18 | holds |
+| PodOS | -26.1% | 15 | 19 | **fails:** 15, 16, 15 against 18, 21, 19 |
+| UPLC-CAPE | -25.3% | 33 | 29 | holds |
+
+No run failed its final `check`, and no tie decided a unit.
+
+**What was lost: new rules.** Of 284 expected in a run, 0.5.0 missed 38, 52 and 48, and 0.6.0 missed 64, 72 and 68. The likely cause is decision 6's move, and it is unproven. Init's step 5 had a closing pass: go through every unit item by item, lists included, and account for each fact. It went to the text `--print init` prints, which an update never reads.
+
+**What the quality check can't show:**
+
+- **3 a side is an early read.** With no real change, some unit fails it about 15% of the time.
+- **The count of new rules was picked after seeing the results,** so it is a lead and not a verdict.
+- **It can't name the cause.** At four steps, one pilot run of 0.6.0 wrote 35 new rules, where 0.5.0 wrote 37, 32 and 30; one on the measured build wrote 28. In older stored runs, 0.4.0 had the text and wrote fewer than 0.5.0.
+
+**Decided by the maintainer:**
+
+| Question | Date | Decision |
+| --- | --- | --- |
+| 255 | 2027-01-01 | Block 1 runs first, and its runs count towards the full measurement |
+| 256 | 2027-01-01 | A run that finishes and fails its final `check` is kept and counted the same for both sides. Only a run that never finished is rerun, once |
+| 257 | 2027-01-02 | Blocks 2 and 3 run |
+| 258 | 2027-01-02 | The launch script is repaired after block 1, before blocks 2 and 3 |
+| 259 | 2027-01-02 | The 30 checkers run on blocks 1 to 3 |
+| 260 | 2027-01-02 | Blocks 4 and 5 don't run on this build, which is fixed first. Decision 4 would have run them |
+| 261 | 2027-01-02 | The sentence comes first, and the list's `blocks` only if the test fails. Decision 8 would have taken the shorter list out first |
+| 263 | 2027-01-02 | The test's marks are the ones below, and it stops on tokens only at +10% or more. The 5% limit on tokens is judged in the full measurement |
+
+The lead settled before block 3 was read, and told the maintainer, that a cost tie doesn't count against 0.6.0.
+
+Only the maintainer ends a measurement before 5 a side, as in decision 260. The build measured so far then has no quality verdict, and the changed build's quality verdict takes none of its figures. The small test below still compares with its stored runs.
+
+Their answer to 260 and 261 set a condition: "we need to improve quality without increasing tokens more than 5%". It is read here as 5% above the 0.6.0 build just measured. That reading is the lead's, and the maintainer has been told of it.
+
+**The fix.** Update step 2 of `SKILL.md` now says, before it lists what to do with each fact:
+
+> Take the item's added lines one by one, lists and tables too: each fact gets its own rule or PR body line.
+
+`SKILL.md` is 18,496 bytes, within 18,500. What the changed build saves is unmeasured.
+
+**The test, on the changed build only.** A probe, then three replays each of celestia-app 9, UPLC-CAPE 1 and 4, and PodOS 4 and 14. New rules written there in the stored runs:
+
+| Steps | 0.5.0 | 0.6.0 | Passes at a median of |
+| --- | --- | --- | --- |
+| celestia-app 9 | 149, 132, 130 | 116, 101, 114 | at least 124 |
+| The other four together | 33, 30, 31 | 22, 19, 20 | at least 26 |
+
+- **Tokens:** the 16-session test screens the fix and cannot show the 5% limit on tokens: it stops only at +10% or more over the five steps, and otherwise reports the figure. The figure is the mean of log tokens per step against the three stored 0.6.0 runs, each step counting alike.
+- **Quality, if the test gets that far:** outcomes not right over the five steps, at a median of at most 27. The stored medians are 22 for 0.5.0 and 38 for 0.6.0.
+- **Why these marks:** 124 and 26 are about halfway between the two builds' stored medians, and 27 is 0.5.0's worst stored run.
+
+The maintainer's 5% limit is judged in the full measurement that comes before a release.
+
+```
+stage 1: probe + 15 replays
+  pass             both rules marks met, tokens under +10%   -> the 9 checkers may run
+  fail             a rules mark missed                       -> the list's `blocks` comes next,
+                                                                after the maintainer's word
+  stop on tokens   both rules marks met, tokens +10% or more -> back to the maintainer
+
+stage 2: 9 checkers, only after a pass
+  fail             the quality mark missed                   -> back to the maintainer
+  pass             the quality mark met                      -> back to the maintainer, who decides
+                                                                how the changed build is judged
+```
+
+It is 25 paid sessions at most, one launch per stage, with no repeat. The maintainer approved up to 25 on 2027-01-02, to start once this change is merged and the checks that need no agent pass.
+
+**What the test can't show:** the five steps were picked for their gap, so a rerun may close part of it with no fix. More rules can also be padding, which only the checkers would see. The other 31 steps are not tested.
+
+Rules: `cmd.update-each-fact`, `layout.cost-fall`, `layout.cost-quality-scores`, `layout.cost-unfinished-run`, `layout.cost-fix-test`, `layout.cost-fix-tokens`
+Rules: (bears on) `cmd.skill-print`, `cmd.update-work-fact-blocks`, `layout.cost-skill-cap`, `layout.cost-early-read`
+
 ## Consequences
 
 **What the cuts could save at most.** These are ceilings, worked out on the stored 0.5.0 runs, not results. Each assumes the agent does everything else the same, and 0.5.0's own expectations were not met.
@@ -297,7 +383,7 @@ The rows don't add up, since a smaller skill saves less when there are fewer cal
 
 The grill gave 99% (78%), 97% (71%), 86% (56%) and 38% (22%) for the first row, on the ceilings before the new text was counted and, as in decision 3, without testing again a unit that had passed at block 3.
 
-**What the update loses:** guidance on subagents, since "Working in parallel" leaves `SKILL.md`. One of the 62 stored runs started a subagent.
+**What the update loses:** guidance on subagents, since "Working in parallel" leaves `SKILL.md`. One of the 62 stored runs started a subagent. It also lost init's closing pass over every fact, and 0.6.0 then recorded fewer new rules than 0.5.0. [The amendment of 2027-01-02](#amended-2027-01-02-fewer-tokens-fewer-rules-and-a-fix-before-more-runs) has the figures and the fix.
 
 [ADR 0012](0012-cheaper-agent-runs.md#amended-2026-12-23-what-adr-0013-replaces) lists which of its decisions change.
 
