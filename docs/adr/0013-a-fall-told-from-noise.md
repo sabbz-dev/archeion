@@ -277,7 +277,7 @@ Rules: (bears on) `cmd.triage-json`, `cmd.skill-runs-cli`, `layout.cost-skill-ca
 
 ### Amended 2027-01-02: fewer tokens, fewer rules, and a fix before more runs
 
-Proposed 2027-01-02, waiting for review. The decisions in the first table below are already the maintainer's. Blocks 1 to 3 ran on `1dae585`, after the retest passed on 2027-01-01. Tokens fell at every unit, and quality failed its early read at PodOS. The skill gets one sentence back, and a small test comes before anything else.
+Proposed 2027-01-02, waiting for review. The table "Decided by the maintainer" is accepted, on the dates it gives. Blocks 1 to 3 ran on `1dae585`, after the retest passed on 2027-01-01. Tokens fell at every unit, and quality failed its early read at PodOS. The skill gets one sentence back, and a small test comes before anything else.
 
 **The result of blocks 1 to 3.** 216 replays, then 30 checkers, each figure a median of 3 runs a side:
 
