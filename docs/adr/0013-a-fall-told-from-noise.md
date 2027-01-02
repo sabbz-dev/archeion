@@ -277,7 +277,12 @@ Rules: (bears on) `cmd.triage-json`, `cmd.skill-runs-cli`, `layout.cost-skill-ca
 
 ### Amended 2027-01-02: fewer tokens, fewer rules, and a fix before more runs
 
-Proposed 2027-01-02, waiting for review. The table "Decided by the maintainer" is accepted, on the dates it gives. Blocks 1 to 3 ran on `1dae585`, after the retest passed on 2027-01-01. Tokens fell at every unit, and quality failed its early read at PodOS. The skill gets one sentence back, and a small test comes before anything else.
+| Part | State |
+| --- | --- |
+| Decisions 255 to 261, in the table below | accepted, on their dates |
+| The sentence's wording, the test's marks, the tie rule, the reading of 5% | proposed, waiting for review |
+
+Blocks 1 to 3 ran on `1dae585`, after the retest passed on 2027-01-01. Tokens fell at every unit, and quality failed its early read at PodOS. The skill gets one sentence back, and a small test comes before anything else.
 
 **The result of blocks 1 to 3.** 216 replays, then 30 checkers, each figure a median of 3 runs a side:
 
@@ -296,7 +301,7 @@ No run failed its final `check`, and no tie decided a unit.
 
 - **3 a side is an early read.** With no real change, some unit fails it about 15% of the time.
 - **The count of new rules was picked after seeing the results,** so it is a lead and not a verdict.
-- **It can't name the cause.** At four steps, the pilot of 0.6.0 wrote as many rules as 0.5.0 without that text. In older stored runs, 0.4.0 had the text and wrote fewer than 0.5.0.
+- **It can't name the cause.** At four steps, one pilot run of 0.6.0 wrote 35 new rules, where 0.5.0 wrote 37, 32 and 30; one on the measured build wrote 28. In older stored runs, 0.4.0 had the text and wrote fewer than 0.5.0.
 
 **Decided by the maintainer:**
 
@@ -304,16 +309,21 @@ No run failed its final `check`, and no tie decided a unit.
 | --- | --- | --- |
 | 255 | 2027-01-01 | Block 1 runs first, and its runs count towards the full measurement |
 | 256 | 2027-01-01 | A run that finishes and fails its final `check` is kept and counted the same for both sides. Only a run that never finished is rerun, once |
-| 257 | 2027-01-02 | Blocks 2 and 3 run. A cost tie doesn't count against 0.6.0 |
+| 257 | 2027-01-02 | Blocks 2 and 3 run |
 | 258 | 2027-01-02 | The launch script is repaired after block 1, before blocks 2 and 3 |
+| 259 | 2027-01-02 | The 30 checkers run on blocks 1 to 3 |
 | 260 | 2027-01-02 | Blocks 4 and 5 don't run on this build, which is fixed first. Decision 4 would have run them |
 | 261 | 2027-01-02 | The sentence comes first, and the list's `blocks` only if the test fails. Decision 8 would have taken the shorter list out first |
+
+The lead settled before block 3 was read, and told the maintainer, that a cost tie doesn't count against 0.6.0. It is proposed here.
+
+Also proposed: only the maintainer ends a measurement before 5 a side, as in decision 260. The build measured so far then has no quality verdict, and the changed build's verdict takes none of its figures. The small test below still compares with its stored runs.
 
 Their answer to 260 and 261 set a condition: "we need to improve quality without increasing tokens more than 5%". It is read here as 5% above the 0.6.0 build just measured. That reading is the lead's, and the maintainer has been told of it.
 
 **The fix.** Update step 2 of `SKILL.md` now says, before it lists what to do with each fact:
 
-> Take the diff's added lines one by one, lists and tables too: each fact is its own rule or a PR body line.
+> Take the item's added lines one by one, lists and tables too: each fact gets its own rule or PR body line.
 
 `SKILL.md` is 18,496 bytes, within 18,500. What the changed build saves is unmeasured.
 

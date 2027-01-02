@@ -4086,7 +4086,7 @@
   },
   {
     "id": "cmd.update-each-fact",
-    "statement": "`/archeion update` takes an item's added lines one by one, lists and tables too, and gives each fact its own rule or a line in the PR body.",
+    "statement": "`/archeion update` takes an item's added lines one by one, lists and tables too, and gives each fact its own rule or its own line in the PR body.",
     "status": "decided",
     "target": "0.6.0",
     "code": ["skill/SKILL.md"],

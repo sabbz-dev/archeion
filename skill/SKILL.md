@@ -62,7 +62,7 @@ Every command except `skill` takes `--root <dir>`, and every command rejects fla
    **When `earlyStop` is `true`, stop early:** run `archeion check --record`, commit only `state.json` and open one PR, as in step 3. If that `check --record` fails, run the update in full.
 
    **When `state` is `null` or has no commit,** the base is the last commit that changed the rules, `git log -1 --format=%H -- <folder>/rules`. Open again with it as `triage`'s `--base`, give `check --record` the same, and say so in the PR body.
-2. **Walk `work` in order.** Often the ADR's PR already changed its rules: `check` pairs them unit by unit. Beyond each item read only: a new ADR's file, another ADR the item names, a candidate's full record, and the code as bounded below. Take the diff's added lines one by one, lists and tables too: each fact is its own rule or a PR body line. For each fact the item adds or changes:
+2. **Walk `work` in order.** Often the ADR's PR already changed its rules: `check` pairs them unit by unit. Beyond each item read only: a new ADR's file, another ADR the item names, a candidate's full record, and the code as bounded below. Take the item's added lines one by one, lists and tables too: each fact gets its own rule or PR body line. For each fact the item adds or changes:
    - no rule yet: add a **new rule** in one of its `concepts`;
    - the rule's events don't cover it: add the `suggested` event; a change outside the units has none: choose one, citing its ADR item's `cite` ref;
    - the change is in force (merged code, or for a repo rule the merged PR that put it in force) and the rule has no `built` event for it: add `built` citing that PR;

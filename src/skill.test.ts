@@ -934,7 +934,7 @@ describe("the update's opening and closing commands (ADR 0013, decision 5)", () 
 
   it('sends the agent through the added lines one by one before it weighs each fact (cmd.update-each-fact)', () => {
     expect(SOURCE).toContain(
-      "Take the diff's added lines one by one, lists and tables too: each fact is its own rule or a PR body line. For each fact the item adds or changes:",
+      "Take the item's added lines one by one, lists and tables too: each fact gets its own rule or PR body line. For each fact the item adds or changes:",
     );
   });
 
