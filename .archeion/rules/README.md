@@ -18,7 +18,7 @@ Where Archeion keeps its files in a repo, and how it finds them. Prefix `layout`
 | `layout.trial-feedback` | Trial feedback comes in through GitHub issues opened with the "Trial report" form, and the README's "Trying Archeion" section states what testers can count on: `migrate` on every format change, CLI warnings one minor ahead, no telemetry or network calls, that agent runs use your own tokens and best-effort support. |  | active, repo | in force since [#111](https://github.com/sabbz-dev/archeion/issues/111) |
 | `layout.cost-counts` | A cut to what agent runs cost gets a numeric target where counting is exact: the size of `SKILL.md`, and the size of `archeion triage --json --changed` output, as no more than 10 of the 63 stored trial steps over 30,000 characters. Tool calls are read by the rule for total tokens and reported, not judged. The result tokens an update spends digging, plus its `--changed` output tokens, are reported. |  | decided, repo |  |
 | `layout.cost-totals` | Total tokens are the only judged cost measure of 0.6.0, summed per judged unit, and they must fall at every unit. Run totals over all steps are reported with their spread. |  | decided, repo |  |
-| `layout.cost-quality-scores` | A cost cut that changes what the agent writes needs quality scores against the 0.3.0 trial labels as well as counts. 0.6.0 is judged on one figure a judged unit, the outcomes not right (wrong, extra and missing): at 5 runs a side a unit fails when the candidate is not worse in at most 2 of the 25 pairs. At 3 a side it fails when every candidate run is worse than every baseline run, and 5 a side then decides. Only the maintainer ends a measurement before 5 a side, as on 2027-01-02 (question 260); that build then has no quality verdict, and the changed build's verdict takes none of its figures. |  | decided, repo |  |
+| `layout.cost-quality-scores` | A cost cut that changes what the agent writes needs quality scores against the 0.3.0 trial labels as well as counts. 0.6.0 is judged on one figure a judged unit, the outcomes not right (wrong, extra and missing): at 5 runs a side a unit fails when the candidate is not worse in at most 2 of the 25 pairs. At 3 a side it fails when every candidate run is worse than every baseline run, and 5 a side then decides. Only the maintainer ends a measurement before 5 a side, as on 2027-01-02 (question 260); that build then has no quality verdict, and the changed build's quality verdict takes none of its figures. |  | decided, repo |  |
 | `layout.cost-units` | Cost targets and the run totals reported beside them are given in tokens, calls and runs, never money. |  | decided, repo |  |
 | `layout.cost-baseline` | 0.6.0's candidate build is compared with 0.5.0, run fresh beside it on the same stored harness copy. Stored runs are for reference only. |  | decided, repo |  |
 | `layout.cost-judged-once` | In the paid update replays, an event with the same unit, type, ref and text on two sides or in two runs is judged once by the checker, and its verdict reused. In 0.6.0's measurement the verdict is that of the first of its own checker runs that judged the event, counted by block, then step, the baseline before the candidate; verdicts stored from 0.5.0 are not reused. |  | decided, repo |  |
@@ -29,7 +29,8 @@ Where Archeion keeps its files in a repo, and how it finds them. Prefix `layout`
 | `layout.cost-fall` | In 0.6.0's measurement, a judged unit's total tokens fall when the median candidate run is at least 5% below the median baseline run and, at 3 runs a side, every candidate run is below every baseline run or, at 5 a side, at most 4 of the 25 pairs are the wrong way round. A tie is not the wrong way round. |  | decided, repo |  |
 | `layout.cost-early-read` | 0.6.0's measurement is read after 3 runs a side. It stops when every judged unit falls, or when any unit's median candidate run is not below its median baseline run; otherwise 2 more runs a side are made and the 5 decide. |  | decided, repo |  |
 | `layout.cost-unfinished-run` | In 0.6.0's measurement only a run that never finished is rerun, once. A run that finishes and fails its final `check` is kept and counted, the same for both sides. |  | decided, repo |  |
-| `layout.cost-fix-test` | 0.6.0's changed build is tested alone before it is judged: a probe and 15 replays of five steps, read on new rules written and total tokens, then 9 checkers if both pass. It is one launch of at most 25 sessions, with no repeat. |  | proposed, repo |  |
+| `layout.cost-fix-test` | 0.6.0's changed build is tested alone before it is judged: a probe and 15 replays of five steps, read on new rules written and total tokens, then 9 checkers unless a rules mark fails or tokens are 10% or more above the stored 0.6.0 runs. A stop on tokens goes back to the maintainer. It is one launch of at most 25 sessions, with no repeat. |  | decided, repo |  |
+| `layout.cost-fix-tokens` | 0.6.0's changed build may use at most 5% more tokens than the 0.6.0 build measured on 2027-01-02. The limit is judged in the full measurement before a release, not in the small test. |  | decided, repo |  |
 | `layout.cost-checkers-last` | 0.6.0's blind checkers run only once the cost rule has passed, unless the maintainer asks for them. |  | decided, repo |  |
 | `layout.cost-skill-cap` | `skill/SKILL.md` is at most 18,500 bytes, held by a test. The text `archeion skill --print` prints has no cap. |  | active, repo | in force since [#148](https://github.com/sabbz-dev/archeion/issues/148) |
 | `layout.cost-pilot-first` | 0.6.0's full measurement waits for a pilot of the candidate build alone, which counts whether agents follow the new text and judges no tokens: the 11 sessions of 2026-12-31, then a retest of 5 sessions on the build that lists every file name again. |  | decided, repo |  |
@@ -261,11 +262,21 @@ History:
 
 ### `layout.cost-fix-test`
 
-- **Related:** `layout.cost-quality-scores`, `cmd.update-each-fact`
+- **Related:** `layout.cost-quality-scores`, `cmd.update-each-fact`, `layout.cost-fix-tokens`
+- **Why:** The five steps hold 57 of the 66 new rules that 0.6.0 missed beyond 0.5.0, over 3 runs a side, so a small run can show whether the sentence helps (question 263).
 
 History:
 
-- 2027-01-02 · proposed · [ADR 0013 · Amended 2027-01-02: fewer tokens, fewer rules, and a fix before more runs](../../docs/adr/0013-a-fall-told-from-noise.md#amended-2027-01-02-fewer-tokens-fewer-rules-and-a-fix-before-more-runs) · The five steps hold 57 of the 66 new rules that 0.6.0 missed beyond 0.5.0, over 3 runs a side, so a small run can show whether the sentence helps.
+- 2027-01-02 · decided · [ADR 0013 · Amended 2027-01-02: fewer tokens, fewer rules, and a fix before more runs](../../docs/adr/0013-a-fall-told-from-noise.md#amended-2027-01-02-fewer-tokens-fewer-rules-and-a-fix-before-more-runs) · The five steps hold 57 of the 66 new rules that 0.6.0 missed beyond 0.5.0, over 3 runs a side, so a small run can show whether the sentence helps (question 263).
+
+### `layout.cost-fix-tokens`
+
+- **Related:** `layout.cost-fix-test`
+- **Why:** The maintainer set the limit with questions 260 and 261, and the small test is too small to show it (question 263).
+
+History:
+
+- 2027-01-02 · decided · [ADR 0013 · Amended 2027-01-02: fewer tokens, fewer rules, and a fix before more runs](../../docs/adr/0013-a-fall-told-from-noise.md#amended-2027-01-02-fewer-tokens-fewer-rules-and-a-fix-before-more-runs) · The maintainer set the limit with questions 260 and 261, and the small test is too small to show it (question 263).
 
 ### `layout.cost-checkers-last`
 

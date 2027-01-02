@@ -1,6 +1,6 @@
 # ADR 0013: Cheaper updates, and how a fall is told from noise
 
-- **Status:** Accepted 2026-12-25 (#147); amended 2026-12-24 (#149); amended 2026-12-31 (#153); amended 2027-01-02 (#154, proposed)
+- **Status:** Accepted 2026-12-25 (#147); amended 2026-12-24 (#149); amended 2026-12-31 (#153); amended 2027-01-02 (#154)
 - **Date:** 2026-12-23
 
 ## Context
@@ -279,8 +279,8 @@ Rules: (bears on) `cmd.triage-json`, `cmd.skill-runs-cli`, `layout.cost-skill-ca
 
 | Part | State |
 | --- | --- |
-| Decisions 255 to 261, in the table below | accepted, on their dates |
-| The sentence's wording, the test's marks, the tie rule, the reading of 5% | proposed, waiting for review |
+| Decisions 255 to 261 and 263, in the table below. 263 covers the test's marks | accepted, on their dates |
+| The sentence's wording, the tie rule, the reading of 5% as against the measured 0.6.0 build, ending before 5 a side | proposed 2027-01-02, accepted by the maintainer's merge of #154 |
 
 Blocks 1 to 3 ran on `1dae585`, after the retest passed on 2027-01-01. Tokens fell at every unit, and quality failed its early read at PodOS. The skill gets one sentence back, and a small test comes before anything else.
 
@@ -314,10 +314,11 @@ No run failed its final `check`, and no tie decided a unit.
 | 259 | 2027-01-02 | The 30 checkers run on blocks 1 to 3 |
 | 260 | 2027-01-02 | Blocks 4 and 5 don't run on this build, which is fixed first. Decision 4 would have run them |
 | 261 | 2027-01-02 | The sentence comes first, and the list's `blocks` only if the test fails. Decision 8 would have taken the shorter list out first |
+| 263 | 2027-01-02 | The test's marks are the ones below, and it stops on tokens only at +10% or more. The 5% limit on tokens is judged in the full measurement |
 
-The lead settled before block 3 was read, and told the maintainer, that a cost tie doesn't count against 0.6.0. It is proposed here.
+The lead settled before block 3 was read, and told the maintainer, that a cost tie doesn't count against 0.6.0.
 
-Also proposed: only the maintainer ends a measurement before 5 a side, as in decision 260. The build measured so far then has no quality verdict, and the changed build's verdict takes none of its figures. The small test below still compares with its stored runs.
+Only the maintainer ends a measurement before 5 a side, as in decision 260. The build measured so far then has no quality verdict, and the changed build's quality verdict takes none of its figures. The small test below still compares with its stored runs.
 
 Their answer to 260 and 261 set a condition: "we need to improve quality without increasing tokens more than 5%". It is read here as 5% above the 0.6.0 build just measured. That reading is the lead's, and the maintainer has been told of it.
 
@@ -331,26 +332,30 @@ Their answer to 260 and 261 set a condition: "we need to improve quality without
 
 | Steps | 0.5.0 | 0.6.0 | Passes at a median of |
 | --- | --- | --- | --- |
-| celestia-app 9 | 149, 132, 130 | 116, 101, 114 | at least 130 |
-| The other four together | 33, 30, 31 | 22, 19, 20 | at least 27 |
+| celestia-app 9 | 149, 132, 130 | 116, 101, 114 | at least 124 |
+| The other four together | 33, 30, 31 | 22, 19, 20 | at least 26 |
 
-- **Tokens:** at most 5% above the stored 0.6.0 runs of the same steps. **Open:** how this mark is read, and what follows if it alone fails.
-- **Quality, if those marks pass:** outcomes not right over the five steps, at a median of at most 22. That is 0.5.0's stored median; 0.6.0's is 38.
+- **Tokens:** the 16-session test screens the fix and cannot show the 5% limit on tokens: it stops only at +10% or more over the five steps, and otherwise reports the figure. The figure is the mean of log tokens per step against the three stored 0.6.0 runs, each step counting alike.
+- **Quality, if the test gets that far:** outcomes not right over the five steps, at a median of at most 27. The stored medians are 22 for 0.5.0 and 38 for 0.6.0.
+- **Why these marks:** 124 and 26 are about halfway between the two builds' stored medians, and 27 is 0.5.0's worst stored run.
+
+The maintainer's 5% limit is judged in the full measurement that comes before a release.
 
 ```
-probe + 15 replays   rules mark fails  -> the list's `blocks` comes back next,
-                                          after the maintainer's word
-                     marks pass        -> 9 checkers
-9 checkers           mark fails        -> back to the maintainer
-                     mark passes       -> back to the maintainer, who decides
-                                          how the changed build is judged
+probe + 15 replays   a rules mark fails      -> the list's `blocks` comes back next,
+                                                after the maintainer's word
+                     tokens +10% or more     -> back to the maintainer
+                     neither                 -> 9 checkers
+9 checkers           the quality mark fails  -> back to the maintainer
+                     it passes               -> back to the maintainer, who decides
+                                                how the changed build is judged
 ```
 
 It is 25 paid sessions at most, in one launch, with no repeat. The maintainer approved up to 25 on 2027-01-02, to start once this change is merged and the checks that need no agent pass.
 
 **What the test can't show:** the five steps were picked for their gap, so a rerun may close part of it with no fix. More rules can also be padding, which only the checkers would see. The other 31 steps are not tested.
 
-Rules: `cmd.update-each-fact`, `layout.cost-fall`, `layout.cost-quality-scores`, `layout.cost-unfinished-run`, `layout.cost-fix-test`
+Rules: `cmd.update-each-fact`, `layout.cost-fall`, `layout.cost-quality-scores`, `layout.cost-unfinished-run`, `layout.cost-fix-test`, `layout.cost-fix-tokens`
 Rules: (bears on) `cmd.skill-print`, `cmd.update-work-fact-blocks`, `layout.cost-skill-cap`, `layout.cost-early-read`
 
 ## Consequences

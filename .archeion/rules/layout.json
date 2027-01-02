@@ -317,7 +317,7 @@
   },
   {
     "id": "layout.cost-quality-scores",
-    "statement": "A cost cut that changes what the agent writes needs quality scores against the 0.3.0 trial labels as well as counts. 0.6.0 is judged on one figure a judged unit, the outcomes not right (wrong, extra and missing): at 5 runs a side a unit fails when the candidate is not worse in at most 2 of the 25 pairs. At 3 a side it fails when every candidate run is worse than every baseline run, and 5 a side then decides. Only the maintainer ends a measurement before 5 a side, as on 2027-01-02 (question 260); that build then has no quality verdict, and the changed build's verdict takes none of its figures.",
+    "statement": "A cost cut that changes what the agent writes needs quality scores against the 0.3.0 trial labels as well as counts. 0.6.0 is judged on one figure a judged unit, the outcomes not right (wrong, extra and missing): at 5 runs a side a unit fails when the candidate is not worse in at most 2 of the 25 pairs. At 3 a side it fails when every candidate run is worse than every baseline run, and 5 a side then decides. Only the maintainer ends a measurement before 5 a side, as on 2027-01-02 (question 260); that build then has no quality verdict, and the changed build's quality verdict takes none of its figures.",
     "status": "decided",
     "repo": true,
     "related": [
@@ -553,16 +553,31 @@
   },
   {
     "id": "layout.cost-fix-test",
-    "statement": "0.6.0's changed build is tested alone before it is judged: a probe and 15 replays of five steps, read on new rules written and total tokens, then 9 checkers if both pass. It is one launch of at most 25 sessions, with no repeat.",
-    "status": "proposed",
+    "statement": "0.6.0's changed build is tested alone before it is judged: a probe and 15 replays of five steps, read on new rules written and total tokens, then 9 checkers unless a rules mark fails or tokens are 10% or more above the stored 0.6.0 runs. A stop on tokens goes back to the maintainer. It is one launch of at most 25 sessions, with no repeat.",
+    "status": "decided",
     "repo": true,
-    "related": ["layout.cost-quality-scores", "cmd.update-each-fact"],
+    "related": ["layout.cost-quality-scores", "cmd.update-each-fact", "layout.cost-fix-tokens"],
     "events": [
       {
-        "type": "proposed",
+        "type": "decided",
         "date": "2027-01-02",
         "ref": "adr/0013#amended-2027-01-02-fewer-tokens-fewer-rules-and-a-fix-before-more-runs",
-        "why": "The five steps hold 57 of the 66 new rules that 0.6.0 missed beyond 0.5.0, over 3 runs a side, so a small run can show whether the sentence helps."
+        "why": "The five steps hold 57 of the 66 new rules that 0.6.0 missed beyond 0.5.0, over 3 runs a side, so a small run can show whether the sentence helps (question 263)."
+      }
+    ]
+  },
+  {
+    "id": "layout.cost-fix-tokens",
+    "statement": "0.6.0's changed build may use at most 5% more tokens than the 0.6.0 build measured on 2027-01-02. The limit is judged in the full measurement before a release, not in the small test.",
+    "status": "decided",
+    "repo": true,
+    "related": ["layout.cost-fix-test"],
+    "events": [
+      {
+        "type": "decided",
+        "date": "2027-01-02",
+        "ref": "adr/0013#amended-2027-01-02-fewer-tokens-fewer-rules-and-a-fix-before-more-runs",
+        "why": "The maintainer set the limit with questions 260 and 261, and the small test is too small to show it (question 263)."
       }
     ]
   },
