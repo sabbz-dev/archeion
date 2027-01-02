@@ -342,16 +342,19 @@ Their answer to 260 and 261 set a condition: "we need to improve quality without
 The maintainer's 5% limit is judged in the full measurement that comes before a release.
 
 ```
-probe + 15 replays   a rules mark fails      -> the list's `blocks` comes back next,
-                                                after the maintainer's word
-                     tokens +10% or more     -> back to the maintainer
-                     neither                 -> 9 checkers
-9 checkers           the quality mark fails  -> back to the maintainer
-                     it passes               -> back to the maintainer, who decides
-                                                how the changed build is judged
+stage 1: probe + 15 replays
+  pass             both rules marks met, tokens under +10%   -> the 9 checkers may run
+  fail             a rules mark missed                       -> the list's `blocks` comes next,
+                                                                after the maintainer's word
+  stop on tokens   both rules marks met, tokens +10% or more -> back to the maintainer
+
+stage 2: 9 checkers, only after a pass
+  fail             the quality mark missed                   -> back to the maintainer
+  pass             the quality mark met                      -> back to the maintainer, who decides
+                                                                how the changed build is judged
 ```
 
-It is 25 paid sessions at most, in one launch, with no repeat. The maintainer approved up to 25 on 2027-01-02, to start once this change is merged and the checks that need no agent pass.
+It is 25 paid sessions at most, one launch per stage, with no repeat. The maintainer approved up to 25 on 2027-01-02, to start once this change is merged and the checks that need no agent pass.
 
 **What the test can't show:** the five steps were picked for their gap, so a rerun may close part of it with no fix. More rules can also be padding, which only the checkers would see. The other 31 steps are not tested.
 
